@@ -36,7 +36,7 @@ None. ADRs 0001 to 0004 are accepted.
 
 ## Next three steps
 
-1. Step 1.2: `platform-kernel` v0 (clock, UUIDv7 ids, money, quantity,
+1. Step 1.2: `platform-kernel` v0 (`Outcome` already landed in step 1.1; clock, UUIDv7 ids, money, quantity,
    pagination, tenant and actor context).
 2. Step 1.3: `platform-errors` v0.
 3. Step 1.4: `platform-testing` v0 with the ArchUnit hexagonal rules.

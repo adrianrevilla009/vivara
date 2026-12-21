@@ -24,6 +24,8 @@
 
   <properties>
     <java.version>21</java.version>
+    <!-- Laptop and CI must run the same JDK major as tools/versions.env. -->
+    <java.version.next>22</java.version.next>
     <maven.compiler.release>${java.version}</maven.compiler.release>
     <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
     <!-- Overridden per module: 0.85 for service domain and application, 0.90 for libraries. -->
@@ -165,7 +167,7 @@
             <configuration>
               <rules>
                 <requireJavaVersion>
-                  <version>[${java.version},)</version>
+                  <version>[${java.version},${java.version.next})</version>
                 </requireJavaVersion>
                 <requireMavenVersion>
                   <version>[3.9.11,)</version>
@@ -210,6 +212,8 @@
         <configuration>
           <!-- @{argLine} carries the JaCoCo agent. -->
           <argLine>@{argLine} -XX:+EnableDynamicAgentLoading</argLine>
+          <!-- A jar module without tests would skip the JaCoCo check silently. -->
+          <failIfNoTests>true</failIfNoTests>
         </configuration>
       </plugin>
 

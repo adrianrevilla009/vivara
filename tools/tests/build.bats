@@ -18,9 +18,25 @@ setup() {
   grep -q '^distributionSha256Sum=' "$root/.mvn/wrapper/maven-wrapper.properties"
 }
 
-@test "every module inherits platform-parent or is a build POM" {
+@test "the enforcer pins the same Maven and Java versions as tools/versions.env" {
+  # shellcheck source=/dev/null
+  source <(grep -E '^(MAVEN|JAVA)_VERSION=' "$root/tools/versions.env")
+  parent="$root/parent/platform-parent/pom.xml"
+  grep -q "<version>\[$MAVEN_VERSION,)</version>" "$parent"
+  grep -q "<java.version>$JAVA_VERSION</java.version>" "$parent"
+}
+
+@test "every lib and service module inherits platform-parent and is in the reactor" {
   while read -r pom; do
+    dir=${pom%/pom.xml}
+    rel=${dir#"$root"/}
     grep -q '<artifactId>platform-parent</artifactId>' "$pom" ||
-      { echo "does not inherit platform-parent: $pom"; return 1; }
-  done < <(find "$root/libs" "$root/services" -name pom.xml -not -path '*/target/*' 2>/dev/null)
+      { echo "does not inherit platform-parent: $rel"; return 1; }
+    grep -q "<module>$rel</module>" "$root/pom.xml" ||
+      { echo "missing from the root pom.xml modules: $rel"; return 1; }
+  done < <(find "$root/libs" "$root/services" -mindepth 2 -maxdepth 2 -name pom.xml 2>/dev/null)
+}
+
+@test "jar modules fail when they have no tests, so the coverage check cannot be skipped" {
+  grep -q '<failIfNoTests>true</failIfNoTests>' "$root/parent/platform-parent/pom.xml"
 }

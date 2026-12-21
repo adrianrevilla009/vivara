@@ -62,3 +62,7 @@ One `./mvnw verify` runs every Java-side check, and the gate gets slower as
 modules grow; CI will build only affected modules when that matters (block 3).
 detekt 1.23 embeds an older Kotlin compiler than ours; if it fails on new
 syntax, detekt 2.0 or the CLI replaces the plugin in a new ADR.
+Shared libraries inherit Spring Boot's dependency management through the BOM
+(management only, no dependency), so a Boot upgrade can move the versions of
+their test libraries; if that bites, a framework-free BOM splits from a
+service BOM that imports Boot.

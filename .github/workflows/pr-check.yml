@@ -34,7 +34,7 @@ jobs:
         with:
           fetch-depth: 0 # gitleaks scans the full history
       - name: Read pinned versions
-        run: grep -E '^[A-Z_]+=' tools/versions.env >>"$GITHUB_ENV"
+        run: grep -E '^[A-Z0-9_]+=' tools/versions.env >>"$GITHUB_ENV"
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: ${{ env.PYTHON_VERSION }}

@@ -151,6 +151,17 @@ line_of() { grep -n -- "$1" "$log" | head -n 1 | cut -d: -f1; }
   [ -e "$state/kafka" ]
 }
 
+@test "down runs the cleanup script before uninstalling" {
+  yq -i '.cleanup = "cleanup.sh" | .helm = {"chart": "oci://example.org/charts/kafka", "version": "1.2.3", "release": "kafka"}' \
+    "$deploy/components/kafka/component.yaml"
+  printf '#!/usr/bin/env bash\necho "cleanup $STACK_NAMESPACE" >>"$STACK_LOG"\n' >"$deploy/components/kafka/cleanup.sh"
+  chmod +x "$deploy/components/kafka/cleanup.sh"
+  on postgres; on kafka
+  run "$script" down kafka
+  [ "$status" -eq 0 ]
+  [ "$(line_of "cleanup vivara-kafka")" -lt "$(line_of "helm --kube-context k3d-vivara uninstall kafka")" ]
+}
+
 @test "down refuses a core component without --force" {
   on gateway
   run "$script" down gateway

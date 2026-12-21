@@ -1,0 +1,15 @@
+name: loki
+description: Grafana Loki log storage (single binary, local disk)
+group: observability
+layer: optional
+namespace: vivara-loki
+needs: []
+memoryMi: 300
+helm:
+  chart: oci://ghcr.io/grafana-community/helm-charts/loki
+  version: 22.6.0
+  release: loki
+  values: values.yaml
+manifests: manifests
+ready:
+  - rollout: statefulset/loki

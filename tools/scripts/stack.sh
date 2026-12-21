@@ -25,7 +25,7 @@ source "$repo_root/tools/versions.env"
 CRD_CATALOG_REF=6e41066928e40c53fca051e347546547ec96bb43
 profiles_dir="$deploy/profiles"
 
-allowed_fields=" name description group layer namespace needs memoryMi prepare helm manifests ready "
+allowed_fields=" name description group layer namespace needs memoryMi prepare cleanup helm manifests ready "
 allowed_helm_fields=" chart repo version release values takeOwnership "
 
 context=k3d-vivara
@@ -106,8 +106,10 @@ check_component() {
       echo "$c: manifests directory $manifests has no kustomization.yaml"
   fi
 
-  value=$(get "$c" .prepare)
-  [[ -z $value || -x $dir/$value ]] || echo "$c: prepare script $value is missing or not executable"
+  for field in prepare cleanup; do
+    value=$(get "$c" ".$field")
+    [[ -z $value || -x $dir/$value ]] || echo "$c: $field script $value is missing or not executable"
+  done
 
   local bad
   bad=$(yq -r '[(.ready // [])[] | select(.rollout == null and (.resource == null or .condition == null))] | length' "$(file_of "$c")")
@@ -326,6 +328,10 @@ uninstall() {
   local c=$1 dir="$components_dir/$1" ns
   ns=$(get "$c" .namespace)
   echo "==> off: $c"
+  # Cleanup runs while the component's operators still work (finalizers).
+  if [[ -n $(get "$c" .cleanup) ]]; then
+    STACK_CONTEXT=$context STACK_NAMESPACE=$ns "$dir/$(get "$c" .cleanup)" || echo "stack: $c: cleanup failed, continuing" >&2
+  fi
   [[ -z $(get "$c" .manifests) ]] ||
     k delete -k "$dir/$(get "$c" .manifests)" --ignore-not-found --wait=false || true
   [[ -z $(get "$c" .helm.chart) ]] ||
@@ -380,8 +386,13 @@ cmd_profile() {
 
 measured_mi() {
   local ns=$1
+  # Memory column in Ki, Mi or Gi (or bytes); anything else counts as zero.
   k top pods -n "$ns" --no-headers 2>/dev/null |
-    awk '{ v=$3; sub(/Mi$/, "", v); t+=v } END { if (NR) print t; else print "-" }'
+    awk '{ v=$3; u=v; sub(/^[0-9.]+/, "", u); sub(/[A-Za-z]+$/, "", v)
+           if (v !~ /^[0-9.]+$/) next
+           if (u == "Ki") v/=1024; else if (u == "Gi") v*=1024; else if (u == "") v/=1048576; else if (u != "Mi") next
+           t+=v; n++ }
+         END { if (n) printf "%d\n", t + 0.5; else print "-" }' || echo -
 }
 
 cmd_status() {
@@ -393,7 +404,7 @@ cmd_status() {
       state=on
       measured=$(measured_mi "$(get "$c" .namespace)")
       total_d=$((total_d + $(get "$c" .memoryMi)))
-      [[ $measured == - ]] || total_m=$((total_m + measured))
+      [[ $measured == - || ! $measured =~ ^[0-9]+$ ]] || total_m=$((total_m + measured))
     else
       state=off measured=-
     fi

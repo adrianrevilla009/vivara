@@ -1,0 +1,58 @@
+fullnameOverride: otel-collector
+mode: deployment
+replicaCount: 1
+image:
+  repository: otel/opentelemetry-collector-contrib
+resources:
+  requests: {cpu: 50m, memory: 64Mi}
+  limits: {memory: 192Mi}
+ports:
+  metrics:
+    enabled: true
+  prom-exporter:
+    enabled: true
+    containerPort: 8889
+    servicePort: 8889
+    protocol: TCP
+  jaeger-compact: {enabled: false}
+  jaeger-thrift: {enabled: false}
+  jaeger-grpc: {enabled: false}
+  zipkin: {enabled: false}
+config:
+  receivers:
+    otlp:
+      protocols:
+        grpc: {endpoint: "0.0.0.0:4317"}
+        http: {endpoint: "0.0.0.0:4318", cors: {allowed_origins: ["https://app.vivara.localhost", "http://app.vivara.localhost"], allowed_headers: ["*"]}}
+    jaeger: null
+    prometheus: null
+    zipkin: null
+  processors:
+    memory_limiter:
+      check_interval: 1s
+      limit_percentage: 80
+      spike_limit_percentage: 25
+    batch: {}
+  exporters:
+    otlp_grpc/tempo:
+      endpoint: tempo.vivara-tempo.svc:4317
+      tls: {insecure: true}
+    otlp_http/loki:
+      endpoint: http://loki.vivara-loki.svc:3100/otlp
+    prometheus:
+      endpoint: 0.0.0.0:8889
+    debug: null
+  service:
+    pipelines:
+      traces:
+        receivers: [otlp]
+        processors: [memory_limiter, batch]
+        exporters: [otlp_grpc/tempo]
+      logs:
+        receivers: [otlp]
+        processors: [memory_limiter, batch]
+        exporters: [otlp_http/loki]
+      metrics:
+        receivers: [otlp]
+        processors: [memory_limiter, batch]
+        exporters: [prometheus]

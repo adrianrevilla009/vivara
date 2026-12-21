@@ -10,6 +10,7 @@ helm:
   version: 96.9.1
   release: kps
   values: values.yaml
+cleanup: cleanup.sh
 manifests: manifests
 ready:
   - rollout: deployment/grafana

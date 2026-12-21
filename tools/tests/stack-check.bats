@@ -139,6 +139,10 @@ set_field() { yq -i "$2" "$deploy/components/$1/component.yaml"; }
   run "$script" check
   [ "$status" -eq 1 ]
   [[ $output == *"kafka: prepare script prepare.sh is missing or not executable"* ]]
+  set_field kafka '.cleanup = "cleanup.sh"'
+  run "$script" check
+  [[ $output == *"kafka: cleanup script cleanup.sh is missing or not executable"* ]]
+  set_field kafka 'del(.cleanup)'
   printf '#!/usr/bin/env bash\n' >"$deploy/components/kafka/prepare.sh"
   chmod +x "$deploy/components/kafka/prepare.sh"
   run "$script" check

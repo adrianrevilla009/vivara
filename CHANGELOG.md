@@ -7,6 +7,7 @@ from phase 1 the `release` workflow generates them from Conventional Commits.
 
 ### Phase 1: Platform skeleton
 
+- feat(platform-kernel): time source, UUIDv7 ids, money, paging and request context (#6)
 - build: Maven Wrapper, platform parent and BOM with quality gates (#5)
 
 ### Phase 0: Foundations

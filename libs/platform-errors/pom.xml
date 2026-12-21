@@ -18,4 +18,12 @@
   <properties>
     <coverage.line.minimum>0.90</coverage.line.minimum>
   </properties>
+
+  <dependencies>
+    <dependency>
+      <groupId>io.github.adrianrevilla009.vivara</groupId>
+      <artifactId>platform-testing</artifactId>
+      <scope>test</scope>
+    </dependency>
+  </dependencies>
 </project>

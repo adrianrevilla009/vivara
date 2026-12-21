@@ -49,6 +49,12 @@
         <version>${project.version}</version>
       </dependency>
 
+      <dependency>
+        <groupId>io.github.adrianrevilla009.vivara</groupId>
+        <artifactId>platform-testing</artifactId>
+        <version>${project.version}</version>
+      </dependency>
+
       <!-- Kotlin first, so its versions win over the Spring Boot BOM. -->
       <dependency>
         <groupId>org.jetbrains.kotlin</groupId>

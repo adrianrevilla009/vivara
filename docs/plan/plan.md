@@ -182,6 +182,8 @@ Each service is a set of Maven modules with a one-way dependency rule, enforced 
 - `adapters-out`: persistence, messaging, HTTP clients to other services and to Stripe, the vision API and the LLM.
 - `bootstrap`: Spring wiring, configuration, health checks.
 
+Packages mirror the modules under `<group>.<service>`: `domain`, `application`, `adapters.inbound`, `adapters.outbound` and `bootstrap` (`in` is a Kotlin keyword, hence `inbound`). Code outside these packages fails the architecture tests (ADR 0004).
+
 ### Domain-driven design
 
 - One bounded context per service, documented in a context map and a glossary of the ubiquitous language kept in the repository.

@@ -24,7 +24,7 @@ None. Block 1 closed with step 1.4; block 2 starts with its step briefs.
 - Step 1.2: `platform-kernel` v0 (#6).
 - Step 1.3: `platform-errors` v0 (#7).
 - Step 1.4: `platform-testing` v0 with ArchUnit hexagonal and shared-library
-  rules, steppable clock. Block 1 check met (coverage: kernel 94%, errors
+  rules, steppable clock (#8). Block 1 check met (coverage: kernel 94%, errors
   94%, testing 98%).
 
 ## Decisions pending

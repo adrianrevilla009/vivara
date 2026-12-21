@@ -1,0 +1,9 @@
+# Watching every namespace avoids RBAC objects in vivara-kafka, which the
+# stack deletes when Kafka is switched off.
+watchAnyNamespace: true
+resources:
+  requests:
+    cpu: 100m
+    memory: 128Mi
+  limits:
+    memory: 256Mi

@@ -33,6 +33,8 @@ jobs:
         include:
           - name: min
             components: ""
+          - name: events
+            components: "apicurio-registry debezium-connect"
     env:
       KUBECONFIG: ${{ github.workspace }}/.cache/kubeconfig
     steps:
@@ -63,7 +65,7 @@ jobs:
             http://127.0.0.1/realms/vivara/.well-known/openid-configuration | grep '"issuer"' >/dev/null
           curl -fsSk --retry 5 --resolve auth.vivara.localhost:443:127.0.0.1 \
             https://auth.vivara.localhost/realms/vivara/.well-known/openid-configuration | grep '"issuer"' >/dev/null
-      - name: Switch the group on and off on top of min
+      - name: Switch the group on
         if: matrix.components != ''
         env:
           COMPONENTS: ${{ matrix.components }}
@@ -71,7 +73,24 @@ jobs:
           read -ra names <<<"$COMPONENTS"
           tools/scripts/stack.sh up "${names[@]}"
           tools/scripts/stack.sh status
+      - name: Events group answers (Kafka, Debezium Connect, schema registry)
+        if: matrix.name == 'events'
+        run: |
+          k() { kubectl --context k3d-vivara "$@"; }
+          k -n vivara-connect exec deploy/debezium-connect -- curl -fsS http://localhost:8083/connector-plugins | grep PostgresConnector >/dev/null
+          curl -fsS --retry 10 --retry-delay 3 --retry-connrefused -H 'Host: registry.vivara.localhost' \
+            http://127.0.0.1/apis/registry/v3/system/info >/dev/null
+          k -n vivara-kafka exec vivara-combined-0 -- bin/kafka-topics.sh --bootstrap-server localhost:9092 --list | grep connect_configs >/dev/null
+      - name: Switch the group off again
+        if: matrix.components != ''
+        run: |
           tools/scripts/stack.sh profile min
+          for ns in vivara-connect vivara-registry vivara-kafka strimzi-system; do
+            if kubectl --context k3d-vivara get namespace "$ns" 2>/dev/null; then
+              echo "namespace $ns still exists" >&2
+              exit 1
+            fi
+          done
       - name: Switch a core component off and back on
         if: matrix.name == 'min'
         run: |
@@ -90,3 +109,6 @@ jobs:
         run: |
           kubectl --context k3d-vivara get pods -A -o wide || true
           kubectl --context k3d-vivara get events -A --sort-by=.lastTimestamp | tail -n 80 || true
+          for ns in vivara-registry vivara-connect; do
+            kubectl --context k3d-vivara -n "$ns" logs --all-containers --tail=40 -l app.kubernetes.io/part-of!=none || true
+          done

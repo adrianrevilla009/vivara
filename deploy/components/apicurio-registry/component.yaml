@@ -1,0 +1,10 @@
+name: apicurio-registry
+description: Apicurio schema registry with KafkaSQL storage (event contracts)
+group: events
+layer: optional
+namespace: vivara-registry
+needs: [kafka, envoy-gateway]
+memoryMi: 512
+manifests: manifests
+ready:
+  - rollout: deployment/apicurio-registry

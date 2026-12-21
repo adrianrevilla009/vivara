@@ -1,0 +1,13 @@
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: apicurio-registry
+spec:
+  parentRefs:
+    - name: vivara
+      namespace: envoy-gateway-system
+  hostnames: [registry.vivara.localhost]
+  rules:
+    - backendRefs:
+        - name: apicurio-registry
+          port: 8080

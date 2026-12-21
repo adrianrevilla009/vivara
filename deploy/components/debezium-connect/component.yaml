@@ -1,0 +1,10 @@
+name: debezium-connect
+description: Debezium on Kafka Connect (distributed mode), reads outbox tables from PostgreSQL
+group: events
+layer: optional
+namespace: vivara-connect
+needs: [kafka, postgres]
+memoryMi: 640
+manifests: manifests
+ready:
+  - rollout: deployment/debezium-connect

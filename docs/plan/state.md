@@ -10,7 +10,7 @@ Updated: 2026-12-21
 
 ## Step in progress
 
-Step 1.8: core components (Keycloak in PR; the rest merged). Block 2 briefs are in
+Step 1.9: events group (Strimzi Kafka, Debezium Connect, Apicurio) in PR. Block 2 briefs are in
 [`briefs/phase-1.md`](briefs/phase-1.md) (steps 1.5 to 1.11).
 
 ## Done
@@ -28,7 +28,9 @@ Step 1.8: core components (Keycloak in PR; the rest merged). Block 2 briefs are 
   rules, steppable clock (#8). Block 1 check met (coverage: kernel 94%, errors
   94%, testing 98%).
 - Step 1.5: kubeconform and yq pinned; `install-tools.sh cluster` (#10).
-- Step 1.8 (parts): Envoy Gateway, local TLS, PostgreSQL, Valkey (#13, #14).
+- Step 1.8: core components: Mailpit, Envoy Gateway with local TLS,
+  PostgreSQL, Valkey, Keycloak (#13, #14, #15). Measured on k3d: whole core
+  about 700 MB.
 - Step 1.7: k3d cluster, `stack up|down|status|profile`, `cluster-smoke`
   workflow (#12).
 - Step 1.6: component manifests, profiles, `stack.sh check|plan|render`,

@@ -211,5 +211,7 @@ line_of() { grep -n -- "$1" "$log" | head -n 1 | cut -d: -f1; }
   run task --taskfile "$root/Taskfile.yml" --dry cluster:up
   [[ $output == *"k3d cluster create --config deploy/local/k3d.yaml --image"*"rancher/k3s:"* ]]
   [ "$(yq -r '.metadata.name' "$root/deploy/local/k3d.yaml")" = vivara ]
-  yq -r '.options.k3s.extraArgs[].arg' "$root/deploy/local/k3d.yaml" | grep -qx -- '--disable=traefik'
+  yq -r '.options.k3s.extraArgs[].arg' "$root/deploy/local/k3d.yaml" >"$BATS_TEST_TMPDIR/args"
+  grep -qx -- '--disable=traefik' "$BATS_TEST_TMPDIR/args"
+  grep -qx -- '--disable=gateway-api-crd' "$BATS_TEST_TMPDIR/args"
 }

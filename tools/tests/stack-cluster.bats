@@ -69,7 +69,7 @@ SH
 }
 
 fake_helm() {
-  printf '#!/usr/bin/env bash\necho "helm $*" >>"$STACK_LOG"\n' >"$stubs/helm"
+  printf '#!/usr/bin/env bash\necho "helm $*" >>"$STACK_LOG"\n[[ $3 == status && -n ${NO_RELEASE:-} ]] && exit 1\nexit 0\n' >"$stubs/helm"
   chmod +x "$stubs/helm"
 }
 
@@ -123,6 +123,16 @@ line_of() { grep -n -- "$1" "$log" | head -n 1 | cut -d: -f1; }
   run "$script" up kafka
   [ "$status" -eq 0 ]
   grep -q "upgrade --install kafka .* --take-ownership" "$log"
+}
+
+@test "a first install with takeOwnership uses helm install, which honours the flag" {
+  yq -i '.helm = {"chart": "oci://example.org/charts/kafka", "version": "1.2.3", "release": "kafka", "takeOwnership": true}' \
+    "$deploy/components/kafka/component.yaml"
+  on postgres
+  NO_RELEASE=1 run "$script" up kafka
+  [ "$status" -eq 0 ]
+  grep -q "helm --kube-context k3d-vivara install kafka .* --take-ownership" "$log"
+  ! grep -q "upgrade --install kafka" "$log"
 }
 
 @test "up waits for a resource condition" {

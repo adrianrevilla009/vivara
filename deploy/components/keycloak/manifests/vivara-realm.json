@@ -1,0 +1,28 @@
+{
+  "realm": "vivara",
+  "enabled": true,
+  "displayName": "Vivara",
+  "registrationAllowed": false,
+  "loginWithEmailAllowed": true,
+  "duplicateEmailsAllowed": false,
+  "resetPasswordAllowed": true,
+  "sslRequired": "none",
+  "accessTokenLifespan": 300,
+  "clients": [
+    {
+      "clientId": "vivara-web",
+      "name": "Vivara web app",
+      "enabled": true,
+      "publicClient": true,
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": false,
+      "protocol": "openid-connect",
+      "redirectUris": ["https://app.vivara.localhost/*", "http://app.vivara.localhost/*"],
+      "webOrigins": ["https://app.vivara.localhost", "http://app.vivara.localhost"],
+      "attributes": {
+        "pkce.code.challenge.method": "S256",
+        "post.logout.redirect.uris": "https://app.vivara.localhost/*"
+      }
+    }
+  ]
+}

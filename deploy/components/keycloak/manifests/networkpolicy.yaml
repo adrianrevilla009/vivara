@@ -1,0 +1,16 @@
+# Keycloak is reached by the gateway and by Vivara services (token validation).
+# The management port (health) is open to the kubelet, which is not a pod.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-gateway-and-vivara
+spec:
+  podSelector: {}
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              app.kubernetes.io/part-of: vivara
+    - ports:
+        - port: 9000

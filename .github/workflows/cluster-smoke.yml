@@ -41,6 +41,10 @@ jobs:
         run: grep -E '^[A-Z0-9_]+=' tools/versions.env >>"$GITHUB_ENV"
       - name: Install cluster tooling
         run: tools/scripts/install-tools.sh cluster
+      - name: Free ports 80 and 443 (some runner images start a web server)
+        run: |
+          sudo ss -ltnp 'sport = :80 or sport = :443' || true
+          sudo systemctl stop apache2 nginx 2>/dev/null || true
       - name: Create the k3d cluster
         run: |
           mkdir -p .cache
@@ -52,6 +56,13 @@ jobs:
           k() { kubectl --context k3d-vivara "$@"; }
           k -n vivara-valkey exec statefulset/valkey -- valkey-cli ping | grep -x PONG
           k -n vivara-postgres exec vivara-1 -c postgres -- psql -U postgres -d vivara -Atc 'show wal_level' | grep -x logical
+      - name: Keycloak and Mailpit answer through the gateway
+        run: |
+          curl -fsS --retry 10 --retry-delay 3 --retry-connrefused -H 'Host: mail.vivara.localhost' http://127.0.0.1/api/v1/info >/dev/null
+          curl -fsS --retry 10 --retry-delay 3 --retry-connrefused -H 'Host: auth.vivara.localhost' \
+            http://127.0.0.1/realms/vivara/.well-known/openid-configuration | grep '"issuer"' >/dev/null
+          curl -fsSk --retry 5 --resolve auth.vivara.localhost:443:127.0.0.1 \
+            https://auth.vivara.localhost/realms/vivara/.well-known/openid-configuration | grep '"issuer"' >/dev/null
       - name: Switch the group on and off on top of min
         if: matrix.components != ''
         env:

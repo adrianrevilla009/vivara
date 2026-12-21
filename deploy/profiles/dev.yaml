@@ -6,3 +6,4 @@ components:
   - postgres
   - valkey
   - mailpit
+  - keycloak

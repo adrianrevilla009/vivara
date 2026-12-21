@@ -2,4 +2,7 @@ name: full
 description: Every component; never run whole on the 10 GB laptop
 components:
   - envoy-gateway
+  - cnpg-operator
+  - postgres
+  - valkey
   - mailpit

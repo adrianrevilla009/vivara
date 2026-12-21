@@ -192,7 +192,7 @@ render_component() {
   : >"$out"
   if [[ -n $chart ]]; then
     local args=(template "$(get "$c" .helm.release)" "$chart" --version "$(get "$c" .helm.version)"
-      --namespace "$ns" --include-crds)
+      --namespace "$ns" --include-crds --kube-version "$(sed -E 's/^v//; s/-.*//' <<<"$K3S_VERSION")")
     [[ $chart == oci://* ]] || args+=(--repo "$(get "$c" .helm.repo)")
     [[ -z $(get "$c" .helm.values) ]] || args+=(--values "$dir/$(get "$c" .helm.values)")
     helm "${args[@]}" >>"$out"

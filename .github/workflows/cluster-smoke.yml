@@ -26,7 +26,7 @@ jobs:
   smoke:
     name: smoke (${{ matrix.name }})
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 40
     strategy:
       fail-fast: false
       matrix:
@@ -47,6 +47,11 @@ jobs:
           k3d cluster create --config deploy/local/k3d.yaml --image "rancher/k3s:$K3S_VERSION"
       - name: Switch on the min profile
         run: tools/scripts/stack.sh profile min
+      - name: Core services answer
+        run: |
+          k() { kubectl --context k3d-vivara "$@"; }
+          k -n vivara-valkey exec statefulset/valkey -- valkey-cli ping | grep -x PONG
+          k -n vivara-postgres exec vivara-1 -c postgres -- psql -U postgres -d vivara -Atc 'show wal_level' | grep -x logical
       - name: Switch the group on and off on top of min
         if: matrix.components != ''
         env:

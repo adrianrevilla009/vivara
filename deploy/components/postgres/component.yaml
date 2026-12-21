@@ -1,0 +1,11 @@
+name: postgres
+description: PostgreSQL (one instance) managed by CloudNativePG; one database per service
+group: core
+layer: core
+namespace: vivara-postgres
+needs: [cnpg-operator]
+memoryMi: 384
+manifests: manifests
+ready:
+  - resource: cluster.postgresql.cnpg.io/vivara
+    condition: Ready

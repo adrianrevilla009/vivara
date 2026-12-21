@@ -1,0 +1,40 @@
+# Build output
+target/
+build/
+out/
+dist/
+node_modules/
+coverage/
+*.class
+*.log
+
+# IDE and OS
+.idea/
+*.iml
+.vscode/*
+!.vscode/extensions.json
+.DS_Store
+Thumbs.db
+
+# Local secrets and environment (never commit, the repository is public)
+.env
+.env.*
+!.env.example
+secrets/
+*.pem
+*.key
+*.p12
+*.jks
+kubeconfig*
+.claude/settings.local.json
+
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+crash.log
+
+# Tooling caches
+.task/
+.lefthook-local.yml

@@ -10,8 +10,8 @@ Updated: 2026-12-21
 
 ## Step in progress
 
-Step 1.8: core components (Mailpit and Envoy Gateway done; PostgreSQL,
-Valkey, Keycloak next). Block 2 briefs are in
+Step 1.8: core components (Mailpit, Envoy Gateway, PostgreSQL, Valkey in
+PR; Keycloak next). Block 2 briefs are in
 [`briefs/phase-1.md`](briefs/phase-1.md) (steps 1.5 to 1.11).
 
 ## Done

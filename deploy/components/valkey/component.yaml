@@ -1,0 +1,10 @@
+name: valkey
+description: Valkey (Redis-compatible) for rate limits, idempotency keys and caches
+group: core
+layer: core
+namespace: vivara-valkey
+needs: []
+memoryMi: 64
+manifests: manifests
+ready:
+  - rollout: statefulset/valkey

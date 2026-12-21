@@ -1,0 +1,14 @@
+name: cnpg-operator
+description: CloudNativePG operator that runs PostgreSQL clusters
+group: core
+layer: core
+namespace: cnpg-system
+needs: []
+memoryMi: 128
+helm:
+  chart: oci://ghcr.io/cloudnative-pg/charts/cloudnative-pg
+  version: 0.30.0
+  release: cnpg
+  values: values.yaml
+ready:
+  - rollout: deployment/cnpg-cloudnative-pg

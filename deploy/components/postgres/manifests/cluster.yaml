@@ -1,0 +1,32 @@
+# One local instance. CloudNativePG generates the superuser and application
+# secrets (vivara-app, vivara-superuser) in this namespace, so no password is
+# stored in Git. Services get their own databases and roles from Flyway
+# migrations and, from phase 2, from the identity and tenant services.
+apiVersion: postgresql.cnpg.io/v1
+kind: Cluster
+metadata:
+  name: vivara
+spec:
+  instances: 1
+  imageName: ghcr.io/cloudnative-pg/postgresql:17.7
+  enableSuperuserAccess: true
+  bootstrap:
+    initdb:
+      database: vivara
+      owner: vivara
+  postgresql:
+    parameters:
+      shared_buffers: 128MB
+      max_connections: "100"
+      # Debezium reads the outbox tables through logical replication.
+      wal_level: logical
+      max_wal_senders: "10"
+      max_replication_slots: "10"
+  storage:
+    size: 2Gi
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi
+    limits:
+      memory: 384Mi

@@ -134,6 +134,17 @@ set_field() { yq -i "$2" "$deploy/components/$1/component.yaml"; }
   [[ $output == *"kafka: each ready entry needs rollout, or resource and condition"* ]]
 }
 
+@test "fails on a prepare script that is missing or not executable" {
+  set_field kafka '.prepare = "prepare.sh"'
+  run "$script" check
+  [ "$status" -eq 1 ]
+  [[ $output == *"kafka: prepare script prepare.sh is missing or not executable"* ]]
+  printf '#!/usr/bin/env bash\n' >"$deploy/components/kafka/prepare.sh"
+  chmod +x "$deploy/components/kafka/prepare.sh"
+  run "$script" check
+  [ "$status" -eq 0 ]
+}
+
 @test "fails on a profile that names an unknown component" {
   profile dev "[gateway, postgres, keycloak, kafka, connect, redis]"
   run "$script" check

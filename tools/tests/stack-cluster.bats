@@ -102,6 +102,20 @@ line_of() { grep -n -- "$1" "$log" | head -n 1 | cut -d: -f1; }
   [ "$(line_of "upgrade --install kafka")" -lt "$(line_of "apply -k $deploy/components/kafka")" ]
 }
 
+@test "up runs the prepare script in the namespace before the chart" {
+  yq -i '.prepare = "prepare.sh" | .helm = {"chart": "oci://example.org/charts/kafka", "version": "1.2.3", "release": "kafka"}' \
+    "$deploy/components/kafka/component.yaml"
+  printf '#!/usr/bin/env bash\necho "prepare $STACK_CONTEXT $STACK_NAMESPACE" >>"$STACK_LOG"\n' \
+    >"$deploy/components/kafka/prepare.sh"
+  chmod +x "$deploy/components/kafka/prepare.sh"
+  on postgres
+  run "$script" up kafka
+  [ "$status" -eq 0 ]
+  grep -q "prepare k3d-vivara vivara-kafka" "$log"
+  [ "$(line_of "label namespace vivara-kafka")" -lt "$(line_of "prepare k3d-vivara")" ]
+  [ "$(line_of "prepare k3d-vivara")" -lt "$(line_of "upgrade --install kafka")" ]
+}
+
 @test "up waits for a resource condition" {
   yq -i '.ready = [{"resource": "kafka/vivara", "condition": "Ready"}]' "$deploy/components/kafka/component.yaml"
   on postgres

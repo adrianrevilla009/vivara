@@ -25,7 +25,7 @@ source "$repo_root/tools/versions.env"
 CRD_CATALOG_REF=6e41066928e40c53fca051e347546547ec96bb43
 profiles_dir="$deploy/profiles"
 
-allowed_fields=" name description group layer namespace needs memoryMi helm manifests ready "
+allowed_fields=" name description group layer namespace needs memoryMi prepare helm manifests ready "
 allowed_helm_fields=" chart repo version release values "
 
 context=k3d-vivara
@@ -105,6 +105,9 @@ check_component() {
     [[ -f $dir/$manifests/kustomization.yaml ]] ||
       echo "$c: manifests directory $manifests has no kustomization.yaml"
   fi
+
+  value=$(get "$c" .prepare)
+  [[ -z $value || -x $dir/$value ]] || echo "$c: prepare script $value is missing or not executable"
 
   local bad
   bad=$(yq -r '[(.ready // [])[] | select(.rollout == null and (.resource == null or .condition == null))] | length' "$(file_of "$c")")
@@ -288,6 +291,9 @@ install() {
   k get namespace "$state_ns" >/dev/null 2>&1 || k create namespace "$state_ns"
   k get namespace "$ns" >/dev/null 2>&1 || k create namespace "$ns"
   k label namespace "$ns" vivara.io/component="$c" app.kubernetes.io/part-of=vivara --overwrite >/dev/null
+  if [[ -n $(get "$c" .prepare) ]]; then
+    STACK_CONTEXT=$context STACK_NAMESPACE=$ns "$dir/$(get "$c" .prepare)" || die "$c: prepare failed"
+  fi
   chart=$(get "$c" .helm.chart)
   if [[ -n $chart ]]; then
     local args=(upgrade --install "$(get "$c" .helm.release)" "$chart" --version "$(get "$c" .helm.version)"

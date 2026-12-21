@@ -1,0 +1,21 @@
+# Data-plane settings for the vivara GatewayClass: small Envoy pods behind a
+# LoadBalancer service, which k3s exposes on the host through k3d ports 80/443.
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: EnvoyProxy
+metadata:
+  name: vivara-proxy
+spec:
+  provider:
+    type: Kubernetes
+    kubernetes:
+      envoyDeployment:
+        replicas: 1
+        container:
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              memory: 256Mi
+      envoyService:
+        type: LoadBalancer

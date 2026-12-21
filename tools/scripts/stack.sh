@@ -380,8 +380,13 @@ cmd_profile() {
 
 measured_mi() {
   local ns=$1
+  # Memory column in Ki, Mi or Gi (or bytes); anything else counts as zero.
   k top pods -n "$ns" --no-headers 2>/dev/null |
-    awk '{ v=$3; sub(/Mi$/, "", v); t+=v } END { if (NR) print t; else print "-" }'
+    awk '{ v=$3; u=v; sub(/^[0-9.]+/, "", u); sub(/[A-Za-z]+$/, "", v)
+           if (v !~ /^[0-9.]+$/) next
+           if (u == "Ki") v/=1024; else if (u == "Gi") v*=1024; else if (u == "") v/=1048576; else if (u != "Mi") next
+           t+=v; n++ }
+         END { if (n) printf "%d\n", t + 0.5; else print "-" }' || echo -
 }
 
 cmd_status() {
@@ -393,7 +398,7 @@ cmd_status() {
       state=on
       measured=$(measured_mi "$(get "$c" .namespace)")
       total_d=$((total_d + $(get "$c" .memoryMi)))
-      [[ $measured == - ]] || total_m=$((total_m + measured))
+      [[ $measured == - || ! $measured =~ ^[0-9]+$ ]] || total_m=$((total_m + measured))
     else
       state=off measured=-
     fi

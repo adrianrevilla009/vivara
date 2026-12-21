@@ -7,7 +7,12 @@
 #   plan <component>          print the install order, dependencies first
 #   render <profile> [dir]    render every component of a profile and validate
 #                             the output with kubeconform (no cluster)
+#   up <component>            install the component and its dependencies
+#   down <component> [--force] uninstall it (refused while needed; core needs --force)
+#   status                    on or off, declared and measured memory (MiB)
+#   profile <profile>         switch on the profile, switch off optional extras
 #
+# Cluster commands only ever target the k3d-vivara context.
 # Needs: yq (mikefarah v4); render also needs helm, kubectl and kubeconform.
 set -euo pipefail
 
@@ -23,8 +28,14 @@ profiles_dir="$deploy/profiles"
 allowed_fields=" name description group layer namespace needs memoryMi helm manifests ready "
 allowed_helm_fields=" chart repo version release values "
 
+context=k3d-vivara
+state_ns=vivara-system
+timeout=${STACK_TIMEOUT:-600s}
+
 die() { echo "stack: $*" >&2; exit 1; }
-usage() { sed -n '5,10p' "$0" >&2; exit 2; }
+usage() { sed -n '5,16p' "$0" >&2; exit 2; }
+k() { kubectl --context "$context" "$@"; }
+h() { helm --kube-context "$context" "$@"; }
 
 file_of() { echo "$components_dir/$1/component.yaml"; }
 # get <component> <yq path>: a scalar field, empty if absent.
@@ -213,7 +224,7 @@ crd_catalog="https://raw.githubusercontent.com/datreeio/CRDs-catalog/$CRD_CATALO
 validate() {
   local report
   report=$(kubeconform -strict -verbose -output json -ignore-missing-schemas \
-    -kubernetes-version "$KUBECTL_VERSION" \
+    -kubernetes-version "$(sed -E 's/^v//; s/-.*//' <<<"$K3S_VERSION")" \
     -schema-location default \
     -schema-location "$crd_catalog/{{.Group}}/{{.ResourceKind}}_{{.ResourceAPIVersion}}.json" \
     "$1") || { echo "$report" >&2; die "kubeconform found invalid resources"; }
@@ -226,11 +237,165 @@ validate() {
     + ", skipped custom resources: " + ([.[] | select(.status == "statusSkipped") | .kind] | unique | join(" "))' <<<"$report"
 }
 
+# ---- cluster commands -------------------------------------------------------
+
+require_cluster() {
+  k config get-contexts "$context" >/dev/null 2>&1 ||
+    die "no $context context: create the cluster with 'task cluster:up'"
+}
+
+is_on() { k -n "$state_ns" get configmap "component-$1" >/dev/null 2>&1; }
+
+on_components() {
+  local cm
+  for cm in $(k -n "$state_ns" get configmaps -l vivara.io/stack=component -o name 2>/dev/null); do
+    echo "${cm#configmap/component-}"
+  done
+}
+
+# retry <attempts> <command...>: CRDs and webhooks may need a moment after a chart.
+retry() {
+  local n=$1 i
+  shift
+  for ((i = 1; i <= n; i++)); do
+    "$@" && return 0
+    [[ $i -lt $n ]] && sleep "${STACK_RETRY_DELAY:-10}"
+  done
+  return 1
+}
+
+wait_ready() {
+  local c=$1 ns=$2 i count rollout resource condition
+  count=$(yq -r '.ready // [] | length' "$(file_of "$c")")
+  for ((i = 0; i < count; i++)); do
+    rollout=$(yq -r ".ready[$i].rollout // \"\"" "$(file_of "$c")")
+    if [[ -n $rollout ]]; then
+      retry 30 k -n "$ns" get "$rollout" >/dev/null 2>&1 || die "$c: $rollout was never created"
+      k -n "$ns" rollout status "$rollout" --timeout "$timeout"
+    else
+      resource=$(yq -r ".ready[$i].resource" "$(file_of "$c")")
+      condition=$(yq -r ".ready[$i].condition" "$(file_of "$c")")
+      retry 30 k -n "$ns" get "$resource" >/dev/null 2>&1 || die "$c: $resource was never created"
+      k -n "$ns" wait --for="condition=$condition" "$resource" --timeout "$timeout"
+    fi
+  done
+}
+
+install() {
+  local c=$1 dir="$components_dir/$1" ns chart
+  ns=$(get "$c" .namespace)
+  echo "==> on: $c (namespace $ns)"
+  k get namespace "$state_ns" >/dev/null 2>&1 || k create namespace "$state_ns"
+  k get namespace "$ns" >/dev/null 2>&1 || k create namespace "$ns"
+  k label namespace "$ns" vivara.io/component="$c" app.kubernetes.io/part-of=vivara --overwrite >/dev/null
+  chart=$(get "$c" .helm.chart)
+  if [[ -n $chart ]]; then
+    local args=(upgrade --install "$(get "$c" .helm.release)" "$chart" --version "$(get "$c" .helm.version)"
+      --namespace "$ns" --timeout "$timeout")
+    [[ $chart == oci://* ]] || args+=(--repo "$(get "$c" .helm.repo)")
+    [[ -z $(get "$c" .helm.values) ]] || args+=(--values "$dir/$(get "$c" .helm.values)")
+    h "${args[@]}"
+  fi
+  if [[ -n $(get "$c" .manifests) ]]; then
+    retry 6 k apply -k "$dir/$(get "$c" .manifests)" --server-side --force-conflicts ||
+      die "$c: could not apply $dir/$(get "$c" .manifests)"
+  fi
+  wait_ready "$c" "$ns"
+  k -n "$state_ns" create configmap "component-$c" \
+    --from-literal=memoryMi="$(get "$c" .memoryMi)" >/dev/null
+  k -n "$state_ns" label configmap "component-$c" vivara.io/stack=component >/dev/null
+}
+
+uninstall() {
+  local c=$1 dir="$components_dir/$1" ns
+  ns=$(get "$c" .namespace)
+  echo "==> off: $c"
+  [[ -z $(get "$c" .manifests) ]] ||
+    k delete -k "$dir/$(get "$c" .manifests)" --ignore-not-found --wait=false || true
+  [[ -z $(get "$c" .helm.chart) ]] ||
+    h uninstall "$(get "$c" .helm.release)" --namespace "$ns" --ignore-not-found || true
+  k delete namespace "$ns" --ignore-not-found --timeout "$timeout"
+  k -n "$state_ns" delete configmap "component-$c" --ignore-not-found >/dev/null
+}
+
+cmd_up() {
+  local c order
+  require_cluster
+  order=$(plan "$@") || exit 1
+  for c in $order; do
+    is_on "$c" || install "$c"
+  done
+}
+
+cmd_down() {
+  local c=${1:-} force=${2:-} d
+  [[ -n $c ]] || usage
+  is_component "$c" || die "unknown component $c"
+  require_cluster
+  if [[ $(get "$c" .layer) == core && $force != --force ]]; then
+    die "$c is a core component; use --force to switch it off"
+  fi
+  for d in $(on_components); do
+    [[ $d != "$c" ]] && is_component "$d" && grep -qx "$c" < <(needs_of "$d") &&
+      die "$d needs $c; switch $d off first"
+  done
+  uninstall "$c"
+}
+
+cmd_profile() {
+  local p=${1:-} c members extra=() order
+  [[ -n $p ]] || usage
+  require_cluster
+  members=" $(profile_components "$p" | tr '\n' ' ') "
+  # shellcheck disable=SC2086 # members is a space-separated list of names
+  cmd_up $members
+  for c in $(on_components); do
+    is_component "$c" || continue
+    [[ $members == *" $c "* || $(get "$c" .layer) == core ]] || extra+=("$c")
+  done
+  [[ ${#extra[@]} -gt 0 ]] || return 0
+  # Dependents first: the reverse of the install order.
+  order=$(plan "${extra[@]}" | tac) || exit 1
+  for c in $order; do
+    [[ " ${extra[*]} " == *" $c "* ]] && is_on "$c" && uninstall "$c"
+  done
+  return 0
+}
+
+measured_mi() {
+  local ns=$1
+  k top pods -n "$ns" --no-headers 2>/dev/null |
+    awk '{ v=$3; sub(/Mi$/, "", v); t+=v } END { if (NR) print t; else print "-" }'
+}
+
+cmd_status() {
+  local c state measured total_d=0 total_m=0
+  require_cluster
+  printf '%-16s %-10s %-9s %-4s %10s %10s\n' COMPONENT GROUP LAYER ON DECLARED MEASURED
+  for c in $(all_components); do
+    if is_on "$c"; then
+      state=on
+      measured=$(measured_mi "$(get "$c" .namespace)")
+      total_d=$((total_d + $(get "$c" .memoryMi)))
+      [[ $measured == - ]] || total_m=$((total_m + measured))
+    else
+      state=off measured=-
+    fi
+    printf '%-16s %-10s %-9s %-4s %10s %10s\n' "$c" "$(get "$c" .group)" "$(get "$c" .layer)" \
+      "$state" "$(get "$c" .memoryMi)" "$measured"
+  done
+  printf '%-16s %-10s %-9s %-4s %10s %10s\n' total "" "" "" "$total_d" "$total_m"
+}
+
 command=${1:-}
 [[ $# -gt 0 ]] && shift
 case $command in
   check) cmd_check ;;
   plan) [[ $# -ge 1 ]] || usage; plan "$@" ;;
   render) cmd_render "$@" ;;
+  up) [[ $# -ge 1 ]] || usage; cmd_up "$@" ;;
+  down) cmd_down "$@" ;;
+  status) cmd_status ;;
+  profile) cmd_profile "$@" ;;
   *) usage ;;
 esac

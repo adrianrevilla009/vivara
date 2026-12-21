@@ -1,0 +1,27 @@
+# Local cluster for Vivara (ADR 0005). Created by `task cluster:up`, which
+# passes the k3s image pinned as K3S_VERSION in tools/versions.env.
+# Docs: https://k3d.io/stable/usage/configfile/
+apiVersion: k3d.io/v1alpha5
+kind: Simple
+metadata:
+  name: vivara
+servers: 1
+agents: 0
+ports:
+  # Envoy Gateway is the single entry point on localhost.
+  - port: 80:80
+    nodeFilters: [loadbalancer]
+  - port: 443:443
+    nodeFilters: [loadbalancer]
+options:
+  k3d:
+    wait: true
+    timeout: 180s
+  k3s:
+    extraArgs:
+      # Envoy Gateway replaces Traefik.
+      - arg: --disable=traefik
+        nodeFilters: [server:*]
+  kubeconfig:
+    updateDefaultKubeconfig: true
+    switchCurrentContext: false

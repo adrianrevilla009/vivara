@@ -302,7 +302,14 @@ install() {
     [[ $chart == oci://* ]] || args+=(--repo "$(get "$c" .helm.repo)")
     [[ -z $(get "$c" .helm.values) ]] || args+=(--values "$dir/$(get "$c" .helm.values)")
     # For charts that ship objects k3s already installed (Gateway API policies).
-    [[ $(get "$c" .helm.takeOwnership) != true ]] || args+=(--take-ownership)
+    if [[ $(get "$c" .helm.takeOwnership) == true ]]; then
+      args+=(--take-ownership)
+      # `upgrade --install` ignores --take-ownership on a first install.
+      if ! h status "$(get "$c" .helm.release)" --namespace "$ns" >/dev/null 2>&1; then
+        args[0]=install
+        args=("${args[@]:0:1}" "${args[@]:2}")
+      fi
+    fi
     h "${args[@]}"
   fi
   if [[ -n $(get "$c" .manifests) ]]; then

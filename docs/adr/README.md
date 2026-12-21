@@ -1,0 +1,11 @@
+# Architecture decision records
+
+Every significant choice is recorded here, numbered, using
+[`0000-template.md`](0000-template.md). An accepted ADR is never edited to
+change its decision: a new ADR supersedes it.
+
+| ADR | Title | Status |
+| --- | --- | --- |
+| [0001](0001-record-architecture-decisions.md) | Record architecture decisions | Accepted |
+| [0002](0002-repository-tooling.md) | Repository tooling and pinned versions | Accepted |
+| [0003](0003-branching-and-merge-policy.md) | Branching and merge policy | Accepted |

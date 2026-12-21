@@ -11,6 +11,8 @@ helm:
   version: 1.10.1
   release: envoy-gateway
   values: values.yaml
+  # k3s already installs the Gateway API safe-upgrade policy that the chart ships.
+  takeOwnership: true
 manifests: manifests
 ready:
   - rollout: deployment/envoy-gateway

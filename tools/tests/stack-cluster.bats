@@ -116,6 +116,15 @@ line_of() { grep -n -- "$1" "$log" | head -n 1 | cut -d: -f1; }
   [ "$(line_of "prepare k3d-vivara")" -lt "$(line_of "upgrade --install kafka")" ]
 }
 
+@test "up lets Helm take ownership of existing objects when the component asks" {
+  yq -i '.helm = {"chart": "oci://example.org/charts/kafka", "version": "1.2.3", "release": "kafka", "takeOwnership": true}' \
+    "$deploy/components/kafka/component.yaml"
+  on postgres
+  run "$script" up kafka
+  [ "$status" -eq 0 ]
+  grep -q "upgrade --install kafka .* --take-ownership" "$log"
+}
+
 @test "up waits for a resource condition" {
   yq -i '.ready = [{"resource": "kafka/vivara", "condition": "Ready"}]' "$deploy/components/kafka/component.yaml"
   on postgres

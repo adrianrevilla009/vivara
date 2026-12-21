@@ -26,7 +26,7 @@ CRD_CATALOG_REF=6e41066928e40c53fca051e347546547ec96bb43
 profiles_dir="$deploy/profiles"
 
 allowed_fields=" name description group layer namespace needs memoryMi prepare helm manifests ready "
-allowed_helm_fields=" chart repo version release values "
+allowed_helm_fields=" chart repo version release values takeOwnership "
 
 context=k3d-vivara
 state_ns=vivara-system
@@ -301,6 +301,8 @@ install() {
       --namespace "$ns" --timeout "$timeout")
     [[ $chart == oci://* ]] || args+=(--repo "$(get "$c" .helm.repo)")
     [[ -z $(get "$c" .helm.values) ]] || args+=(--values "$dir/$(get "$c" .helm.values)")
+    # For charts that ship objects k3s already installed (Gateway API policies).
+    [[ $(get "$c" .helm.takeOwnership) != true ]] || args+=(--take-ownership)
     h "${args[@]}"
   fi
   if [[ -n $(get "$c" .manifests) ]]; then

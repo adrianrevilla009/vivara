@@ -15,5 +15,6 @@
     <module>parent/platform-bom</module>
     <module>parent/platform-parent</module>
     <module>libs/platform-kernel</module>
+    <module>libs/platform-errors</module>
   </modules>
 </project>

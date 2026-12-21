@@ -7,3 +7,8 @@ potential-bugs:
   # Kotlin conventions in CLAUDE.md forbid `!!` (active by default; pinned here).
   UnsafeCallOnNullableType:
     active: true
+
+style:
+  MagicNumber:
+    # Enum entries name their numbers already (e.g. HTTP status per category).
+    ignoreEnums: true

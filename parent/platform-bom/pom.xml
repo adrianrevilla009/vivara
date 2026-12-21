@@ -43,6 +43,11 @@
         <artifactId>platform-kernel</artifactId>
         <version>${project.version}</version>
       </dependency>
+      <dependency>
+        <groupId>io.github.adrianrevilla009.vivara</groupId>
+        <artifactId>platform-errors</artifactId>
+        <version>${project.version}</version>
+      </dependency>
 
       <!-- Kotlin first, so its versions win over the Spring Boot BOM. -->
       <dependency>

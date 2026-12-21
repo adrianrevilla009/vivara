@@ -16,8 +16,8 @@ layering violation (proved by tests on deliberately broken fixtures).
 
 - [x] Step 1.1: Maven Wrapper, root build, `platform-parent` and
       `platform-bom`, ktlint, detekt and JaCoCo wired into the gate (ADR 0004) (#5)
-- [x] Step 1.2: `platform-kernel` v0
-- [ ] Step 1.3: `platform-errors` v0
+- [x] Step 1.2: `platform-kernel` v0 (#6)
+- [x] Step 1.3: `platform-errors` v0
 - [ ] Step 1.4: `platform-testing` v0 with the hexagonal architecture rules
 
 ## Block 2: cluster and GitOps

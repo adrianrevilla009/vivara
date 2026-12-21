@@ -9,8 +9,7 @@ Updated: 2026-12-21
 
 ## Step in progress
 
-Step 1.1: Maven Wrapper, parent POM and BOM, ktlint, detekt and JaCoCo in
-the gate (ADR 0004).
+Step 1.2: `platform-kernel` v0.
 
 ## Done
 
@@ -19,6 +18,8 @@ the gate (ADR 0004).
 - Step 0.2: `task doctor` with profiles and lefthook git hooks (#2).
 - Step 0.3: `CLAUDE.md`, plan state, ADRs 0001 to 0003, templates (#3).
 - Step 0.4: Claude Code settings, hooks, slash commands, reviewer agents (#4).
+- Step 1.1: Maven Wrapper, parent POM and BOM, ktlint, detekt, JaCoCo and
+  enforcer in `task gate` (#5, ADR 0004).
 
 ## Decisions pending
 
@@ -36,7 +37,7 @@ None. ADRs 0001 to 0004 are accepted.
 
 ## Next three steps
 
-1. Step 1.2: `platform-kernel` v0 (`Outcome` already landed in step 1.1; clock, UUIDv7 ids, money, quantity,
-   pagination, tenant and actor context).
-2. Step 1.3: `platform-errors` v0.
-3. Step 1.4: `platform-testing` v0 with the ArchUnit hexagonal rules.
+1. Step 1.3: `platform-errors` v0.
+2. Step 1.4: `platform-testing` v0 with the ArchUnit hexagonal rules.
+3. Block 1 check, learning note, report to the owner; then block 2 (cluster
+   and GitOps) in a new session.

@@ -14,9 +14,9 @@ Check: `./mvnw verify` runs inside `task gate` and in CI; the shared
 libraries meet 90% line coverage; the architecture rules fail the build on a
 layering violation (proved by tests on deliberately broken fixtures).
 
-- [ ] Step 1.1: Maven Wrapper, root build, `platform-parent` and
-      `platform-bom`, ktlint, detekt and JaCoCo wired into the gate (ADR 0004)
-- [ ] Step 1.2: `platform-kernel` v0
+- [x] Step 1.1: Maven Wrapper, root build, `platform-parent` and
+      `platform-bom`, ktlint, detekt and JaCoCo wired into the gate (ADR 0004) (#5)
+- [x] Step 1.2: `platform-kernel` v0
 - [ ] Step 1.3: `platform-errors` v0
 - [ ] Step 1.4: `platform-testing` v0 with the hexagonal architecture rules
 

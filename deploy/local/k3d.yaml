@@ -8,10 +8,11 @@ metadata:
 servers: 1
 agents: 0
 ports:
-  # Envoy Gateway is the single entry point on localhost.
-  - port: 80:80
+  # Envoy Gateway is the single entry point on localhost (loopback only; some CI runners
+  # run a proxy on 127.0.0.2:443).
+  - port: 127.0.0.1:80:80
     nodeFilters: [loadbalancer]
-  - port: 443:443
+  - port: 127.0.0.1:443:443
     nodeFilters: [loadbalancer]
 options:
   k3d:
@@ -21,6 +22,9 @@ options:
     extraArgs:
       # Envoy Gateway replaces Traefik.
       - arg: --disable=traefik
+        nodeFilters: [server:*]
+      # k3s 1.37 bundles Gateway API CRDs; Envoy Gateway installs its own set.
+      - arg: --disable=gateway-api-crd
         nodeFilters: [server:*]
   kubeconfig:
     updateDefaultKubeconfig: true

@@ -1,0 +1,44 @@
+# Task runner for Vivara: https://taskfile.dev
+# `task gate` runs exactly the checks of the pull-request pipeline.
+version: "3"
+
+vars:
+  TOOLS_BIN: '{{.VIVARA_TOOLS_DIR | default (print .HOME "/.local/share/vivara-tools")}}/bin'
+
+env:
+  PATH: "{{.TOOLS_BIN}}:{{.PATH}}"
+
+tasks:
+  default:
+    cmds: [task --list]
+    silent: true
+
+  tools:install:
+    desc: Install repository tooling at the pinned versions (no sudo)
+    cmds: [tools/scripts/install-tools.sh]
+
+  lint:
+    desc: Lint shell scripts and GitHub Actions workflows
+    cmds:
+      - git ls-files -co --exclude-standard -z '*.sh' | xargs -0 -r shellcheck
+      - actionlint
+
+  test:
+    desc: Run the tooling tests (bats)
+    cmds: [bats tools/tests]
+
+  secrets:
+    desc: Scan the working tree and git history for secrets
+    cmds:
+      - gitleaks git --redact --no-banner .
+
+  commit:check:
+    desc: 'Check a commit message or PR title, e.g. task commit:check -- "feat: x"'
+    cmds: ['tools/scripts/check-commit-msg.sh --message "{{.CLI_ARGS}}"']
+
+  gate:
+    desc: Run every check of the pull-request pipeline
+    cmds:
+      - task: lint
+      - task: test
+      - task: secrets

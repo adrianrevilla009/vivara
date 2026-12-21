@@ -1,0 +1,7 @@
+# Every path is owned by the repository owner. Claude reviewer subagents
+# (architecture, security, tests, infrastructure, documentation) review
+# pull requests before merge; see .claude/agents/.
+*                @adrianrevilla009
+/infra/          @adrianrevilla009
+/.github/        @adrianrevilla009
+/.claude/        @adrianrevilla009

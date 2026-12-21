@@ -226,13 +226,14 @@ cmd_render() {
 crd_catalog="https://raw.githubusercontent.com/datreeio/CRDs-catalog/$CRD_CATALOG_REF"
 validate() {
   local report
-  report=$(kubeconform -strict -verbose -output json -ignore-missing-schemas \
+  # CRDs come from upstream charts; the API server checks them in the smoke test.
+  report=$(kubeconform -strict -verbose -output json -ignore-missing-schemas -skip CustomResourceDefinition \
     -kubernetes-version "$(sed -E 's/^v//; s/-.*//' <<<"$K3S_VERSION")" \
     -schema-location default \
     -schema-location "$crd_catalog/{{.Group}}/{{.ResourceKind}}_{{.ResourceAPIVersion}}.json" \
     "$1") || { echo "$report" >&2; die "kubeconform found invalid resources"; }
   local core_skipped
-  core_skipped=$(yq -r '.resources[] | select(.status == "statusSkipped")
+  core_skipped=$(yq -r '.resources[] | select(.status == "statusSkipped" and .kind != "CustomResourceDefinition")
     | select((.version | test("^([^./]+/)?v[0-9]")) or (.version | test("\\.k8s\\.io/")))
     | .kind + " " + .version' <<<"$report")
   [[ -z $core_skipped ]] || die "no schema for core kinds (wrong apiVersion?):"$'\n'"$core_skipped"

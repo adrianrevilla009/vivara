@@ -21,9 +21,20 @@ layering violation (proved by tests on deliberately broken fixtures).
 - [x] Step 1.4: `platform-testing` v0 with the hexagonal architecture rules (#8)
 - [x] Block check met; learning note [`phase-1-block-1.md`](../learning/phase-1-block-1.md)
 
-## Block 2: cluster and GitOps
+## Block 2: cluster and GitOps (in progress)
 
-Not started.
+Check: every profile renders and validates without a cluster in `task gate`;
+in CI the `min` profile comes up on k3d with every pod ready and each optional
+group switches on and off on top of it; component memory is measured.
+
+- [ ] Step 1.5: cluster tooling pins (kubeconform, yq) and installer
+- [ ] Step 1.6: component manifests, profiles and the stack check (ADR 0005)
+- [ ] Step 1.7: k3d cluster and stack commands
+- [ ] Step 1.8: core components (Envoy Gateway, PostgreSQL, Valkey, Mailpit, Keycloak)
+- [ ] Step 1.9: events group (Strimzi Kafka, Debezium, Apicurio Registry)
+- [ ] Step 1.10: observability group (Prometheus, Grafana, Tempo, Loki, Collector)
+- [ ] Step 1.11: GitOps group (Argo CD, Argo Rollouts, Kyverno)
+- [ ] Block check met; learning note
 
 ## Block 3: pipelines and security
 

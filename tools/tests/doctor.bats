@@ -27,6 +27,8 @@ KUBECTL_VERSION=1.38.0
 HELM_VERSION=3.22.2
 TILT_VERSION=0.38.0
 MKCERT_VERSION=1.4.4
+KUBECONFORM_VERSION=0.8.0
+YQ_VERSION=4.55.1
 TERRAFORM_VERSION=1.17.3
 TRIVY_VERSION=0.77.0
 V
@@ -120,6 +122,25 @@ openjdk version "21.0.5" 2024-10-15'
   doctor
   [ "$status" -eq 1 ]
   [[ "$output" == *"k3d"* && "$output" == *"terraform"* && "$output" == *"java"* ]]
+}
+
+@test "checks the cluster tools, including kubeconform and yq" {
+  stub k3d "k3d version v5.9.0"
+  stub kubectl "Client Version: v1.38.0"
+  stub helm "v3.22.2+g1234567"
+  stub tilt "v0.38.0, built 2026-01-01"
+  stub mkcert "v1.4.4"
+  stub kubeconform "v0.8.0"
+  stub yq "yq (https://github.com/mikefarah/yq/) version v4.55.1"
+  doctor --profile cluster
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"kubeconform"*"ok"* && "$output" == *"yq"*"ok"* ]]
+}
+
+@test "reports a missing yq with the cluster installer hint" {
+  doctor --profile cluster
+  [ "$status" -eq 1 ]
+  [[ "$output" == *"yq"*"MISSING"*"install-tools.sh cluster"* ]]
 }
 
 @test "rejects unknown arguments" {

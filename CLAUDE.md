@@ -40,6 +40,7 @@ You do not remember earlier sessions: **this repository is your memory.**
 | --- | --- |
 | `task doctor` | Checks local tools against `tools/versions.env` |
 | `task tools:install` | Installs repo tooling at pinned versions (no sudo) |
+| `task tools:install:cluster` | Installs k3d, kubectl, helm, kubeconform, yq (pinned) |
 | `task hooks` | Installs git hooks (lefthook) |
 | `task gate` | Runs exactly the pull-request pipeline checks |
 | `task build` | Builds and checks every Maven module (`./mvnw verify`) |

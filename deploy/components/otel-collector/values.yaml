@@ -41,7 +41,6 @@ config:
       endpoint: http://loki.vivara-loki.svc:3100/otlp
     prometheus:
       endpoint: 0.0.0.0:8889
-      resource_to_telemetry_conversion: {enabled: true}
     debug: null
   service:
     pipelines:

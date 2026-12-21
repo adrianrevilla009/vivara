@@ -1,5 +1,6 @@
-# The operator only manages the vivara-kafka namespace.
-watchNamespaces: [vivara-kafka]
+# Watching every namespace avoids RBAC objects in vivara-kafka, which the
+# stack deletes when Kafka is switched off.
+watchAnyNamespace: true
 resources:
   requests:
     cpu: 100m

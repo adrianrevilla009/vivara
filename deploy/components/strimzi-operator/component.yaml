@@ -1,5 +1,5 @@
 name: strimzi-operator
-description: Strimzi operator that runs Kafka clusters in the vivara-kafka namespace
+description: Strimzi operator that runs Kafka clusters
 group: events
 layer: optional
 namespace: strimzi-system

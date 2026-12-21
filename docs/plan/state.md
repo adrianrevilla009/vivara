@@ -4,12 +4,13 @@ Updated: 2026-12-21
 
 ## Current phase
 
-**Phase 1: Platform skeleton, block 1 (build and libraries).** Checklist:
+**Phase 1: Platform skeleton. Block 1 (build and libraries) is done; block 2
+(cluster and GitOps) is next.** Checklist:
 [`phase-1.md`](phase-1.md). Phase 0 is complete (owner exit review pending).
 
 ## Step in progress
 
-Step 1.3: `platform-errors` v0.
+None. Block 1 closed with step 1.4; block 2 starts with its step briefs.
 
 ## Done
 
@@ -21,6 +22,10 @@ Step 1.3: `platform-errors` v0.
 - Step 1.1: Maven Wrapper, parent POM and BOM, ktlint, detekt, JaCoCo and
   enforcer in `task gate` (#5, ADR 0004).
 - Step 1.2: `platform-kernel` v0 (#6).
+- Step 1.3: `platform-errors` v0 (#7).
+- Step 1.4: `platform-testing` v0 with ArchUnit hexagonal and shared-library
+  rules, steppable clock. Block 1 check met (coverage: kernel 94%, errors
+  94%, testing 98%).
 
 ## Decisions pending
 
@@ -38,7 +43,8 @@ None. ADRs 0001 to 0004 are accepted.
 
 ## Next three steps
 
-1. Step 1.4: `platform-testing` v0 with the ArchUnit hexagonal rules.
-2. Block 1 check, learning note, report to the owner; then block 2 (cluster
-   and GitOps) in a new session.
-3. Spring MVC adapter for `Problem` with the first service (block 4).
+1. Block 2 (cluster and GitOps): write step briefs in `briefs/phase-1.md`
+   for k3d, Envoy Gateway, the stack profiles and Argo CD.
+2. Spring MVC adapter for `Problem` and Spring Boot starters, with the first
+   service (block 4).
+3. Wire `HexagonalArchitecture.check` into the service template (block 4).

@@ -8,7 +8,7 @@ every gate with no manual edits.
 Phase 1 runs in four blocks, each with its own check. Briefs:
 [`briefs/phase-1.md`](briefs/phase-1.md).
 
-## Block 1: build and libraries
+## Block 1: build and libraries (done)
 
 Check: `./mvnw verify` runs inside `task gate` and in CI; the shared
 libraries meet 90% line coverage; the architecture rules fail the build on a
@@ -17,8 +17,9 @@ layering violation (proved by tests on deliberately broken fixtures).
 - [x] Step 1.1: Maven Wrapper, root build, `platform-parent` and
       `platform-bom`, ktlint, detekt and JaCoCo wired into the gate (ADR 0004) (#5)
 - [x] Step 1.2: `platform-kernel` v0 (#6)
-- [x] Step 1.3: `platform-errors` v0
-- [ ] Step 1.4: `platform-testing` v0 with the hexagonal architecture rules
+- [x] Step 1.3: `platform-errors` v0 (#7)
+- [x] Step 1.4: `platform-testing` v0 with the hexagonal architecture rules
+- [x] Block check met; learning note [`phase-1-block-1.md`](../learning/phase-1-block-1.md)
 
 ## Block 2: cluster and GitOps
 

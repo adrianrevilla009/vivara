@@ -30,13 +30,13 @@ spec:
             - name: http
               containerPort: 8080
           startupProbe:
-            httpGet: {path: /q/health/ready, port: http}
+            httpGet: {path: /health/ready, port: http}
             periodSeconds: 5
             failureThreshold: 60
           readinessProbe:
-            httpGet: {path: /q/health/ready, port: http}
+            httpGet: {path: /health/ready, port: http}
           livenessProbe:
-            httpGet: {path: /q/health/live, port: http}
+            httpGet: {path: /health/live, port: http}
           resources:
             requests:
               cpu: 100m

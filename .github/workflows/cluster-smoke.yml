@@ -109,3 +109,6 @@ jobs:
         run: |
           kubectl --context k3d-vivara get pods -A -o wide || true
           kubectl --context k3d-vivara get events -A --sort-by=.lastTimestamp | tail -n 80 || true
+          for ns in vivara-registry vivara-connect; do
+            kubectl --context k3d-vivara -n "$ns" logs --all-containers --tail=40 -l app.kubernetes.io/part-of!=none || true
+          done

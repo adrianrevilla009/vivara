@@ -86,6 +86,13 @@ doctor() {
   [[ "$output" == *"node"*"WRONG MAJOR"* ]]
 }
 
+@test "accepts a newer major for minimum-policy tools such as docker" {
+  stub java 'openjdk version "21.0.5"'
+  stub docker "29.1.0"
+  doctor --profile build
+  [ "$status" -eq 0 ]
+}
+
 @test "ignores JAVA_TOOL_OPTIONS noise before the java version" {
   stub java 'Picked up JAVA_TOOL_OPTIONS: -Dhttps.proxyHost=127.0.0.1
 openjdk version "21.0.5" 2024-10-15'

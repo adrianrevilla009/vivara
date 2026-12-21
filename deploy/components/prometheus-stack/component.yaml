@@ -1,0 +1,17 @@
+name: prometheus-stack
+description: Prometheus, Alertmanager and Grafana (kube-prometheus-stack, slimmed down)
+group: observability
+layer: optional
+namespace: vivara-monitoring
+needs: [envoy-gateway]
+memoryMi: 900
+helm:
+  chart: oci://ghcr.io/prometheus-community/charts/kube-prometheus-stack
+  version: 96.9.1
+  release: kps
+  values: values.yaml
+manifests: manifests
+ready:
+  - rollout: deployment/grafana
+  - resource: prometheus.monitoring.coreos.com/kps-prometheus
+    condition: Available

@@ -1,0 +1,13 @@
+# Application metrics arrive as OTLP and leave on the collector's Prometheus
+# endpoint, which Prometheus scrapes here.
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: otel-collector
+spec:
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: opentelemetry-collector
+  endpoints:
+    - port: prom-exporter
+      interval: 15s

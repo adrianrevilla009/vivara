@@ -1,0 +1,15 @@
+name: otel-collector
+description: OpenTelemetry Collector (OTLP in; traces to Tempo, logs to Loki, metrics to Prometheus)
+group: observability
+layer: optional
+namespace: vivara-otel
+needs: [prometheus-stack, tempo, loki]
+memoryMi: 128
+helm:
+  chart: oci://ghcr.io/open-telemetry/opentelemetry-helm-charts/opentelemetry-collector
+  version: 0.185.0
+  release: otel
+  values: values.yaml
+manifests: manifests
+ready:
+  - rollout: deployment/otel-collector

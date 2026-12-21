@@ -11,3 +11,7 @@ components:
   - kafka
   - debezium-connect
   - apicurio-registry
+  - prometheus-stack
+  - tempo
+  - loki
+  - otel-collector

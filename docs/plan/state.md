@@ -10,7 +10,7 @@ Updated: 2026-12-21
 
 ## Step in progress
 
-Step 1.9: events group (Strimzi Kafka, Debezium Connect, Apicurio) in PR. Block 2 briefs are in
+Step 1.10: observability group (Prometheus, Grafana, Tempo, Loki, Collector) in PR. Block 2 briefs are in
 [`briefs/phase-1.md`](briefs/phase-1.md) (steps 1.5 to 1.11).
 
 ## Done
@@ -28,6 +28,8 @@ Step 1.9: events group (Strimzi Kafka, Debezium Connect, Apicurio) in PR. Block 
   rules, steppable clock (#8). Block 1 check met (coverage: kernel 94%, errors
   94%, testing 98%).
 - Step 1.5: kubeconform and yq pinned; `install-tools.sh cluster` (#10).
+- Step 1.9: events group: Strimzi Kafka (KRaft), Debezium Connect, Apicurio
+  Registry (#16). Declared 1728 MiB for the group; measured about 680 MiB idle.
 - Step 1.8: core components: Mailpit, Envoy Gateway with local TLS,
   PostgreSQL, Valkey, Keycloak (#13, #14, #15). Measured on k3d: whole core
   about 700 MB.

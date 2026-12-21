@@ -1,0 +1,15 @@
+name: tempo
+description: Grafana Tempo trace storage (single binary, local disk, 24 h retention)
+group: observability
+layer: optional
+namespace: vivara-tempo
+needs: []
+memoryMi: 200
+helm:
+  chart: oci://ghcr.io/grafana-community/helm-charts/tempo
+  version: 3.2.2
+  release: tempo
+  values: values.yaml
+manifests: manifests
+ready:
+  - rollout: statefulset/tempo

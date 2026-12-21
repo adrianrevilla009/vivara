@@ -175,3 +175,23 @@ set_field() { yq -i "$2" "$deploy/components/$1/component.yaml"; }
     [[ $output == *"tools/scripts/stack.sh render $p"* ]] || return 1
   done
 }
+
+@test "render fails on a core kind with an unknown apiVersion" {
+  cat >"$deploy/components/gateway/manifests/kustomization.yaml" <<'YAML'
+resources: [deployment.yaml]
+YAML
+  printf 'apiVersion: apps/v1beta1\nkind: Deployment\nmetadata:\n  name: gateway\n' \
+    >"$deploy/components/gateway/manifests/deployment.yaml"
+  run "$script" render min "$BATS_TEST_TMPDIR/out"
+  [ "$status" -eq 1 ]
+  [[ $output == *"no schema for core kinds"*"Deployment apps/v1beta1"* ]]
+}
+
+@test "render only deletes rendered files in the output directory" {
+  mkdir -p "$BATS_TEST_TMPDIR/out"
+  touch "$BATS_TEST_TMPDIR/out/keep.txt"
+  run "$script" render min "$BATS_TEST_TMPDIR/out"
+  [ "$status" -eq 0 ]
+  [ -f "$BATS_TEST_TMPDIR/out/keep.txt" ]
+  [ -f "$BATS_TEST_TMPDIR/out/keycloak.yaml" ]
+}

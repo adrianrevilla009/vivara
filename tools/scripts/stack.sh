@@ -14,6 +14,10 @@ set -euo pipefail
 repo_root=$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)
 deploy=${VIVARA_DEPLOY_DIR:-$repo_root/deploy}
 components_dir="$deploy/components"
+# shellcheck source=../versions.env
+source "$repo_root/tools/versions.env"
+# Pinned commit of github.com/datreeio/CRDs-catalog (CRD schemas for kubeconform).
+CRD_CATALOG_REF=6e41066928e40c53fca051e347546547ec96bb43
 profiles_dir="$deploy/profiles"
 
 allowed_fields=" name description group layer namespace needs memoryMi helm manifests ready "
@@ -189,20 +193,37 @@ cmd_render() {
   local p=${1:-} out=${2:-} c
   [[ -n $p ]] || usage
   out=${out:-$(mktemp -d)}
-  rm -rf "$out"
   mkdir -p "$out"
-  local members
+  rm -f "$out"/*.yaml # only rendered files, never the directory itself
+  local members order
   mapfile -t members < <(profile_components "$p")
   [[ ${#members[@]} -gt 0 ]] || die "profile $p has no components"
-  for c in $(plan "${members[@]}"); do
+  order=$(plan "${members[@]}") || exit 1
+  for c in $order; do
     echo "render $c"
     render_component "$c" "$out/$c.yaml"
   done
-  # Core kinds use the upstream schemas; CRDs use the community catalog.
-  kubeconform -strict -summary -ignore-missing-schemas \
+  validate "$out"
+}
+
+# Core kinds must match the pinned Kubernetes version's schemas; custom
+# resources use the community CRD catalog at a pinned commit and are skipped
+# (and listed) when it has no schema for them.
+crd_catalog="https://raw.githubusercontent.com/datreeio/CRDs-catalog/$CRD_CATALOG_REF"
+validate() {
+  local report
+  report=$(kubeconform -strict -verbose -output json -ignore-missing-schemas \
+    -kubernetes-version "$KUBECTL_VERSION" \
     -schema-location default \
-    -schema-location 'https://raw.githubusercontent.com/datreeio/CRDs-catalog/main/{{.Group}}/{{.ResourceKind}}_{{.ResourceAPIVersion}}.json' \
-    "$out"
+    -schema-location "$crd_catalog/{{.Group}}/{{.ResourceKind}}_{{.ResourceAPIVersion}}.json" \
+    "$1") || { echo "$report" >&2; die "kubeconform found invalid resources"; }
+  local core_skipped
+  core_skipped=$(yq -r '.resources[] | select(.status == "statusSkipped")
+    | select((.version | test("^([^./]+/)?v[0-9]")) or (.version | test("\\.k8s\\.io/")))
+    | .kind + " " + .version' <<<"$report")
+  [[ -z $core_skipped ]] || die "no schema for core kinds (wrong apiVersion?):"$'\n'"$core_skipped"
+  yq -r '.resources | "valid: " + ([.[] | select(.status == "statusValid")] | length | tostring)
+    + ", skipped custom resources: " + ([.[] | select(.status == "statusSkipped") | .kind] | unique | join(" "))' <<<"$report"
 }
 
 command=${1:-}

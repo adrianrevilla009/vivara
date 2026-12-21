@@ -1,0 +1,11 @@
+name: keycloak
+description: Keycloak identity provider in development mode, realm imported from Git
+group: core
+layer: core
+namespace: vivara-keycloak
+needs: [envoy-gateway]
+memoryMi: 768
+prepare: admin-secret.sh
+manifests: manifests
+ready:
+  - rollout: deployment/keycloak

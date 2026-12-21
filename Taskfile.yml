@@ -31,6 +31,10 @@ tasks:
       - git ls-files -co --exclude-standard -z '*.sh' | xargs -0 -r shellcheck
       - actionlint
 
+  build:
+    desc: Build, test and check every Maven module (ktlint, detekt, JaCoCo, enforcer)
+    cmds: ['./mvnw -B -ntp verify {{.CLI_ARGS}}']
+
   test:
     desc: Run the tooling tests (bats)
     cmds: [bats tools/tests]
@@ -50,3 +54,4 @@ tasks:
       - task: lint
       - task: test
       - task: secrets
+      - task: build

@@ -1,0 +1,33 @@
+# Phase 1: Platform skeleton
+
+Exit gate: a reference entity travels from API through outbox and Kafka to a
+consumer and read model, visible as one trace in Grafana; a canary rollout
+runs with automatic analysis; the generator creates a new service that passes
+every gate with no manual edits.
+
+Phase 1 runs in four blocks, each with its own check. Briefs:
+[`briefs/phase-1.md`](briefs/phase-1.md).
+
+## Block 1: build and libraries
+
+Check: `./mvnw verify` runs inside `task gate` and in CI; the shared
+libraries meet 90% line coverage; the architecture rules fail the build on a
+layering violation (proved by tests on deliberately broken fixtures).
+
+- [ ] Step 1.1: Maven Wrapper, root build, `platform-parent` and
+      `platform-bom`, ktlint, detekt and JaCoCo wired into the gate (ADR 0004)
+- [ ] Step 1.2: `platform-kernel` v0
+- [ ] Step 1.3: `platform-errors` v0
+- [ ] Step 1.4: `platform-testing` v0 with the hexagonal architecture rules
+
+## Block 2: cluster and GitOps
+
+Not started.
+
+## Block 3: pipelines and security
+
+Not started.
+
+## Block 4: reference service and web shell
+
+Not started.

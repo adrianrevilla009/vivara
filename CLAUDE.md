@@ -42,6 +42,7 @@ You do not remember earlier sessions: **this repository is your memory.**
 | `task tools:install` | Installs repo tooling at pinned versions (no sudo) |
 | `task hooks` | Installs git hooks (lefthook) |
 | `task gate` | Runs exactly the pull-request pipeline checks |
+| `task build` | Builds and checks every Maven module (`./mvnw verify`) |
 | `task commit:check -- "feat: x"` | Validates a commit message or PR title |
 
 Tool versions change only in `tools/versions.env`, in their own PR.
@@ -52,8 +53,8 @@ Tool versions change only in `tools/versions.env`, in their own PR.
   bounded context (service budget in the plan).
 - Hexagonal modules per service: `domain` (pure Kotlin, no framework) ←
   `application` (use cases, ports) ← `adapters-in` / `adapters-out` ←
-  `bootstrap` (Spring wiring). Dependencies point inward only; Konsist tests
-  enforce it.
+  `bootstrap` (Spring wiring). Dependencies point inward only; ArchUnit tests
+  enforce it (ADR 0004).
 - DDD: small aggregates, typed ids and value objects (no raw strings or longs
   for ids, money, quantities), anti-corruption layers around external systems.
 - CQRS without event sourcing by default. Commands take an idempotency key.

@@ -16,4 +16,5 @@ pipeline.
 - [x] Step-brief template
 - [x] PR template and CODEOWNERS
 - [x] Claude Code settings, hooks, slash commands, reviewer agents
-- [ ] Phase-exit review and learning note
+- [x] Learning note (`docs/learning/phase-0.md`)
+- [ ] Phase-exit review (owner)

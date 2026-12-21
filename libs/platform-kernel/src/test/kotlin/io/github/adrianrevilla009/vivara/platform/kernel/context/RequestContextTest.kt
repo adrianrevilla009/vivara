@@ -20,14 +20,14 @@ class RequestContextTest {
         val user = Actor.User(ActorId.new())
         RequestContext(tenant, user).tenantId shouldBe tenant
         describe(RequestContext(tenant, user).actor) shouldBe "user"
-        describe(Actor.Service("billing")) shouldBe "service billing"
+        describe(Actor.Service(ServiceName("billing"))) shouldBe "service billing"
         describe(Actor.System) shouldBe "system"
     }
 
     @Test
     fun `service names are lower-case slugs`() {
         listOf("", "B", "Billing", "billing_service", "-billing").forEach { bad ->
-            shouldThrow<IllegalArgumentException> { Actor.Service(bad) }
+            shouldThrow<IllegalArgumentException> { ServiceName(bad) }
         }
     }
 }

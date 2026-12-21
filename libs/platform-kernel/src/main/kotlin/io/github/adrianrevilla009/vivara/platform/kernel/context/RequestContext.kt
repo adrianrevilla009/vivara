@@ -12,12 +12,8 @@ sealed interface Actor {
 
     /** Another service, authenticated with client credentials. */
     data class Service(
-        val name: String,
-    ) : Actor {
-        init {
-            require(name.matches(SERVICE_NAME)) { "Invalid service name: '$name'" }
-        }
-    }
+        val name: ServiceName,
+    ) : Actor
 
     /** The platform itself: schedulers, migrations, event relays. */
     data object System : Actor
@@ -28,5 +24,17 @@ data class RequestContext(
     val tenantId: TenantId,
     val actor: Actor,
 )
+
+/** A service's name as a lower-case slug, e.g. `billing`. */
+@JvmInline
+value class ServiceName(
+    val value: String,
+) {
+    init {
+        require(value.matches(SERVICE_NAME)) { "Invalid service name: '$value'" }
+    }
+
+    override fun toString(): String = value
+}
 
 private val SERVICE_NAME = Regex("^[a-z][a-z0-9-]{1,62}$")

@@ -20,6 +20,12 @@ data class Quantity<U : MeasurementUnit>(
 
     override fun compareTo(other: Quantity<U>): Int = amount.compareTo(sameUnit(other))
 
+    /** Equal amounts are equal whatever their scale: 3 m == 3.00 m. */
+    override fun equals(other: Any?): Boolean =
+        other is Quantity<*> && other.unit == unit && other.amount.compareTo(amount) == 0
+
+    override fun hashCode(): Int = 31 * amount.stripTrailingZeros().hashCode() + unit.hashCode()
+
     override fun toString(): String = "${amount.toPlainString()} ${unit.symbol}"
 
     private fun sameUnit(other: Quantity<U>): BigDecimal {

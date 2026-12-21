@@ -26,6 +26,15 @@ class QuantityTest {
     }
 
     @Test
+    fun `equality ignores the scale of the amount`() {
+        m("3") shouldBe m("3.00")
+        m("3").hashCode() shouldBe m("3.00").hashCode()
+        setOf(m("3"), m("3.0"), m("3.00")).size shouldBe 1
+        (m("3") == Quantity(BigDecimal("3"), Length.KILOMETRE)) shouldBe false
+        m("3").equals("3 m") shouldBe false
+    }
+
+    @Test
     fun `refuses to mix units`() {
         val km = Quantity(BigDecimal.ONE, Length.KILOMETRE)
         shouldThrow<IllegalArgumentException> { m("1") + km }

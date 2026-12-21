@@ -10,13 +10,16 @@ value class TenantId(
     override fun toString(): String = value.toString()
 
     companion object {
+        fun new(ids: UuidV7): TenantId = TenantId(ids.next())
+
+        /** Uses the system clock; inject a [UuidV7] where tests need determinism. */
         fun new(): TenantId = TenantId(UuidV7.generate())
 
         fun parse(text: String): TenantId = TenantId(parseUuid(text))
     }
 }
 
-/** A person or service account that performs an action. */
+/** A person who performs an action; services are named by `ServiceName`. */
 @JvmInline
 value class ActorId(
     val value: UUID,
@@ -24,6 +27,9 @@ value class ActorId(
     override fun toString(): String = value.toString()
 
     companion object {
+        fun new(ids: UuidV7): ActorId = ActorId(ids.next())
+
+        /** Uses the system clock; inject a [UuidV7] where tests need determinism. */
         fun new(): ActorId = ActorId(UuidV7.generate())
 
         fun parse(text: String): ActorId = ActorId(parseUuid(text))

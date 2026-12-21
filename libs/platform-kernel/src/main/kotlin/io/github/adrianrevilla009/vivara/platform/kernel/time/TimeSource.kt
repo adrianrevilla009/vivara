@@ -5,7 +5,8 @@ import java.time.Instant
 
 /**
  * Where code reads the current instant. Inject it instead of calling
- * `Instant.now()`, so tests can freeze or step time. Instants are UTC.
+ * `Instant.now()`, so tests can freeze time (a steppable test clock lives
+ * in platform-testing). Instants are UTC.
  */
 fun interface TimeSource {
     fun now(): Instant

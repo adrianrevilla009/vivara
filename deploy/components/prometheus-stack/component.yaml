@@ -4,7 +4,7 @@ group: observability
 layer: optional
 namespace: vivara-monitoring
 needs: [envoy-gateway]
-memoryMi: 900
+memoryMi: 1100
 helm:
   chart: oci://ghcr.io/prometheus-community/charts/kube-prometheus-stack
   version: 96.9.1

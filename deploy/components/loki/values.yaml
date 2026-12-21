@@ -44,6 +44,6 @@ lokiCanary:
 test:
   enabled: false
 sidecar:
-  resources:
-    requests: {cpu: 10m, memory: 32Mi}
-    limits: {memory: 64Mi}
+  # No alerting or recording rules are provisioned, so no rules sidecar.
+  rules:
+    enabled: false

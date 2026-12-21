@@ -47,9 +47,10 @@ grafana:
     requests: {cpu: 50m, memory: 128Mi}
     limits: {memory: 256Mi}
   sidecar:
+    # The k8s-sidecar needs about 100 MB; 64 Mi gets it OOM-killed.
     resources:
-      requests: {cpu: 10m, memory: 32Mi}
-      limits: {memory: 64Mi}
+      requests: {cpu: 10m, memory: 48Mi}
+      limits: {memory: 160Mi}
   additionalDataSources:
     - name: Tempo
       type: tempo

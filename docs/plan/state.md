@@ -10,8 +10,7 @@ Updated: 2026-12-21
 
 ## Step in progress
 
-Step 1.6: component manifests, profiles and the stack check (ADR 0005).
-Block 2 briefs are in
+Step 1.7: k3d cluster and stack commands. Block 2 briefs are in
 [`briefs/phase-1.md`](briefs/phase-1.md) (steps 1.5 to 1.11).
 
 ## Done
@@ -29,12 +28,18 @@ Block 2 briefs are in
   rules, steppable clock (#8). Block 1 check met (coverage: kernel 94%, errors
   94%, testing 98%).
 - Step 1.5: kubeconform and yq pinned; `install-tools.sh cluster` (#10).
+- Step 1.6: component manifests, profiles, `stack.sh check|plan|render`,
+  `task stack:check` in the gate, Mailpit component (#11, ADR 0005).
 
 ## Decisions pending
 
 None. ADRs 0001 to 0005 are accepted.
 
 ## Known problems
+
+- k3d cannot run inside Claude's cloud sandbox (its helper images come from
+  a blocked host), so cluster behaviour is verified only by the
+  `cluster-smoke` workflow and later by the owner locally.
 
 - Branch protection on `main` must be enabled by the owner in the GitHub UI:
   this session's GitHub access cannot change repository settings. The same

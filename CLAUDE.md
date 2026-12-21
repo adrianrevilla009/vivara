@@ -43,6 +43,10 @@ You do not remember earlier sessions: **this repository is your memory.**
 | `task tools:install:cluster` | Installs k3d, kubectl, helm, kubeconform, yq (pinned) |
 | `task hooks` | Installs git hooks (lefthook) |
 | `task gate` | Runs exactly the pull-request pipeline checks |
+| `task cluster:up` / `cluster:down` / `cluster:reset` | Creates, deletes or resets the local k3d cluster |
+| `task stack:profile -- min` | Switches to a stack profile (`min`, `dev`, `full`) |
+| `task stack:up -- <c>` / `stack:down -- <c>` / `stack:status` | Switches a component on or off, shows memory |
+| `task stack:check` | Validates component manifests and renders every profile |
 | `task build` | Builds and checks every Maven module (`./mvnw verify`) |
 | `task commit:check -- "feat: x"` | Validates a commit message or PR title |
 

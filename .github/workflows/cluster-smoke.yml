@@ -1,0 +1,76 @@
+name: cluster-smoke
+
+# Creates the k3d cluster on a standard runner and switches stack profiles
+# and component groups on and off (ADR 0005). Runs when deployment files
+# change, weekly, and on demand.
+on:
+  pull_request:
+    paths:
+      - deploy/**
+      - tools/scripts/stack.sh
+      - tools/scripts/install-tools.sh
+      - tools/versions.env
+      - .github/workflows/cluster-smoke.yml
+  schedule:
+    - cron: "17 5 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cluster-smoke-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  smoke:
+    name: smoke (${{ matrix.name }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: min
+            components: ""
+    env:
+      KUBECONFIG: ${{ github.workspace }}/.cache/kubeconfig
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Read pinned versions
+        run: grep -E '^[A-Z_]+=' tools/versions.env >>"$GITHUB_ENV"
+      - name: Install cluster tooling
+        run: tools/scripts/install-tools.sh cluster
+      - name: Create the k3d cluster
+        run: |
+          mkdir -p .cache
+          k3d cluster create --config deploy/local/k3d.yaml --image "rancher/k3s:$K3S_VERSION"
+      - name: Switch on the min profile
+        run: tools/scripts/stack.sh profile min
+      - name: Switch the group on and off on top of min
+        if: matrix.components != ''
+        env:
+          COMPONENTS: ${{ matrix.components }}
+        run: |
+          read -ra names <<<"$COMPONENTS"
+          tools/scripts/stack.sh up "${names[@]}"
+          tools/scripts/stack.sh status
+          tools/scripts/stack.sh profile min
+      - name: Switch a core component off and back on
+        if: matrix.name == 'min'
+        run: |
+          tools/scripts/stack.sh down mailpit --force
+          if kubectl --context k3d-vivara get namespace vivara-mailpit 2>/dev/null; then
+            echo "namespace vivara-mailpit still exists" >&2
+            exit 1
+          fi
+          tools/scripts/stack.sh profile min
+      - name: Show status and measured memory
+        run: |
+          sleep 60 # metrics-server needs a scrape interval before kubectl top works
+          tools/scripts/stack.sh status
+      - name: Diagnostics on failure
+        if: failure()
+        run: |
+          kubectl --context k3d-vivara get pods -A -o wide || true
+          kubectl --context k3d-vivara get events -A --sort-by=.lastTimestamp | tail -n 80 || true

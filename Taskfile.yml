@@ -52,6 +52,39 @@ tasks:
     desc: 'Check a commit message or PR title, e.g. task commit:check -- "feat: x"'
     cmds: ['tools/scripts/check-commit-msg.sh --message "{{.CLI_ARGS}}"']
 
+  cluster:up:
+    desc: Create the local k3d cluster `vivara` (context k3d-vivara)
+    cmds:
+      - k3d cluster create --config deploy/local/k3d.yaml --image "rancher/k3s:$(grep -E '^K3S_VERSION=' tools/versions.env | cut -d= -f2)"
+
+  cluster:down:
+    desc: Delete the local k3d cluster
+    cmds: ['k3d cluster delete vivara']
+
+  cluster:reset:
+    desc: Delete and recreate the cluster, then switch on the min profile
+    cmds:
+      - task: cluster:down
+      - task: cluster:up
+      - task: stack:profile
+        vars: {CLI_ARGS: min}
+
+  stack:up:
+    desc: 'Switch on a component and its dependencies, e.g. task stack:up -- mailpit'
+    cmds: ['tools/scripts/stack.sh up {{.CLI_ARGS}}']
+
+  stack:down:
+    desc: 'Switch off a component (core needs --force), e.g. task stack:down -- kafka'
+    cmds: ['tools/scripts/stack.sh down {{.CLI_ARGS}}']
+
+  stack:status:
+    desc: Show which components are on and the memory they use
+    cmds: [tools/scripts/stack.sh status]
+
+  stack:profile:
+    desc: 'Switch to a profile (min, dev, full), e.g. task stack:profile -- min'
+    cmds: ['tools/scripts/stack.sh profile {{.CLI_ARGS}}']
+
   stack:check:
     desc: Check component manifests and profiles, render every profile and validate it (no cluster)
     cmds:

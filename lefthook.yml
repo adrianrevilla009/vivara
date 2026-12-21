@@ -1,0 +1,24 @@
+# Git hooks, installed with `task hooks`. The pre-push hook runs the same
+# gate as CI, so a push that passes locally should pass the pipeline.
+# Docs: https://lefthook.dev
+pre-commit:
+  parallel: true
+  commands:
+    shellcheck:
+      glob: "*.sh"
+      run: shellcheck {staged_files}
+    actionlint:
+      glob: ".github/workflows/*.{yml,yaml}"
+      run: actionlint {staged_files}
+    gitleaks:
+      run: gitleaks git --pre-commit --staged --redact --no-banner .
+
+commit-msg:
+  commands:
+    conventional-commits:
+      run: tools/scripts/check-commit-msg.sh {1}
+
+pre-push:
+  commands:
+    gate:
+      run: task gate

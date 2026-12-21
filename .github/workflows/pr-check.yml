@@ -41,8 +41,14 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: ${{ env.NODE_VERSION }}
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: ${{ env.JAVA_VERSION }}
       - name: Install repository tooling
         run: tools/scripts/install-tools.sh
+      - name: Check tool versions (repo and build profiles; cluster tools are checked locally)
+        run: task doctor -- --profile repo,build
       - name: Run the gate (same as `task gate` locally)
         run: task gate
 

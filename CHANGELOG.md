@@ -5,6 +5,10 @@ from phase 1 the `release` workflow generates them from Conventional Commits.
 
 ## Unreleased
 
+### Phase 1: Platform skeleton
+
+- build: Maven Wrapper, platform parent and BOM with quality gates (#5)
+
 ### Phase 0: Foundations
 
 - feat(claude): Claude Code settings, guard hooks, slash commands and reviewer agents (#4)

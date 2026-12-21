@@ -24,6 +24,16 @@ You do not remember earlier sessions: **this repository is your memory.**
    (`.claude/agents/`), fix findings, squash merge.
 6. Update `state.md`, `CHANGELOG.md`, any ADR, and add a learning note.
 
+## Claude Code configuration (`.claude/`)
+
+- `settings.json`: allow and deny lists. Denied: `terraform apply`/`destroy`,
+  force pushes, switching kubectl context, reading secret files.
+- Hooks: `guard-bash.sh` blocks denied command patterns before they run,
+  `format.sh` formats edited files, `gate-on-stop.sh` runs `task gate` before
+  a session may finish with unmerged changes.
+- Slash commands: `/plan-step`, `/implement-step`, `/gate`, `/adr`, `/phase-exit`.
+- Reviewer agents: architecture, security, test, infra and docs reviewers.
+
 ## Commands
 
 | Command | What it does |

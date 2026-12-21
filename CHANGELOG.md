@@ -7,5 +7,8 @@ from phase 1 the `release` workflow generates them from Conventional Commits.
 
 ### Phase 0: Foundations
 
+- feat(claude): Claude Code settings, guard hooks, slash commands and reviewer agents (#4)
+- docs: operating manual, plan state, ADRs and step-brief template (#3)
+- feat(tools): `task doctor` and lefthook git hooks (#2)
 - ci: pull-request pipeline, pinned tool versions and commit format check (#1)
 - chore: repository bootstrap with the MIT licence

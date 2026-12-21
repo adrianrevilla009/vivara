@@ -9,11 +9,11 @@ pipeline.
 - [ ] Branch protection on `main` (owner action, GitHub UI)
 - [x] Pinned tool versions in `tools/versions.env`
 - [x] Taskfile with `gate`, `lint`, `test`, `secrets`, `commit:check`
-- [ ] `task doctor` with tests
-- [ ] Git hooks with lefthook (pre-commit, commit-msg, pre-push)
+- [x] `task doctor` with tests
+- [x] Git hooks with lefthook (pre-commit, commit-msg, pre-push)
 - [x] `CLAUDE.md`, `state.md`, phase checklist
 - [x] ADR template and first ADRs
 - [x] Step-brief template
 - [x] PR template and CODEOWNERS
-- [ ] Claude Code settings, hooks, slash commands, reviewer agents
+- [x] Claude Code settings, hooks, slash commands, reviewer agents
 - [ ] Phase-exit review and learning note

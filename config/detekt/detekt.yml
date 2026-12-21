@@ -1,0 +1,9 @@
+# detekt rules on top of the default configuration (buildUponDefaultConfig).
+# Keep this file small: every override needs a reason in a comment.
+build:
+  maxIssues: 0
+
+potential-bugs:
+  # Kotlin conventions in CLAUDE.md forbid `!!` (active by default; pinned here).
+  UnsafeCallOnNullableType:
+    active: true

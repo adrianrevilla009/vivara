@@ -299,7 +299,7 @@ Every row has a local runtime for development and an Azure target that exists on
 | CI and delivery | GitHub Actions, Argo CD with app-of-apps, Argo Rollouts for canaries, Renovate | n/a |
 | Code quality | ktlint and detekt (community Maven plugins or command-line calls, verified in phase 0), JaCoCo for coverage, SonarQube Cloud (free OSS plan) | n/a |
 | Supply chain | Trivy (images, filesystem, Terraform), Syft SBOMs, Cosign signing, Kyverno admission policies, Gitleaks | Azure Policy optional |
-| Testing | JUnit 5, MockK, Kotest assertions, Testcontainers, WireMock, Pact, Konsist, PIT, Schemathesis, k6, Playwright, Vitest | n/a |
+| Testing | JUnit 5, MockK, Kotest assertions, Testcontainers, WireMock, Pact, ArchUnit (ADR 0004), PIT, Schemathesis, k6, Playwright, Vitest | n/a |
 | Local runtime | WSL2 with Ubuntu, Docker Engine inside WSL2 (Docker Desktop is avoided to stay free of licence limits), k3d, Tilt for the inner loop, Helm and Kustomize, Taskfile, mkcert | n/a |
 | Infrastructure as code | Terraform (OpenTofu is a drop-in alternative), tflint, Trivy config scan, terraform-docs | n/a |
 
@@ -379,7 +379,7 @@ Shared libraries hold everything that is not specific to wellness, so they can b
 | `platform-idempotency` | Idempotency-key store on Valkey or PostgreSQL |
 | `platform-audit` | Audit event model and writer |
 | `platform-i18n` | Message bundles and locale resolution |
-| `platform-testing` | Testcontainers bases, test token issuer, Kafka harness, object builders, frozen time, Konsist architecture rules, contract-test helpers |
+| `platform-testing` | Testcontainers bases, test token issuer, Kafka harness, object builders, frozen time, ArchUnit architecture rules (ADR 0004), contract-test helpers |
 | `platform-parent and platform-bom` | Parent POM and bill of materials with plugin configuration and pinned versions for services, libraries, quality gates, container images and OpenAPI code generation |
 | `service-template` | Generator that creates a new service with every convention already wired |
 | `@platform/ui`, `/api-client`, `/auth`, `/telemetry`, `/i18n`, `/config` | Frontend packages: design-system components, generated API client, OIDC login with PKCE, OpenTelemetry web setup with trace headers, translations, runtime config |
@@ -441,7 +441,7 @@ Nothing merges unless every gate is green, and gates are the same locally and in
 | Level | What it proves | Tools | When it runs |
 | --- | --- | --- | --- |
 | Unit | Domain rules and use cases, no I/O | JUnit 5, MockK, Kotest | Every commit and pull request |
-| Architecture | Hexagonal dependency rule, naming, no cycles, no framework in `domain` | Konsist | Every pull request |
+| Architecture | Hexagonal dependency rule, naming, no cycles, no framework in `domain` | ArchUnit (ADR 0004) | Every pull request |
 | Component and integration | One service with real PostgreSQL, MongoDB, Kafka and Valkey | Spring Boot tests, Testcontainers, WireMock | Every pull request that touches the service |
 | Contract | HTTP consumers and providers agree; event schemas stay compatible | Pact with pact files stored in the repository (no paid broker), schema-registry compatibility check, Spectral for OpenAPI | Every pull request that touches `contracts/` or a client |
 | API conformance | Running API matches its OpenAPI document under generated inputs | Schemathesis | Nightly and on release |

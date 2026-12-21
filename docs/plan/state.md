@@ -4,11 +4,13 @@ Updated: 2026-12-21
 
 ## Current phase
 
-**Phase 0: Foundations.** Checklist: [`phase-0.md`](phase-0.md).
+**Phase 1: Platform skeleton, block 1 (build and libraries).** Checklist:
+[`phase-1.md`](phase-1.md). Phase 0 is complete (owner exit review pending).
 
 ## Step in progress
 
-Step 0.4: Claude Code settings, hooks, slash commands and reviewer agents.
+Step 1.1: Maven Wrapper, parent POM and BOM, ktlint, detekt and JaCoCo in
+the gate (ADR 0004).
 
 ## Done
 
@@ -16,10 +18,11 @@ Step 0.4: Claude Code settings, hooks, slash commands and reviewer agents.
 - Step 0.1: pull-request pipeline, pinned tool versions, commit format check (#1).
 - Step 0.2: `task doctor` with profiles and lefthook git hooks (#2).
 - Step 0.3: `CLAUDE.md`, plan state, ADRs 0001 to 0003, templates (#3).
+- Step 0.4: Claude Code settings, hooks, slash commands, reviewer agents (#4).
 
 ## Decisions pending
 
-None. ADRs 0001 to 0003 are accepted.
+None. ADRs 0001 to 0004 are accepted.
 
 ## Known problems
 
@@ -33,7 +36,7 @@ None. ADRs 0001 to 0003 are accepted.
 
 ## Next three steps
 
-1. Phase 0 exit check and report to the owner.
-2. Phase 1 block 1 (build and libraries): Maven parent POM and BOM, Maven
-   Wrapper, ktlint/detekt/PIT choice (ADR), `platform-kernel` v0.
-3. Phase 1 block 1: `platform-errors` and `platform-testing` v0.
+1. Step 1.2: `platform-kernel` v0 (`Outcome` already landed in step 1.1; clock, UUIDv7 ids, money, quantity,
+   pagination, tenant and actor context).
+2. Step 1.3: `platform-errors` v0.
+3. Step 1.4: `platform-testing` v0 with the ArchUnit hexagonal rules.

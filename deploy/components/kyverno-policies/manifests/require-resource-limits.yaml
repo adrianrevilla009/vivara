@@ -1,39 +1,48 @@
-apiVersion: kyverno.io/v1
-kind: ClusterPolicy
+apiVersion: policies.kyverno.io/v1
+kind: ValidatingPolicy
 metadata:
   name: vivara-require-resource-limits
   annotations:
-    policies.kyverno.io/title: Require resource limits
+    policies.kyverno.io/title: Require resource limits (enforced)
     policies.kyverno.io/category: Vivara
-    policies.kyverno.io/severity: medium
 spec:
-  # Do not block pods while Kyverno is down: this is a local stack.
+  validationActions: [Deny]
+  # A local stack must not block pods while Kyverno is down.
   failurePolicy: Ignore
-  background: false
-  rules:
-    - name: memory-limit-and-requests
-      match:
-        any:
-          - resources:
-              kinds: [Pod]
-      exclude:
-        any:
-          - resources:
-              namespaces: [kube-system, vivara-kyverno]
-      validate:
-        failureAction: Audit
-        failureActionOverrides:
-          - action: Enforce
-            namespaceSelector:
-              matchLabels:
-                vivara.io/policy: enforce
-        message: Every container needs a memory limit and cpu and memory requests.
-        pattern:
-          spec:
-            containers:
-              - resources:
-                  requests:
-                    cpu: "?*"
-                    memory: "?*"
-                  limits:
-                    memory: "?*"
+  matchConstraints:
+    namespaceSelector:
+      matchLabels:
+        vivara.io/policy: enforce
+    resourceRules:
+      - apiGroups: [""]
+        apiVersions: [v1]
+        operations: [CREATE, UPDATE]
+        resources: [pods]
+  validations:
+    - expression: "object.spec.containers.all(c, has(c.resources) && has(c.resources.limits) && 'memory' in c.resources.limits && has(c.resources.requests) && 'cpu' in c.resources.requests && 'memory' in c.resources.requests)"
+      message: Every container needs a memory limit and cpu and memory requests.
+---
+apiVersion: policies.kyverno.io/v1
+kind: ValidatingPolicy
+metadata:
+  name: vivara-require-resource-limits-warn
+  annotations:
+    policies.kyverno.io/title: Require resource limits (warns)
+    policies.kyverno.io/category: Vivara
+spec:
+  validationActions: [Warn]
+  # A local stack must not block pods while Kyverno is down.
+  failurePolicy: Ignore
+  matchConstraints:
+    namespaceSelector:
+      matchExpressions:
+        - {key: vivara.io/policy, operator: NotIn, values: [enforce]}
+        - {key: kubernetes.io/metadata.name, operator: NotIn, values: [kube-system, vivara-kyverno]}
+    resourceRules:
+      - apiGroups: [""]
+        apiVersions: [v1]
+        operations: [CREATE, UPDATE]
+        resources: [pods]
+  validations:
+    - expression: "object.spec.containers.all(c, has(c.resources) && has(c.resources.limits) && 'memory' in c.resources.limits && has(c.resources.requests) && 'cpu' in c.resources.requests && 'memory' in c.resources.requests)"
+      message: Every container needs a memory limit and cpu and memory requests.

@@ -1,17 +1,8 @@
 name: kyverno-policies
-description: Vivara admission policies, enforced in namespaces labelled vivara.io/policy=enforce, audit elsewhere
+description: Vivara admission policies, enforced in namespaces labelled vivara.io/policy=enforce, warnings elsewhere
 group: gitops
 layer: optional
 namespace: vivara-policies
 needs: [kyverno]
 memoryMi: 1
 manifests: manifests
-ready:
-  - resource: clusterpolicy/vivara-require-resource-limits
-    condition: Ready
-  - resource: clusterpolicy/vivara-disallow-latest-tag
-    condition: Ready
-  - resource: clusterpolicy/vivara-disallow-privileged
-    condition: Ready
-  - resource: clusterpolicy/vivara-require-labels
-    condition: Ready

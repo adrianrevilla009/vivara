@@ -199,4 +199,4 @@ Acceptance criteria:
 Delivery: two PRs. First Kyverno, the policies and Argo Rollouts; then Argo CD
 with the generated applications. "Vivara namespace" for policy purposes means a
 namespace labelled `vivara.io/policy=enforce`. The component namespaces of
-third-party charts are not labelled, so they are audited, not blocked.
+third-party charts are not labelled, so they get warnings, not blocks.

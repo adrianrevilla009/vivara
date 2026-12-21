@@ -25,8 +25,8 @@ source "$repo_root/tools/versions.env"
 CRD_CATALOG_REF=6e41066928e40c53fca051e347546547ec96bb43
 profiles_dir="$deploy/profiles"
 
-allowed_fields=" name description group layer namespace needs memoryMi helm manifests ready "
-allowed_helm_fields=" chart repo version release values "
+allowed_fields=" name description group layer namespace needs memoryMi prepare helm manifests ready "
+allowed_helm_fields=" chart repo version release values takeOwnership "
 
 context=k3d-vivara
 state_ns=vivara-system
@@ -105,6 +105,9 @@ check_component() {
     [[ -f $dir/$manifests/kustomization.yaml ]] ||
       echo "$c: manifests directory $manifests has no kustomization.yaml"
   fi
+
+  value=$(get "$c" .prepare)
+  [[ -z $value || -x $dir/$value ]] || echo "$c: prepare script $value is missing or not executable"
 
   local bad
   bad=$(yq -r '[(.ready // [])[] | select(.rollout == null and (.resource == null or .condition == null))] | length' "$(file_of "$c")")
@@ -223,13 +226,14 @@ cmd_render() {
 crd_catalog="https://raw.githubusercontent.com/datreeio/CRDs-catalog/$CRD_CATALOG_REF"
 validate() {
   local report
-  report=$(kubeconform -strict -verbose -output json -ignore-missing-schemas \
+  # CRDs come from upstream charts; the API server checks them in the smoke test.
+  report=$(kubeconform -strict -verbose -output json -ignore-missing-schemas -skip CustomResourceDefinition \
     -kubernetes-version "$(sed -E 's/^v//; s/-.*//' <<<"$K3S_VERSION")" \
     -schema-location default \
     -schema-location "$crd_catalog/{{.Group}}/{{.ResourceKind}}_{{.ResourceAPIVersion}}.json" \
     "$1") || { echo "$report" >&2; die "kubeconform found invalid resources"; }
   local core_skipped
-  core_skipped=$(yq -r '.resources[] | select(.status == "statusSkipped")
+  core_skipped=$(yq -r '.resources[] | select(.status == "statusSkipped" and .kind != "CustomResourceDefinition")
     | select((.version | test("^([^./]+/)?v[0-9]")) or (.version | test("\\.k8s\\.io/")))
     | .kind + " " + .version' <<<"$report")
   [[ -z $core_skipped ]] || die "no schema for core kinds (wrong apiVersion?):"$'\n'"$core_skipped"
@@ -288,12 +292,17 @@ install() {
   k get namespace "$state_ns" >/dev/null 2>&1 || k create namespace "$state_ns"
   k get namespace "$ns" >/dev/null 2>&1 || k create namespace "$ns"
   k label namespace "$ns" vivara.io/component="$c" app.kubernetes.io/part-of=vivara --overwrite >/dev/null
+  if [[ -n $(get "$c" .prepare) ]]; then
+    STACK_CONTEXT=$context STACK_NAMESPACE=$ns "$dir/$(get "$c" .prepare)" || die "$c: prepare failed"
+  fi
   chart=$(get "$c" .helm.chart)
   if [[ -n $chart ]]; then
     local args=(upgrade --install "$(get "$c" .helm.release)" "$chart" --version "$(get "$c" .helm.version)"
       --namespace "$ns" --timeout "$timeout")
     [[ $chart == oci://* ]] || args+=(--repo "$(get "$c" .helm.repo)")
     [[ -z $(get "$c" .helm.values) ]] || args+=(--values "$dir/$(get "$c" .helm.values)")
+    # For charts that ship objects k3s already installed (Gateway API policies).
+    [[ $(get "$c" .helm.takeOwnership) != true ]] || args+=(--take-ownership)
     h "${args[@]}"
   fi
   if [[ -n $(get "$c" .manifests) ]]; then

@@ -1,0 +1,20 @@
+name: envoy-gateway
+description: Envoy Gateway, the single entry point on localhost (Kubernetes Gateway API)
+group: core
+layer: core
+namespace: envoy-gateway-system
+needs: []
+memoryMi: 320
+prepare: local-tls.sh
+helm:
+  chart: oci://docker.io/envoyproxy/gateway-helm
+  version: 1.10.1
+  release: envoy-gateway
+  values: values.yaml
+  # k3s already installs the Gateway API safe-upgrade policy that the chart ships.
+  takeOwnership: true
+manifests: manifests
+ready:
+  - rollout: deployment/envoy-gateway
+  - resource: gateway/vivara
+    condition: Programmed

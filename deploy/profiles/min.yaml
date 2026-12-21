@@ -1,4 +1,5 @@
 name: min
 description: Always-on core plus the service being built (everyday work)
 components:
+  - envoy-gateway
   - mailpit

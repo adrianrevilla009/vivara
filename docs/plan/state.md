@@ -10,7 +10,8 @@ Updated: 2026-12-21
 
 ## Step in progress
 
-Step 1.7: k3d cluster and stack commands. Block 2 briefs are in
+Step 1.8: core components (Mailpit and Envoy Gateway done; PostgreSQL,
+Valkey, Keycloak next). Block 2 briefs are in
 [`briefs/phase-1.md`](briefs/phase-1.md) (steps 1.5 to 1.11).
 
 ## Done
@@ -28,6 +29,8 @@ Step 1.7: k3d cluster and stack commands. Block 2 briefs are in
   rules, steppable clock (#8). Block 1 check met (coverage: kernel 94%, errors
   94%, testing 98%).
 - Step 1.5: kubeconform and yq pinned; `install-tools.sh cluster` (#10).
+- Step 1.7: k3d cluster, `stack up|down|status|profile`, `cluster-smoke`
+  workflow (#12).
 - Step 1.6: component manifests, profiles, `stack.sh check|plan|render`,
   `task stack:check` in the gate, Mailpit component (#11, ADR 0005).
 

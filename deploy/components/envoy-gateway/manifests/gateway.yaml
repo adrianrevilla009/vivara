@@ -1,0 +1,33 @@
+# Every UI and API is published as <name>.vivara.localhost. Routes may attach
+# only from namespaces labelled as part of Vivara (the stack labels them).
+apiVersion: gateway.networking.k8s.io/v1
+kind: Gateway
+metadata:
+  name: vivara
+spec:
+  gatewayClassName: vivara
+  listeners:
+    - name: http
+      protocol: HTTP
+      port: 80
+      hostname: "*.vivara.localhost"
+      allowedRoutes:
+        namespaces:
+          from: Selector
+          selector:
+            matchLabels:
+              app.kubernetes.io/part-of: vivara
+    - name: https
+      protocol: HTTPS
+      port: 443
+      hostname: "*.vivara.localhost"
+      tls:
+        mode: Terminate
+        certificateRefs:
+          - name: vivara-local-tls
+      allowedRoutes:
+        namespaces:
+          from: Selector
+          selector:
+            matchLabels:
+              app.kubernetes.io/part-of: vivara

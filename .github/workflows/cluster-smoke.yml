@@ -79,10 +79,14 @@ jobs:
         if: matrix.name == 'events'
         run: |
           k() { kubectl --context k3d-vivara "$@"; }
-          k -n vivara-connect exec deploy/debezium-connect -- curl -fsS http://localhost:8083/connector-plugins | grep PostgresConnector >/dev/null
-          curl -fsS --retry 10 --retry-delay 3 --retry-connrefused -H 'Host: registry.vivara.localhost' \
-            http://127.0.0.1/apis/registry/v3/system/info >/dev/null
-          k -n vivara-kafka exec vivara-combined-0 -- bin/kafka-topics.sh --bootstrap-server localhost:9092 --list | grep connect_configs >/dev/null
+          # Connect creates its topics and loads plugins shortly after it is ready.
+          retry() { for _ in $(seq 1 24); do "$@" && return 0; sleep 5; done; "$@"; }
+          plugins() { k -n vivara-connect exec deploy/debezium-connect -- curl -fsS http://localhost:8083/connector-plugins | grep PostgresConnector; }
+          topics() { k -n vivara-kafka exec vivara-combined-0 -- /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --list | grep connect_configs; }
+          registry() { curl -fsS -H 'Host: registry.vivara.localhost' http://127.0.0.1/apis/registry/v3/system/info; }
+          retry plugins >/dev/null
+          retry registry >/dev/null
+          retry topics >/dev/null
       - name: Observability group answers (Prometheus, Grafana, Tempo, Loki, Collector)
         if: matrix.name == 'observability'
         run: |

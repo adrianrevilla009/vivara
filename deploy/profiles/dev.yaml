@@ -1,0 +1,4 @@
+name: dev
+description: min plus events, observability and GitOps, for integration checks
+components:
+  - mailpit

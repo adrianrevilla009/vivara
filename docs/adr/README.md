@@ -10,3 +10,4 @@ change its decision: a new ADR supersedes it.
 | [0002](0002-repository-tooling.md) | Repository tooling and pinned versions | Accepted |
 | [0003](0003-branching-and-merge-policy.md) | Branching and merge policy | Accepted |
 | [0004](0004-build-and-code-quality-tooling.md) | Maven build and code-quality tooling | Accepted |
+| [0005](0005-local-stack-and-component-manifests.md) | Local stack and component manifests | Accepted |

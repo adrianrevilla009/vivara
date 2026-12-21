@@ -52,10 +52,18 @@ tasks:
     desc: 'Check a commit message or PR title, e.g. task commit:check -- "feat: x"'
     cmds: ['tools/scripts/check-commit-msg.sh --message "{{.CLI_ARGS}}"']
 
+  stack:check:
+    desc: Check component manifests and profiles, render every profile and validate it (no cluster)
+    cmds:
+      - tools/scripts/stack.sh check
+      - for: [min, dev, full]
+        cmd: tools/scripts/stack.sh render {{.ITEM}} .cache/stack/{{.ITEM}}
+
   gate:
     desc: Run every check of the pull-request pipeline
     cmds:
       - task: lint
       - task: test
       - task: secrets
+      - task: stack:check
       - task: build

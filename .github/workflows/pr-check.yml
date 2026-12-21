@@ -43,6 +43,8 @@ jobs:
           node-version: ${{ env.NODE_VERSION }}
       - name: Install repository tooling
         run: tools/scripts/install-tools.sh
+      - name: Check tool versions (repo and build profiles; cluster tools are checked locally)
+        run: task doctor -- --profile repo,build
       - name: Run the gate (same as `task gate` locally)
         run: task gate
 

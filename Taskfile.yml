@@ -17,6 +17,14 @@ tasks:
     desc: Install repository tooling at the pinned versions (no sudo)
     cmds: [tools/scripts/install-tools.sh]
 
+  doctor:
+    desc: 'Check local tools against tools/versions.env, e.g. task doctor -- --profile repo,build'
+    cmds: ['tools/scripts/doctor.sh {{.CLI_ARGS}}']
+
+  hooks:
+    desc: Install the git hooks (lefthook)
+    cmds: [lefthook install]
+
   lint:
     desc: Lint shell scripts and GitHub Actions workflows
     cmds:

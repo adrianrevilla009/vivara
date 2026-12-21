@@ -3,6 +3,7 @@
 # Everything goes under one directory (no sudo, no global installs):
 #   VIVARA_TOOLS_DIR (default: ~/.local/share/vivara-tools)
 # Needs: python3 (with venv), npm, curl, tar, sha256sum or shasum.
+# `install-tools.sh cluster` installs k3d, kubectl, helm, kubeconform and yq.
 # In GitHub Actions the bin directory is added to GITHUB_PATH automatically.
 set -euo pipefail
 
@@ -12,7 +13,7 @@ source "$repo_root/tools/versions.env"
 
 tools_dir=${VIVARA_TOOLS_DIR:-$HOME/.local/share/vivara-tools}
 bin_dir="$tools_dir/bin"
-only=${1:-all}   # all | gitleaks
+only=${1:-all}   # all | gitleaks | cluster
 
 mkdir -p "$bin_dir"
 
@@ -73,10 +74,72 @@ install_gitleaks() {
   install -m 0755 "$tmp/gitleaks" "$bin_dir/gitleaks"
 }
 
+# Go-style architecture name (amd64, arm64) used by the cluster tools.
+goarch() {
+  case $(uname -m) in
+    x86_64 | amd64) echo amd64 ;;
+    aarch64 | arm64) echo arm64 ;;
+    *) echo "unsupported architecture: $(uname -m)" >&2; exit 1 ;;
+  esac
+}
+
+# verify <file> <expected sha256>
+verify() {
+  local actual
+  actual=$(sha256 "$1")
+  if [[ -z $2 || $2 != "$actual" ]]; then
+    echo "checksum mismatch for $(basename "$1")" >&2
+    exit 1
+  fi
+}
+
+install_cluster_tools() {
+  local os arch tmp
+  os=$(uname -s | tr '[:upper:]' '[:lower:]')
+  arch=$(goarch)
+  tmp=$(mktemp -d)
+  trap 'rm -rf "$tmp"' RETURN
+
+  log "kubectl $KUBECTL_VERSION (dl.k8s.io, checksum verified)"
+  local k8s="https://dl.k8s.io/release/v$KUBECTL_VERSION/bin/$os/$arch/kubectl"
+  curl -fsSL -o "$tmp/kubectl" "$k8s"
+  verify "$tmp/kubectl" "$(curl -fsSL "$k8s.sha256")"
+  install -m 0755 "$tmp/kubectl" "$bin_dir/kubectl"
+
+  log "k3d $K3D_VERSION (GitHub release, checksum verified)"
+  local k3d="https://github.com/k3d-io/k3d/releases/download/v$K3D_VERSION"
+  curl -fsSL -o "$tmp/k3d" "$k3d/k3d-$os-$arch"
+  verify "$tmp/k3d" "$(curl -fsSL "$k3d/checksums.txt" | grep " _dist/k3d-$os-$arch\$" | cut -d' ' -f1)"
+  install -m 0755 "$tmp/k3d" "$bin_dir/k3d"
+
+  log "helm $HELM_VERSION (get.helm.sh, checksum verified)"
+  local helm="https://get.helm.sh/helm-v$HELM_VERSION-$os-$arch.tar.gz"
+  curl -fsSL -o "$tmp/helm.tgz" "$helm"
+  verify "$tmp/helm.tgz" "$(curl -fsSL "$helm.sha256sum" | cut -d' ' -f1)"
+  tar -xzf "$tmp/helm.tgz" -C "$tmp" "$os-$arch/helm"
+  install -m 0755 "$tmp/$os-$arch/helm" "$bin_dir/helm"
+
+  log "kubeconform $KUBECONFORM_VERSION (GitHub release, checksum verified)"
+  local kc="https://github.com/yannh/kubeconform/releases/download/v$KUBECONFORM_VERSION"
+  curl -fsSL -o "$tmp/kubeconform.tgz" "$kc/kubeconform-$os-$arch.tar.gz"
+  verify "$tmp/kubeconform.tgz" \
+    "$(curl -fsSL "$kc/CHECKSUMS" | grep "  kubeconform-$os-$arch.tar.gz\$" | cut -d' ' -f1)"
+  tar -xzf "$tmp/kubeconform.tgz" -C "$tmp" kubeconform
+  install -m 0755 "$tmp/kubeconform" "$bin_dir/kubeconform"
+
+  log "yq $YQ_VERSION (GitHub release, checksum verified)"
+  local yq="https://github.com/mikefarah/yq/releases/download/v$YQ_VERSION"
+  curl -fsSL -o "$tmp/yq" "$yq/yq_${os}_$arch"
+  verify "$tmp/yq" \
+    "$(curl -fsSL "$yq/checksums-bsd" | grep "^SHA256 (yq_${os}_$arch) = " | cut -d' ' -f4)"
+  install -m 0755 "$tmp/yq" "$bin_dir/yq"
+}
+
 case $only in
   all) install_python_tools; install_node_tools; install_gitleaks ;;
   gitleaks) install_gitleaks ;;
-  *) echo "usage: $0 [all|gitleaks]" >&2; exit 2 ;;
+  cluster) install_cluster_tools ;;
+  *) echo "usage: $0 [all|gitleaks|cluster]" >&2; exit 2 ;;
 esac
 
 if [[ -n ${GITHUB_PATH:-} ]]; then

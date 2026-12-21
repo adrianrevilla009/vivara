@@ -10,7 +10,8 @@ Updated: 2026-12-21
 
 ## Step in progress
 
-None. Block 1 closed with step 1.4; block 2 starts with its step briefs.
+Step 1.5: cluster tooling pins. Block 2 briefs are in
+[`briefs/phase-1.md`](briefs/phase-1.md) (steps 1.5 to 1.11).
 
 ## Done
 

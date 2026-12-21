@@ -1,0 +1,15 @@
+name: argo-rollouts
+description: Argo Rollouts controller with the Gateway API traffic router plugin
+group: gitops
+layer: optional
+namespace: vivara-rollouts
+needs: [envoy-gateway]
+memoryMi: 96
+helm:
+  chart: oci://ghcr.io/argoproj/argo-helm/argo-rollouts
+  version: 2.44.2
+  release: argo-rollouts
+  values: values.yaml
+manifests: manifests
+ready:
+  - rollout: deployment/argo-rollouts

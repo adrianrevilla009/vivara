@@ -37,6 +37,8 @@ jobs:
             components: "apicurio-registry debezium-connect"
           - name: observability
             components: "otel-collector"
+          - name: gitops
+            components: "kyverno-policies argo-rollouts"
     env:
       KUBECONFIG: ${{ github.workspace }}/.cache/kubeconfig
     steps:
@@ -109,11 +111,38 @@ jobs:
           retry proxy vivara-loki loki:3100 ready
           retry grafana http://127.0.0.1/api/health
           retry datasources
+      - name: GitOps group answers (Kyverno policies, Rollouts)
+        if: matrix.name == 'gitops'
+        run: |
+          k() { kubectl --context k3d-vivara "$@"; }
+          retry() { for _ in $(seq 1 24); do "$@" && return 0; sleep 5; done; "$@"; }
+          k create namespace policy-test
+          k label namespace policy-test vivara.io/policy=enforce
+          # A pod without limits is rejected in an enforced namespace.
+          rejected() {
+            if out=$(k -n policy-test run nolimits --image=registry.k8s.io/pause:3.10 --labels=app.kubernetes.io/name=nolimits 2>&1); then
+              k -n policy-test delete pod nolimits --wait=false
+              return 1
+            fi
+            echo "$out"
+            grep -i 'memory limit' <<<"$out"
+          }
+          retry rejected
+          # A pod that follows the rules is admitted.
+          k -n policy-test run good --image=registry.k8s.io/pause:3.10 --labels=app.kubernetes.io/name=good \
+            --overrides='{"spec":{"containers":[{"name":"good","image":"registry.k8s.io/pause:3.10","resources":{"requests":{"cpu":"10m","memory":"8Mi"},"limits":{"memory":"16Mi"}}}]}}'
+          # The same kind of pod is only audited in a namespace that is not enforced.
+          k create namespace policy-audit
+          k -n policy-audit run nolimits --image=registry.k8s.io/pause:3.10
+          k delete namespace policy-test policy-audit --wait=false
+          # Rollouts loaded the Gateway API plugin.
+          plugin() { k -n vivara-rollouts logs deploy/argo-rollouts | grep -i 'gatewayAPI'; }
+          retry plugin
       - name: Switch the group off again
         if: matrix.components != ''
         run: |
           tools/scripts/stack.sh profile min
-          for ns in vivara-connect vivara-registry vivara-kafka strimzi-system vivara-otel vivara-loki vivara-tempo vivara-monitoring; do
+          for ns in vivara-connect vivara-registry vivara-kafka strimzi-system vivara-otel vivara-loki vivara-tempo vivara-monitoring vivara-kyverno vivara-policies vivara-rollouts; do
             if kubectl --context k3d-vivara get namespace "$ns" 2>/dev/null; then
               echo "namespace $ns still exists" >&2
               exit 1

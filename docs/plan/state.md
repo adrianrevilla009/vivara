@@ -10,7 +10,7 @@ Updated: 2026-12-21
 
 ## Step in progress
 
-Step 1.10: observability group (Prometheus, Grafana, Tempo, Loki, Collector) in PR. Block 2 briefs are in
+Step 1.11: GitOps group, part 1 (Kyverno, policies, Argo Rollouts) in PR; Argo CD with generated apps follows. Block 2 briefs are in
 [`briefs/phase-1.md`](briefs/phase-1.md) (steps 1.5 to 1.11).
 
 ## Done

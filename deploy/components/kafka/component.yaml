@@ -1,0 +1,11 @@
+name: kafka
+description: Apache Kafka, one broker in KRaft mode, through Strimzi
+group: events
+layer: optional
+namespace: vivara-kafka
+needs: [strimzi-operator]
+memoryMi: 1024
+manifests: manifests
+ready:
+  - resource: kafka.kafka.strimzi.io/vivara
+    condition: Ready

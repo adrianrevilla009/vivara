@@ -1,0 +1,14 @@
+name: strimzi-operator
+description: Strimzi operator that runs Kafka clusters in the vivara-kafka namespace
+group: events
+layer: optional
+namespace: strimzi-system
+needs: []
+memoryMi: 192
+helm:
+  chart: oci://quay.io/strimzi-helm/strimzi-kafka-operator
+  version: 1.4.0
+  release: strimzi
+  values: values.yaml
+ready:
+  - rollout: deployment/strimzi-cluster-operator

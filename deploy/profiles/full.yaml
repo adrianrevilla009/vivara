@@ -7,3 +7,7 @@ components:
   - valkey
   - mailpit
   - keycloak
+  - strimzi-operator
+  - kafka
+  - debezium-connect
+  - apicurio-registry

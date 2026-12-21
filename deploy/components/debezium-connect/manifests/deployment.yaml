@@ -1,0 +1,58 @@
+# Connectors are registered through the REST API (port 8083), for example by
+# the outbox setup in a later step. Internal topics live on the same Kafka.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: debezium-connect
+  labels:
+    app.kubernetes.io/name: debezium-connect
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: debezium-connect
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: debezium-connect
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: connect
+          image: quay.io/debezium/connect:3.5.1.Final
+          env:
+            - {name: BOOTSTRAP_SERVERS, value: "vivara-kafka-bootstrap.vivara-kafka.svc:9092"}
+            - {name: GROUP_ID, value: vivara-connect}
+            - {name: CONFIG_STORAGE_TOPIC, value: connect_configs}
+            - {name: OFFSET_STORAGE_TOPIC, value: connect_offsets}
+            - {name: STATUS_STORAGE_TOPIC, value: connect_statuses}
+            - {name: CONFIG_STORAGE_REPLICATION_FACTOR, value: "1"}
+            - {name: OFFSET_STORAGE_REPLICATION_FACTOR, value: "1"}
+            - {name: STATUS_STORAGE_REPLICATION_FACTOR, value: "1"}
+            - {name: KAFKA_HEAP_OPTS, value: "-Xms256m -Xmx384m"}
+          ports:
+            - name: http
+              containerPort: 8083
+          startupProbe:
+            httpGet: {path: /, port: http}
+            periodSeconds: 5
+            failureThreshold: 60
+          readinessProbe:
+            httpGet: {path: /connectors, port: http}
+          livenessProbe:
+            httpGet: {path: /, port: http}
+            periodSeconds: 20
+          resources:
+            requests:
+              cpu: 100m
+              memory: 512Mi
+            limits:
+              memory: 640Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: [ALL]

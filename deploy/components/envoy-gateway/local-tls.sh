@@ -9,6 +9,17 @@ set -euo pipefail
 context=${STACK_CONTEXT:?} namespace=${STACK_NAMESPACE:?}
 k() { kubectl --context "$context" "$@"; }
 
+# k3s installs the Gateway API CRDs and its safe-upgrade policy from a
+# packaged Helm chart at start-up. Installing ours while that job still runs
+# races on the same objects, so wait for it (it may not exist on other k3s).
+for _ in $(seq 1 30); do
+  k -n kube-system get job helm-install-gateway-api-crd >/dev/null 2>&1 && break
+  sleep 2
+done
+if k -n kube-system get job helm-install-gateway-api-crd >/dev/null 2>&1; then
+  k -n kube-system wait --for=condition=complete job/helm-install-gateway-api-crd --timeout=300s
+fi
+
 k -n "$namespace" get secret vivara-local-tls >/dev/null 2>&1 && exit 0
 
 repo_root=$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)

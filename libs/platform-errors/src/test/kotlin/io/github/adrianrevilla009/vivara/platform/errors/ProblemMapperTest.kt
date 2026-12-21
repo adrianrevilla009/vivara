@@ -52,12 +52,58 @@ class ProblemMapperTest {
     }
 
     @Test
-    fun `internal platform exceptions keep their code but hide detail and extensions`() {
+    fun `internal platform exceptions collapse to the generic internal problem`() {
         val code = ErrorCode("billing", "ledger-corrupt", ErrorCategory.INTERNAL)
         val problem = mapper.toProblem(PlatformException(code, "row 7 of tenant x", mapOf("row" to 7)))
-        problem.code shouldBe "billing.ledger-corrupt"
+        problem.status shouldBe 500
+        problem.code shouldBe "platform.internal"
+        problem.type shouldBe URI("https://example.org/problems/platform.internal")
         problem.detail shouldBe ProblemMapper.INTERNAL_DETAIL
         problem.extensions shouldBe emptyMap()
+    }
+
+    @Test
+    fun `unavailable problems hide infrastructure detail`() {
+        val failure =
+            PlatformException(PlatformErrors.UNAVAILABLE, "db-7.internal:5432 refused", mapOf("host" to "db-7"))
+        val problem = mapper.toProblem(failure)
+        problem.status shouldBe 503
+        problem.detail shouldBe ProblemMapper.UNAVAILABLE_DETAIL
+        problem.extensions shouldBe emptyMap()
+    }
+
+    @Test
+    fun `the cause of an expected failure never reaches the problem`() {
+        val failure =
+            PlatformException(
+                PlatformErrors.CONFLICT,
+                "Already booked",
+                cause = IllegalStateException("password=hunter2"),
+            )
+        mapper.toProblem(failure).toString() shouldNotContain "hunter2"
+    }
+
+    @Test
+    fun `exceptions refuse reserved or unsafe extensions where they are thrown`() {
+        shouldThrow<IllegalArgumentException> { PlatformException(PlatformErrors.CONFLICT, "x", mapOf("status" to 1)) }
+        shouldThrow<IllegalArgumentException> {
+            PlatformException(
+                PlatformErrors.CONFLICT,
+                "x",
+                mapOf("entity" to Any()),
+            )
+        }
+        shouldThrow<IllegalArgumentException> {
+            PlatformException(PlatformErrors.CONFLICT, "x", mapOf("nested" to listOf(mapOf(1 to "a"))))
+        }
+        val safe =
+            mapOf(
+                "n" to 1L,
+                "ok" to true,
+                "none" to null,
+                "list" to listOf("a", mapOf("b" to java.math.BigDecimal.ONE)),
+            )
+        mapper.toProblem(PlatformException(PlatformErrors.CONFLICT, "x", safe)).extensions shouldBe safe
     }
 
     @Test

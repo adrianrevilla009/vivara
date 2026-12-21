@@ -14,7 +14,9 @@ adapter that renders `Problem` arrives with the first service.
 - `PlatformException` and `ValidationException`: expected failures whose
   `detail` is safe to show.
 - `ProblemMapper`: turns any `Throwable` into a `Problem`. Unexpected
-  exceptions and `INTERNAL` codes get a generic detail, so internal messages
+  exceptions and `INTERNAL` codes become `platform.internal` with a generic
+  detail, `UNAVAILABLE` gets a generic detail, and extensions only accept
+  JSON primitives, lists and maps, so internal messages
   never reach clients.
 
 ```kotlin

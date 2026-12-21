@@ -42,6 +42,9 @@ class ErrorCodeTest {
         catalog.find("platform.unknown").shouldBeNull()
         catalog.codes.size shouldBe 9
 
+        val twice = ErrorCode("billing", "x", ErrorCategory.CONFLICT)
+        shouldThrow<IllegalArgumentException> { ErrorCatalog(listOf(twice, twice)) }
+
         val clash = ErrorCode("platform", "not-found", ErrorCategory.CONFLICT)
         shouldThrow<IllegalArgumentException> { catalog + ErrorCatalog(listOf(clash)) }
             .message shouldContain "platform.not-found"

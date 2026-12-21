@@ -17,12 +17,11 @@ data class Problem(
     val extensions: Map<String, Any?> = emptyMap(),
 ) {
     init {
-        require(extensions.keys.none { it in RESERVED }) { "Extensions must not override standard members" }
+        requireValidExtensions(extensions)
     }
 
     companion object {
         const val MEDIA_TYPE = "application/problem+json"
-        private val RESERVED = setOf("type", "title", "status", "detail", "instance", "code")
     }
 }
 
@@ -47,21 +46,24 @@ class ProblemMapper(
             else -> internal(instance)
         }
 
+    /**
+     * Internal codes collapse to `platform.internal` (the specific code is for
+     * logs and traces), and unavailability gets a generic detail, because its
+     * cause usually names infrastructure.
+     */
     private fun fromPlatformException(
         failure: PlatformException,
         instance: URI?,
     ): Problem =
-        if (failure.code.category == ErrorCategory.INTERNAL) {
-            internal(instance, failure.code)
-        } else {
-            problem(failure.code, failure.detail, instance, failure.extensions)
+        when (failure.code.category) {
+            ErrorCategory.INTERNAL -> internal(instance)
+            ErrorCategory.UNAVAILABLE -> problem(failure.code, UNAVAILABLE_DETAIL, instance, emptyMap())
+            else -> problem(failure.code, failure.detail, instance, failure.extensions)
         }
 
     /** Unexpected failures never reveal their message to clients. */
-    private fun internal(
-        instance: URI?,
-        code: ErrorCode = PlatformErrors.INTERNAL,
-    ): Problem = problem(code, INTERNAL_DETAIL, instance, emptyMap())
+    private fun internal(instance: URI?): Problem =
+        problem(PlatformErrors.INTERNAL, INTERNAL_DETAIL, instance, emptyMap())
 
     private fun problem(
         code: ErrorCode,
@@ -81,5 +83,6 @@ class ProblemMapper(
 
     companion object {
         const val INTERNAL_DETAIL = "An unexpected error occurred. Quote the trace id when reporting it."
+        const val UNAVAILABLE_DETAIL = "The service is temporarily unavailable. Retry later."
     }
 }

@@ -1,41 +1,47 @@
 package io.github.adrianrevilla009.vivara.platform.testing.architecture
 
 import com.tngtech.archunit.core.importer.ClassFileImporter
-import com.tngtech.archunit.core.importer.ImportOption
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.matchers.shouldBe
 import org.junit.jupiter.api.Test
 
 class SharedLibraryRulesTest {
     private val root = "fixtures.lib.root"
-    private val platform = "fixtures.lib.root.platform"
+    private val kernel = "$root.platform.kernel"
 
-    private fun hasViolation(vararg packages: String): Boolean {
-        val classes = ClassFileImporter().importPackages(*packages)
-        return SharedLibraryRules.rules(root, platform).any { it.evaluate(classes).hasViolation() }
+    private fun hasViolation(library: String): Boolean {
+        val classes = ClassFileImporter().importPackages(library)
+        return SharedLibraryRules.rules(library, root, kernel).any { it.evaluate(classes).hasViolation() }
     }
 
     @Test
-    fun `platform code may use other platform code`() {
-        hasViolation("$platform.clean", "$platform.other") shouldBe false
+    fun `a library may use itself, the kernel and third-party code`() {
+        hasViolation("$root.platform.clean") shouldBe false
     }
 
     @Test
-    fun `platform code must not use product code`() {
-        hasViolation("$platform.leaky", "$root.booking") shouldBe true
+    fun `a library must not use product code`() {
+        hasViolation("$root.platform.leaky") shouldBe true
     }
 
     @Test
-    fun `the real shared libraries on this classpath follow the rule`() {
-        val classes =
-            ClassFileImporter()
-                .withImportOption(ImportOption.DoNotIncludeTests())
-                .importPackages(SharedLibraryRules.PLATFORM)
-        SharedLibraryRules.check(classes)
+    fun `a library must not use another non-kernel library`() {
+        hasViolation("$root.platform.coupled") shouldBe true
     }
 
     @Test
-    fun `the platform package must sit under the root`() {
-        shouldThrow<IllegalArgumentException> { SharedLibraryRules.rules("a.b", "c.platform") }
+    fun `the real kernel and testing libraries follow the rule`() {
+        SharedLibraryRules.check(SharedLibraryRules.KERNEL)
+        SharedLibraryRules.check("${SharedLibraryRules.ROOT}.platform.testing")
+    }
+
+    @Test
+    fun `refuses a library outside the root or with no classes`() {
+        shouldThrow<IllegalArgumentException> { SharedLibraryRules.rules("c.platform.x") }
+        shouldThrow<IllegalArgumentException> {
+            SharedLibraryRules.check(
+                "${SharedLibraryRules.ROOT}.platform.missing",
+            )
+        }
     }
 }

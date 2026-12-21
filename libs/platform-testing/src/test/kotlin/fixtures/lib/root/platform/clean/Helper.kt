@@ -2,7 +2,8 @@
 
 package fixtures.lib.root.platform.clean
 
-/** A shared-library class that only uses other platform code. */
+/** A shared-library class that uses only the kernel and the JDK. */
 class Helper(
-    val other: fixtures.lib.root.platform.other.Util,
+    val id: fixtures.lib.root.platform.kernel.Id,
+    val names: List<String>,
 )

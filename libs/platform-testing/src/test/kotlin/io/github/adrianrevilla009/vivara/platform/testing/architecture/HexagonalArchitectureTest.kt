@@ -10,11 +10,11 @@ import org.junit.jupiter.api.Test
 class HexagonalArchitectureTest {
     private val ruleNames =
         listOf(
-            "domain-to-outer",
-            "domain-framework",
+            "domain-allow-list",
             "application-to-adapters",
             "inbound-to-outbound",
             "outbound-to-inbound",
+            "layers-only",
             "cycles",
         )
 
@@ -33,12 +33,14 @@ class HexagonalArchitectureTest {
 
     @Test
     fun `each broken fixture fails exactly its rule`() {
-        broken("fixtures.domainleak.shop") shouldBe listOf("domain-to-outer")
-        broken("fixtures.framework.shop") shouldBe listOf("domain-framework")
+        broken("fixtures.domainleak.shop") shouldBe listOf("domain-allow-list")
+        broken("fixtures.framework.shop") shouldBe listOf("domain-allow-list")
+        broken("fixtures.vendor.shop") shouldBe listOf("domain-allow-list")
         broken("fixtures.appleak.shop") shouldBe listOf("application-to-adapters")
         broken("fixtures.inleak.shop") shouldBe listOf("inbound-to-outbound")
         broken("fixtures.outleak.shop") shouldBe listOf("outbound-to-inbound")
         broken("fixtures.cycle.shop") shouldBe listOf("cycles")
+        broken("fixtures.stray.shop") shouldBe listOf("layers-only")
     }
 
     @Test

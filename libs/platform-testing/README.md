@@ -6,14 +6,16 @@ Test helpers and architecture rules for every Vivara module. Add it with
 ## Hexagonal rules
 
 Under a service package such as `io.github.adrianrevilla009.vivara.booking`,
-code lives in `domain`, `application`, `adapters.inbound`,
-`adapters.outbound` and `bootstrap`. `HexagonalArchitecture.rules` enforces:
+code lives in `domain`, `application`, `adapters.inbound` (module
+`adapters-in`, since `in` is a Kotlin keyword), `adapters.outbound` (module
+`adapters-out`) and `bootstrap`. `HexagonalArchitecture.rules` enforces:
 
-1. `domain` uses no other layer and no framework (Spring, Jakarta, Jackson,
-   jOOQ, Kafka).
+1. `domain` depends only on itself, the JDK, Kotlin and `platform-kernel`
+   (an allow-list, so no framework or vendor SDK gets in).
 2. `application` never uses adapters or bootstrap; it reaches out through ports.
 3. `adapters.inbound` never uses `adapters.outbound`, and the reverse.
-4. No package cycles inside the service.
+4. Every class sits in one of the five layer packages.
+5. No package cycles inside the service.
 
 ```kotlin
 class ArchitectureTest {
@@ -29,8 +31,10 @@ service grows.
 
 ## Shared-library rule
 
-`SharedLibraryRules` fails when code under `...vivara.platform` depends on
-anything else under `...vivara`, i.e. product code.
+`SharedLibraryRules.check("io.github.adrianrevilla009.vivara.platform.errors")`
+fails when the library depends on any first-party code other than itself and
+`platform-kernel`: no product code and no other library. Every library except
+the kernel runs it in its own tests; the kernel is checked from here.
 
 ## Time
 

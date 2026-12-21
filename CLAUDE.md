@@ -53,8 +53,9 @@ Tool versions change only in `tools/versions.env`, in their own PR.
   bounded context (service budget in the plan).
 - Hexagonal modules per service: `domain` (pure Kotlin, no framework) ←
   `application` (use cases, ports) ← `adapters-in` / `adapters-out` ←
-  `bootstrap` (Spring wiring). Dependencies point inward only; ArchUnit tests
-  enforce it (ADR 0004).
+  `bootstrap` (Spring wiring), in packages `domain`, `application`,
+  `adapters.inbound`, `adapters.outbound`, `bootstrap`. Dependencies point
+  inward only; ArchUnit tests from `platform-testing` enforce it (ADR 0004).
 - DDD: small aggregates, typed ids and value objects (no raw strings or longs
   for ids, money, quantities), anti-corruption layers around external systems.
 - CQRS without event sourcing by default. Commands take an idempotency key.

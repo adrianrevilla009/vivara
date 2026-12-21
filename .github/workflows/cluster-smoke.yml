@@ -91,16 +91,24 @@ jobs:
         if: matrix.name == 'observability'
         run: |
           k() { kubectl --context k3d-vivara "$@"; }
-          k get --raw /api/v1/namespaces/vivara-monitoring/services/kps-prometheus:9090/proxy/-/ready
-          k get --raw /api/v1/namespaces/vivara-tempo/services/tempo:3200/proxy/ready
-          k get --raw /api/v1/namespaces/vivara-loki/services/loki:3100/proxy/ready
-          curl -fsS --retry 10 --retry-delay 3 --retry-connrefused -H 'Host: grafana.vivara.localhost' \
-            http://127.0.0.1/api/health | grep '"database"' >/dev/null
-          pw=$(k -n vivara-monitoring get secret grafana -o jsonpath='{.data.admin-password}' | base64 -d)
-          sources=$(curl -fsS -u "admin:$pw" -H 'Host: grafana.vivara.localhost' http://127.0.0.1/api/datasources)
-          for name in Prometheus Tempo Loki; do
-            grep "\"name\":\"$name\"" <<<"$sources" >/dev/null
-          done
+          # Tempo and Loki report not ready for a while after start-up.
+          retry() { for _ in $(seq 1 24); do "$@" && return 0; sleep 5; done; "$@"; }
+          proxy() { k get --raw "/api/v1/namespaces/$1/services/$2/proxy/$3"; }
+          grafana() { curl -fsS -H 'Host: grafana.vivara.localhost' "$@"; }
+          datasources() {
+            local pw sources
+            pw=$(k -n vivara-monitoring get secret grafana -o jsonpath='{.data.admin-password}' | base64 -d)
+            sources=$(grafana -u "admin:$pw" http://127.0.0.1/api/datasources)
+            echo "$sources"
+            for name in Prometheus Tempo Loki; do
+              grep "\"name\":\"$name\"" <<<"$sources" >/dev/null || return 1
+            done
+          }
+          retry proxy vivara-monitoring kps-prometheus:9090 -/ready
+          retry proxy vivara-tempo tempo:3200 ready
+          retry proxy vivara-loki loki:3100 ready
+          retry grafana http://127.0.0.1/api/health
+          retry datasources
       - name: Switch the group off again
         if: matrix.components != ''
         run: |

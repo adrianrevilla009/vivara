@@ -27,7 +27,7 @@ Check: every profile renders and validates without a cluster in `task gate`;
 in CI the `min` profile comes up on k3d with every pod ready and each optional
 group switches on and off on top of it; component memory is measured.
 
-- [ ] Step 1.5: cluster tooling pins (kubeconform, yq) and installer
+- [x] Step 1.5: cluster tooling pins (kubeconform, yq) and installer (#10)
 - [ ] Step 1.6: component manifests, profiles and the stack check (ADR 0005)
 - [ ] Step 1.7: k3d cluster and stack commands
 - [ ] Step 1.8: core components (Envoy Gateway, PostgreSQL, Valkey, Mailpit, Keycloak)

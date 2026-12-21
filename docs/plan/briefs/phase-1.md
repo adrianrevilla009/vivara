@@ -157,6 +157,8 @@ Acceptance criteria:
 4. Keycloak in development mode with a `vivara` realm imported from Git,
    routed through the gateway.
 5. Every workload sets requests and limits; `min` fits the plan's budget.
+   Every component namespace denies ingress by default with NetworkPolicies
+   that allow only the expected clients (the gateway, Vivara services).
 6. The smoke test reaches Keycloak and Mailpit through the gateway.
 
 ## Step 1.9: events group

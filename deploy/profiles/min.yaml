@@ -1,0 +1,4 @@
+name: min
+description: Always-on core plus the service being built (everyday work)
+components:
+  - mailpit

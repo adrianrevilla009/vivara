@@ -48,6 +48,8 @@ jobs:
           cache: maven
       - name: Install repository tooling
         run: tools/scripts/install-tools.sh
+      - name: Install cluster tooling (manifest rendering and validation)
+        run: tools/scripts/install-tools.sh cluster
       - name: Check tool versions (repo and build profiles; cluster tools are checked locally)
         run: task doctor -- --profile repo,build
       - name: Run the gate (same as `task gate` locally)

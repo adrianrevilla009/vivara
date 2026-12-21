@@ -1,0 +1,10 @@
+name: mailpit
+description: SMTP sink and web inbox for email sent in development
+group: core
+layer: core
+namespace: vivara-mailpit
+needs: []
+memoryMi: 64
+manifests: manifests
+ready:
+  - rollout: deployment/mailpit

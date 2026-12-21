@@ -10,7 +10,8 @@ Updated: 2026-12-21
 
 ## Step in progress
 
-Step 1.5: cluster tooling pins. Block 2 briefs are in
+Step 1.6: component manifests, profiles and the stack check (ADR 0005).
+Block 2 briefs are in
 [`briefs/phase-1.md`](briefs/phase-1.md) (steps 1.5 to 1.11).
 
 ## Done
@@ -27,10 +28,11 @@ Step 1.5: cluster tooling pins. Block 2 briefs are in
 - Step 1.4: `platform-testing` v0 with ArchUnit hexagonal and shared-library
   rules, steppable clock (#8). Block 1 check met (coverage: kernel 94%, errors
   94%, testing 98%).
+- Step 1.5: kubeconform and yq pinned; `install-tools.sh cluster` (#10).
 
 ## Decisions pending
 
-None. ADRs 0001 to 0004 are accepted.
+None. ADRs 0001 to 0005 are accepted.
 
 ## Known problems
 

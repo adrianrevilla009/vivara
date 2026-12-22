@@ -2,6 +2,8 @@
 # Guards for the Maven build wiring (step 1.1).
 
 setup() {
+  # CI sets MODULES for the gate itself; these tests check the default.
+  unset MODULES
   root="$BATS_TEST_DIRNAME/../.."
 }
 

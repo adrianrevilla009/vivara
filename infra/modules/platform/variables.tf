@@ -23,10 +23,29 @@ variable "address_space" {
   type        = string
 }
 
+variable "private_registry" {
+  description = "Whether the registry closes public access (Premium tier)."
+  type        = bool
+}
+
 variable "logs" {
   description = "Log retention and daily ingestion cap."
   type = object({
     retention_days = number
     daily_quota_gb = number
+  })
+}
+
+variable "cluster" {
+  description = "Kubernetes version, tier and node pool."
+  type = object({
+    kubernetes_version = string
+    sku_tier           = string
+    node_pool = object({
+      vm_size   = string
+      min_count = number
+      max_count = number
+      zones     = list(string)
+    })
   })
 }

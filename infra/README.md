@@ -20,5 +20,16 @@ validates, lints with tflint and Trivy, and tests against a mocked provider.
 A mock proves the wiring and the rules written in the tests; it does not prove
 that Azure would accept the values.
 
+Known gaps, to close before anyone applies this:
+
+- Registry and key vault names are unique across Azure; they need a suffix if
+  the plain name is taken.
+- Audit logs share the workspace and its daily cap, so a burst of other logs
+  could cut them off until the next day.
+- The cluster audit log uses `kube-audit-admin`, which leaves out reads. It is
+  much cheaper, but reads of Kubernetes Secrets are not recorded.
+- Container logs are not collected by Azure Monitor; the plan sends them
+  through the OpenTelemetry Collector.
+
 The remaining modules of the plan (PostgreSQL, Event Hubs, Cosmos DB, storage,
 ingress, policy assignments) arrive with the component that needs them.

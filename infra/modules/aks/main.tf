@@ -84,11 +84,6 @@ resource "azurerm_kubernetes_cluster" "this" {
     network_policy      = "cilium"
   }
 
-  oms_agent {
-    log_analytics_workspace_id      = var.workspace_id
-    msi_auth_for_monitoring_enabled = true
-  }
-
   depends_on = [azurerm_role_assignment.cluster]
 }
 

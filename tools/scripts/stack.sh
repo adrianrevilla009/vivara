@@ -25,7 +25,7 @@ source "$repo_root/tools/versions.env"
 CRD_CATALOG_REF=6e41066928e40c53fca051e347546547ec96bb43
 profiles_dir="$deploy/profiles"
 
-allowed_fields=" name description group layer namespace needs memoryMi prepare cleanup helm manifests ready "
+allowed_fields=" name description group layer namespace needs memoryMi prepare after cleanup helm manifests ready "
 allowed_helm_fields=" chart repo version release values takeOwnership "
 
 context=k3d-vivara
@@ -106,7 +106,7 @@ check_component() {
       echo "$c: manifests directory $manifests has no kustomization.yaml"
   fi
 
-  for field in prepare cleanup; do
+  for field in prepare after cleanup; do
     value=$(get "$c" ".$field")
     [[ -z $value || -x $dir/$value ]] || echo "$c: $field script $value is missing or not executable"
   done
@@ -319,6 +319,10 @@ install() {
       die "$c: could not apply $dir/$(get "$c" .manifests)"
   fi
   wait_ready "$c" "$ns"
+  if [[ -n $(get "$c" .after) ]]; then
+    STACK_CONTEXT=$context STACK_NAMESPACE=$ns STACK_COMPONENTS_DIR=$components_dir \
+      "$dir/$(get "$c" .after)" || die "$c: after hook failed"
+  fi
   k -n "$state_ns" create configmap "component-$c" \
     --from-literal=memoryMi="$(get "$c" .memoryMi)" >/dev/null
   k -n "$state_ns" label configmap "component-$c" vivara.io/stack=component >/dev/null

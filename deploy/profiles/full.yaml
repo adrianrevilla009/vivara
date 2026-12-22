@@ -18,3 +18,4 @@ components:
   - kyverno
   - kyverno-policies
   - argo-rollouts
+  - argo-cd

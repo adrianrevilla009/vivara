@@ -143,6 +143,33 @@ line_of() { grep -n -- "$1" "$log" | head -n 1 | cut -d: -f1; }
   grep -q "wait --for=condition=Ready kafka/vivara" "$log"
 }
 
+@test "up runs the after script once the component is ready, with the components directory" {
+  yq -i '.after = "after.sh"' "$deploy/components/kafka/component.yaml"
+  printf '#!/usr/bin/env bash\necho "after $STACK_NAMESPACE $STACK_COMPONENTS_DIR" >>"$STACK_LOG"\n' \
+    >"$deploy/components/kafka/after.sh"
+  chmod +x "$deploy/components/kafka/after.sh"
+  on postgres
+  run "$script" up kafka
+  [ "$status" -eq 0 ]
+  grep -q "after vivara-kafka $deploy/components" "$log"
+  [ "$(line_of "rollout status deployment/kafka")" -lt "$(line_of "after vivara-kafka")" ]
+}
+
+@test "argo-cd apps.sh creates a manual-sync application for every real component" {
+  root="$BATS_TEST_DIRNAME/../.."
+  printf '#!/usr/bin/env bash\ncat "${@: -1}" >"$STACK_LOG.apps"\n' >"$stubs/kubectl"
+  chmod +x "$stubs/kubectl"
+  STACK_CONTEXT=k3d-vivara STACK_NAMESPACE=vivara-argocd STACK_COMPONENTS_DIR="$root/deploy/components" \
+    run "$root/deploy/components/argo-cd/apps.sh"
+  [ "$status" -eq 0 ]
+  apps="$log.apps"
+  [ "$(yq -N 'select(.kind == "Application") | .metadata.name' "$apps" | wc -l)" -eq "$(ls "$root/deploy/components" | wc -l)" ]
+  [ "$(yq -N 'select(.metadata.name == "kyverno") | .spec.sources[0].repoURL' "$apps")" = "oci://ghcr.io/kyverno/charts/kyverno" ]
+  [ "$(yq -N 'select(.metadata.name == "kyverno") | .spec.sources[0].helm.valueFiles[0]' "$apps")" = '$values/deploy/components/kyverno/values.yaml' ]
+  [ "$(yq -N 'select(.metadata.name == "mailpit") | .spec.sources[0].path' "$apps")" = "deploy/components/mailpit/manifests" ]
+  [ "$(yq -N '[select(.spec.syncPolicy != null)] | length' "$apps" | sort -u)" = "0" ]
+}
+
 @test "down refuses while an on component needs it" {
   on postgres; on kafka; on connect
   run "$script" down kafka

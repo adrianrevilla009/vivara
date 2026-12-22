@@ -38,7 +38,7 @@ jobs:
           - name: observability
             components: "otel-collector"
           - name: gitops
-            components: "kyverno-policies argo-rollouts"
+            components: "kyverno-policies argo-rollouts argo-cd"
     env:
       KUBECONFIG: ${{ github.workspace }}/.cache/kubeconfig
     steps:
@@ -111,7 +111,7 @@ jobs:
           retry proxy vivara-loki loki:3100 ready
           retry grafana http://127.0.0.1/api/health
           retry datasources
-      - name: GitOps group answers (Kyverno policies, Rollouts)
+      - name: GitOps group answers (Kyverno policies, Rollouts, Argo CD)
         if: matrix.name == 'gitops'
         run: |
           k() { kubectl --context k3d-vivara "$@"; }
@@ -138,11 +138,17 @@ jobs:
           # Rollouts loaded the Gateway API plugin.
           plugin() { k -n vivara-rollouts logs deploy/argo-rollouts | grep -i 'gatewayAPI'; }
           retry plugin
+          # Argo CD answers through the gateway and lists every component as an application.
+          argocd() { curl -fsS -H 'Host: argocd.vivara.localhost' http://127.0.0.1/healthz; }
+          retry argocd
+          expected=$(find deploy/components -name component.yaml | wc -l)
+          [ "$(k -n vivara-argocd get applications.argoproj.io -o name | wc -l)" -eq "$expected" ]
+          k -n vivara-argocd get applications.argoproj.io
       - name: Switch the group off again
         if: matrix.components != ''
         run: |
           tools/scripts/stack.sh profile min
-          for ns in vivara-connect vivara-registry vivara-kafka strimzi-system vivara-otel vivara-loki vivara-tempo vivara-monitoring vivara-kyverno vivara-policies vivara-rollouts; do
+          for ns in vivara-connect vivara-registry vivara-kafka strimzi-system vivara-otel vivara-loki vivara-tempo vivara-monitoring vivara-kyverno vivara-policies vivara-rollouts vivara-argocd; do
             if kubectl --context k3d-vivara get namespace "$ns" 2>/dev/null; then
               echo "namespace $ns still exists" >&2
               exit 1

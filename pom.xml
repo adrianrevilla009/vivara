@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- Root aggregator: lists every module of the reactor and nothing else. -->
+<!-- Root aggregator: lists every module of the reactor, plus the SonarQube Cloud analysis that runs on it. -->
 <project xmlns="http://maven.apache.org/POM/4.0.0"
          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
@@ -11,6 +11,12 @@
   <packaging>pom</packaging>
   <name>Vivara</name>
 
+  <properties>
+    <sonar.host.url>https://sonarcloud.io</sonar.host.url>
+    <sonar.organization>adrianrevilla009</sonar.organization>
+    <sonar.projectKey>adrianrevilla009_vivara</sonar.projectKey>
+  </properties>
+
   <modules>
     <module>parent/platform-bom</module>
     <module>parent/platform-parent</module>
@@ -18,4 +24,16 @@
     <module>libs/platform-errors</module>
     <module>libs/platform-testing</module>
   </modules>
+
+  <build>
+    <pluginManagement>
+      <plugins>
+        <plugin>
+          <groupId>org.sonarsource.scanner.maven</groupId>
+          <artifactId>sonar-maven-plugin</artifactId>
+          <version>5.9.0.7382</version>
+        </plugin>
+      </plugins>
+    </pluginManagement>
+  </build>
 </project>

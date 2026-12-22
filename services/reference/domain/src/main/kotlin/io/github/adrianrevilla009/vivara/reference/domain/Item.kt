@@ -32,10 +32,11 @@ value class ItemName private constructor(
 
         fun of(text: String): Outcome<InvalidItemName, ItemName> {
             val name = text.trim()
+            // Control characters are looked for in the text as sent: trimming removes some of them.
             return when {
+                text.any(Char::isISOControl) -> Outcome.failure(InvalidItemName.CONTROL_CHARACTER)
                 name.isEmpty() -> Outcome.failure(InvalidItemName.BLANK)
                 name.codePointCount(0, name.length) > MAX_LENGTH -> Outcome.failure(InvalidItemName.TOO_LONG)
-                name.any(Char::isISOControl) -> Outcome.failure(InvalidItemName.CONTROL_CHARACTER)
                 else -> Outcome.success(ItemName(name))
             }
         }

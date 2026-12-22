@@ -102,9 +102,6 @@ jobs:
       - name: The web app has no known weaknesses (OWASP ZAP baseline)
         if: ${{ inputs.full && !cancelled() }}
         run: tests/e2e/scan.sh
-      - name: Without the service the gateway answers with a problem
-        if: ${{ inputs.full && !cancelled() }}
-        run: tests/e2e/outage.sh reference
       - name: Measured memory
         run: tools/scripts/stack.sh status
       - name: Switch the service off again

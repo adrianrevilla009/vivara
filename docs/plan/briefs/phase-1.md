@@ -288,3 +288,91 @@ Acceptance criteria:
 
 Out of scope until a service exists: Schemathesis, OWASP ZAP and full
 end-to-end runs (block 4 and phase 2 add them to `nightly`).
+
+# Block 4: reference service and web shell
+
+Rules for the block: the reference service is the implementation the generator
+copies, so every convention lives in it or in a shared library, never in a
+document only. Its aggregate is a neutral `Item`; it holds no product concept.
+Decisions: ADR 0007.
+
+## Step 1.17: shared libraries for a service
+
+Goal: what every service needs exists once, tested, before the first service.
+
+Acceptance criteria:
+1. `platform-errors` renders every failure of a Spring MVC service as
+   `application/problem+json`, including framework, security and unexpected ones.
+2. `platform-security` accepts only signed, unexpired tokens of the configured
+   issuer and audience, and turns them into a `RequestContext`; a token without
+   a tenant is refused.
+3. `platform-persistence` runs work in a transaction bound to one tenant, and
+   PostgreSQL row-level security hides every other tenant's rows.
+4. `platform-idempotency` runs a command once per tenant and key, returns the
+   first result on a retry and refuses the key for a different request.
+5. `platform-outbox` writes an event in the caller's transaction with its
+   `traceparent`; the inbox lets a consumer handle an event id once.
+6. `platform-messaging` holds the event envelope, the Avro codec with schema
+   revisions, and retry with a dead-letter topic.
+
+Tests: PostgreSQL and Kafka through Testcontainers; no mocks of a database.
+
+## Step 1.18: reference service
+
+Goal: an `Item` travels from the API through the outbox and Kafka to a
+consumer and a read model.
+
+Acceptance criteria:
+1. `POST /v1/items` needs a token and an `Idempotency-Key`, returns 201 with the
+   id; a retry returns the same id; bad input is a 422 problem.
+2. `GET /v1/items/{id}` reads the aggregate, `GET /v1/items` pages the read
+   model with a cursor; another tenant sees neither.
+3. Registering writes `ItemRegistered` in the same transaction.
+4. The consumer updates the read model once per event id; a poison message goes
+   to the dead-letter topic and does not block the partition.
+5. The running API offers exactly the operations of its OpenAPI document.
+
+Contracts: `contracts/openapi/reference/v1.yaml`,
+`contracts/events/reference/item-registered/v1/`.
+
+## Step 1.19: deployment, canary and image updates
+
+Goal: the service runs in the cluster from Git and releases by canary.
+
+Acceptance criteria:
+1. A `reference` component (Rollout, routes, network policy, limits) switches on
+   with its needs; its connector is registered; CDC has its own database role.
+2. `main-build` writes the signed digest of each image to its deployment file.
+3. An `e2e` workflow proves on k3d: the journey of step 1.18 through the
+   gateway with a Keycloak token; one trace id holds the HTTP, database, Kafka
+   consumer and read-model spans in Tempo, read through Grafana; a good canary
+   is promoted by its analysis and a failing one is aborted.
+
+## Step 1.20: service generator
+
+Goal: `task service:new -- <name>` creates a service that passes every gate
+with no manual edits.
+
+Acceptance criteria:
+1. It copies the reference service, its contracts and its component under the
+   new name and registers modules and profiles; it refuses bad or used names.
+2. CI generates a service and runs its build, tests and manifest checks.
+
+## Step 1.21: web shell
+
+Goal: a React shell with login, navigation and tracing.
+
+Acceptance criteria:
+1. Login with PKCE against Keycloak; the token stays in memory.
+2. The item list and form use a client generated from the OpenAPI document.
+3. A browser action and the service's spans share one trace.
+4. English and Spanish; no axe violations; keyboard usable.
+5. The owner approves screenshots of the layout before the merge.
+
+## Step 1.22: nightly checks and exit gate
+
+Goal: slow checks run every night on the running service.
+
+Acceptance criteria:
+1. `nightly` runs Schemathesis, an OWASP ZAP baseline and the end-to-end run.
+2. Every exit criterion of phase 1 has a linked CI run.

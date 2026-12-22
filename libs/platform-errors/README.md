@@ -1,10 +1,10 @@
 # platform-errors
 
 One error taxonomy for every service, and a framework-free model of
-RFC 9457 problem details (`application/problem+json`). The Spring MVC
-adapter that renders `Problem` arrives with the first service.
+RFC 9457 problem details (`application/problem+json`). The `spring` package
+renders every failure of a Spring MVC service that way, auto-configured.
 
-- `ErrorCategory`: validation (422), unauthenticated (401), forbidden (403),
+- `ErrorCategory`: invalid request (400), validation (422), unauthenticated (401), forbidden (403),
   not found (404), conflict (409), rate limited (429), unavailable (503),
   internal (500). The category decides status and retryability.
 - `ErrorCode`: `namespace.name` in kebab case, e.g. `billing.card-declined`.
@@ -30,4 +30,8 @@ val problem = mapper.toProblem(PlatformException(BillingErrors.CARD_DECLINED, "T
 // problem.status == 409, problem.code == "billing.card-declined"
 ```
 
-Rules: no framework, no product concept, line coverage at least 90%.
+In a service, set `vivara.errors.type-base` to where the problem types are
+documented. Add an `ExceptionTranslator` bean to give a library's exception a
+code; anything without one is logged and answered as `platform.internal`.
+
+Rules: no framework outside the `spring` package, no product concept, line coverage at least 90%.

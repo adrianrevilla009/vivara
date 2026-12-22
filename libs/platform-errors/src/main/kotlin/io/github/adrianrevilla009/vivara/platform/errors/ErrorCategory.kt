@@ -10,6 +10,7 @@ enum class ErrorCategory(
     val title: String,
     val retryable: Boolean,
 ) {
+    INVALID_REQUEST(400, "Bad request", retryable = false),
     VALIDATION(422, "Validation failed", retryable = false),
     UNAUTHENTICATED(401, "Authentication required", retryable = false),
     FORBIDDEN(403, "Forbidden", retryable = false),

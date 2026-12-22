@@ -46,6 +46,7 @@ class ErrorCatalog(
 object PlatformErrors {
     private const val NS = "platform"
 
+    val INVALID_REQUEST = ErrorCode(NS, "invalid-request", ErrorCategory.INVALID_REQUEST)
     val VALIDATION_FAILED = ErrorCode(NS, "validation-failed", ErrorCategory.VALIDATION)
     val UNAUTHENTICATED = ErrorCode(NS, "unauthenticated", ErrorCategory.UNAUTHENTICATED)
     val FORBIDDEN = ErrorCode(NS, "forbidden", ErrorCategory.FORBIDDEN)
@@ -59,6 +60,7 @@ object PlatformErrors {
     val catalog =
         ErrorCatalog(
             listOf(
+                INVALID_REQUEST,
                 VALIDATION_FAILED,
                 UNAUTHENTICATED,
                 FORBIDDEN,

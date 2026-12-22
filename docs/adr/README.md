@@ -12,3 +12,4 @@ change its decision: a new ADR supersedes it.
 | [0004](0004-build-and-code-quality-tooling.md) | Maven build and code-quality tooling | Accepted |
 | [0005](0005-local-stack-and-component-manifests.md) | Local stack and component manifests | Accepted |
 | [0006](0006-pipelines-and-supply-chain.md) | Pipelines and supply-chain security | Accepted |
+| [0007](0007-service-conventions.md) | Conventions of a Vivara service | Accepted |

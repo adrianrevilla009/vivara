@@ -44,3 +44,15 @@ the kernel runs it in its own tests; the kernel is checked from here.
 Rules for this library: no product concept, line coverage at least 90%.
 Every rule is proved by a well-formed fixture that passes and a broken
 fixture per rule that fails (`src/test/kotlin/fixtures`).
+
+`TestPostgres` and `TestKafka` start one container per module at the versions
+the cluster runs. PostgreSQL tests connect as a role that is no superuser, so
+row-level security is really enforced. `TestTokenIssuer` signs tokens and serves
+its key:
+
+```kotlin
+@JvmStatic
+@DynamicPropertySource
+fun properties(registry: DynamicPropertyRegistry) =
+    TestPostgres.register { name, value -> registry.add(name, value) }
+```

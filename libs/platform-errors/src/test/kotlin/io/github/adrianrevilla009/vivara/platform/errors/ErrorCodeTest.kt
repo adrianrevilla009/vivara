@@ -11,6 +11,7 @@ class ErrorCodeTest {
     fun `each category maps to its HTTP status`() {
         ErrorCategory.entries.associate { it to it.httpStatus } shouldBe
             mapOf(
+                ErrorCategory.INVALID_REQUEST to 400,
                 ErrorCategory.VALIDATION to 422,
                 ErrorCategory.UNAUTHENTICATED to 401,
                 ErrorCategory.FORBIDDEN to 403,
@@ -40,7 +41,7 @@ class ErrorCodeTest {
         val catalog = PlatformErrors.catalog
         catalog.find("platform.not-found") shouldBe PlatformErrors.NOT_FOUND
         catalog.find("platform.unknown").shouldBeNull()
-        catalog.codes.size shouldBe 9
+        catalog.codes.size shouldBe 10
 
         val twice = ErrorCode("billing", "x", ErrorCategory.CONFLICT)
         shouldThrow<IllegalArgumentException> { ErrorCatalog(listOf(twice, twice)) }
@@ -53,7 +54,7 @@ class ErrorCodeTest {
     @Test
     fun `catalogs from different namespaces combine`() {
         val service = ErrorCatalog(listOf(ErrorCode("billing", "card-declined", ErrorCategory.CONFLICT)))
-        (PlatformErrors.catalog + service).codes.size shouldBe 10
+        (PlatformErrors.catalog + service).codes.size shouldBe 11
     }
 
     @Test

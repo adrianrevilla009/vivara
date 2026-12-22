@@ -1,0 +1,10 @@
+{
+  "type": "record",
+  "name": "UserRegistered",
+  "namespace": "io.github.adrianrevilla009.vivara.identity.v1",
+  "doc": "A person used the app for the first time. Topic vivara.identity.user.v1, key personId; the event id and the platform's tenant id (all zeros) are headers.",
+  "fields": [
+    { "name": "personId", "type": { "type": "string", "logicalType": "uuid" } },
+    { "name": "occurredAt", "type": { "type": "long", "logicalType": "timestamp-millis" } }
+  ]
+}

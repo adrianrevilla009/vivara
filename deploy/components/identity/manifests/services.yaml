@@ -1,0 +1,28 @@
+# Argo Rollouts points each one at its version's pods.
+apiVersion: v1
+kind: Service
+metadata:
+  name: identity-stable
+  labels:
+    app.kubernetes.io/name: identity
+spec:
+  selector:
+    app.kubernetes.io/name: identity
+  ports:
+    - name: http
+      port: 8080
+      targetPort: http
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: identity-canary
+  labels:
+    app.kubernetes.io/name: identity
+spec:
+  selector:
+    app.kubernetes.io/name: identity
+  ports:
+    - name: http
+      port: 8080
+      targetPort: http

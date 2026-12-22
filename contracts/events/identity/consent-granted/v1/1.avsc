@@ -1,0 +1,12 @@
+{
+  "type": "record",
+  "name": "ConsentGranted",
+  "namespace": "io.github.adrianrevilla009.vivara.identity.v1",
+  "doc": "A person agreed to a text. Topic vivara.identity.user.v1, key personId; the event id and the platform's tenant id (all zeros) are headers.",
+  "fields": [
+    { "name": "personId", "type": { "type": "string", "logicalType": "uuid" } },
+    { "name": "purpose", "type": "string", "doc": "TERMS, PRIVACY_POLICY, HEALTH_DATA or MARKETING." },
+    { "name": "version", "type": "int", "doc": "Of the text they agreed to." },
+    { "name": "occurredAt", "type": { "type": "long", "logicalType": "timestamp-millis" } }
+  ]
+}

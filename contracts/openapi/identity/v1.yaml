@@ -1,0 +1,100 @@
+openapi: 3.1.0
+info:
+  title: Vivara identity API
+  version: 1.0.0
+  description: >-
+    The signed-in person and what they agreed to. Behind the gateway it is served under `/api/identity`.
+  license: { name: MIT, identifier: MIT }
+servers:
+  - url: https://app.vivara.localhost/api/identity
+security:
+  - bearer: []
+tags:
+  - { name: me, description: "The signed-in person, with or without an active tenant." }
+paths:
+  /v1/me:
+    put:
+      operationId: arrive
+      summary: Say that I am here
+      description: Registers the person the first time. Repeating it changes nothing, so call it on every sign-in.
+      tags: [me]
+      responses:
+        "200":
+          description: Where the person stands on every text.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Me" }
+        default: { $ref: "#/components/responses/Problem" }
+  /v1/me/consents/{purpose}:
+    put:
+      operationId: decideConsent
+      summary: Agree to a text, or withdraw
+      description: Every decision stays on record. Only the current version can be agreed to; a withdrawal may name an older one.
+      tags: [me]
+      parameters:
+        - { name: purpose, in: path, required: true, schema: { $ref: "#/components/schemas/Purpose" } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/Decision" }
+      responses:
+        "204": { description: Stored. }
+        "404": { $ref: "#/components/responses/Problem" }
+        "409": { $ref: "#/components/responses/Problem" }
+        "422": { $ref: "#/components/responses/Problem" }
+        default: { $ref: "#/components/responses/Problem" }
+components:
+  securitySchemes:
+    bearer: { type: http, scheme: bearer, bearerFormat: JWT }
+  responses:
+    Problem:
+      description: The request failed.
+      content:
+        application/problem+json:
+          schema: { $ref: "#/components/schemas/Problem" }
+  schemas:
+    Me:
+      type: object
+      required: [id, consents]
+      properties:
+        id: { type: string, format: uuid }
+        consents: { type: array, items: { $ref: "#/components/schemas/Consent" } }
+    Consent:
+      type: object
+      required: [purpose, required, currentVersion, inForce, decidedAt]
+      properties:
+        purpose: { $ref: "#/components/schemas/Purpose" }
+        required: { type: boolean, description: Without it the app cannot be used. }
+        currentVersion: { type: integer }
+        inForce: { type: boolean, description: True after a yes to the current version. }
+        decidedAt: { type: [string, "null"], format: date-time, description: "Of the last decision, null if there is none." }
+    Decision:
+      type: object
+      required: [version, granted]
+      properties:
+        version: { type: integer, minimum: 1, description: Of the text the person saw. }
+        granted: { type: boolean }
+    Purpose: { type: string, enum: [TERMS, PRIVACY_POLICY, HEALTH_DATA, MARKETING] }
+    Problem:
+      type: object
+      description: RFC 9457 problem details.
+      required: [type, title, status, code]
+      properties:
+        type: { type: string, format: uri }
+        title: { type: string }
+        status: { type: integer }
+        detail: { type: string }
+        instance: { type: string }
+        code:
+          type: string
+          description: Stable identifier to branch on.
+          examples: [platform.validation-failed]
+        errors:
+          type: array
+          items:
+            type: object
+            required: [pointer, message]
+            properties:
+              pointer: { type: string, description: JSON Pointer to the field. }
+              message: { type: string }

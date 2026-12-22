@@ -44,6 +44,11 @@
     <module>services/tenant/adapters-in</module>
     <module>services/tenant/adapters-out</module>
     <module>services/tenant/bootstrap</module>
+    <module>services/identity/domain</module>
+    <module>services/identity/application</module>
+    <module>services/identity/adapters-in</module>
+    <module>services/identity/adapters-out</module>
+    <module>services/identity/bootstrap</module>
     <module>tools/image-probe</module>
   </modules>
 

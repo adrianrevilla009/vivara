@@ -11,7 +11,7 @@ Briefs: [`briefs/phase-3.md`](briefs/phase-3.md). Design:
 
 - [x] Step 3.1: phase plan and ADR 0011
 - [x] Step 3.2: food catalog: foods, search, barcode, own foods
-- [ ] Step 3.3: food catalog: import of batches
+- [x] Step 3.3: food catalog: import of batches
 - [ ] Step 3.4: data loader: sources, staging, quarantine, schedule
 - [ ] Step 3.5: nutrition: diary, daily totals, consent
 - [ ] Step 3.6: nutrition: targets and recipes

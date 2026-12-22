@@ -6,8 +6,8 @@ and those a person added for themselves.
 | Module | Holds |
 | --- | --- |
 | `domain` | `Food`, `Nutrition`, `Barcode`, `Origin`, pure Kotlin |
-| `application` | `FindFoods`, `ManageOwnFoods` and ports |
-| `adapters-in` | HTTP controller |
+| `application` | `FindFoods`, `ManageOwnFoods`, `ImportFoods` and ports |
+| `adapters-in` | HTTP controller and the listener for loaded foods |
 | `adapters-out` | PostgreSQL search, audit entries and migrations |
 | `bootstrap` | Spring wiring, configuration and the runnable application |
 

@@ -1,6 +1,7 @@
 package io.github.adrianrevilla009.vivara.foodcatalog.adapters.outbound
 
 import io.github.adrianrevilla009.vivara.foodcatalog.application.Foods
+import io.github.adrianrevilla009.vivara.foodcatalog.application.GlobalFoods
 import io.github.adrianrevilla009.vivara.foodcatalog.application.OwnFoods
 import io.github.adrianrevilla009.vivara.foodcatalog.application.SearchText
 import io.github.adrianrevilla009.vivara.foodcatalog.application.Trail
@@ -40,6 +41,7 @@ import org.springframework.jdbc.core.JdbcTemplate
 import org.springframework.test.context.DynamicPropertyRegistry
 import org.springframework.test.context.DynamicPropertySource
 import java.math.BigDecimal
+import java.time.Instant
 
 @SpringBootTest(
     classes = [FoodStoreTest.App::class],
@@ -51,6 +53,7 @@ class FoodStoreTest
         private val work: Work,
         private val foods: Foods,
         private val own: OwnFoods,
+        private val global: GlobalFoods,
         private val trail: Trail,
         private val jdbc: JdbcTemplate,
     ) {
@@ -236,6 +239,52 @@ class FoodStoreTest
             }
             shouldThrow<IllegalArgumentException> {
                 own.add(Food(FoodId(UuidV7.generate()), facts("x"), Origin.Global(Source.USDA, "1")))
+            }
+        }
+
+        private fun put(
+            loadedAt: String,
+            vararg foods: Pair<String, FoodFacts>,
+        ) = work.asPlatform {
+            global.put(
+                foods.map { (id, facts) -> Food(FoodId(UuidV7.generate()), facts, Origin.Global(Source.USDA, id)) },
+                Instant.parse(loadedAt),
+            )
+        }
+
+        @Test
+        fun `a load in between changes nothing when the newest said the same as the oldest`() {
+            put("2026-03-01T00:00:00Z", "1" to facts("Rice"))
+            put("2026-05-01T00:00:00Z", "1" to facts("Rice"))
+            put("2026-04-01T00:00:00Z", "1" to facts("Typing error")) shouldBe 0
+
+            search("rice") shouldContainExactly listOf("Rice")
+        }
+
+        @Test
+        fun `a newer load replaces a food, the same or an older one writes nothing`() {
+            val march = "2026-03-01T00:00:00Z"
+            put(march, "1" to facts("Rice"), "2" to facts("Beans")) shouldBe 2
+            val id = work.run(gym, ana) { foods.search(SearchText.of("rice")!!, 1).single() }.id
+
+            put(march, "1" to facts("Rice again")) shouldBe 0
+            put("2026-02-01T00:00:00Z", "1" to facts("Old rice")) shouldBe 0
+            search("rice") shouldContainExactly listOf("Rice")
+            put("2026-04-01T00:00:00Z", "1" to facts("New rice"), "3" to facts("Oats")) shouldBe 2
+
+            search("rice") shouldContainExactly listOf("New rice")
+            work
+                .run(gym, ana) { foods.find(id)!! }
+                .facts.name.value shouldBe "New rice"
+        }
+
+        @Test
+        fun `only the platform loads foods`() {
+            val food = Food(FoodId(UuidV7.generate()), facts("x"), Origin.Global(Source.USDA, "1"))
+
+            shouldThrow<DataAccessException> { work.run(gym, ana) { global.put(listOf(food), Instant.EPOCH) } }
+            shouldThrow<IllegalArgumentException> {
+                global.put(listOf(food.copy(origin = Origin.Own(gym, ana, true))), Instant.EPOCH)
             }
         }
 

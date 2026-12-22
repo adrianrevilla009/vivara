@@ -8,6 +8,7 @@ release separately.
 
 ### Phase 3: Nutrition core
 
+- feat(food-catalog): import foods from the data loader's events (#48)
 - feat(food-catalog): find foods by name and barcode, add own foods (#47)
 
 ### Phase 2: Identity and tenancy

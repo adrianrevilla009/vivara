@@ -9,6 +9,7 @@ import io.github.adrianrevilla009.vivara.platform.kernel.Outcome
 import io.github.adrianrevilla009.vivara.platform.kernel.context.Actor
 import io.github.adrianrevilla009.vivara.platform.kernel.id.ActorId
 import io.github.adrianrevilla009.vivara.platform.kernel.id.TenantId
+import java.time.Instant
 
 /** Runs work in one transaction that sees global foods and those of one person in one tenant. */
 interface Work {
@@ -17,6 +18,9 @@ interface Work {
         person: ActorId,
         work: () -> T,
     ): T
+
+    /** Runs work that may write global foods. */
+    fun <T : Any> asPlatform(work: () -> T): T
 }
 
 /** Runs a command once per key, unless it refuses; call it inside [Work]. */
@@ -50,6 +54,14 @@ interface OwnFoods {
 
     /** How many foods [author] added in the tenant of the transaction. */
     fun count(author: ActorId): Int
+}
+
+fun interface GlobalFoods {
+    /** Adds foods and replaces those of an older load; returns how many it wrote. */
+    fun put(
+        foods: List<Food>,
+        loadedAt: Instant,
+    ): Int
 }
 
 /** Tells the audit log what changed for a whole tenant. */

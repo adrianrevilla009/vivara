@@ -1,0 +1,157 @@
+package io.github.adrianrevilla009.vivara.platform.errors.spring
+
+import io.github.adrianrevilla009.vivara.platform.errors.PlatformErrors
+import io.github.adrianrevilla009.vivara.platform.errors.PlatformException
+import io.kotest.matchers.shouldBe
+import io.kotest.matchers.string.shouldNotContain
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.params.ParameterizedTest
+import org.junit.jupiter.params.provider.CsvSource
+import org.springframework.beans.factory.annotation.Autowired
+import org.springframework.boot.autoconfigure.EnableAutoConfiguration
+import org.springframework.boot.test.context.SpringBootTest
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc
+import org.springframework.http.HttpStatus
+import org.springframework.http.MediaType
+import org.springframework.security.access.AccessDeniedException
+import org.springframework.security.authentication.AuthenticationServiceException
+import org.springframework.security.authentication.BadCredentialsException
+import org.springframework.test.web.servlet.MockMvc
+import org.springframework.test.web.servlet.MvcResult
+import org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get
+import org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post
+import org.springframework.validation.BeanPropertyBindingResult
+import org.springframework.web.bind.annotation.GetMapping
+import org.springframework.web.bind.annotation.PathVariable
+import org.springframework.web.bind.annotation.PostMapping
+import org.springframework.web.bind.annotation.RequestBody
+import org.springframework.web.bind.annotation.RestController
+import org.springframework.web.server.ResponseStatusException
+import tools.jackson.databind.json.JsonMapper
+
+@SpringBootTest(classes = [ProblemExceptionHandlerTest.App::class])
+@AutoConfigureMockMvc
+class ProblemExceptionHandlerTest
+    @Autowired
+    constructor(
+        private val mvc: MockMvc,
+    ) {
+        @EnableAutoConfiguration
+        class App : FailingController()
+
+        @RestController
+        open class FailingController {
+            @GetMapping("/fail/{kind}")
+            fun fail(
+                @PathVariable kind: String,
+            ): String = throw failure(kind)
+
+            @PostMapping("/echo")
+            fun echo(
+                @RequestBody body: Map<String, String>,
+            ) = body
+
+            private fun failure(kind: String): Exception =
+                when (kind) {
+                    "conflict" -> PlatformException(PlatformErrors.CONFLICT, "Already there", mapOf("id" to "7"))
+                    "token" -> BadCredentialsException("secret")
+                    "identity-down" -> AuthenticationServiceException("secret")
+                    "denied" -> AccessDeniedException("secret")
+                    "gone" -> ResponseStatusException(HttpStatus.GONE, "secret")
+                    "limited" -> ResponseStatusException(HttpStatus.TOO_MANY_REQUESTS, "secret")
+                    "gateway" -> ResponseStatusException(HttpStatus.BAD_GATEWAY, "secret")
+                    else -> IllegalStateException("secret")
+                }
+        }
+
+        private fun MvcResult.json(): Map<*, *> {
+            response.contentType shouldBe MediaType.APPLICATION_PROBLEM_JSON_VALUE
+            return JsonMapper().readValue(response.contentAsString, Map::class.java)
+        }
+
+        @Test
+        fun `a platform exception keeps its code, detail and extensions`() {
+            val result = mvc.perform(get("/fail/conflict")).andReturn()
+
+            result.response.status shouldBe 409
+            result.json() shouldBe
+                mapOf(
+                    "type" to "https://github.com/adrianrevilla009/vivara/problems/platform.conflict",
+                    "title" to "Conflict",
+                    "status" to 409,
+                    "detail" to "Already there",
+                    "instance" to "/fail/conflict",
+                    "code" to "platform.conflict",
+                    "id" to "7",
+                )
+        }
+
+        @ParameterizedTest
+        @CsvSource(
+            "token, 401, platform.unauthenticated",
+            "identity-down, 503, platform.unavailable",
+            "denied, 403, platform.forbidden",
+            "gone, 410, platform.invalid-request",
+            "limited, 429, platform.rate-limited",
+            "gateway, 500, platform.internal",
+            "bug, 500, platform.internal",
+        )
+        fun `other exceptions get a code and never show their message`(
+            kind: String,
+            status: Int,
+            code: String,
+        ) {
+            val result = mvc.perform(get("/fail/$kind")).andReturn()
+
+            result.response.status shouldBe status
+            result.json()["status"] shouldBe status
+            result.json()["code"] shouldBe code
+            result.response.contentAsString shouldNotContain "secret"
+        }
+
+        @Test
+        fun `an unknown path is a 404 problem`() {
+            val result = mvc.perform(get("/nothing")).andReturn()
+
+            result.response.status shouldBe 404
+            result.json()["code"] shouldBe "platform.not-found"
+        }
+
+        @Test
+        fun `a wrong method keeps its status and Allow header`() {
+            val result = mvc.perform(get("/echo")).andReturn()
+
+            result.response.status shouldBe 405
+            result.json()["title"] shouldBe "Method Not Allowed"
+            result.response.getHeader("Allow") shouldBe "POST"
+        }
+
+        @Test
+        fun `a malformed body is a 400 problem`() {
+            val result =
+                mvc.perform(post("/echo").contentType(MediaType.APPLICATION_JSON).content("{")).andReturn()
+
+            result.response.status shouldBe 400
+            result.json()["code"] shouldBe "platform.invalid-request"
+        }
+
+        @Test
+        fun `bean validation errors name each field with a JSON Pointer`() {
+            val errors = BeanPropertyBindingResult(Any(), "body")
+            errors.addError(org.springframework.validation.FieldError("body", "lines[0].name", "must not be blank"))
+            val parameter =
+                org.springframework.core.MethodParameter(
+                    FailingController::class.java.getMethod("echo", Map::class.java),
+                    0,
+                )
+            val failure =
+                org.springframework.web.bind
+                    .MethodArgumentNotValidException(parameter, errors)
+
+            val translated = WebExceptionTranslator().translate(failure)
+
+            translated?.code shouldBe PlatformErrors.VALIDATION_FAILED
+            translated?.extensions shouldBe
+                mapOf("errors" to listOf(mapOf("pointer" to "/lines/0/name", "message" to "must not be blank")))
+        }
+    }

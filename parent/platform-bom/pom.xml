@@ -33,6 +33,7 @@
     <kotest.version>6.3.0</kotest.version>
     <archunit.version>1.5.1</archunit.version>
     <testcontainers.version>2.0.5</testcontainers.version>
+    <avro.version>1.12.2</avro.version>
   </properties>
 
   <dependencyManagement>
@@ -53,6 +54,43 @@
         <groupId>io.github.adrianrevilla009.vivara</groupId>
         <artifactId>platform-testing</artifactId>
         <version>${project.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>io.github.adrianrevilla009.vivara</groupId>
+        <artifactId>platform-security</artifactId>
+        <version>${project.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>io.github.adrianrevilla009.vivara</groupId>
+        <artifactId>platform-persistence</artifactId>
+        <version>${project.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>io.github.adrianrevilla009.vivara</groupId>
+        <artifactId>platform-idempotency</artifactId>
+        <version>${project.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>io.github.adrianrevilla009.vivara</groupId>
+        <artifactId>platform-outbox</artifactId>
+        <version>${project.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>io.github.adrianrevilla009.vivara</groupId>
+        <artifactId>platform-messaging</artifactId>
+        <version>${project.version}</version>
+      </dependency>
+
+      <!-- Fixed versions of kafka-clients' codecs (CVE-2026-93451, -108106, -106451); drop once Spring Boot has them. -->
+      <dependency>
+        <groupId>org.xerial.snappy</groupId>
+        <artifactId>snappy-java</artifactId>
+        <version>1.1.10.9</version>
+      </dependency>
+      <dependency>
+        <groupId>at.yawk.lz4</groupId>
+        <artifactId>lz4-java</artifactId>
+        <version>1.11.4</version>
       </dependency>
 
       <!-- Kotlin first, so its versions win over the Spring Boot BOM. -->
@@ -76,6 +114,12 @@
         <version>${testcontainers.version}</version>
         <type>pom</type>
         <scope>import</scope>
+      </dependency>
+
+      <dependency>
+        <groupId>org.apache.avro</groupId>
+        <artifactId>avro</artifactId>
+        <version>${avro.version}</version>
       </dependency>
 
       <!-- Test libraries not managed by Spring Boot. -->

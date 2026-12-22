@@ -20,6 +20,22 @@
   </properties>
 
   <dependencies>
+    <!-- Only the `spring` package uses these; the core stays framework-free (ADR 0007). -->
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-webmvc</artifactId>
+      <optional>true</optional>
+    </dependency>
+    <dependency>
+      <groupId>org.springframework.security</groupId>
+      <artifactId>spring-security-core</artifactId>
+      <optional>true</optional>
+    </dependency>
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-webmvc-test</artifactId>
+      <scope>test</scope>
+    </dependency>
     <dependency>
       <groupId>io.github.adrianrevilla009.vivara</groupId>
       <artifactId>platform-testing</artifactId>

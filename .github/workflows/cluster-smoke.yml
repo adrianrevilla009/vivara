@@ -173,15 +173,24 @@ jobs:
               exit 1
             fi
           done
-      - name: Switch a core component off and back on
+      - name: Switch core components off and back on
         if: matrix.name == 'min'
         run: |
-          tools/scripts/stack.sh down mailpit --force
-          if kubectl --context k3d-vivara get namespace vivara-mailpit 2>/dev/null; then
-            echo "namespace vivara-mailpit still exists" >&2
-            exit 1
-          fi
+          # Keycloak needs Mailpit, so it goes first.
+          for name in keycloak mailpit; do
+            tools/scripts/stack.sh down "$name" --force
+            if kubectl --context k3d-vivara get namespace "vivara-$name" 2>/dev/null; then
+              echo "namespace vivara-$name still exists" >&2
+              exit 1
+            fi
+          done
           tools/scripts/stack.sh profile min
+          # Its database stayed, so its passwords must be the old ones too.
+          # shellcheck disable=SC2016 # expanded in the pod
+          kubectl --context k3d-vivara -n vivara-keycloak exec deploy/keycloak -- bash -c \
+            '/opt/keycloak/bin/kcadm.sh config credentials --config /tmp/kcadm.config --server http://localhost:8080 \
+              --realm master --user "$KC_BOOTSTRAP_ADMIN_USERNAME" --password "$KC_BOOTSTRAP_ADMIN_PASSWORD" &&
+              rm /tmp/kcadm.config'
       - name: Show status and measured memory
         run: |
           sleep 60 # metrics-server needs a scrape interval before kubectl top works

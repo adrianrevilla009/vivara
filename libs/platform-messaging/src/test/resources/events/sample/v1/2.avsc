@@ -1,0 +1,1 @@
+{"type":"record","name":"Sample","namespace":"t","fields":[{"name":"name","type":"string"},{"name":"note","type":["null","string"],"default":null}]}

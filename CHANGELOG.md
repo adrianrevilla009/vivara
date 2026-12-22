@@ -6,6 +6,16 @@ release separately.
 
 ## Unreleased
 
+### Phase 2: Identity and tenancy
+
+- docs(plan): close phase 2 with its exit evidence (#46)
+- feat(web): tenants, invitations, consents and the operator console (#45)
+- feat(identity): register people and keep their consents (#44)
+- feat(tenant): switch tenants and put the active one in tokens (#43)
+- feat(tenant): add the tenant service (#42)
+- feat(audit): add the audit service (#41)
+- feat(platform-audit): add permissions, operator access and the audit trail (#40)
+
 ### Phase 1: Platform skeleton
 
 - feat(web): the "Soft Horizon" theme (#39)

@@ -21,6 +21,6 @@ flowchart LR
 | Threat | Answer |
 | --- | --- |
 | Reading or changing somebody else's consents | The person comes from the validated token only; row-level security by person |
-| Denying or inventing a consent later | Append-only record with version and time |
+| Denying or inventing a consent later | Append-only record with version and time (the table `decision`, not the audit trail) |
 | Consent to a text nobody saw | The client names the version it showed; only the current one is accepted |
 | Personal data in events or logs | Ids, purposes and versions only |

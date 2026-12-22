@@ -4,9 +4,9 @@ Updated: 2026-12-22
 
 ## Current phase
 
-**Phase 1: Platform skeleton is complete; its exit gate is met** (evidence in
-[`phase-1.md`](phase-1.md#exit-gate)). The owner's exit review of phases 0 and 1
-is pending. Phase 2 does not start before it.
+**Phase 2: Identity and tenancy is complete; its exit gate is met** (evidence in
+[`phase-2.md`](phase-2.md#exit-gate)). Phase 3 has not started; it waits for the
+owner's word.
 
 ## Step in progress
 
@@ -14,6 +14,10 @@ None.
 
 ## Done
 
+- Steps 2.1 to 2.10 (phase 2): audit trail libraries (#40, ADR 0010), audit
+  service (#41), tenant service (#42), active tenant, token claims and Keycloak
+  on PostgreSQL (#43), identity service (#44), web app and the end-to-end
+  invitation journey (#45).
 - Steps 1.17 to 1.22 (block 4): shared libraries (#29 to #31, ADR 0007),
   reference service (#32), deployment, canary and image updates (#33, #34, ADR
   0008), API input fixes (#35), service generator (#36), web app and nightly
@@ -53,7 +57,7 @@ None.
 
 ## Decisions pending
 
-None. ADRs 0001 to 0009 are accepted.
+None. ADRs 0001 to 0010 are accepted.
 
 ## Waiting for the owner (nothing blocks on it)
 
@@ -74,8 +78,15 @@ None. ADRs 0001 to 0009 are accepted.
 - The `reference` topic list includes `reference.message`, which only holds
   Debezium heartbeats.
 - With no pod ready, the gateway's 503 has no body (see the service's runbook).
-- The web app is one bundle of about 230 kB (gzip); split it by route when a
-  second area arrives.
+- The texts of the consents are short stand-ins without legal review. Terms and
+  a privacy policy are needed before real users. When a text changes, raise its
+  version in the identity service and in `web/src/api/identity.ts` together.
+- A cluster created before phase 2 needs `task cluster:reset`: Keycloak moved to
+  PostgreSQL, and its realm files are imported only once.
+- A role change reaches a token at most five minutes after Keycloak was updated,
+  and that update waits while Kafka or Keycloak is down (ADR 0010).
+- Before real users: reconcile Keycloak accounts with memberships, and narrow
+  what the tenant service's Keycloak client may do (ADR 0010).
 - `release` was proven with a dry run only; no version is tagged yet.
 - Maven Central rate limits GitHub runners (HTTP 429). Keep the Maven cache
   steps with `restore-keys`, and scan after the build.
@@ -84,7 +95,7 @@ None. ADRs 0001 to 0009 are accepted.
   releases.hashicorp.com, or rely on the `iac-check` workflow.
 - Kyverno 1.20 removed the legacy `ClusterPolicy`; policies are
   `ValidatingPolicy` (CEL). Service logs leave through the OpenTelemetry agent
-  to Loki, which no test covers yet. Keycloak has no persistence until phase 2.
+  to Loki, which no test covers yet.
 
 - k3d cannot run inside Claude's cloud sandbox (its helper images come from
   a blocked host), so cluster behaviour is verified only by the
@@ -100,8 +111,8 @@ None. ADRs 0001 to 0009 are accepted.
 
 ## Next three steps
 
-1. Owner: exit review of phase 1 (try it with the
-   [learning note](../learning/phase-1.md)).
-2. Write `phase-2.md` and its first step briefs from the roadmap in
+1. Owner: exit review of phases 1 and 2 (try them with the learning notes
+   [1](../learning/phase-1.md) and [2](../learning/phase-2.md)).
+2. Write `phase-3.md` and its first step briefs from the roadmap in
    [`plan.md`](plan.md).
-3. Create the first business service with `task service:new`.
+3. Create the first service of phase 3 with `task service:new`.

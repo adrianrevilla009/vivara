@@ -10,5 +10,5 @@ API or event starts here.
   must be able to read its predecessor (checked when the service starts and in
   its tests); a breaking change is a new `v<n>` and a new topic.
 
-`events/audit/` is written by every service through `platform-audit` and read by
+`events/audit/` is written by services through `platform-audit` (today `tenant`) and read by
 the audit service only.

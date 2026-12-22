@@ -22,13 +22,16 @@ Acceptance criteria:
 ## Step 3.4: data loader
 
 Acceptance criteria:
-1. USDA, Open Food Facts, BEDCA and AESAN files become foods per 100 g, each with
+1. USDA and Open Food Facts files become foods per 100 g, each with
    source, source id and licence; files are read as a stream, in constant memory.
 2. A bad record goes to quarantine with its reason and does not stop the load.
 3. Duplicates by barcode inside a source are loaded once; a repeated load sends only
    what changed.
 4. Operators start a load and see runs and quarantine; a schedule can start them. A
    load that was interrupted can be started again; two never run at once per source.
+
+BEDCA and AESAN wait until their reuse is settled: BEDCA asks for permission beyond
+personal and educational use, AESAN states no licence. The API names them already.
 
 ## Step 3.5: diary
 

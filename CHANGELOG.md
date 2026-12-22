@@ -8,6 +8,10 @@ release separately.
 
 ### Phase 3: Nutrition core
 
+<<<<<<< HEAD
+- feat(data-loader): load foods from USDA and Open Food Facts (#49)
+=======
+>>>>>>> origin/main
 - feat(food-catalog): import foods from the data loader's events (#48)
 - feat(food-catalog): find foods by name and barcode, add own foods (#47)
 

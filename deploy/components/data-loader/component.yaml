@@ -1,0 +1,14 @@
+name: data-loader
+description: Loads foods from open databases into the food catalog; operators start it
+group: services
+layer: optional
+namespace: vivara-data-loader
+needs: [envoy-gateway, keycloak, postgres, kafka, debezium-connect, argo-rollouts]
+memoryMi: 640
+prepare: prepare.sh
+manifests: manifests
+ready:
+  - resource: rollout.argoproj.io/data-loader
+    condition: Healthy
+after: after.sh
+cleanup: cleanup.sh

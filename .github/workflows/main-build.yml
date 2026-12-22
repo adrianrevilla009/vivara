@@ -42,7 +42,17 @@ jobs:
         with:
           distribution: temurin
           java-version: ${{ env.JAVA_VERSION }}
-          cache: maven
+      # Unlike setup-java's cache this one falls back to the previous one when a
+      # POM changes: a cold start gets runners rate limited by Maven Central.
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.m2/repository
+            ~/.m2/wrapper
+          key: maven-${{ github.workflow }}-${{ hashFiles('**/pom.xml', '.mvn/wrapper/maven-wrapper.properties') }}
+          restore-keys: |
+            maven-${{ github.workflow }}-
+            maven-
       - name: Install Trivy, Syft, Cosign and crane
         run: tools/scripts/install-tools.sh trivy && tools/scripts/install-tools.sh image
       - name: Build, scan and describe every image

@@ -9,3 +9,6 @@ labels:
 resources:
   - networkpolicy.yaml
   - servicemonitor.yaml
+  - httproute.yaml
+  - securitypolicy.yaml
+  - ratelimit.yaml

@@ -27,6 +27,7 @@ class ItemTest {
         ItemName.of("   ") shouldBe Outcome.failure(InvalidItemName.BLANK)
         ItemName.of("x".repeat(121)) shouldBe Outcome.failure(InvalidItemName.TOO_LONG)
         ItemName.of("a\u0000b") shouldBe Outcome.failure(InvalidItemName.CONTROL_CHARACTER)
+        ItemName.of("\u000Ca") shouldBe Outcome.failure(InvalidItemName.CONTROL_CHARACTER)
     }
 
     @Test

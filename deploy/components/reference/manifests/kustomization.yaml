@@ -11,6 +11,7 @@ resources:
   - services.yaml
   - httproute.yaml
   - securitypolicy.yaml
+  - errors.yaml
   - networkpolicy.yaml
   - analysis.yaml
 # main-build replaces the tag with the digest it signed.

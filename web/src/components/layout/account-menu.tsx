@@ -1,0 +1,42 @@
+import { IconLogout } from '@tabler/icons-react'
+import { useTranslation } from 'react-i18next'
+import { useAuth } from 'react-oidc-context'
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu'
+
+export function AccountMenu() {
+  const { t } = useTranslation()
+  const auth = useAuth()
+  const user = auth.user
+  const name = user?.profile.name ?? user?.profile.preferred_username ?? user?.profile.sub ?? ''
+  const initials = name
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((word) => word.charAt(0).toUpperCase())
+    .join('')
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger className="bg-primary text-primary-foreground focus-visible:ring-ring/60 ml-1 grid size-9 place-items-center rounded-full text-sm font-semibold outline-none focus-visible:ring-[3px]">
+        <span aria-hidden>{initials}</span>
+        <span className="sr-only">{t('account.open', { name })}</span>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent className="min-w-56">
+        <DropdownMenuLabel>
+          <span className="block truncate font-medium">{name}</span>
+          <span className="text-muted-foreground block truncate">{user?.profile.email}</span>
+        </DropdownMenuLabel>
+        <DropdownMenuSeparator />
+        <DropdownMenuItem onSelect={() => void auth.signoutRedirect()}>
+          <IconLogout aria-hidden />
+          {t('account.signOut')}
+        </DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  )
+}

@@ -1,0 +1,39 @@
+import { IconHome, IconPackage } from '@tabler/icons-react'
+import { useTranslation } from 'react-i18next'
+import { NavLink } from 'react-router'
+import { cn } from '@/lib/utils'
+
+const links = [
+  { to: '/', label: 'nav.home', icon: IconHome },
+  { to: '/items', label: 'nav.items', icon: IconPackage },
+] as const
+
+export function MainNav({ onNavigate }: { onNavigate?: () => void }) {
+  const { t } = useTranslation()
+  return (
+    <nav aria-label={t('nav.label')}>
+      <ul className="grid gap-1">
+        {links.map(({ to, label, icon: Icon }) => (
+          <li key={to}>
+            <NavLink
+              to={to}
+              end={to === '/'}
+              onClick={onNavigate}
+              className={({ isActive }) =>
+                cn(
+                  'focus-visible:ring-ring/60 flex min-h-10 items-center gap-3 rounded-md px-3 text-sm font-medium outline-none focus-visible:ring-[3px]',
+                  isActive
+                    ? 'bg-accent text-accent-foreground'
+                    : 'text-muted-foreground hover:bg-muted hover:text-foreground',
+                )
+              }
+            >
+              <Icon aria-hidden className="size-5" />
+              {t(label)}
+            </NavLink>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  )
+}

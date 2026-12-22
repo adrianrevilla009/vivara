@@ -1,0 +1,60 @@
+{
+  "common": { "loading": "Cargando…", "retry": "Reintentar" },
+  "nav": {
+    "label": "Principal",
+    "open": "Abrir menú",
+    "close": "Cerrar menú",
+    "menu": "Menú",
+    "skip": "Saltar al contenido",
+    "home": "Inicio",
+    "items": "Artículos"
+  },
+  "signIn": {
+    "title": "Te damos la bienvenida a Vivara",
+    "text": "Inicia sesión para gestionar tu centro, tu equipo y tus clientes.",
+    "action": "Iniciar sesión",
+    "failed": "No se pudo iniciar sesión. Inténtalo de nuevo."
+  },
+  "account": { "open": "Cuenta de {{name}}", "signOut": "Cerrar sesión" },
+  "language": { "label": "Idioma", "en": "English", "es": "Español" },
+  "theme": { "label": "Tema", "light": "Claro", "dark": "Oscuro", "system": "Sistema" },
+  "home": {
+    "title": "Hola, {{name}}",
+    "text": "Este es tu espacio de trabajo.",
+    "items": "Artículos",
+    "itemsText": "Registra un artículo y mira cómo llega a la lista.",
+    "open": "Abrir artículos"
+  },
+  "items": {
+    "title": "Artículos",
+    "text": "Todo lo registrado en tu centro, lo más reciente primero.",
+    "new": "Nuevo artículo",
+    "name": "Nombre",
+    "namePlaceholder": "Esterilla de yoga",
+    "register": "Registrar",
+    "registering": "Registrando…",
+    "registered": "«{{name}}» se ha registrado.",
+    "registeredAt": "Registrado",
+    "empty": "Aún no hay artículos. Registra el primero arriba.",
+    "more": "Mostrar más",
+    "loadFailed": "No se pudo cargar la lista.",
+    "moreFailed": "No se pudieron cargar los siguientes artículos.",
+    "nameRequired": "Escribe un nombre.",
+    "nameTooLong": "Usa 120 caracteres como máximo."
+  },
+  "problem": {
+    "platform": { "validation-failed": "Revisa el nombre: este no se admite." },
+    "unknown": "Algo ha fallado por nuestra parte. Inténtalo de nuevo.",
+    "offline": "Sin conexión. Comprueba tu red e inténtalo de nuevo."
+  },
+  "notFound": {
+    "title": "Página no encontrada",
+    "text": "Esta página no existe o se ha movido.",
+    "home": "Volver al inicio"
+  },
+  "crash": {
+    "title": "Algo ha fallado",
+    "text": "Recarga la página. Si vuelve a ocurrir, avisa a tu centro.",
+    "reload": "Recargar"
+  }
+}

@@ -20,3 +20,4 @@ components:
   - argo-rollouts
   - argo-cd
   - reference
+  - web

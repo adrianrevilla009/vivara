@@ -27,10 +27,12 @@ import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.PathVariable
 import org.springframework.web.bind.annotation.PostMapping
 import org.springframework.web.bind.annotation.RequestBody
+import org.springframework.web.bind.annotation.RequestParam
 import org.springframework.web.bind.annotation.RestController
 import org.springframework.web.multipart.MultipartException
 import org.springframework.web.server.ResponseStatusException
 import tools.jackson.databind.json.JsonMapper
+import java.net.URI
 
 @SpringBootTest(classes = [ProblemExceptionHandlerTest.App::class])
 @AutoConfigureMockMvc
@@ -53,6 +55,13 @@ class ProblemExceptionHandlerTest
             fun number(
                 @PathVariable number: Int,
             ) = number
+
+            @GetMapping("/search")
+            fun search(
+                @RequestParam(required = false) limit: Int?,
+                @RequestParam(required = false) text: String?,
+                @RequestParam(name = "tag", required = false) tags: List<String>?,
+            ) = "$limit $text $tags"
 
             @PostMapping("/echo")
             fun echo(
@@ -144,6 +153,31 @@ class ProblemExceptionHandlerTest
 
             result.response.status shouldBe 400
             result.json()["detail"] shouldBe "'number' is not valid."
+        }
+
+        @ParameterizedTest
+        @CsvSource(
+            "limit=1&text=a&tag=x&tag=y, 200",
+            "text=, 200",
+            "'', 200",
+            "limit=, 400",
+            "limit=1&limit=2, 400",
+            "text=a&text=b, 400",
+            "tag=, 400",
+            "tag=x&tag=, 400",
+        )
+        fun `a single parameter given twice or without its number is a 400 problem`(
+            query: String,
+            status: Int,
+        ) {
+            val result = mvc.perform(get(URI("/search?$query"))).andReturn()
+
+            result.response.status shouldBe status
+            if (status == 400) {
+                result.response.contentType shouldBe "application/problem+json"
+                result.json()["code"] shouldBe "platform.invalid-request"
+                result.json()["detail"] shouldBe "'${query.substringBefore('=')}' is not valid."
+            }
         }
 
         @ParameterizedTest

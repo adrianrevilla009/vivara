@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Builds and publishes the container images of the repository (ADR 0006).
-#   image.sh list                   modules that set <image.name>: "<module> <name>"
+#   image.sh list                   modules that set <image.name>, and the web app: "<module> <name>"
 #   image.sh build                  build, scan and describe (SBOM) every image
 #   image.sh tar <name> <ref> <file>  build one image, named <ref>, without scanning it (local clusters)
 #   image.sh push <registry> <tag>  push the built images, record their digests
@@ -22,6 +22,8 @@ list() {
     name=$(sed -n 's#.*<image.name>\(.*\)</image.name>.*#\1#p' "$module/pom.xml")
     if [[ -n $name ]]; then echo "$module $name"; fi
   done < <(sed -n 's#.*<module>\(.*\)</module>.*#\1#p' pom.xml)
+  # The web app is not a Maven module: Vite builds it, its Dockerfile adds nginx.
+  if [[ -f web/Dockerfile ]]; then echo "web web"; fi
 }
 
 scan() {
@@ -32,6 +34,12 @@ scan() {
 # tarball <module> <image reference> <file>
 tarball() {
   local version
+  if [[ $1 == web ]]; then
+    (cd web && npm ci --no-audit --no-fund --silent && npm run --silent build)
+    docker build --quiet --platform linux/amd64 --tag "$2" web >/dev/null
+    docker save "$2" --output "$3"
+    return
+  fi
   # Full coordinates: the goal also visits modules that do not inherit platform-parent.
   version=$(sed -n 's#.*<jib-maven-plugin.version>\(.*\)</jib.*#\1#p' parent/platform-parent/pom.xml)
   # Tests ran in the gate; here they would only repeat.

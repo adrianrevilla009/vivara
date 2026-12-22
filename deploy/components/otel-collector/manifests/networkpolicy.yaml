@@ -1,4 +1,5 @@
-# Telemetry endpoints accept traffic from Vivara namespaces only.
+# Telemetry endpoints accept traffic from Vivara namespaces only. The gateway
+# brings the browser's spans, and reaches nothing but their limited port.
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
@@ -11,3 +12,11 @@ spec:
         - namespaceSelector:
             matchLabels:
               app.kubernetes.io/part-of: vivara
+            matchExpressions:
+              - {key: kubernetes.io/metadata.name, operator: NotIn, values: [envoy-gateway-system]}
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: envoy-gateway-system
+      ports:
+        - port: 4319

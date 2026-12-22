@@ -11,6 +11,8 @@ import org.springframework.boot.jackson.autoconfigure.JsonMapperBuilderCustomize
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
 import org.springframework.web.servlet.DispatcherServlet
+import org.springframework.web.servlet.config.annotation.InterceptorRegistry
+import org.springframework.web.servlet.config.annotation.WebMvcConfigurer
 import tools.jackson.databind.MapperFeature
 import tools.jackson.databind.cfg.CoercionAction
 import tools.jackson.databind.cfg.CoercionInputShape
@@ -39,6 +41,14 @@ class ProblemAutoConfiguration {
         mapper: ProblemMapper,
         translators: ObjectProvider<ExceptionTranslator>,
     ) = ProblemExceptionHandler(mapper, translators.orderedStream().toList())
+
+    @Bean
+    fun singleValues() =
+        object : WebMvcConfigurer {
+            override fun addInterceptors(registry: InterceptorRegistry) {
+                registry.addInterceptor(SingleValues())
+            }
+        }
 
     /** A number is not a text and a text is not a number: the contract says which, so the wrong one is a 400. */
     @Bean

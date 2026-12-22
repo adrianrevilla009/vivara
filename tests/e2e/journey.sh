@@ -12,7 +12,8 @@ create_test_client
 sign_in
 
 say "the gateway refuses a request without a token"
-[[ $(http -o /dev/null -w '%{http_code}' "$items") == 401 ]] || fail "no token was accepted"
+refusal=$(http -o /dev/null -w '%{http_code} %{content_type}' "$items")
+[[ $refusal == "401 application/problem+json" ]] || fail "without a token the answer was: $refusal"
 
 say "register an item"
 trace=$(head -c 16 /dev/urandom | od -An -tx1 | tr -d ' \n')

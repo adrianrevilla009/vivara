@@ -52,6 +52,7 @@ You do not remember earlier sessions: **this repository is your memory.**
 | `task service:new -- food-catalog` | Creates a service from the reference service |
 | `task mutation` | Mutation tests (PIT); `nightly` runs them |
 | `task build` | Builds and checks every Maven module (`./mvnw verify`) |
+| `task web:check` | Lints, tests and builds the web app, and runs it in a browser |
 | `task commit:check -- "feat: x"` | Validates a commit message or PR title |
 
 Tool versions change only in `tools/versions.env`, in their own PR.

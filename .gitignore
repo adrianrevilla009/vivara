@@ -39,3 +39,6 @@ crash.log
 # Tooling caches
 .task/
 .lefthook-local.yml
+
+# API fuzzing cache (may hold request headers)
+.schemathesis/

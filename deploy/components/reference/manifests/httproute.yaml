@@ -8,6 +8,7 @@ spec:
   parentRefs:
     - name: vivara
       namespace: envoy-gateway-system
+      sectionName: https
   hostnames: [app.vivara.localhost]
   rules:
     - matches:

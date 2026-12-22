@@ -46,6 +46,11 @@
     <jacoco-maven-plugin.version>0.8.16</jacoco-maven-plugin.version>
     <ktlint-maven-plugin.version>3.7.1</ktlint-maven-plugin.version>
     <detekt-maven-plugin.version>1.23.8</detekt-maven-plugin.version>
+    <jib-maven-plugin.version>3.5.4</jib-maven-plugin.version>
+
+    <!-- A module becomes a container image by setting image.name (ADR 0006). -->
+    <image.name/>
+    <image.base>gcr.io/distroless/java21-debian13:nonroot@sha256:249e69f52732caa6fe4d316fbad209a624ca9652f9c3f61a0dfc91105bdee0e3</image.base>
   </properties>
 
   <dependencies>
@@ -150,6 +155,30 @@
           <groupId>com.github.ozsie</groupId>
           <artifactId>detekt-maven-plugin</artifactId>
           <version>${detekt-maven-plugin.version}</version>
+        </plugin>
+        <!-- Bound to no phase: tools/scripts/image.sh calls it for image modules. -->
+        <plugin>
+          <groupId>com.google.cloud.tools</groupId>
+          <artifactId>jib-maven-plugin</artifactId>
+          <version>${jib-maven-plugin.version}</version>
+          <configuration>
+            <from>
+              <image>${image.base}</image>
+            </from>
+            <container>
+              <user>65532:65532</user>
+              <jvmFlags>
+                <jvmFlag>-XX:MaxRAMPercentage=75</jvmFlag>
+                <jvmFlag>-XX:+ExitOnOutOfMemoryError</jvmFlag>
+              </jvmFlags>
+              <labels>
+                <org.opencontainers.image.source>https://github.com/adrianrevilla009/vivara</org.opencontainers.image.source>
+                <org.opencontainers.image.licenses>MIT</org.opencontainers.image.licenses>
+              </labels>
+              <!-- Fixed timestamps keep the digest reproducible. -->
+              <creationTime>EPOCH</creationTime>
+            </container>
+          </configuration>
         </plugin>
       </plugins>
     </pluginManagement>

@@ -23,6 +23,7 @@
     <module>libs/platform-kernel</module>
     <module>libs/platform-errors</module>
     <module>libs/platform-testing</module>
+    <module>tools/image-probe</module>
   </modules>
 
   <build>

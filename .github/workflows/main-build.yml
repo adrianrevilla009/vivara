@@ -1,0 +1,114 @@
+name: main-build
+
+# Builds every container image, scans it, writes its SBOM, pushes it to GitHub
+# Container Registry and signs it with this workflow's identity (ADR 0006).
+# A pull request stops after the build and scan, with a read-only token.
+on:
+  push:
+    branches: [main]
+    paths: &paths
+      - libs/**
+      - services/**
+      - parent/**
+      - pom.xml
+      - .mvn/**
+      - tools/image-probe/**
+      - tools/scripts/image.sh
+      - tools/scripts/install-tools.sh
+      - tools/versions.env
+      - .github/workflows/main-build.yml
+  pull_request:
+    paths: *paths
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  # Every commit on main gets its own run; a pull request keeps only the newest.
+  group: main-build-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  build:
+    name: build and scan images
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Read pinned versions
+        run: grep -E '^[A-Z0-9_]+=' tools/versions.env >>"$GITHUB_ENV"
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: ${{ env.JAVA_VERSION }}
+      # Unlike setup-java's cache this one falls back to the previous one when a
+      # POM changes: a cold start gets runners rate limited by Maven Central.
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.m2/repository
+            ~/.m2/wrapper
+          key: maven-${{ github.workflow }}-${{ hashFiles('**/pom.xml', '.mvn/wrapper/maven-wrapper.properties') }}
+          restore-keys: |
+            maven-${{ github.workflow }}-
+            maven-
+      - name: Install Trivy, Syft, Cosign and crane
+        run: tools/scripts/install-tools.sh trivy && tools/scripts/install-tools.sh image
+      - name: Build, scan and describe every image
+        run: tools/scripts/image.sh build
+      - name: Push to a throwaway registry and run the probe as non-root, read-only
+        run: |
+          PORT=5000 crane registry serve --address :5000 &
+          sleep 2
+          tools/scripts/image.sh push localhost:5000/vivara dry-run
+          docker run --rm --read-only --cap-drop ALL localhost:5000/vivara/image-probe:dry-run |
+            tee /dev/stderr | grep 'user nonroot'
+          kill %1
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: images
+          path: .cache/images/
+          include-hidden-files: true
+          retention-days: 7
+
+  # No Maven, no build plugins: this job holds the signing identity.
+  publish:
+    name: push and sign images
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      packages: write # push images and signatures
+      id-token: write # keyless signing identity
+    env:
+      REGISTRY: ghcr.io/${{ github.repository }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: images
+          path: .cache/images/
+      - name: Install Cosign and crane
+        run: tools/scripts/install-tools.sh image
+      - name: Sign in to GitHub Container Registry
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin <<<"$GITHUB_TOKEN"
+      - name: Push the scanned images
+        run: tools/scripts/image.sh push "$REGISTRY" "sha-$GITHUB_SHA"
+      - name: Sign the images and attest the SBOMs
+        run: tools/scripts/image.sh sign "$REGISTRY"
+      - name: Verify signature and SBOM attestation the way the cluster does
+        run: |
+          identity=(
+            --certificate-identity "https://github.com/$GITHUB_REPOSITORY/.github/workflows/main-build.yml@refs/heads/main"
+            --certificate-oidc-issuer https://token.actions.githubusercontent.com
+          )
+          for dir in .cache/images/*/; do
+            ref="$REGISTRY/$(basename "$dir")@$(cat "$dir/digest")"
+            cosign verify "${identity[@]}" "$ref" >/dev/null
+            cosign verify-attestation "${identity[@]}" --type cyclonedx "$ref" >/dev/null
+          done

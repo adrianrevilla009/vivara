@@ -28,9 +28,21 @@
       "managerFilePatterns": ["/^deploy/components/[^/]+/component\\.yaml$/"],
       "matchStrings": ["chart: oci://(?<depName>\\S+)\\n\\s+version: (?<currentValue>\\S+)"],
       "datasourceTemplate": "docker"
+    },
+    {
+      "customType": "regex",
+      "description": "Base image of every Vivara image",
+      "managerFilePatterns": ["/^parent/platform-parent/pom\\.xml$/"],
+      "matchStrings": ["<image\\.base>(?<depName>[^:<]+):(?<currentValue>[^@<]+)@(?<currentDigest>sha256:[a-f0-9]+)</image\\.base>"],
+      "datasourceTemplate": "docker"
     }
   ],
   "packageRules": [
+    {
+      "description": "Most image registries publish no release date; without this their updates would wait for ever",
+      "matchDatasources": ["docker"],
+      "minimumReleaseAgeBehaviour": "timestamp-optional"
+    },
     { "matchManagers": ["maven", "maven-wrapper"], "matchUpdateTypes": ["minor", "patch"], "groupName": "maven dependencies" },
     { "matchPackageNames": ["org.jetbrains.kotlin:**"], "groupName": "kotlin" },
     { "matchManagers": ["github-actions"], "groupName": "github actions" },

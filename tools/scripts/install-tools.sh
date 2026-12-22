@@ -4,6 +4,7 @@
 #   VIVARA_TOOLS_DIR (default: ~/.local/share/vivara-tools)
 # Needs: python3 (with venv), npm, curl, tar, sha256sum or shasum.
 # `install-tools.sh cluster` installs k3d, kubectl, helm, kubeconform and yq.
+# `install-tools.sh image` installs cosign, syft and crane.
 # In GitHub Actions the bin directory is added to GITHUB_PATH automatically.
 set -euo pipefail
 
@@ -13,7 +14,7 @@ source "$repo_root/tools/versions.env"
 
 tools_dir=${VIVARA_TOOLS_DIR:-$HOME/.local/share/vivara-tools}
 bin_dir="$tools_dir/bin"
-only=${1:-all}   # all | gitleaks | trivy | cluster
+only=${1:-all}   # all | gitleaks | trivy | image | cluster
 
 mkdir -p "$bin_dir"
 
@@ -151,12 +152,46 @@ install_trivy() {
   install -m 0755 "$tmp/trivy" "$bin_dir/trivy"
 }
 
+install_image_tools() {
+  local os arch tmp base archive
+  os=$(uname -s | tr '[:upper:]' '[:lower:]')
+  arch=$(goarch)
+  tmp=$(mktemp -d)
+  trap 'rm -rf "$tmp"' RETURN
+
+  log "cosign $COSIGN_VERSION (GitHub release, checksum verified)"
+  base="https://github.com/sigstore/cosign/releases/download/v$COSIGN_VERSION"
+  curl -fsSL -o "$tmp/cosign" "$base/cosign-$os-$arch"
+  verify "$tmp/cosign" \
+    "$(curl -fsSL "$base/cosign_checksums.txt" | grep "  cosign-$os-$arch\$" | cut -d' ' -f1)"
+  install -m 0755 "$tmp/cosign" "$bin_dir/cosign"
+
+  log "syft $SYFT_VERSION (GitHub release, checksum verified)"
+  base="https://github.com/anchore/syft/releases/download/v$SYFT_VERSION"
+  archive="syft_${SYFT_VERSION}_${os}_$arch.tar.gz"
+  curl -fsSL -o "$tmp/$archive" "$base/$archive"
+  verify "$tmp/$archive" \
+    "$(curl -fsSL "$base/syft_${SYFT_VERSION}_checksums.txt" | grep "  $archive\$" | cut -d' ' -f1)"
+  tar -xzf "$tmp/$archive" -C "$tmp" syft
+  install -m 0755 "$tmp/syft" "$bin_dir/syft"
+
+  log "crane $CRANE_VERSION (GitHub release, checksum verified)"
+  base="https://github.com/google/go-containerregistry/releases/download/v$CRANE_VERSION"
+  archive="go-containerregistry_$(uname -s)_${arch/amd64/x86_64}.tar.gz"
+  curl -fsSL -o "$tmp/$archive" "$base/$archive"
+  verify "$tmp/$archive" \
+    "$(curl -fsSL "$base/checksums.txt" | grep "  $archive\$" | cut -d' ' -f1)"
+  tar -xzf "$tmp/$archive" -C "$tmp" crane
+  install -m 0755 "$tmp/crane" "$bin_dir/crane"
+}
+
 case $only in
   all) install_python_tools; install_node_tools; install_gitleaks; install_trivy ;;
   gitleaks) install_gitleaks ;;
   trivy) install_trivy ;;
+  image) install_image_tools ;;
   cluster) install_cluster_tools ;;
-  *) echo "usage: $0 [all|gitleaks|trivy|cluster]" >&2; exit 2 ;;
+  *) echo "usage: $0 [all|gitleaks|trivy|image|cluster]" >&2; exit 2 ;;
 esac
 
 if [[ -n ${GITHUB_PATH:-} ]]; then

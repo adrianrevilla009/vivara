@@ -1,24 +1,23 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { Day, Measures } from '@/api/client'
-import { useDay, useProposeTarget, useRemoveTarget, useSetTarget } from '@/api/nutrition'
+import { useProposeTarget, useRemoveTarget, useSetTarget } from '@/api/nutrition'
 import { messageOf } from '@/api/problem'
 import { ConfirmButton } from '@/components/confirm-button'
 import { PageHeading } from '@/components/layout/page-heading'
 import { LoadError, Loading } from '@/components/load-error'
 import { Facts } from '@/components/nutrition/facts'
-import { AmountField, Choice, Field } from '@/components/nutrition/field'
+import { AmountField, Choice, Field, focusWrong } from '@/components/nutrition/field'
 import { GoalFields, NO_GOAL, readGoal, type GoalTexts } from '@/components/nutrition/goal-fields'
-import { HealthConsent, useHealthConsent } from '@/components/nutrition/health-consent'
+import { HealthConsent, useMyDay } from '@/components/nutrition/health-consent'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
-import { GOAL_KEYS, parseAmount, useAmounts } from '@/lib/amounts'
+import { GOAL_KEYS, parseAmount, typedAmount, useAmounts } from '@/lib/amounts'
 import { formatDay, isDay, today } from '@/lib/dates'
 
 export function TargetsPage() {
   const { t } = useTranslation()
-  const { agreed } = useHealthConsent()
-  const day = useDay(today(), agreed)
+  const { day, canLog } = useMyDay(today())
   const [texts, setTexts] = useState<GoalTexts>(NO_GOAL)
   return (
     <>
@@ -27,9 +26,9 @@ export function TargetsPage() {
       {day.isError && !day.data && <LoadError error={day.error} retry={() => void day.refetch()} />}
       {day.data && (
         <div className="grid max-w-2xl gap-4">
-          {!day.data.canLog && <HealthConsent />}
+          {!canLog && <HealthConsent />}
           {day.data.target && <CurrentTarget target={day.data.target} />}
-          {day.data.canLog && (
+          {canLog && (
             <>
               <SetTarget texts={texts} onChange={setTexts} />
               <Proposal onProposed={setTexts} />
@@ -93,6 +92,7 @@ function SetTarget({
           onSubmit={(event) => {
             event.preventDefault()
             setChecked(true)
+            focusWrong(event.currentTarget)
             const { goal, wrong } = readGoal(texts)
             const { energyKcal, proteinG, carbohydrateG, fatG } = goal
             if (wrong.size > 0 || !isDay(from)) return
@@ -168,6 +168,7 @@ function Proposal({ onProposed }: { onProposed: (texts: GoalTexts) => void }) {
           onSubmit={(event) => {
             event.preventDefault()
             setChecked(true)
+            focusWrong(event.currentTarget)
             if (!age || !height || !weight) return
             if (!right.age || !right.height || !right.weight) return
             propose.mutate(
@@ -175,10 +176,10 @@ function Proposal({ onProposed }: { onProposed: (texts: GoalTexts) => void }) {
               {
                 onSuccess: (goal) => {
                   onProposed({
-                    energyKcal: String(goal.energyKcal),
-                    proteinG: String(goal.proteinG),
-                    carbohydrateG: String(goal.carbohydrateG),
-                    fatG: String(goal.fatG),
+                    energyKcal: typedAmount(goal.energyKcal),
+                    proteinG: typedAmount(goal.proteinG),
+                    carbohydrateG: typedAmount(goal.carbohydrateG),
+                    fatG: typedAmount(goal.fatG),
                   })
                 },
               },

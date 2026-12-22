@@ -6,9 +6,9 @@ import { formatDay, plusDays } from '@/lib/dates'
 
 const WIDTH = 640
 const HEIGHT = 220
-const LEFT = 44
+const LEFT = 60
 const TOP = 12
-const BOTTOM = 24
+const BOTTOM = 28
 const FLOOR = HEIGHT - BOTTOM
 
 /** A round number at or above the highest value, so that the grid has round steps. */
@@ -70,7 +70,7 @@ export function EnergyChart({
       <svg
         aria-hidden
         viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
-        className="w-full"
+        className="w-full max-w-4xl"
         onPointerLeave={() => {
           setShown(undefined)
         }}
@@ -80,9 +80,10 @@ export function EnergyChart({
             <line x1={LEFT} x2={WIDTH} y1={y(value)} y2={y(value)} className="stroke-border" />
             <text
               x={LEFT - 8}
-              y={y(value) + 4}
+              y={y(value)}
+              dominantBaseline="middle"
               textAnchor="end"
-              className="fill-muted-foreground text-[11px] tabular-nums"
+              className="fill-muted-foreground text-[20px] sm:text-[12px] tabular-nums"
             >
               {plain(value, 0)}
             </text>
@@ -120,7 +121,7 @@ export function EnergyChart({
                   x={x + slot / 2}
                   y={HEIGHT - 6}
                   textAnchor="middle"
-                  className="fill-muted-foreground text-[11px]"
+                  className="fill-muted-foreground text-[20px] sm:text-[12px]"
                 >
                   {short(date)}
                 </text>

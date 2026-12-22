@@ -16,7 +16,7 @@ Briefs: [`briefs/phase-3.md`](briefs/phase-3.md). Design:
 - [x] Step 3.5: nutrition: diary, daily totals, consent
 - [x] Step 3.6: nutrition: targets and recipes
 - [x] Step 3.7: query service: trends for the dashboard
-- [ ] Step 3.8: web app: diary, food search, barcode, recipes, targets, trends
+- [x] Step 3.8: web app: diary, food search, barcode, recipes, targets, trends
 - [ ] Step 3.9: end-to-end journey, search load test and exit gate
 
 ## Left out on purpose

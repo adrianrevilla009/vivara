@@ -5,9 +5,10 @@ import type { Entry } from '@/api/client'
 import { useChangeEntry, useRemoveEntry } from '@/api/nutrition'
 import { messageOf } from '@/api/problem'
 import { MOST_AMOUNT } from '@/components/nutrition/amount-form'
-import { AmountField, Choice } from '@/components/nutrition/field'
+import { AmountField, Choice, Field, focusWrong } from '@/components/nutrition/field'
+import { GoalFields, readGoal } from '@/components/nutrition/goal-fields'
 import { Button } from '@/components/ui/button'
-import { parseAmount, useAmounts } from '@/lib/amounts'
+import { parseAmount, typedAmount, useAmounts, type GoalKey } from '@/lib/amounts'
 import { isMeal, MEALS } from './meals'
 
 export function EntryRow({ entry, canChange }: { entry: Entry; canChange: boolean }) {
@@ -81,10 +82,32 @@ function EditEntry({ entry, onDone }: { entry: Entry; onDone: () => void }) {
   const { t } = useTranslation()
   const change = useChangeEntry()
   const [meal, setMeal] = useState(entry.meal)
-  const [text, setText] = useState(String(entry.amount ?? ''))
+  const [text, setText] = useState(entry.amount === null ? '' : typedAmount(entry.amount))
   const [checked, setChecked] = useState(false)
+  const [quickName, setQuickName] = useState(entry.name ?? '')
+  const [texts, setTexts] = useState(() => {
+    const textOf = (key: GoalKey) => {
+      const had = entry.nutrients[key]
+      return had === undefined ? '' : typedAmount(had)
+    }
+    return {
+      energyKcal: textOf('energyKcal'),
+      proteinG: textOf('proteinG'),
+      carbohydrateG: textOf('carbohydrateG'),
+      fatG: textOf('fatG'),
+    }
+  })
   const amount = parseAmount(text)
-  const valid = entry.amount === null || (!!amount && amount <= MOST_AMOUNT)
+  const isQuick = entry.kind === 'QUICK'
+  const valid = !!amount && amount <= MOST_AMOUNT
+  const changed = () => {
+    if (!isQuick) return valid ? { meal, amount } : undefined
+    const { goal, wrong } = readGoal(texts)
+    const { energyKcal, ...macros } = goal
+    if (wrong.size > 0 || energyKcal === undefined) return undefined
+    const named = quickName.trim() && { name: quickName.trim() }
+    return { meal, quick: { energyKcal, ...macros, ...named } }
+  }
   const label =
     entry.kind === 'RECIPE'
       ? t('diary.portions')
@@ -96,11 +119,9 @@ function EditEntry({ entry, onDone }: { entry: Entry; onDone: () => void }) {
       onSubmit={(event) => {
         event.preventDefault()
         setChecked(true)
-        if (!valid) return
-        change.mutate(
-          { id: entry.id, change: { meal, ...(amount && { amount }) } },
-          { onSuccess: onDone },
-        )
+        focusWrong(event.currentTarget)
+        const next = changed()
+        if (next) change.mutate({ id: entry.id, change: next }, { onSuccess: onDone })
       }}
     >
       <Choice
@@ -116,7 +137,26 @@ function EditEntry({ entry, onDone }: { entry: Entry; onDone: () => void }) {
           </option>
         ))}
       </Choice>
-      {entry.amount !== null && (
+      {isQuick ? (
+        <>
+          <Field
+            label={t('form.name')}
+            maxLength={200}
+            value={quickName}
+            onChange={(event) => {
+              setQuickName(event.target.value)
+            }}
+          />
+          <div className="sm:col-span-3">
+            <GoalFields
+              texts={texts}
+              required={['energyKcal']}
+              checked={checked}
+              onChange={setTexts}
+            />
+          </div>
+        </>
+      ) : (
         <AmountField
           label={label}
           value={text}

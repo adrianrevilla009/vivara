@@ -8,6 +8,7 @@ release separately.
 
 ### Phase 3: Nutrition core
 
+- feat(web): diary, food search, recipes, targets and trends (#52)
 - feat(query-service): days of a period with goals and averages (#51)
 - feat(nutrition): daily targets and recipes (#50)
 - feat(nutrition): food diary with daily totals (#50)

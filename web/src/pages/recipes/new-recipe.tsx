@@ -7,7 +7,7 @@ import { useAddRecipe } from '@/api/nutrition'
 import { messageOf } from '@/api/problem'
 import { PageHeading } from '@/components/layout/page-heading'
 import { AmountForm, MOST_AMOUNT } from '@/components/nutrition/amount-form'
-import { AmountField, Field } from '@/components/nutrition/field'
+import { AmountField, Field, focusWrong } from '@/components/nutrition/field'
 import { FoodPicker } from '@/components/nutrition/food-picker'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
@@ -142,7 +142,14 @@ export function NewRecipePage() {
               {t(messageOf(add.error))}
             </p>
           )}
-          <Button className="justify-self-start" disabled={add.isPending} onClick={save}>
+          <Button
+            className="justify-self-start"
+            disabled={add.isPending}
+            onClick={(event) => {
+              save()
+              if (event.currentTarget.parentElement) focusWrong(event.currentTarget.parentElement)
+            }}
+          >
             {t(add.isPending ? 'form.saving' : 'recipes.save')}
           </Button>
         </CardContent>

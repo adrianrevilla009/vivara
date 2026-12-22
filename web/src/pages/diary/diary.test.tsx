@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from '@testing-library/react'
+import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { expect, test } from 'vitest'
 import { json, noContent, problem } from '@/test/fakes'
@@ -221,6 +221,9 @@ test('portions of a recipe and calories by hand are logged', async () => {
   await click('By hand')
   await click('Add to diary')
   expect(await screen.findByText('Fill this in.')).toBeVisible()
+  await waitFor(() => {
+    expect(screen.getByLabelText('Energy (kcal)')).toHaveFocus()
+  })
   await userEvent.type(await field('Name'), 'Pizza')
   await userEvent.type(await field('Energy (kcal)'), '800')
   await userEvent.type(await field('Fat (g)'), '30')
@@ -231,4 +234,73 @@ test('portions of a recipe and calories by hand are logged', async () => {
     { meal: 'SNACK', recipe: { id: toast.id, portions: 2 } },
     { meal: 'DINNER', quick: { name: 'Pizza', energyKcal: 800, fatG: 30 } },
   ])
+})
+
+test('calories by hand are corrected', async () => {
+  const quick = entry({
+    kind: 'QUICK',
+    name: 'Pizza',
+    brand: null,
+    foodId: null,
+    amount: null,
+    measure: null,
+    nutrients: { energyKcal: 8000, fatG: 30 },
+  })
+  const sent = start(`/diary/${DATE}`, {
+    [DAY]: () => json(day({ entries: [quick] })),
+    [`PUT /nutrition/v1/entries/${uuid(10)}`]: noContent,
+  })
+
+  await click('Change Pizza')
+  await retype('Energy (kcal)', '1,800')
+  await click('Save')
+
+  await waitFor(() => {
+    expect(screen.queryByLabelText('Meal')).toBeNull()
+  })
+  expect(sent()[0]?.body).toEqual({
+    meal: 'BREAKFAST',
+    quick: { name: 'Pizza', energyKcal: 1800, fatG: 30 },
+  })
+})
+
+test('a lost answer is asked for again with the same key, a new entry has its own', async () => {
+  let failing = true
+  const sent = start(`/diary/${DATE}/add?meal=LUNCH`, {
+    [ENTRIES]: () => (failing ? problem(503, 'platform.unavailable') : json({ id: uuid(20) }, 201)),
+  })
+  await click('By hand')
+  await userEvent.type(await field('Energy (kcal)'), '100')
+  await click('Add to diary')
+  expect(await screen.findByRole('alert')).toBeVisible()
+  const first = sent()[0]?.key
+  await retype('Energy (kcal)', '200')
+  await click('Add to diary')
+  await waitFor(() => {
+    expect(sent().at(-1)?.body).toEqual({ meal: 'LUNCH', quick: { energyKcal: 200 } })
+  })
+  const second = sent().at(-1)?.key
+  expect(second).not.toBe(first)
+  expect(await button('Add to diary')).toBeEnabled()
+  failing = false
+  await click('Add to diary')
+
+  expect(await screen.findByRole('heading', { name: 'Diary' })).toBeVisible()
+  expect(sent().at(-1)?.key).toBe(second)
+})
+
+test('a year can be typed digit by digit', async () => {
+  start(`/diary/${DATE}`, {})
+  const date = await screen.findByLabelText('Day')
+  fireEvent.change(date, { target: { value: '0002-12-01' } })
+  expect(date).toHaveValue('0002-12-01')
+  expect(window.location.pathname).toBe(`/diary/${DATE}`)
+  fireEvent.change(date, { target: { value: '2025-12-01' } })
+  expect(window.location.pathname).toBe('/diary/2025-12-01')
+})
+
+test('without the consent nothing can be added, even if the diary has not heard yet', async () => {
+  start(`/diary/${DATE}/add?meal=LUNCH`, {}, { agreed: false })
+  expect(await screen.findByRole('button', { name: 'Agree and start' })).toBeVisible()
+  expect(screen.queryByLabelText('Search by name or barcode')).toBeNull()
 })

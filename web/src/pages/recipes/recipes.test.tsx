@@ -1,7 +1,7 @@
 import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { expect, test } from 'vitest'
-import { json, noContent } from '@/test/fakes'
+import { json, noContent, problem } from '@/test/fakes'
 import { milk, start, uuid } from '@/test/nutrition'
 
 const shake = (change = {}) => ({
@@ -99,4 +99,39 @@ test('a shared recipe is removed by staff only', async () => {
 test('a recipe that is gone says so', async () => {
   start(`/recipes/${uuid(30)}`, {})
   expect(await screen.findByRole('alert')).toHaveTextContent('does not exist any more')
+})
+
+test('when the amounts for more people do not arrive, the recipe stays', async () => {
+  let calls = 0
+  start(`/recipes/${uuid(30)}`, {
+    [`GET ${ONE}`]: () =>
+      ++calls > 1
+        ? problem(422, 'platform.invalid')
+        : json({ recipe: shake(), ingredients: [food(200)] }),
+  })
+  await userEvent.type(await screen.findByLabelText('Portions to cook'), '0')
+
+  expect(await screen.findByRole('alert')).toBeVisible()
+  expect(screen.getByRole('heading', { name: 'Shake' })).toBeVisible()
+  expect(screen.getByLabelText('Portions to cook')).toHaveValue('20')
+  // The amounts for 2 portions would be wrong for 20.
+  expect(screen.queryByText('200 ml')).toBeNull()
+})
+
+test('a recipe removed by an attempt whose answer was lost leaves the list', async () => {
+  const kept = [shake()]
+  start('/recipes', {
+    'GET /nutrition/v1/recipes': () => json({ items: kept, nextCursor: null }),
+    [`GET ${ONE}`]: () => json({ recipe: shake(), ingredients: [food(200)] }),
+    [`DELETE ${ONE}`]: () => {
+      kept.pop()
+      return problem(404, 'platform.not-found')
+    },
+  })
+  await userEvent.click(await screen.findByRole('link', { name: 'Shake' }))
+  await click('Remove recipe')
+  await userEvent.click(
+    within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Remove' }),
+  )
+  expect(await screen.findByText('No recipes yet.')).toBeVisible()
 })

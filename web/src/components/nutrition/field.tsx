@@ -4,6 +4,13 @@ import { Label } from '@/components/ui/label'
 import { Select } from '@/components/ui/select'
 import { cn } from '@/lib/utils'
 
+/** Leads to the first field that is wrong, once the page shows which one that is. */
+export function focusWrong(form: Element) {
+  requestAnimationFrame(() => {
+    form.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus()
+  })
+}
+
 /** An input with its label and, when something is wrong, the reason. */
 export function Field({
   label,

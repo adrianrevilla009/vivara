@@ -1,3 +1,4 @@
 *.gen.ts
 playwright-report/
 test-results/
+*.tsbuildinfo

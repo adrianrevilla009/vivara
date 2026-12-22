@@ -121,9 +121,15 @@ None. ADRs 0001 to 0011 are accepted.
   including international registrations). Fine for a learning project; needs
   a legal check before any commercial use.
 
+- Before real users: the consent for health data (version 1) says that the
+  centre may use the data, while the diary promises that staff cannot see it.
+  The owner decides on a text that names the diary and the targets; it needs
+  version 2 in identity, nutrition and the web app.
+- The barcode camera needs a browser with `BarcodeDetector` (Chrome on
+  Android and macOS); elsewhere the button is absent and the digits are typed.
+
 ## Next three steps
 
-1. Step 3.8: the web screens.
-2. Step 3.9: exit gate. Claude's sandbox cannot reach the food sources
+1. Step 3.9: exit gate. Claude's sandbox cannot reach the food sources
    (fdc.nal.usda.gov, static.openfoodfacts.org); GitHub's runners can.
-3. Phase 4, when the owner asks for it.
+2. Phase 4, when the owner asks for it.

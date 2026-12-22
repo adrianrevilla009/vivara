@@ -1,4 +1,4 @@
-import { fireEvent, screen, within } from '@testing-library/react'
+import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { expect, test } from 'vitest'
 import { plusDays, today } from '@/lib/dates'
@@ -40,7 +40,9 @@ test('a week shows averages, a chart and the same as a table', async () => {
   expect(screen.getByText(/Eaten: 2,100 kcal · Target: 2,000 kcal/)).toBeInTheDocument()
 
   await userEvent.selectOptions(screen.getByLabelText('Period'), 'Last 30 days')
-  expect(document.querySelectorAll('svg rect')).toHaveLength(30)
+  await waitFor(() => {
+    expect(document.querySelectorAll('svg rect')).toHaveLength(30)
+  })
 })
 
 test('a period without entries says so, and a failure can be tried again', async () => {

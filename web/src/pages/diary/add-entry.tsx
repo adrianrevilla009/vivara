@@ -2,16 +2,16 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router'
 import type { Food, LogFood, RecipeSummary } from '@/api/client'
-import { useDay, useLogFood, useRecipes } from '@/api/nutrition'
+import { useLogFood, useRecipes } from '@/api/nutrition'
 import { messageOf } from '@/api/problem'
 import { PageHeading } from '@/components/layout/page-heading'
-import { LoadError, Loading } from '@/components/load-error'
+import { LoadError, Loading, Problem } from '@/components/load-error'
 import { AmountForm, MOST_AMOUNT } from '@/components/nutrition/amount-form'
 import { Facts } from '@/components/nutrition/facts'
-import { AmountField, Choice, Field } from '@/components/nutrition/field'
+import { AmountField, Choice, Field, focusWrong } from '@/components/nutrition/field'
 import { FoodPicker } from '@/components/nutrition/food-picker'
 import { GoalFields, NO_GOAL, readGoal } from '@/components/nutrition/goal-fields'
-import { HealthConsent, useHealthConsent } from '@/components/nutrition/health-consent'
+import { HealthConsent, useMyDay } from '@/components/nutrition/health-consent'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { parseAmount, useAmounts } from '@/lib/amounts'
@@ -32,8 +32,7 @@ export function AddEntryPage() {
   const asked = search.get('meal')
   const meal = isMeal(asked) ? asked : 'BREAKFAST'
   const [way, setWay] = useState<(typeof WAYS)[number]>('food')
-  const { agreed } = useHealthConsent()
-  const day = useDay(date, agreed)
+  const { day, canLog } = useMyDay(date)
   const log = useLogFood(date)
   const add: Log = (what) => {
     log.mutate({ meal, ...what }, { onSuccess: () => void navigate(`/diary/${date}`) })
@@ -42,9 +41,10 @@ export function AddEntryPage() {
   return (
     <>
       <PageHeading title={t('add.title')} text={formatDay(date, region)} />
-      {day.data?.canLog === false ? (
-        <HealthConsent />
-      ) : (
+      {day.isPending && <Loading />}
+      {day.isError && !day.data && <LoadError error={day.error} retry={() => void day.refetch()} />}
+      {day.data && !canLog && <HealthConsent />}
+      {canLog && (
         <Card className="max-w-2xl">
           <CardContent className="grid gap-6">
             <Choice
@@ -158,6 +158,7 @@ function AddRecipe({ busy, onLog }: { busy: boolean; onLog: Log }) {
           ))}
         </ul>
       )}
+      <Problem error={recipes.error} />
       {recipes.hasNextPage && (
         <Button variant="outline" onClick={() => void recipes.fetchNextPage()}>
           {t('common.more')}
@@ -195,6 +196,7 @@ function PortionForm({
       className="grid gap-4"
       onSubmit={(event) => {
         event.preventDefault()
+        focusWrong(event.currentTarget)
         if (valid) onLog({ recipe: { id: recipe.id, portions } })
       }}
     >
@@ -233,6 +235,7 @@ function AddQuick({ busy, onLog }: { busy: boolean; onLog: Log }) {
       onSubmit={(event) => {
         event.preventDefault()
         setChecked(true)
+        focusWrong(event.currentTarget)
         const { goal, wrong } = readGoal(texts)
         const { energyKcal, ...macros } = goal
         if (wrong.size > 0 || energyKcal === undefined) return

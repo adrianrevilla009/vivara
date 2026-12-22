@@ -5,13 +5,13 @@ import { useRecipe, useRemoveRecipe } from '@/api/nutrition'
 import { messageOf } from '@/api/problem'
 import { ConfirmButton } from '@/components/confirm-button'
 import { PageHeading } from '@/components/layout/page-heading'
-import { LoadError, Loading } from '@/components/load-error'
+import { LoadError, Loading, Problem } from '@/components/load-error'
 import { MOST_AMOUNT } from '@/components/nutrition/amount-form'
 import { Facts } from '@/components/nutrition/facts'
 import { AmountField } from '@/components/nutrition/field'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
-import { parseAmount, useAmounts } from '@/lib/amounts'
+import { parseAmount, typedAmount, useAmounts } from '@/lib/amounts'
 import { useActive } from '@/tenancy/active'
 
 export function RecipePage() {
@@ -24,7 +24,8 @@ export function RecipePage() {
   const [text, setText] = useState<string>()
   const wanted = text === undefined ? undefined : parseAmount(text)
   const valid = text === undefined || (!!wanted && wanted <= MOST_AMOUNT)
-  const found = useRecipe(id, valid ? wanted : undefined)
+  const found = useRecipe(id)
+  const scaled = useRecipe(id, valid ? wanted : undefined)
 
   if (found.isPending) return <Loading />
   if (!found.data) {
@@ -35,7 +36,7 @@ export function RecipePage() {
       </>
     )
   }
-  const { recipe, ingredients } = found.data
+  const { recipe } = found.data
   return (
     <>
       <PageHeading title={recipe.name} {...(recipe.shared && { text: t('recipes.shared') })} />
@@ -51,14 +52,16 @@ export function RecipePage() {
             <AmountField
               label={t('recipes.cookFor')}
               className="max-w-40"
-              value={text ?? String(recipe.portions)}
-              error={!valid || found.isError ? t('form.number') : undefined}
+              value={text ?? typedAmount(recipe.portions)}
+              error={!valid ? t('form.number') : undefined}
               onChange={(event) => {
                 setText(event.target.value)
               }}
             />
-            <ul className="divide-y">
-              {ingredients.map((food, position) => (
+            <Problem error={scaled.error} />
+            {scaled.isPending && <Loading />}
+            <ul className="divide-y empty:hidden">
+              {scaled.data?.ingredients.map((food, position) => (
                 // The same food may come twice, and the order never changes.
                 <li key={position} className="flex gap-3 py-2">
                   <span className="min-w-0 flex-1 wrap-anywhere">

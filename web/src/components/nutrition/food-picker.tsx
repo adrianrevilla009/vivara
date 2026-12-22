@@ -102,13 +102,16 @@ export function FoodPicker({ onPick }: { onPick: (food: Food) => void }) {
       )}
       <div aria-live="polite" className="text-sm">
         {foods.isLoading && t('common.loading')}
-        {foods.data?.length === 0 && t(isBarcode(wanted) ? 'foods.noBarcode' : 'foods.none')}
+        {!foods.isPlaceholderData &&
+          foods.data?.length === 0 &&
+          t(isBarcode(wanted) ? 'foods.noBarcode' : 'foods.none')}
       </div>
-      {foods.data && (
+      {foods.data && !foods.isPlaceholderData && (
         <Button
           variant="outline"
           className="justify-self-start"
           onClick={() => {
+            setScanning(false)
             setCreating(true)
           }}
         >

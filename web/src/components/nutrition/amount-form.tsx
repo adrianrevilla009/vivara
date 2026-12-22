@@ -4,7 +4,7 @@ import type { Food, FoodAmount } from '@/api/client'
 import { Button } from '@/components/ui/button'
 import { parseAmount } from '@/lib/amounts'
 import { Facts } from './facts'
-import { AmountField, Choice } from './field'
+import { AmountField, Choice, focusWrong } from './field'
 
 /** What the services accept. */
 export const MOST_AMOUNT = 10_000
@@ -52,6 +52,7 @@ export function AmountForm({
         event.preventDefault()
         event.stopPropagation()
         setChecked(true)
+        focusWrong(event.currentTarget)
         if (!valid) return
         const amount = serving ? { servings: { label: serving.label, count } } : { amount: count }
         onSubmit({ id: food.id, ...amount }, total)

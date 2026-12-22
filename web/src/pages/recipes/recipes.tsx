@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 import { useRecipes } from '@/api/nutrition'
 import { PageHeading } from '@/components/layout/page-heading'
-import { LoadError, Loading } from '@/components/load-error'
+import { LoadError, Loading, Problem } from '@/components/load-error'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { useAmounts } from '@/lib/amounts'
@@ -59,6 +59,7 @@ export function RecipesPage() {
             </ul>
           </Card>
         )}
+        {all && <Problem error={recipes.error} />}
         {recipes.hasNextPage && (
           <Button
             variant="outline"

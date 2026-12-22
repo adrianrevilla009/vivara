@@ -1,5 +1,4 @@
 import {
-  keepPreviousData,
   skipToken,
   useInfiniteQuery,
   useMutation,
@@ -23,7 +22,8 @@ import {
 } from './client'
 import { useApis } from './context'
 
-const DIARY = 'diary'
+export const DIARY = 'diary'
+export const OVERVIEW = 'nutrition-days'
 const RECIPES = 'recipes'
 const FOODS = 'foods'
 
@@ -112,10 +112,9 @@ export function useProposeTarget() {
 export function useOverview(from: string, to: string) {
   const { query } = useApis()
   return useQuery({
-    queryKey: ['nutrition-days', from, to],
+    queryKey: [OVERVIEW, from, to],
     queryFn: async ({ signal }) =>
       answer(await query.GET('/v1/nutrition/days', { params: { query: { from, to } }, signal })),
-    placeholderData: keepPreviousData,
   })
 }
 
@@ -147,7 +146,6 @@ export function useRecipe(id: string, portions?: number) {
           signal,
         }),
       ),
-    placeholderData: keepPreviousData,
   })
 }
 
@@ -172,7 +170,9 @@ export function useRemoveRecipe() {
   const queries = useQueryClient()
   return useMutation({
     mutationFn: async (id: string) => {
-      accepted(await nutrition.DELETE('/v1/recipes/{id}', { params: { path: { id } } }))
+      const removed = await nutrition.DELETE('/v1/recipes/{id}', { params: { path: { id } } })
+      // It is gone, perhaps by an attempt whose answer was lost.
+      if (removed.response.status !== 404) accepted(removed)
     },
     retry: retryLost,
     onSuccess: () => queries.invalidateQueries({ queryKey: [RECIPES, 'list'] }),
@@ -197,7 +197,8 @@ export function useFoods(text: string) {
   return useQuery({
     queryKey: [FOODS, text],
     queryFn: text.length < 2 ? skipToken : ({ signal }) => find(signal),
-    placeholderData: keepPreviousData,
+    // While somebody types, the list stays; for a barcode it would be the wrong food.
+    placeholderData: (before) => (isBarcode(text) ? undefined : before),
   })
 }
 

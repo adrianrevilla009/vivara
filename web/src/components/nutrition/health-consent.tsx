@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import { useDecide, useMe } from '@/api/identity'
+import { useDay } from '@/api/nutrition'
 import { messageOf } from '@/api/problem'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
@@ -9,6 +10,13 @@ export function useHealthConsent() {
   const me = useMe()
   const consent = me.data?.consents.find(({ purpose }) => purpose === 'HEALTH_DATA')
   return { consent, agreed: consent?.inForce ?? false }
+}
+
+/** A day of the diary, which takes entries only while the person agrees and the diary knows it. */
+export function useMyDay(date: string) {
+  const { agreed } = useHealthConsent()
+  const day = useDay(date, agreed)
+  return { day, canLog: agreed && day.data?.canLog === true }
 }
 
 /** Stands where something would be written that needs the consent for health data. */

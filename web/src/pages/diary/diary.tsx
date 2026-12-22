@@ -1,13 +1,13 @@
 import { IconChevronLeft, IconChevronRight, IconPlus } from '@tabler/icons-react'
-import type { ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate, useParams } from 'react-router'
 import type { Day, Meal } from '@/api/client'
-import { useDay, useRepeatMeal } from '@/api/nutrition'
+import { useRepeatMeal } from '@/api/nutrition'
 import { messageOf } from '@/api/problem'
 import { PageHeading } from '@/components/layout/page-heading'
 import { LoadError, Loading } from '@/components/load-error'
-import { HealthConsent, useHealthConsent } from '@/components/nutrition/health-consent'
+import { HealthConsent, useMyDay } from '@/components/nutrition/health-consent'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
@@ -22,8 +22,7 @@ export function DiaryPage() {
   const { t } = useTranslation()
   const { region } = useAmounts()
   const date = isDay(params.date) ? params.date : today()
-  const { agreed } = useHealthConsent()
-  const day = useDay(date, agreed)
+  const { day, canLog } = useMyDay(date)
   return (
     <>
       <PageHeading title={t('diary.title')} text={formatDay(date, region)} />
@@ -32,11 +31,11 @@ export function DiaryPage() {
       {day.isError && !day.data && <LoadError error={day.error} retry={() => void day.refetch()} />}
       {day.data && (
         <div className="grid gap-4">
-          {!day.data.canLog && <HealthConsent />}
+          {!canLog && <HealthConsent />}
           <DaySummary day={day.data} />
           <div className="grid gap-4 lg:grid-cols-2">
             {MEALS.map((meal) => (
-              <MealCard key={`${date} ${meal}`} day={day.data} meal={meal} />
+              <MealCard key={`${date} ${meal}`} day={{ ...day.data, canLog }} meal={meal} />
             ))}
           </div>
         </div>
@@ -48,6 +47,8 @@ export function DiaryPage() {
 function DayPicker({ date }: { date: string }) {
   const { t } = useTranslation()
   const navigate = useNavigate()
+  // While somebody types a year, the field holds years such as 0002; they must stay to be completed.
+  const [typed, setTyped] = useState({ date, text: date })
   const step = (days: number, label: string, icon: ReactNode) => (
     <Button asChild variant="outline" size="icon">
       <Link to={`/diary/${plusDays(date, days)}`} aria-label={label}>
@@ -62,8 +63,9 @@ function DayPicker({ date }: { date: string }) {
         type="date"
         aria-label={t('diary.date')}
         className="w-auto"
-        value={date}
+        value={typed.date === date ? typed.text : date}
         onChange={(event) => {
+          setTyped({ date, text: event.target.value })
           if (isDay(event.target.value)) void navigate(`/diary/${event.target.value}`)
         }}
       />

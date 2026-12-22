@@ -6,7 +6,7 @@ import { messageOf } from '@/api/problem'
 import { Button } from '@/components/ui/button'
 import { GOAL_KEYS, parseAmount, type GoalKey } from '@/lib/amounts'
 import { useActive } from '@/tenancy/active'
-import { AmountField, Choice, Field } from './field'
+import { AmountField, Choice, Field, focusWrong } from './field'
 
 /** More than this fits in no 100 g; the service has the last word. */
 const MOST = { energyKcal: 950, proteinG: 100, carbohydrateG: 100, fatG: 100 }
@@ -94,6 +94,7 @@ export function NewFood({
         event.preventDefault()
         // The form may stand inside a page with another one.
         event.stopPropagation()
+        focusWrong(event.currentTarget)
         submit()
       }}
     >

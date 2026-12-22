@@ -9,10 +9,11 @@ Updated: 2026-12-22
 
 ## Step in progress
 
-Step 3.7, the query service. Next: step 3.8, the web screens.
+Step 3.9, the exit gate.
 
 ## Done
 
+- Step 3.8: diary, food search, recipes, targets and trends in the web app.
 - Step 3.7: `query-service` with the days of a period, goals and averages.
 - Step 3.6: targets (by hand or proposed) and recipes in `nutrition`.
 - Step 3.5: `nutrition` with the diary, daily totals (checked against an independent

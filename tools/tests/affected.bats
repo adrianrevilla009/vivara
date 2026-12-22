@@ -2,6 +2,8 @@
 # Affected-module detection and the CI build selection (step 1.13).
 
 setup() {
+  # A git hook in a worktree exports these; the tests must not touch the real repository.
+  unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE
   root="$BATS_TEST_DIRNAME/../.."
   export VIVARA_ROOT_POM="$BATS_TEST_TMPDIR/pom.xml"
   cat >"$VIVARA_ROOT_POM" <<'P'

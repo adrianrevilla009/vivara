@@ -23,6 +23,9 @@
     <module>libs/platform-kernel</module>
     <module>libs/platform-errors</module>
     <module>libs/platform-testing</module>
+    <module>libs/platform-security</module>
+    <module>libs/platform-persistence</module>
+    <module>libs/platform-idempotency</module>
     <module>tools/image-probe</module>
   </modules>
 

@@ -1,7 +1,10 @@
 package io.github.adrianrevilla009.vivara.tenant.bootstrap
 
 import io.github.adrianrevilla009.vivara.platform.kernel.time.TimeSource
+import io.github.adrianrevilla009.vivara.tenant.adapters.inbound.TokenClaimsListener
 import io.github.adrianrevilla009.vivara.tenant.application.Access
+import io.github.adrianrevilla009.vivara.tenant.application.Accounts
+import io.github.adrianrevilla009.vivara.tenant.application.ActiveTenant
 import io.github.adrianrevilla009.vivara.tenant.application.Announcer
 import io.github.adrianrevilla009.vivara.tenant.application.CommandLog
 import io.github.adrianrevilla009.vivara.tenant.application.InvitationMail
@@ -97,13 +100,26 @@ class UseCases {
         stores: Stores,
         announcer: Announcer,
     ) = JoinTenant(work, stores, announcer, time)
+
+    @Bean
+    fun activeTenant(
+        work: Work,
+        stores: Stores,
+        accounts: Accounts,
+    ) = ActiveTenant(work, stores, accounts)
 }
 
 /** Topics this service owns, created at start-up when the broker does not have them. */
 @Configuration(proxyBeanMethods = false)
 class Topics {
     @Bean
-    fun ownedTopics() = KafkaAdmin.NewTopics(topic("vivara.tenant.tenant.v1"), topic("vivara.tenant.membership.v1"))
+    fun ownedTopics() =
+        KafkaAdmin.NewTopics(
+            topic(TokenClaimsListener.TENANTS),
+            topic("${TokenClaimsListener.TENANTS}-dlt"),
+            topic(TokenClaimsListener.MEMBERSHIPS),
+            topic("${TokenClaimsListener.MEMBERSHIPS}-dlt"),
+        )
 
     private fun topic(name: String): NewTopic = TopicBuilder.name(name).partitions(PARTITIONS).build()
 

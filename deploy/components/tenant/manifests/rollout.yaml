@@ -64,6 +64,10 @@ spec:
             - {name: OIDC_JWKS_URI, value: "http://keycloak.vivara-keycloak.svc:8080/realms/vivara/protocol/openid-connect/certs"}
             - {name: OIDC_ROOT_ISSUER, value: "https://auth.vivara.localhost/realms/vivara-root"}
             - {name: OIDC_ROOT_JWKS_URI, value: "http://keycloak.vivara-keycloak.svc:8080/realms/vivara-root/protocol/openid-connect/certs"}
+            - {name: KEYCLOAK_URL, value: "http://keycloak.vivara-keycloak.svc:8080"}
+            - name: KEYCLOAK_CLIENT_SECRET
+              valueFrom:
+                secretKeyRef: {name: keycloak-client, key: password}
             - {name: SMTP_HOST, value: mailpit.vivara-mailpit.svc}
             - {name: SMTP_PORT, value: "1025"}
             - {name: APP_URL, value: "https://app.vivara.localhost"}

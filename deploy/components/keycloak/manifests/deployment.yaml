@@ -26,8 +26,9 @@ spec:
       containers:
         - name: keycloak
           image: quay.io/keycloak/keycloak:26.5.2
-          # Development mode: embedded H2 database, wiped on restart; the realm
-          # is imported from Git each time. Phase 2 revisits persistence.
+          # Development mode, but with a real database: accounts survive a restart.
+          # The realms are imported when they do not exist yet. A later change of
+          # their files reaches a running cluster only after `task cluster:reset`.
           args: [start-dev, --import-realm]
           env:
             - name: KC_BOOTSTRAP_ADMIN_USERNAME
@@ -36,7 +37,26 @@ spec:
             - name: KC_BOOTSTRAP_ADMIN_PASSWORD
               valueFrom:
                 secretKeyRef: {name: keycloak-admin, key: password}
-            # Fills ${DEMO_PASSWORD} in the realm: the local demo user (tenant and name in Git, password not).
+            - {name: KC_DB, value: postgres}
+            - {name: KC_DB_URL, value: "jdbc:postgresql://vivara-rw.vivara-postgres.svc:5432/keycloak"}
+            - name: KC_DB_USERNAME
+              valueFrom:
+                secretKeyRef: {name: database, key: username}
+            - name: KC_DB_PASSWORD
+              valueFrom:
+                secretKeyRef: {name: database, key: password}
+            # PostgreSQL has 100 connections for everybody; the default takes them all.
+            - {name: KC_DB_POOL_INITIAL_SIZE, value: "1"}
+            - {name: KC_DB_POOL_MIN_SIZE, value: "1"}
+            - {name: KC_DB_POOL_MAX_SIZE, value: "10"}
+            # The next three fill the placeholders of the realm files.
+            - name: OPERATOR_PASSWORD
+              valueFrom:
+                secretKeyRef: {name: keycloak-operator, key: password}
+            - name: TENANT_SERVICE_SECRET
+              valueFrom:
+                secretKeyRef: {name: keycloak-tenant-service, key: password}
+            # The local demo user (tenant and name in Git, password not).
             - name: DEMO_PASSWORD
               valueFrom:
                 secretKeyRef: {name: keycloak-demo, key: password}

@@ -21,6 +21,7 @@ import io.github.adrianrevilla009.vivara.tenant.domain.Refusal
 import io.github.adrianrevilla009.vivara.tenant.domain.Role
 import io.github.adrianrevilla009.vivara.tenant.domain.Tenant
 import io.github.adrianrevilla009.vivara.tenant.domain.TenantName
+import io.github.adrianrevilla009.vivara.tenant.domain.TenantStatus
 import io.github.adrianrevilla009.vivara.tenant.domain.TenantType
 import io.github.adrianrevilla009.vivara.tenant.domain.refused
 import java.time.Duration
@@ -58,6 +59,11 @@ class World {
                 person: ActorId,
                 work: () -> T,
             ) = transaction({ personInSight = person }, work)
+
+            override fun <T : Any> asPersonAlone(
+                person: ActorId,
+                work: () -> T,
+            ) = asPerson(person, work)
 
             override fun <T : Any> asOperator(
                 operator: Actor.Operator,
@@ -271,7 +277,38 @@ class World {
     val invite = ManageInvitations(access, stores, log, inviter, time)
     val join = JoinTenant(work, stores, announce, time)
 
+    /** What the next token of a person says. */
+    val claims = mutableMapOf<ActorId, Pair<TenantId, Role>>()
+
+    /** What others do while the identity provider writes. */
+    var whileWriting: () -> Unit = {}
+    private val accounts =
+        object : Accounts {
+            override fun activeTenant(person: ActorId) = claims[person]?.first
+
+            override fun activate(
+                person: ActorId,
+                tenant: Tenant,
+                role: Role,
+            ) {
+                claims[person] = tenant.id to role
+                whileWriting()
+            }
+
+            override fun deactivate(person: ActorId) {
+                claims -= person
+            }
+
+            override fun activeIn(tenant: TenantId) = claims.filterValues { it.first == tenant }.keys.take(1)
+        }
+    val active = ActiveTenant(work, stores, accounts)
+
     val operator = Actor.Operator(ActorId.new())
+
+    /** Changes the row as another transaction would. */
+    fun suspendUnseen(id: TenantId) {
+        tenantRows = tenantRows + (id to tenantRows.getValue(id).copy(status = TenantStatus.SUSPENDED))
+    }
 
     fun createTenant(
         plan: Plan = Plan.STARTER,

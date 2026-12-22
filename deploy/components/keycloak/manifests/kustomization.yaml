@@ -15,5 +15,6 @@ configMapGenerator:
   - name: keycloak-realm
     files:
       - vivara-realm.json
+      - vivara-root-realm.json
 generatorOptions:
   disableNameSuffixHash: true

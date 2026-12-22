@@ -40,6 +40,11 @@ spring:
           audiences: vivara-api
 
 vivara:
+  accounts:
+    url: ${KEYCLOAK_URL}
+    realm: vivara
+    client-id: tenant-service
+    client-secret: ${KEYCLOAK_CLIENT_SECRET}
   invitations:
     from: Vivara <no-reply@vivara.localhost>
     accept-url: ${APP_URL}/join

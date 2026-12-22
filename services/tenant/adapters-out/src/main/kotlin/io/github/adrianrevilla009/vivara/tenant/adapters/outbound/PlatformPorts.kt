@@ -25,6 +25,7 @@ import java.util.Base64
 @Component
 class TransactionalWork(
     private val transaction: TenantTransaction,
+    private val locks: TransactionLocks,
 ) : Work {
     override fun <T : Any> inTenant(
         tenant: TenantId,
@@ -35,6 +36,15 @@ class TransactionalWork(
         person: ActorId,
         work: () -> T,
     ): T = transaction.executeAs(person, work)
+
+    override fun <T : Any> asPersonAlone(
+        person: ActorId,
+        work: () -> T,
+    ): T =
+        transaction.executeAs(person) {
+            locks.take("person:$person", "Another change to this account is under way. Try again later.")
+            work()
+        }
 
     override fun <T : Any> asOperator(
         operator: Actor.Operator,

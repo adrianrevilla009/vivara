@@ -18,4 +18,4 @@ resources:
 images:
   - name: identity
     newName: ghcr.io/adrianrevilla009/vivara/identity
-    newTag: main
+    digest: sha256:ca53ed48f366a9e184e32220a094840541b6fdc737d0ddd95a5f878ff725021d

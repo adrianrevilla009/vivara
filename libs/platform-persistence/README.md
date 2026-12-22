@@ -14,6 +14,9 @@ CREATE POLICY tenant ON thing
 Outside it no row is visible. The service's role must not be a superuser,
 because superusers bypass row-level security.
 
+`execute(tenantId, person) { ... }` also sets `app.person_id`, for tables where a row
+belongs to one person inside a tenant: their policy compares both.
+
 Two more bindings exist for data that is not read through a tenant:
 `executeAs(person)` sets `app.person_id` and `executeAcrossTenants()` sets
 `app.all_tenants` to `on`. Both write as `TenantId.PLATFORM`. A table opens

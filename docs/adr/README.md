@@ -16,3 +16,4 @@ change its decision: a new ADR supersedes it.
 | [0008](0008-canary-releases-and-image-updates.md) | Canary releases and image updates | Accepted |
 | [0009](0009-web-app.md) | Web app shell | Accepted |
 | [0010](0010-identity-and-tenancy.md) | Identity and tenancy | Accepted |
+| [0011](0011-nutrition-core.md) | Nutrition core | Accepted |

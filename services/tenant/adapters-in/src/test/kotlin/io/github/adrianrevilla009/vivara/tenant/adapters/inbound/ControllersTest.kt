@@ -160,7 +160,7 @@ class ControllersTest
             call("GET", "/v1/tenant").contentAsString shouldBe
                 """{"id":"${tenant.id}","name":"Gym","type":"GYM","plan":"STARTER","timeZone":"Europe/Madrid",""" +
                 """"locale":"es","me":{"memberId":"${member.id}","role":"COACH",""" +
-                """"permissions":["tenant:read","members:read","members:invite"]},""" +
+                """"permissions":["tenant:read","members:read","members:invite","foods:manage"]},""" +
                 """"staff":{"used":2,"limit":3},"clients":{"used":3,"limit":50}}"""
         }
 

@@ -22,6 +22,16 @@ class TenantTransaction(
     ): T = run(Scope(tenant), work)
 
     /**
+     * Sees what [execute] sees and, in tables whose policy asks for both, only the
+     * rows of [person] in that tenant.
+     */
+    fun <T : Any> execute(
+        tenant: TenantId,
+        person: ActorId,
+        work: () -> T,
+    ): T = run(Scope(tenant, person = person.toString()), work)
+
+    /**
      * Sees the rows of [person] in tables whose policy allows it, whatever their
      * tenant; writes as the platform. A table of personal data needs a policy on
      * the person: the usual one on the tenant would show everybody's rows.

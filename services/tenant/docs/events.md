@@ -13,4 +13,5 @@ The service also consumes `MembershipChanged` and `TenantStatusChanged` itself
 
 Headers: `id` (event id), `tenant_id`, `type`, `traceparent`. The payload is Avro in
 single-object encoding. Delivery is at least once and ordered per key. Events
-carry ids only, never a person's name or address.
+never carry a member's name or address. `TenantCreated` carries the name of the
+tenant, which for a `SOLO` tenant can be a person's.

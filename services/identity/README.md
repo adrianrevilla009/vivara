@@ -15,5 +15,6 @@ Keycloak; this service knows ids only.
 - [Architecture note](docs/architecture.md), [event catalog](docs/events.md), [runbook](docs/runbook.md)
 - Tests: `./mvnw verify -pl services/identity/bootstrap -am` (needs Docker)
 
-To put a new text in force, raise its version in `Purpose`: everybody is asked
-again, and earlier answers stay on record.
+To put a new text in force, change it in the translations of the web app
+and raise its version in `Purpose` and in `web/src/api/identity.ts`, in one
+change: everybody is asked again, and earlier answers stay on record.

@@ -83,8 +83,10 @@ None. ADRs 0001 to 0010 are accepted.
   version in the identity service and in `web/src/api/identity.ts` together.
 - A cluster created before phase 2 needs `task cluster:reset`: Keycloak moved to
   PostgreSQL, and its realm files are imported only once.
-- The limits of the token claims (a role change reaches a token at its next
-  renewal, at most five minutes later) are in ADR 0010.
+- A role change reaches a token at most five minutes after Keycloak was updated,
+  and that update waits while Kafka or Keycloak is down (ADR 0010).
+- Before real users: reconcile Keycloak accounts with memberships, and narrow
+  what the tenant service's Keycloak client may do (ADR 0010).
 - `release` was proven with a dry run only; no version is tagged yet.
 - Maven Central rate limits GitHub runners (HTTP 429). Keep the Maven cache
   steps with `restore-keys`, and scan after the build.

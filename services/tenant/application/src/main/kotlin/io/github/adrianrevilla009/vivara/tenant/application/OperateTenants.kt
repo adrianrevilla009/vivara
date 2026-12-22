@@ -35,7 +35,10 @@ data class CreateTenant(
     val adminEmail: EmailAddress,
 )
 
-/** What platform operators do with tenants. Every use is recorded. */
+/**
+ * What platform operators do with tenants. What they list or change is recorded,
+ * and so are attempts on unknown tenants.
+ */
 class OperateTenants(
     private val work: Work,
     private val log: CommandLog,

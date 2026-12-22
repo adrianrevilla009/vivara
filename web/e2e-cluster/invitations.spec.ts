@@ -8,6 +8,7 @@ const {
   PEOPLE_FILE = '',
   TENANT_DIRECT = '',
   AUDIT_DIRECT = '',
+  IDENTITY_DIRECT = '',
 } = process.env
 const app = 'https://app.vivara.localhost'
 
@@ -108,6 +109,8 @@ test('from an operator to a client, by invitations', async ({ browser }) => {
     [`${AUDIT_DIRECT}/v1/entries`, undefined, 401],
     [`${AUDIT_DIRECT}/v1/entries`, operator, 401],
     [`${AUDIT_DIRECT}/v1/root/entries?tenant=${tenant}`, adminToken, 401],
+    [`${IDENTITY_DIRECT}/v1/me`, undefined, 401],
+    [`${IDENTITY_DIRECT}/v1/me`, operator, 401],
   ]
   for (const [url, token, status] of refusals) {
     expect((await read(url, token)).status(), url).toBe(status)

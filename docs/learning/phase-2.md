@@ -16,7 +16,7 @@
 
 - **Claims are a copy**: the token carries tenant, role and permissions, so
   services answer without asking anybody. A copy can be old for the life of a
-  token, five minutes here. What must be exact, such as "the last administrator
+  token, five minutes here, and longer while Keycloak cannot be updated. What must be exact, such as "the last administrator
   stays", is checked in the database.
 - **Two realms**: an operator and a customer cannot be confused, because their
   tokens have different issuers and keys. A role in one shared realm would be

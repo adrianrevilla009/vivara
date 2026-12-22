@@ -13,6 +13,7 @@ forward() {
 }
 forward tenant 18081
 forward audit 18082
+forward identity 18083
 
 say "an operator, an administrator and a client in browsers"
 head -c 24 /dev/urandom | base64 | tr -d '/+=\n' >"$work/password"
@@ -20,6 +21,7 @@ head -c 24 /dev/urandom | base64 | tr -d '/+=\n' >"$work/password"
   OPERATOR_PASSWORD=$(k -n vivara-keycloak get secret keycloak-operator -o jsonpath='{.data.password}' | base64 -d) \
     PERSON_PASSWORD=$(cat "$work/password") PEOPLE_FILE="$work/people.json" \
     TENANT_DIRECT=http://127.0.0.1:18081 AUDIT_DIRECT=http://127.0.0.1:18082 \
+    IDENTITY_DIRECT=http://127.0.0.1:18083 \
     npx playwright test invitations --config playwright.cluster.config.ts --trace off)
 
 say "the account and its tenant survive a restart of Keycloak"

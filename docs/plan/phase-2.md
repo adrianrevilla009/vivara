@@ -27,7 +27,7 @@ Briefs: [`briefs/phase-2.md`](briefs/phase-2.md). Design:
 | --- | --- |
 | End-to-end invitation journey | [`e2e` run](https://github.com/adrianrevilla009/vivara/actions/runs/51017448451), step "Invitations lead into a tenant, and tokens open nothing else": operator, administrator and client in browsers, with registration by email |
 | Automated tests prove tenant isolation, including row-level security | Tests against PostgreSQL in `services/{tenant,audit,identity}/adapters-out`, with a role that cannot bypass the policies; they run in every `task gate` |
-| Token claims are verified at the gateway and in the services | Same `e2e` step: tenant, operator and missing tokens on the wrong side of the gateway and directly against the services |
+| Token claims are verified at the gateway and in the services | Same `e2e` step: tenant, operator and missing tokens on the wrong side of the gateway and directly against the tenant and audit services; the run of [#46](https://github.com/adrianrevilla009/vivara/pull/46/checks) adds the identity service |
 
 ## Left out on purpose
 

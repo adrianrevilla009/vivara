@@ -18,7 +18,7 @@ own memberships.
   limits and events per membership are our domain; Organizations has no role
   per membership and would be a second source of truth.
 - **The tenant service writes the active tenant to Keycloak** as user
-  attributes (`tid`, `role`, `perms`, `tz`, `locale`), and plain attribute
+  attributes (`tid`, `role`, `perms`, `tz`, `tenant_locale`), and plain attribute
   mappers put them in the token. People cannot edit these attributes. Switching
   writes them at once and the web app renews its token; changes made by others
   follow through events, so an outage of Keycloak delays them and loses none.
@@ -32,8 +32,9 @@ own memberships.
   under `/v1/root/` and accept only that issuer, at the gateway and in the
   service; everything else accepts only the other one.
 - **Row-level security has three bindings**: a tenant, a person (own memberships
-  and consents), and explicitly all tenants for operators. Every operator call
-  that reads or changes tenants is audited, attempts on unknown ones included.
+  and consents), and explicitly all tenants for operators. Operator calls
+  that list or change tenants are audited, and so are attempts on unknown ones;
+  other refusals change nothing and are not.
 - **Facts about a person belong to no tenant.** They carry the reserved platform
   tenant id (all zeros), so every row and event still has a `tenant_id`.
 - **Audit entries are events** (`vivara.audit.entry.v1`) written through the
@@ -56,8 +57,8 @@ own memberships.
 ## Consequences
 
 The tenant service holds a Keycloak client that can edit users of the customer
-realm, which would be enough to take over an account. Its secret stays in its
-namespace, the service uses it for these attributes only, and the operator realm
+realm, which would be enough to take over an account. Its secret stays in the
+namespaces of the database, Keycloak and the service, the service uses it for these attributes only, and the operator realm
 is out of its reach. A plugin that offers just this one operation would narrow
 it; reconsider before real users arrive. If a write to Keycloak
 times out and still lands seconds later, after the same person was removed, the

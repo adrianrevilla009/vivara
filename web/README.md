@@ -24,7 +24,8 @@ TanStack Query, i18next (English and Spanish). Decisions: [ADR 0009](../docs/adr
   Chromium once: `npx playwright install chromium`.
 - On the cluster: `task stack:up -- web`, then <https://app.vivara.localhost>.
   The user is `demo`; its password is in the secret `keycloak-demo`
-  (namespace `vivara-keycloak`).
+  (namespace `vivara-keycloak`). It belongs to no real tenant and is for the items
+  page; for tenants and people follow the [learning note](../docs/learning/phase-2.md#try-it-locally).
 - `/root/` is the operator console: its own bundle, layout and login (realm
   `vivara-root`, user `operator`, password in the secret `keycloak-operator`).
 - What a page shows by permission is for convenience; the services decide.

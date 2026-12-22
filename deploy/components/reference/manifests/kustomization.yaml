@@ -1,0 +1,20 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: vivara-reference
+labels:
+  - pairs:
+      app.kubernetes.io/part-of: vivara
+      vivara.io/component: reference
+    includeSelectors: false
+resources:
+  - rollout.yaml
+  - services.yaml
+  - httproute.yaml
+  - securitypolicy.yaml
+  - networkpolicy.yaml
+  - analysis.yaml
+# main-build replaces the tag with the digest it signed.
+images:
+  - name: reference
+    newName: ghcr.io/adrianrevilla009/vivara/reference
+    newTag: main

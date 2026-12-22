@@ -1,0 +1,91 @@
+name: e2e
+
+# The running system on k3d: login token, gateway, service, outbox, Debezium,
+# Kafka, read model, the trace in Grafana, and canary releases. Runs when
+# something a deployed service depends on changes, nightly, and on demand.
+on:
+  pull_request:
+    paths:
+      - contracts/**
+      - deploy/**
+      - libs/**
+      - parent/**
+      - services/**
+      - tests/**
+      - tools/scripts/**
+      - tools/versions.env
+      - .github/workflows/e2e.yml
+  schedule:
+    - cron: "41 3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: e2e-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  e2e:
+    name: reference service end to end
+    runs-on: ubuntu-24.04
+    timeout-minutes: 50
+    env:
+      KUBECONFIG: ${{ github.workspace }}/.cache/kubeconfig
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Read pinned versions
+        run: grep -E '^[A-Z0-9_]+=' tools/versions.env >>"$GITHUB_ENV"
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: ${{ env.JAVA_VERSION }}
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.m2/repository
+            ~/.m2/wrapper
+          key: maven-${{ github.workflow }}-${{ hashFiles('**/pom.xml', '.mvn/wrapper/maven-wrapper.properties') }}
+          restore-keys: |
+            maven-${{ github.workflow }}-
+            maven-
+      - name: Install cluster tooling
+        run: tools/scripts/install-tools.sh cluster
+      - name: Create the k3d cluster
+        run: |
+          sudo systemctl stop apache2 nginx 2>/dev/null || true
+          mkdir -p .cache
+          k3d cluster create --config deploy/local/k3d.yaml --image "rancher/k3s:$K3S_VERSION"
+      # This change's image, not the published one. It is unsigned, so Kyverno stays off here;
+      # cluster-smoke proves the signature policy.
+      - name: Build the service image and load it
+        run: |
+          tools/scripts/image.sh tar reference vivara.local/reference:e2e .cache/reference.tar
+          k3d image import --cluster vivara .cache/reference.tar
+          tools/scripts/deploy-image.sh reference vivara.local/reference:e2e
+      - name: Switch on the core and observability
+        run: |
+          tools/scripts/stack.sh profile min
+          tools/scripts/stack.sh up otel-collector
+      - name: Switch on the service
+        run: tools/scripts/stack.sh up reference
+      - name: An item reaches the read model as one trace
+        run: tests/e2e/journey.sh reference
+      - name: Canary releases are promoted and aborted by their analysis
+        run: tests/e2e/canary.sh reference
+      - name: Measured memory
+        run: tools/scripts/stack.sh status
+      - name: Switch the service off again
+        run: tools/scripts/stack.sh down reference
+      - name: Diagnostics on failure
+        if: failure()
+        run: |
+          k() { kubectl --context k3d-vivara "$@"; }
+          k get pods -A -o wide || true
+          k get events -A --sort-by=.lastTimestamp | tail -n 60 || true
+          k -n vivara-reference describe rollout,analysisrun,httproute,securitypolicy | tail -n 150 || true
+          k -n vivara-reference logs -l app.kubernetes.io/name=reference --tail=60 --prefix || true
+          k -n vivara-connect logs deploy/debezium-connect --tail=60 || true
+          k -n vivara-rollouts logs deploy/argo-rollouts --tail=40 || true
+          k -n vivara-otel logs deploy/otel-collector --tail=20 || true

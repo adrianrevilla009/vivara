@@ -46,6 +46,11 @@ class ProblemExceptionHandlerTest
                 @PathVariable kind: String,
             ): String = throw failure(kind)
 
+            @GetMapping("/number/{number}")
+            fun number(
+                @PathVariable number: Int,
+            ) = number
+
             @PostMapping("/echo")
             fun echo(
                 @RequestBody body: Map<String, String>,
@@ -124,6 +129,14 @@ class ProblemExceptionHandlerTest
             result.response.status shouldBe 405
             result.json()["title"] shouldBe "Method Not Allowed"
             result.response.getHeader("Allow") shouldBe "POST"
+        }
+
+        @Test
+        fun `a parameter of the wrong type is a 400 problem that names it`() {
+            val result = mvc.perform(get("/number/many")).andReturn()
+
+            result.response.status shouldBe 400
+            result.json()["detail"] shouldBe "'number' is not valid."
         }
 
         @Test

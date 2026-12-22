@@ -4,6 +4,7 @@ import io.github.adrianrevilla009.vivara.platform.errors.FieldViolation
 import io.github.adrianrevilla009.vivara.platform.errors.PlatformErrors
 import io.github.adrianrevilla009.vivara.platform.errors.PlatformException
 import io.github.adrianrevilla009.vivara.platform.errors.ValidationException
+import org.springframework.beans.TypeMismatchException
 import org.springframework.http.converter.HttpMessageNotReadableException
 import org.springframework.security.access.AccessDeniedException
 import org.springframework.security.authentication.AuthenticationServiceException
@@ -27,6 +28,15 @@ class WebExceptionTranslator : ExceptionTranslator {
                 PlatformException(
                     PlatformErrors.INVALID_REQUEST,
                     "The request body is missing or malformed.",
+                    cause = failure,
+                )
+            }
+
+            // A path or query value of the wrong type, e.g. `limit=many`.
+            is TypeMismatchException -> {
+                PlatformException(
+                    PlatformErrors.INVALID_REQUEST,
+                    "'${failure.propertyName ?: "A parameter"}' is not valid.",
                     cause = failure,
                 )
             }

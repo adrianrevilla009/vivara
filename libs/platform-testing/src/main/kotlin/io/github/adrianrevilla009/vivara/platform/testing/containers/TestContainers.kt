@@ -3,6 +3,7 @@ package io.github.adrianrevilla009.vivara.platform.testing.containers
 import org.flywaydb.core.Flyway
 import org.testcontainers.kafka.KafkaContainer
 import org.testcontainers.postgresql.PostgreSQLContainer
+import java.sql.Connection
 import java.sql.DriverManager
 
 /** Adds a Spring property; it forwards to a `DynamicPropertyRegistry`. */
@@ -39,6 +40,9 @@ object TestPostgres {
         add("spring.datasource.password") { APP }
     }
 
+    /** A connection as the service's role. */
+    fun connect(): Connection = DriverManager.getConnection(url, APP, APP)
+
     /** Drops everything and runs the migrations under the given classpath locations. */
     fun migrate(vararg locations: String) {
         val flyway =
@@ -54,7 +58,7 @@ object TestPostgres {
     }
 
     private fun dropPublications() {
-        DriverManager.getConnection(url, APP, APP).use { connection ->
+        connect().use { connection ->
             connection.createStatement().use {
                 it.execute(
                     "DO $$ DECLARE p text; BEGIN FOR p IN SELECT pubname FROM pg_publication LOOP " +

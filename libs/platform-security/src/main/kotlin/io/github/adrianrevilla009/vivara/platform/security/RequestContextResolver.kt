@@ -1,6 +1,7 @@
 package io.github.adrianrevilla009.vivara.platform.security
 
 import io.github.adrianrevilla009.vivara.platform.kernel.context.Actor
+import io.github.adrianrevilla009.vivara.platform.kernel.context.Permission
 import io.github.adrianrevilla009.vivara.platform.kernel.context.RequestContext
 import io.github.adrianrevilla009.vivara.platform.kernel.id.ActorId
 import io.github.adrianrevilla009.vivara.platform.kernel.id.TenantId
@@ -17,28 +18,84 @@ import org.springframework.web.method.support.ModelAndViewContainer
 /** The claim that carries the active tenant. */
 const val TENANT_CLAIM = "tid"
 
-/** The tenant and actor of a validated token, or null when either claim is missing or malformed. */
+/** The claim that carries what the person may do in the active tenant. */
+const val PERMISSIONS_CLAIM = "perms"
+
+/** Who signed in, as the token says. For calls that work without an active tenant. */
+data class SignedInPerson(
+    val id: ActorId,
+    val email: String?,
+    val emailVerified: Boolean,
+    val name: String?,
+)
+
+/** The tenant, actor and permissions of a validated token, or null when tenant or user is missing or malformed. */
 fun Jwt.toRequestContext(): RequestContext? =
     try {
         RequestContext(
-            TenantId.parse(getClaimAsString(TENANT_CLAIM).orEmpty()),
+            TenantId.parse(getClaimAsString(TENANT_CLAIM).orEmpty()).also { require(it != TenantId.PLATFORM) },
             Actor.User(ActorId.parse(subject.orEmpty())),
+            getClaimAsStringList(PERMISSIONS_CLAIM).orEmpty().map(::Permission).toSet(),
         )
     } catch (_: IllegalArgumentException) {
         null
     }
 
-/** Lets a controller take a [RequestContext] parameter; a token without a tenant is refused. */
+private fun Jwt.toPerson(): SignedInPerson? =
+    subjectId()?.let {
+        SignedInPerson(
+            it,
+            getClaimAsString("email"),
+            getClaimAsBoolean("email_verified") == true,
+            getClaimAsString("name"),
+        )
+    }
+
+private fun Jwt.subjectId(): ActorId? =
+    try {
+        ActorId.parse(subject.orEmpty())
+    } catch (_: IllegalArgumentException) {
+        null
+    }
+
+/** Refuses the request (403) unless the token grants [permission]. */
+fun RequestContext.require(permission: Permission) {
+    if (permission !in permissions) throw AccessDeniedException("The token lacks the permission $permission")
+}
+
+/**
+ * Lets a controller take a [RequestContext], a [SignedInPerson] or an
+ * [Actor.Operator]. A token that cannot provide it is refused, and operator
+ * tokens never pass for customers' or the other way round.
+ */
 class RequestContextResolver : HandlerMethodArgumentResolver {
-    override fun supportsParameter(parameter: MethodParameter) = parameter.parameterType == RequestContext::class.java
+    override fun supportsParameter(parameter: MethodParameter) = parameter.parameterType in SUPPORTED
 
     override fun resolveArgument(
         parameter: MethodParameter,
         mavContainer: ModelAndViewContainer?,
         webRequest: NativeWebRequest,
         binderFactory: WebDataBinderFactory?,
-    ): RequestContext {
-        val token = SecurityContextHolder.getContext().authentication as? JwtAuthenticationToken
-        return token?.token?.toRequestContext() ?: throw AccessDeniedException("The token names no tenant")
+    ): Any {
+        val login = SecurityContextHolder.getContext().authentication as? JwtAuthenticationToken
+        val operator = login?.authorities.orEmpty().any { it.authority == OPERATOR_AUTHORITY }
+        val token = login?.token?.takeIf { operator == (parameter.parameterType == Actor.Operator::class.java) }
+        val value =
+            when (parameter.parameterType) {
+                RequestContext::class.java -> token?.toRequestContext()
+                SignedInPerson::class.java -> token?.toPerson()
+                else -> token?.subjectId()?.let(Actor::Operator)
+            }
+        return value ?: throw AccessDeniedException("The token names no ${SUPPORTED[parameter.parameterType]}")
+    }
+
+    internal companion object {
+        const val OPERATOR_AUTHORITY = "OPERATOR"
+        val SUPPORTED =
+            mapOf(
+                RequestContext::class.java to "tenant",
+                SignedInPerson::class.java to "person",
+                Actor.Operator::class.java to "operator",
+            )
     }
 }

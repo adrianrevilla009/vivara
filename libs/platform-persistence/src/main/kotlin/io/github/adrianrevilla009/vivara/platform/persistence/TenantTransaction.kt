@@ -1,13 +1,16 @@
 package io.github.adrianrevilla009.vivara.platform.persistence
 
+import io.github.adrianrevilla009.vivara.platform.kernel.context.Actor
+import io.github.adrianrevilla009.vivara.platform.kernel.id.ActorId
 import io.github.adrianrevilla009.vivara.platform.kernel.id.TenantId
 import org.springframework.jdbc.core.JdbcOperations
 import org.springframework.transaction.support.TransactionOperations
 
 /**
- * Runs work in one transaction that sees a single tenant's rows. The tenant
- * is a transaction-local setting that row-level security policies read, so it
- * can never leak to the next user of a pooled connection.
+ * Runs work in one transaction that sees the rows of one tenant, of one
+ * person or, explicitly, of all tenants. The choice is stored in
+ * transaction-local settings that row-level security policies read, so it can
+ * never leak to the next user of a pooled connection.
  */
 class TenantTransaction(
     private val transactions: TransactionOperations,
@@ -16,20 +19,55 @@ class TenantTransaction(
     fun <T : Any> execute(
         tenant: TenantId,
         work: () -> T,
+    ): T = run(Scope(tenant), work)
+
+    /**
+     * Sees the rows of [person] in tables whose policy allows it, whatever their
+     * tenant; writes as the platform. A table of personal data needs a policy on
+     * the person: the usual one on the tenant would show everybody's rows.
+     */
+    fun <T : Any> executeAs(
+        person: ActorId,
+        work: () -> T,
+    ): T = run(Scope(TenantId.PLATFORM, person = person.toString()), work)
+
+    /** Reads every tenant where the policy allows it. The caller audits it, for the platform tenant. */
+    fun <T : Any> executeAcrossTenants(
+        @Suppress("UNUSED_PARAMETER", "UnusedParameter") operator: Actor.Operator, // proves who asks
+        work: () -> T,
+    ): T = run(Scope(TenantId.PLATFORM, allTenants = "on"), work)
+
+    private fun <T : Any> run(
+        scope: Scope,
+        work: () -> T,
     ): T =
         checkNotNull(
             transactions.execute {
                 val current = jdbc.queryForObject(CURRENT, String::class.java).orEmpty()
-                check(current.isEmpty() || current == tenant.toString()) {
-                    "A transaction cannot switch from one tenant to another"
+                check(current == UNBOUND || current == scope.key) {
+                    "A transaction cannot switch from one tenant or person to another"
                 }
-                jdbc.queryForObject(BIND, String::class.java, tenant.toString())
+                jdbc.queryForMap(BIND, scope.tenant.toString(), scope.person, scope.allTenants)
                 work()
             },
         )
 
+    private data class Scope(
+        val tenant: TenantId,
+        val person: String = "",
+        val allTenants: String = "",
+    ) {
+        val key = "$tenant/$person/$allTenants"
+    }
+
     private companion object {
-        const val CURRENT = "SELECT coalesce(current_setting('app.tenant_id', true), '')"
-        const val BIND = "SELECT set_config('app.tenant_id', ?, true)"
+        const val UNBOUND = "//"
+        const val CURRENT =
+            "SELECT concat_ws('/', coalesce(current_setting('app.tenant_id', true), ''), " +
+                "coalesce(current_setting('app.person_id', true), ''), " +
+                "coalesce(current_setting('app.all_tenants', true), ''))"
+        const val BIND =
+            "SELECT set_config('app.tenant_id', ?, true) AS tenant, set_config('app.person_id', ?, true) AS person, " +
+                "set_config('app.all_tenants', ?, true) AS all_tenants"
     }
 }

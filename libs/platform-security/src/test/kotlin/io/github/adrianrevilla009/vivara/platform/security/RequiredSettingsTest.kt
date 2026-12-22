@@ -25,4 +25,14 @@ class RequiredSettingsTest {
         start("$jwt.issuer-uri=https://a.test").shouldNotBeNull() shouldContain "audiences"
         start("$jwt.issuer-uri=https://a.test", "$jwt.audiences=api") shouldBe null
     }
+
+    @Test
+    fun `operators cannot share the issuer of customers`() {
+        val root = "vivara.security.root"
+        val settings =
+            arrayOf("$jwt.issuer-uri=https://a.test", "$jwt.audiences=api", "$root.jwk-set-uri=http://127.0.0.1:1")
+
+        start(*settings, "$root.issuer-uri=https://a.test").shouldNotBeNull() shouldContain "issuer of their own"
+        start(*settings, "$root.issuer-uri=https://b.test") shouldBe null
+    }
 }

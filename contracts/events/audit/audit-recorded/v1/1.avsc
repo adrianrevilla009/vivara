@@ -1,0 +1,16 @@
+{
+  "type": "record",
+  "name": "AuditRecorded",
+  "namespace": "io.github.adrianrevilla009.vivara.audit.v1",
+  "doc": "Someone did or read something worth recording. Topic vivara.audit.entry.v1, key targetId; tenant and event id are headers. Holds ids and settings, never personal data.",
+  "fields": [
+    { "name": "category", "type": { "type": "enum", "name": "Category", "symbols": ["CHANGE", "ACCESS"] } },
+    { "name": "actorType", "type": { "type": "enum", "name": "ActorType", "symbols": ["USER", "OPERATOR", "SERVICE", "SYSTEM"] } },
+    { "name": "actorId", "type": "string", "doc": "Id of the person, name of the service, or `system`." },
+    { "name": "action", "type": "string", "doc": "What happened, e.g. `tenant.suspended`." },
+    { "name": "targetType", "type": "string" },
+    { "name": "targetId", "type": "string" },
+    { "name": "details", "type": { "type": "map", "values": "string" }, "default": {} },
+    { "name": "occurredAt", "type": { "type": "long", "logicalType": "timestamp-millis" } }
+  ]
+}

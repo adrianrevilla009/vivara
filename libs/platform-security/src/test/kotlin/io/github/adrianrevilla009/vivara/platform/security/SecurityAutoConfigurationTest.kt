@@ -1,6 +1,7 @@
 package io.github.adrianrevilla009.vivara.platform.security
 
 import io.github.adrianrevilla009.vivara.platform.kernel.context.Actor
+import io.github.adrianrevilla009.vivara.platform.kernel.context.Permission
 import io.github.adrianrevilla009.vivara.platform.kernel.context.RequestContext
 import io.github.adrianrevilla009.vivara.platform.testing.security.TestTokenIssuer
 import io.kotest.matchers.shouldBe
@@ -42,6 +43,21 @@ class SecurityAutoConfigurationTest
                 return "${context.tenantId} ${user.id} ${MDC.get("tenant_id")}"
             }
 
+            @GetMapping("/invoices")
+            fun invoices(context: RequestContext) = context.require(Permission("invoices:read")).let { "invoices" }
+
+            @GetMapping("/me")
+            fun me(person: SignedInPerson) = "${person.id} ${person.email} ${person.emailVerified} ${person.name}"
+
+            @GetMapping("/v1/root/whoami")
+            fun operator(operator: Actor.Operator) = "${operator.id}"
+
+            @GetMapping("/v1/root/mistake")
+            fun mistake(context: RequestContext) = "$context"
+
+            @GetMapping("/mistake")
+            fun mistake(operator: Actor.Operator) = "$operator"
+
             @GetMapping("/actuator/health/liveness")
             fun health(): ResponseEntity<Unit> = ResponseEntity.ok().build()
         }
@@ -58,12 +74,14 @@ class SecurityAutoConfigurationTest
                 ResponseEntity.status(if (failure is AuthenticationServiceException) 503 else 401).body("handled")
         }
 
-        private fun call(token: String?) =
-            mvc
-                .perform(
-                    get("/whoami").apply { token?.let { header("Authorization", "Bearer $it") } },
-                ).andReturn()
-                .response
+        private fun call(
+            token: String?,
+            path: String = "/whoami",
+        ) = mvc
+            .perform(
+                get(path).apply { token?.let { header("Authorization", "Bearer $it") } },
+            ).andReturn()
+            .response
 
         @Test
         fun `a valid token becomes the request context and reaches the log context`() {
@@ -96,7 +114,7 @@ class SecurityAutoConfigurationTest
         }
 
         @ParameterizedTest
-        @ValueSource(strings = ["", "not-a-uuid"])
+        @ValueSource(strings = ["", "not-a-uuid", "00000000-0000-0000-0000-000000000000"])
         fun `a token without a usable tenant is forbidden`(tenant: String) {
             call(issuer.token(tenant.ifEmpty { null }, USER)).status shouldBe 403
         }
@@ -106,14 +124,52 @@ class SecurityAutoConfigurationTest
             call(issuer.token(TENANT, "root")).status shouldBe 403
         }
 
+        @Test
+        fun `a permission must be in the token`() {
+            fun with(vararg permissions: String) =
+                call(issuer.token(TENANT, USER, extra = mapOf("perms" to permissions.toList())), "/invoices").status
+
+            with("invoices:read", "members:read") shouldBe 200
+            with("invoices:write") shouldBe 403
+            with("nonsense") shouldBe 403
+            call(issuer.token(TENANT, USER), "/invoices").status shouldBe 403
+        }
+
+        @Test
+        fun `a person without a tenant is known by their token`() {
+            val claims = mapOf("email" to "ana@example.com", "email_verified" to true, "name" to "Ana")
+
+            call(issuer.token(null, USER, extra = claims), "/me").contentAsString shouldBe
+                "$USER ana@example.com true Ana"
+            call(issuer.token(null, USER), "/me").contentAsString shouldBe "$USER null false null"
+            call(issuer.token(null, "nobody"), "/me").status shouldBe 403
+        }
+
+        @Test
+        fun `operator paths take operator tokens only, and nothing else takes those`() {
+            call(root.token(null, USER), "/v1/root/whoami").contentAsString shouldBe USER
+            call(root.token(null, "nobody"), "/v1/root/whoami").status shouldBe 403
+            call(root.token(null, USER, audience = "someone-else"), "/v1/root/whoami").status shouldBe 401
+            call(null, "/v1/root/whoami").status shouldBe 401
+            call(issuer.token(TENANT, USER), "/v1/root/whoami").status shouldBe 401
+            call(root.token(TENANT, USER)).status shouldBe 401
+        }
+
+        @Test
+        fun `an endpoint on the wrong side refuses everybody`() {
+            call(root.token(TENANT, USER), "/v1/root/mistake").status shouldBe 403
+            call(issuer.token(TENANT, USER), "/mistake").status shouldBe 403
+        }
+
         companion object {
             private const val TENANT = "0193e0a0-0000-7000-8000-000000000001"
             private const val USER = "0193e0a0-0000-7000-8000-0000000000aa"
             private val issuer = TestTokenIssuer()
+            private val root = TestTokenIssuer("https://auth.test/realms/root")
 
             @JvmStatic
             @DynamicPropertySource
             fun properties(registry: DynamicPropertyRegistry) =
-                issuer.register { name, value -> registry.add(name, value) }
+                listOf(issuer::register, root::registerRoot).forEach { it { name, value -> registry.add(name, value) } }
         }
     }

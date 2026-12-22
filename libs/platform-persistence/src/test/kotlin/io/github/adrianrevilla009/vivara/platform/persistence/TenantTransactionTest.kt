@@ -1,10 +1,13 @@
 package io.github.adrianrevilla009.vivara.platform.persistence
 
+import io.github.adrianrevilla009.vivara.platform.kernel.context.Actor
+import io.github.adrianrevilla009.vivara.platform.kernel.id.ActorId
 import io.github.adrianrevilla009.vivara.platform.kernel.id.TenantId
 import io.github.adrianrevilla009.vivara.platform.testing.containers.TestPostgres
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.collections.shouldContainExactly
+import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldContain
 import io.kotest.matchers.string.shouldNotContain
 import org.junit.jupiter.api.BeforeEach
@@ -29,6 +32,7 @@ class TenantTransactionTest
 
         private val a = TenantId.new()
         private val b = TenantId.new()
+        private val operator = Actor.Operator(ActorId.new())
 
         @BeforeEach
         fun table() {
@@ -85,6 +89,66 @@ class TenantTransactionTest
 
             transaction.execute(a) { names() } shouldContainExactly listOf("nested")
             shouldThrow<IllegalStateException> { transaction.execute(a) { transaction.execute(b) { 1 } } }
+        }
+
+        /** Lets people see rows named after them, and operators see everything. */
+        private fun openToPeopleAndOperators() =
+            jdbc.execute(
+                """
+                CREATE POLICY person ON thing FOR SELECT USING (name = current_setting('app.person_id', true));
+                CREATE POLICY operator ON thing FOR SELECT USING (current_setting('app.all_tenants', true) = 'on');
+                """.trimIndent(),
+            )
+
+        @Test
+        fun `a person sees their own rows in every tenant and changes none`() {
+            openToPeopleAndOperators()
+            val person = ActorId.new()
+            listOf(a, b).forEach { transaction.execute(it) { insert(it, "$person") } }
+            transaction.execute(a) { insert(a, "someone else") }
+
+            transaction.executeAs(person) { names() } shouldContainExactly listOf("$person", "$person")
+            transaction.executeAs(person) { jdbc.update("DELETE FROM thing") } shouldBe 0
+            transaction.executeAs(ActorId.new()) { names() }.shouldBeEmpty()
+        }
+
+        @Test
+        fun `reading across tenants is explicit, read-only and never joins a tenant's transaction`() {
+            openToPeopleAndOperators()
+            transaction.execute(a) { insert(a, "of a") }
+            transaction.execute(b) { insert(b, "of b") }
+
+            transaction.executeAcrossTenants(operator) { names() } shouldContainExactly listOf("of a", "of b")
+            transaction.executeAcrossTenants(operator) { jdbc.update("DELETE FROM thing") } shouldBe 0
+            shouldThrow<IllegalStateException> {
+                transaction.execute(
+                    a,
+                ) { transaction.executeAcrossTenants(operator) { 1 } }
+            }
+            names().shouldBeEmpty()
+        }
+
+        @Test
+        fun `what belongs to no tenant is written as the platform`() {
+            transaction.executeAs(ActorId.new()) { insert(TenantId.PLATFORM, "global") }
+
+            transaction.execute(TenantId.PLATFORM) { names() } shouldContainExactly listOf("global")
+        }
+
+        @Test
+        fun `a policy on the person keeps people apart among the rows of the platform`() {
+            jdbc.execute(
+                """
+                DROP POLICY tenant ON thing;
+                CREATE POLICY person ON thing USING (name = current_setting('app.person_id', true));
+                """.trimIndent(),
+            )
+            val (ana, ben) = ActorId.new() to ActorId.new()
+            listOf(ana, ben).forEach { transaction.executeAs(it) { insert(TenantId.PLATFORM, "$it") } }
+
+            transaction.executeAs(ana) { names() } shouldContainExactly listOf("$ana")
+            transaction.executeAs(ana) { jdbc.update("DELETE FROM thing WHERE name = ?", "$ben") } shouldBe 0
+            shouldThrow<DataAccessException> { transaction.executeAs(ana) { insert(TenantId.PLATFORM, "$ben") } }
         }
 
         @Test

@@ -1,0 +1,31 @@
+# Phase 2: Identity and tenancy
+
+Exit gate: an end-to-end invitation journey; automated tests prove tenant
+isolation including row-level security; token claims are verified at the
+gateway and in the services.
+
+Briefs: [`briefs/phase-2.md`](briefs/phase-2.md). Design:
+[ADR 0010](../adr/0010-identity-and-tenancy.md).
+
+## Steps
+
+- [x] Step 2.1: phase plan and ADR 0010
+- [x] Step 2.2: shared libraries: permissions, the signed-in person, operator
+      access, the audit trail
+- [ ] Step 2.3: audit service
+- [ ] Step 2.4: tenant service: tenants, plans and the operator API
+- [ ] Step 2.5: tenant service: members, roles and invitations
+- [ ] Step 2.6: tenant service: active tenant and token claims
+- [ ] Step 2.7: identity service: people and consents
+- [ ] Step 2.8: Keycloak on PostgreSQL, operator realm, gateway rules
+- [ ] Step 2.9: web app: tenant switcher, invitations, members, operator console
+- [ ] Step 2.10: end-to-end invitation journey and exit gate
+
+## Left out on purpose
+
+The feature catalog tags more with P2 than the roadmap row delivers. These wait
+until a screen needs them and are not part of this exit gate: social login and
+magic links, multi-factor setup, session list, profile with avatar and units,
+the user's own time zone in the token, self-service sign-up of tenants and its
+wizard, branding, locations, the client CRM, permission sets tuned per tenant,
+assigning clients to staff, impersonation, export and erasure (phase 9).

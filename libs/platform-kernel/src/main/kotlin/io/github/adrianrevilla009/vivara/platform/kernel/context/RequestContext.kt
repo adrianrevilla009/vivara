@@ -10,6 +10,11 @@ sealed interface Actor {
         val id: ActorId,
     ) : Actor
 
+    /** Someone who runs the platform; signs in separately and belongs to no tenant. */
+    data class Operator(
+        val id: ActorId,
+    ) : Actor
+
     /** Another service, authenticated with client credentials. */
     data class Service(
         val name: ServiceName,
@@ -19,10 +24,25 @@ sealed interface Actor {
     data object System : Actor
 }
 
+/** Something a role may allow, as `<what>:<action>`, e.g. `invoices:read`. */
+@JvmInline
+value class Permission(
+    val value: String,
+) {
+    init {
+        require(PERMISSION.matches(value)) { "Invalid permission: '$value'" }
+    }
+
+    override fun toString(): String = value
+}
+
+private val PERMISSION = Regex("^[a-z][a-z-]{0,40}:[a-z][a-z-]{0,20}$")
+
 /** The tenant and actor an operation runs for; passed to every use case. */
 data class RequestContext(
     val tenantId: TenantId,
     val actor: Actor,
+    val permissions: Set<Permission> = emptySet(),
 )
 
 /** A service's name as a lower-case slug, e.g. `billing`. */

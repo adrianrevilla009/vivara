@@ -19,7 +19,8 @@
       "directAccessGrantsEnabled": false,
       "protocol": "openid-connect",
       "redirectUris": [
-        "https://app.vivara.localhost/root/*"
+        "https://app.vivara.localhost/root/*",
+        "https://app.vivara.localhost/silent.html"
       ],
       "webOrigins": [
         "https://app.vivara.localhost"

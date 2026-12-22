@@ -1,19 +1,23 @@
-import { IconHome, IconPackage } from '@tabler/icons-react'
+import { IconHome, IconPackage, IconUsers } from '@tabler/icons-react'
 import { useTranslation } from 'react-i18next'
 import { NavLink } from 'react-router'
 import { cn } from '@/lib/utils'
+import { useActive } from '@/tenancy/active'
 
 const links = [
-  { to: '/', label: 'nav.home', icon: IconHome },
-  { to: '/items', label: 'nav.items', icon: IconPackage },
+  { to: '/', label: 'nav.home', icon: IconHome, needs: undefined },
+  { to: '/items', label: 'nav.items', icon: IconPackage, needs: undefined },
+  { to: '/members', label: 'nav.members', icon: IconUsers, needs: 'members:read' },
 ] as const
 
 export function MainNav({ onNavigate }: { onNavigate?: () => void }) {
   const { t } = useTranslation()
+  const { may } = useActive()
+  const visible = links.filter(({ needs }) => !needs || may(needs))
   return (
     <nav aria-label={t('nav.label')}>
       <ul className="grid gap-1">
-        {links.map(({ to, label, icon: Icon }) => (
+        {visible.map(({ to, label, icon: Icon }) => (
           <li key={to}>
             <NavLink
               to={to}

@@ -1,0 +1,11 @@
+# Types of every API the app calls, made by `npm run generate`.
+apis:
+  reference:
+    root: ../contracts/openapi/reference/v1.yaml
+    x-openapi-ts: { output: src/api/reference.gen.ts }
+  tenant:
+    root: ../contracts/openapi/tenant/v1.yaml
+    x-openapi-ts: { output: src/api/tenant.gen.ts }
+  identity:
+    root: ../contracts/openapi/identity/v1.yaml
+    x-openapi-ts: { output: src/api/identity.gen.ts }

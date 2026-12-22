@@ -10,6 +10,7 @@ export default defineConfig({
   use: {
     ...devices['Desktop Chrome'],
     baseURL: 'https://app.vivara.localhost',
+    actionTimeout: 20_000,
     locale: 'en-GB',
     // The local certificate is self-signed in CI.
     ignoreHTTPSErrors: true,

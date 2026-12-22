@@ -1,0 +1,50 @@
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { accepted, answer, retryLost, type Consent, type Purpose } from './client'
+import { useApis } from './context'
+
+export const ME = ['me']
+
+/** Registers the person on their first visit and tells what they have agreed to. */
+export function useMe() {
+  const { identity } = useApis()
+  return useQuery({
+    queryKey: ME,
+    queryFn: async ({ signal }) => answer(await identity.PUT('/v1/me', { signal })),
+    staleTime: Infinity,
+  })
+}
+
+/**
+ * The versions of the texts under `consents` in the translations. Change them together: the
+ * service keeps the version as evidence of what the person has read.
+ */
+const TEXTS: Record<Purpose, number> = {
+  TERMS: 1,
+  PRIVACY_POLICY: 1,
+  HEALTH_DATA: 1,
+  MARKETING: 1,
+}
+
+export interface Choice {
+  consent: Consent
+  granted: boolean
+}
+
+export function useDecide() {
+  const { identity } = useApis()
+  const queries = useQueryClient()
+  return useMutation({
+    mutationFn: async (choices: Choice[]) => {
+      for (const { consent, granted } of choices) {
+        accepted(
+          await identity.PUT('/v1/me/consents/{purpose}', {
+            params: { path: { purpose: consent.purpose } },
+            body: { version: TEXTS[consent.purpose], granted },
+          }),
+        )
+      }
+    },
+    retry: retryLost,
+    onSettled: () => queries.invalidateQueries({ queryKey: ME }),
+  })
+}

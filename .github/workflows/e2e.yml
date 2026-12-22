@@ -35,9 +35,15 @@ concurrency:
 
 jobs:
   e2e:
-    name: reference service end to end
+    name: ${{ matrix.name }}
     runs-on: ubuntu-24.04
     timeout-minutes: 50
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {suite: reference, name: reference service end to end, images: reference}
+          - {suite: people, name: people and tenants end to end, images: reference web identity tenant audit}
     env:
       KUBECONFIG: ${{ github.workspace }}/.cache/kubeconfig
     steps:
@@ -66,14 +72,18 @@ jobs:
         run: tools/scripts/install-tools.sh cluster
       - name: Create the k3d cluster
         run: |
+          # Node asks the system for these names; browsers know that they are local.
+          echo '127.0.0.1 app.vivara.localhost auth.vivara.localhost mail.vivara.localhost' | sudo tee -a /etc/hosts >/dev/null
           sudo systemctl stop apache2 nginx 2>/dev/null || true
           mkdir -p .cache
           k3d cluster create --config deploy/local/k3d.yaml --image "rancher/k3s:$K3S_VERSION"
       # This change's image, not the published one. It is unsigned, so Kyverno stays off here;
       # cluster-smoke proves the signature policy.
       - name: Build the images and load them
+        env:
+          IMAGES: ${{ matrix.images }}
         run: |
-          for name in reference web; do
+          for name in $IMAGES; do
             tools/scripts/image.sh tar "$name" "vivara.local/$name:e2e" ".cache/$name.tar"
             k3d image import --cluster vivara ".cache/$name.tar"
             tools/scripts/deploy-image.sh "$name" "vivara.local/$name:e2e"
@@ -82,29 +92,40 @@ jobs:
         run: |
           tools/scripts/stack.sh profile min
           tools/scripts/stack.sh up otel-collector
-      - name: Switch on the service and the web app
+      - name: Switch on the reference service
+        run: tools/scripts/stack.sh up reference
+      - name: Switch on the other services and the web app
+        if: matrix.suite == 'people'
         run: |
-          tools/scripts/stack.sh up reference
+          tools/scripts/stack.sh up audit
           tools/scripts/stack.sh up web
       - name: Install the browser
+        if: matrix.suite == 'people'
         run: cd web && npx playwright install --with-deps chromium-headless-shell
       - name: An item reaches the read model as one trace
+        if: matrix.suite == 'reference'
         run: tests/e2e/journey.sh reference
       - name: A person signs in and registers an item in the browser
+        if: matrix.suite == 'people'
         run: tests/e2e/web.sh
+      - name: Invitations lead into a tenant, and tokens open nothing else
+        if: matrix.suite == 'people'
+        run: tests/e2e/invitations.sh
       - name: Canary releases are promoted and aborted by their analysis
+        if: matrix.suite == 'reference'
         run: tests/e2e/canary.sh reference
       - name: The API keeps to its contract (Schemathesis)
-        if: inputs.full
+        if: inputs.full && matrix.suite == 'reference'
         run: |
           pipx install "schemathesis==$SCHEMATHESIS_VERSION"
           tests/e2e/fuzz.sh reference
       - name: The web app has no known weaknesses (OWASP ZAP baseline)
-        if: ${{ inputs.full && !cancelled() }}
+        if: ${{ inputs.full && matrix.suite == 'people' && !cancelled() }}
         run: tests/e2e/scan.sh
       - name: Measured memory
         run: tools/scripts/stack.sh status
       - name: Switch the service off again
+        if: matrix.suite == 'reference'
         run: tools/scripts/stack.sh down reference
       - name: Diagnostics on failure
         if: failure()
@@ -114,6 +135,11 @@ jobs:
           k get events -A --sort-by=.lastTimestamp | tail -n 60 || true
           k -n vivara-reference describe rollout,analysisrun,httproute,securitypolicy | tail -n 150 || true
           k -n vivara-reference logs -l app.kubernetes.io/name=reference --tail=60 --prefix || true
+          for name in tenant identity audit; do
+            k -n "vivara-$name" describe rollout,pods | tail -n 60 || true
+            k -n "vivara-$name" logs -l "app.kubernetes.io/name=$name" --tail=60 --prefix || true
+          done
+          k -n vivara-keycloak logs deploy/keycloak --tail=60 || true
           k -n vivara-web describe pods,httproute | tail -n 60 || true
           k -n vivara-connect logs deploy/debezium-connect --tail=60 || true
           k -n vivara-rollouts logs deploy/argo-rollouts --tail=40 || true

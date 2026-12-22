@@ -2,8 +2,8 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { render } from '@testing-library/react'
 import type { ReactNode } from 'react'
 import { vi } from 'vitest'
-import { createReferenceApi, type Item } from '@/api/client'
-import { ReferenceApiContext } from '@/api/context'
+import { createApis, type Consent, type Item } from '@/api/client'
+import { ApisContext } from '@/api/context'
 
 export const session = () => ({
   getUser: vi.fn().mockResolvedValue({ access_token: 'token-1' }),
@@ -19,6 +19,46 @@ export const item = (name: string, id: string = crypto.randomUUID()): Item => ({
   registeredAt: '2026-12-01T10:30:00Z',
 })
 
+export const consent = (purpose: Consent['purpose'], inForce: boolean): Consent => ({
+  purpose,
+  required: purpose === 'TERMS' || purpose === 'PRIVACY_POLICY',
+  currentVersion: 1,
+  inForce,
+  decidedAt: inForce ? '2026-12-01T10:30:00Z' : null,
+})
+
+/** A person who has agreed to everything that is required. */
+export const me = (inForce = true) => ({
+  id: '0194d3f0-0000-7000-8000-00000000000a',
+  consents: [
+    consent('TERMS', inForce),
+    consent('PRIVACY_POLICY', inForce),
+    consent('HEALTH_DATA', false),
+    consent('MARKETING', false),
+  ],
+})
+
+/**
+ * Answers by `METHOD /path` without `/api` and query; the rest is not found.
+ * Returns what was sent: `METHOD /path` and the body.
+ */
+export function stubRoutes(routes: Record<string, (body: unknown) => Response>) {
+  const sent: { to: string; body: unknown; key: string | null }[] = []
+  stubApi(async (request) => {
+    const to = `${request.method} ${new URL(request.url).pathname.replace('/api', '')}`
+    const text = await request.text()
+    const body: unknown = text ? JSON.parse(text) : undefined
+    sent.push({ to, body, key: request.headers.get('Idempotency-Key') })
+    return routes[to]?.(body) ?? problem(404, 'platform.not-found')
+  })
+  return sent
+}
+
+export const problem = (status: number, code: string) =>
+  json({ type: 'about:blank', title: code, status, code }, status, 'application/problem+json')
+
+export const noContent = () => new Response(null, { status: 204 })
+
 /** Answers every request of the page; returns the mock, so tests can read what was sent. */
 export function stubApi(handler: (request: Request) => Response | Promise<Response>) {
   const fetch = vi.fn(async (request: Request) => handler(request))
@@ -26,14 +66,14 @@ export function stubApi(handler: (request: Request) => Response | Promise<Respon
   return fetch
 }
 
-export function renderWithApi(ui: ReactNode, api = createReferenceApi(session())) {
+export function renderWithApi(ui: ReactNode, api = createApis(session())) {
   return render(
-    <ReferenceApiContext value={api}>
+    <ApisContext value={api}>
       <QueryClientProvider
         client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}
       >
         {ui}
       </QueryClientProvider>
-    </ReferenceApiContext>,
+    </ApisContext>,
   )
 }

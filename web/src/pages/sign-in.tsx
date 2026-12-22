@@ -6,7 +6,7 @@ import { LanguageMenu, ThemeMenu } from '@/components/layout/preference-menus'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 
-export function SignInPage() {
+export function SignInPage({ title, text }: { title?: string; text?: string }) {
   const { t, i18n } = useTranslation()
   const auth = useAuth()
   // Finding no session to resume is the normal case, not a failure.
@@ -18,7 +18,8 @@ export function SignInPage() {
 
   const signIn = () =>
     auth.signinRedirect({
-      state: `${window.location.pathname}${window.location.search}`,
+      // With the hash: an invitation's secret is in it. The state stays in this browser.
+      state: `${window.location.pathname}${window.location.search}${window.location.hash}`,
       ui_locales: i18n.language,
     })
 
@@ -33,8 +34,8 @@ export function SignInPage() {
           <CardContent className="grid gap-6 p-8 sm:p-10">
             <Brand />
             <div className="grid gap-2">
-              <h1 className="text-3xl font-bold tracking-tight">{t('signIn.title')}</h1>
-              <p className="text-muted-foreground">{t('signIn.text')}</p>
+              <h1 className="text-3xl font-bold tracking-tight">{title ?? t('signIn.title')}</h1>
+              <p className="text-muted-foreground">{text ?? t('signIn.text')}</p>
             </div>
             {failed && (
               <p role="alert" className="text-destructive text-sm">

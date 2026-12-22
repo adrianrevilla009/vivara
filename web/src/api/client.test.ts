@@ -3,7 +3,7 @@ import { InMemorySpanExporter } from '@opentelemetry/sdk-trace'
 import { beforeEach, expect, test } from 'vitest'
 import { startTelemetry } from '@/telemetry/telemetry'
 import { json, session, stubApi } from '@/test/fakes'
-import { createReferenceApi } from './client'
+import { createApis } from './client'
 
 const exporter = new InMemorySpanExporter()
 const provider = startTelemetry(exporter)
@@ -19,7 +19,7 @@ beforeEach(() => {
 
 test('a request carries the token and the context of its span', async () => {
   const api = stubApi(() => json({ id }))
-  await createReferenceApi(session()).GET('/v1/items/{id}', { params: { path: { id } } })
+  await createApis(session()).reference.GET('/v1/items/{id}', { params: { path: { id } } })
 
   const request = api.mock.calls[0]?.[0]
   const [span] = await spans()
@@ -31,7 +31,7 @@ test('a request carries the token and the context of its span', async () => {
 })
 
 test('failed requests are marked in the trace', async () => {
-  const client = createReferenceApi(session())
+  const client = createApis(session()).reference
   stubApi(() => json({}, 500))
   await client.GET('/v1/items')
   stubApi(() => {
@@ -47,7 +47,7 @@ test('failed requests are marked in the trace', async () => {
 
 test('an ended session is forgotten, other refusals keep it', async () => {
   const current = session()
-  const client = createReferenceApi(current)
+  const client = createApis(current).reference
   stubApi(() => json({}, 403))
   await client.GET('/v1/items')
   expect(current.removeUser).not.toHaveBeenCalled()

@@ -4,6 +4,7 @@ import { createUserManager, returnPath } from './session'
 
 test.each([
   ['/items?x=1', '/items?x=1'],
+  ['/join#secret', '/join#secret'],
   ['//evil.example', '/'],
   ['/\\evil.example', '/'],
   ['https://evil.example', '/'],

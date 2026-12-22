@@ -3,8 +3,8 @@ import { useMemo } from 'react'
 import { useForm } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
 import { z } from 'zod'
-import { ApiError } from '@/api/client'
 import { regionOf } from '@/i18n/i18n'
+import { messageOf } from '@/api/problem'
 import { useItems, useRegisterItem } from '@/api/items'
 import { PageHeading } from '@/components/layout/page-heading'
 import { Button } from '@/components/ui/button'
@@ -86,13 +86,6 @@ function RegisterItem() {
       </CardContent>
     </Card>
   )
-}
-
-function messageOf(error: Error) {
-  if (!(error instanceof ApiError)) return 'problem.offline'
-  return error.problem?.code === 'platform.validation-failed'
-    ? 'problem.platform.validation-failed'
-    : 'problem.unknown'
 }
 
 function ItemList() {

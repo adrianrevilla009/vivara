@@ -8,6 +8,7 @@ import { AccountMenu } from './account-menu'
 import { Brand } from './brand'
 import { MainNav } from './main-nav'
 import { LanguageMenu, ThemeMenu } from './preference-menus'
+import { TenantMenu } from './tenant-menu'
 
 /** Sidebar and header around every page; on a phone the sidebar becomes a menu. */
 export function AppLayout() {
@@ -49,9 +50,10 @@ export function AppLayout() {
               />
             </SheetContent>
           </Sheet>
-          <div className="lg:hidden">
+          <div className="hidden sm:block lg:hidden">
             <Brand />
           </div>
+          <TenantMenu />
           <div className="ml-auto flex items-center gap-1">
             <LanguageMenu />
             <ThemeMenu />

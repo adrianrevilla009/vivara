@@ -58,6 +58,8 @@ jobs:
         run: |
           tools/scripts/install-tools.sh
           tools/scripts/install-tools.sh cluster
+      - name: Install the browser of the web tests
+        run: cd web && npm ci --no-audit --no-fund --silent && npx playwright install --with-deps chromium-headless-shell
       - name: Generate a service
         run: |
           task service:new -- sample-orders

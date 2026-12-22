@@ -107,7 +107,7 @@ class LoadStoreTest
 
         private fun put(vararg foods: LoadedFood) = work.run { staging.put(Source.USDA, foods.toList()) }
 
-        private fun unsent() = work.run { staging.unsent(Source.USDA, 10) }
+        private fun unsent() = work.run { staging.unsent(Source.USDA, "", 10) }
 
         @Test
         fun `one load per source runs at a time, and its tally is kept`() {
@@ -153,7 +153,7 @@ class LoadStoreTest
             put(food("a", edition = 2), food("b", name = "Better", edition = 2), food("c"))
 
             unsent().map { it.name } shouldContainExactly listOf("Better", "Food c")
-            work.run { staging.unsent(Source.OPEN_FOOD_FACTS, 10) }.shouldBeEmpty()
+            work.run { staging.unsent(Source.OPEN_FOOD_FACTS, "", 10) }.shouldBeEmpty()
         }
 
         @Test
@@ -167,14 +167,11 @@ class LoadStoreTest
         }
 
         @Test
-        fun `the database knows how much was staged before it is asked for it`() {
-            put(*Array(50) { food("$it") })
-            work.run { staging.complete() }
+        fun `what is unsent comes in pages`() {
+            put(food("c"), food("a"), food("b"))
 
-            jdbc.queryForObject(
-                "SELECT reltuples FROM pg_class WHERE relname = 'staged_food'",
-                Int::class.java,
-            ) shouldBe 50
+            work.run { staging.unsent(Source.USDA, "", 2) } shouldContainExactly listOf(food("a"), food("b"))
+            work.run { staging.unsent(Source.USDA, "b", 2) } shouldContainExactly listOf(food("c"))
         }
 
         @Test

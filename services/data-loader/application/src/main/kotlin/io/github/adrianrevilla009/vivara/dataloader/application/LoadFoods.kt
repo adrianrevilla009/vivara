@@ -134,7 +134,6 @@ class LoadFoods(
             if (chunk.size == CHUNK) flush()
         }
         flush()
-        work.run { stores.staging.complete() }
     }
 
     private fun stageChunk(
@@ -157,15 +156,21 @@ class LoadFoods(
         }
     }
 
-    /** The event and the note that it was sent commit together, so no batch is lost or forgotten. */
+    /**
+     * The event and the note that it was sent commit together, so no batch is lost or forgotten.
+     * Each batch starts behind the one before: starting over, the database would read again
+     * past everything that was just sent, which makes every batch slower than the last.
+     */
     private fun send(run: Run) {
+        var last = ""
         do {
             val sent =
                 work.run {
-                    val foods = stores.staging.unsent(run.source, BATCH)
+                    val foods = stores.staging.unsent(run.source, last, BATCH)
                     if (foods.isNotEmpty()) {
                         events.loaded(run.source, run.startedAt, foods)
                         stores.staging.markSent(run.source, foods)
+                        last = foods.last().sourceId
                     }
                     progress(run, Tally(sent = foods.size.toLong()))
                     foods.size

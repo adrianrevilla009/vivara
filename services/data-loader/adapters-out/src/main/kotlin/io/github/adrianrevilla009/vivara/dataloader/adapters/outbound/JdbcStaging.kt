@@ -37,25 +37,18 @@ class JdbcStaging(
         )
     }
 
-    /**
-     * PostgreSQL still remembers the table as it was before the load and would sort all
-     * of a new source for every batch. Its own refresh can come many minutes later.
-     */
-    override fun complete() {
-        jdbc.sql("ANALYZE staged_food").update()
-    }
-
     override fun unsent(
         source: Source,
+        after: String,
         limit: Int,
     ): List<LoadedFood> =
         jdbc
             .sql(
                 """
                 SELECT source_id, edition, content FROM staged_food
-                WHERE source = ? AND sent IS DISTINCT FROM hash ORDER BY source_id LIMIT ?
+                WHERE source = ? AND source_id > ? AND sent IS DISTINCT FROM hash ORDER BY source_id LIMIT ?
                 """.trimIndent(),
-            ).params(source.name, limit)
+            ).params(source.name, after, limit)
             .query { row, _ ->
                 json.readTree(row.getString("content")).toFood(row.getString("source_id"), row.getLong("edition"))
             }.list()

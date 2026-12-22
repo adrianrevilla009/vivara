@@ -74,8 +74,6 @@ private class Warehouse :
         runs[id] = runs.getValue(id).copy(state = state, finishedAt = now, failure = failure)
     }
 
-    private var complete = false
-
     override fun find(id: RunId) = runs[id]
 
     override fun latest(limit: Int) = runs.values.reversed().take(limit)
@@ -84,7 +82,6 @@ private class Warehouse :
         source: Source,
         foods: List<LoadedFood>,
     ) = foods.forEach { food ->
-        complete = false
         staged.merge(food.sourceId, food) { old, new ->
             if (new.edition >=
                 old.edition
@@ -96,17 +93,14 @@ private class Warehouse :
         }
     }
 
-    override fun complete() {
-        complete = true
-    }
-
     override fun unsent(
         source: Source,
+        after: String,
         limit: Int,
-    ): List<LoadedFood> {
-        complete shouldBe true
-        return staged.values.filter { it != sent[it.sourceId] }.take(limit)
-    }
+    ) = staged.values
+        .filter { it != sent[it.sourceId] && it.sourceId > after }
+        .sortedBy { it.sourceId }
+        .take(limit)
 
     override fun markSent(
         source: Source,

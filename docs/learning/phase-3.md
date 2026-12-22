@@ -46,8 +46,11 @@
   machine, and 268 ms with the real ones on a small database next to everything
   else. Common words have their foods all over the table. The search now looks
   at names that begin like the text first and goes further only when it has to.
-- The loader sent the second source ten times slower than the first: PostgreSQL
-  planned with statistics from before the load. After a bulk load, `ANALYZE`.
+- The loader sent the second source ever slower, nine minutes for
+  fewer foods than the first source sent in two. Each batch asked for "the first unsent foods" and read past all the
+  foods sent before, whose index entries stay while any older snapshot is open.
+  My first guess, old statistics, changed nothing when measured. Batches now start
+  behind the last one.
 
 ## Try it locally
 

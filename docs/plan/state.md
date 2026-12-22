@@ -4,15 +4,18 @@ Updated: 2026-12-22
 
 ## Current phase
 
-**Phase 3: Nutrition core** ([plan](phase-3.md), [briefs](briefs/phase-3.md),
-[ADR 0011](../adr/0011-nutrition-core.md)). Phases 1 and 2 are complete.
+**Phase 3: Nutrition core** is complete ([plan and exit evidence](phase-3.md),
+[ADR 0011](../adr/0011-nutrition-core.md)), like phases 1 and 2. Phase 4 starts when
+the owner asks for it.
 
 ## Step in progress
 
-Step 3.9, the exit gate: the `nutrition` job of `e2e` and the `food-load` workflow.
+None.
 
 ## Done
 
+- Step 3.9: exit gate: the `nutrition` job of `e2e` and the weekly `food-load` workflow
+  with 690,612 real foods; search p95 110 ms at 40 requests per second.
 - Step 3.8: diary, food search, recipes, targets and trends in the web app.
 - Step 3.7: `query-service` with the days of a period, goals and averages.
 - Step 3.6: targets (by hand or proposed) and recipes in `nutrition`.
@@ -132,6 +135,7 @@ None. ADRs 0001 to 0011 are accepted.
 
 ## Next three steps
 
-1. Step 3.9: exit gate. Claude's sandbox cannot reach the food sources
-   (fdc.nal.usda.gov, static.openfoodfacts.org); GitHub's runners can.
-2. Phase 4, when the owner asks for it.
+1. Plan phase 4 with the owner, starting with alerts (see Known problems).
+2. The owner decides on the text of the consent for health data (see Known problems).
+3. The owner looks at the new screens on a local cluster
+   ([Try it locally](../learning/phase-3.md#try-it-locally)).

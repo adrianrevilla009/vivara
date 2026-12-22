@@ -4,17 +4,22 @@ Updated: 2026-12-22
 
 ## Current phase
 
-**Phase 1: Platform skeleton. Blocks 1 (build and libraries) and 2 (cluster
-and GitOps) are done; block 3 (pipelines and security) is next.** Checklist:
+**Phase 1: Platform skeleton. Blocks 1 (build and libraries), 2 (cluster and
+GitOps) and 3 (pipelines and security) are done; block 4 (reference service
+and web shell) is next.** Checklist:
 [`phase-1.md`](phase-1.md). Phase 0 is complete (owner exit review pending).
 
 ## Step in progress
 
-None. Block 3 starts with its step briefs in
+None. Block 4 starts with its step briefs in
 [`briefs/phase-1.md`](briefs/phase-1.md).
 
 ## Done
 
+- Steps 1.12 to 1.16 (block 3): Trivy in the gate, Renovate config, affected
+  builds, SonarQube Cloud step, signed images with SBOM, Kyverno signature
+  policy, Terraform skeleton, nightly and release workflows (#21 to #27, ADR
+  0006). Mutation scores: kernel 77%, errors 85%, testing 80%.
 - Step 1.10 and 1.11: observability group (#17) and GitOps group (#18, #19).
   Block 2 check met: every profile renders and validates in `task gate`; in
   CI `min` comes up with every pod ready and the events, observability and
@@ -46,10 +51,27 @@ None. Block 3 starts with its step briefs in
 
 ## Decisions pending
 
-None. ADRs 0001 to 0005 are accepted.
+None. ADRs 0001 to 0006 are accepted.
+
+## Waiting for the owner (nothing blocks on it)
+
+- SonarQube Cloud: import the project and add `SONAR_TOKEN`
+  ([runbook](../runbooks/sonarqube-cloud.md)). Until then the step is skipped.
+- Renovate: install the GitHub app on the repository (<https://github.com/apps/renovate>).
+  Until then no update pull requests are opened.
+- Branch protection on `main` (see below).
 
 ## Known problems
 
+- `main-build` does not update image tags in deployment manifests yet: there
+  is no Vivara workload to deploy. Block 4 adds it with the first service.
+- `nightly` has no Schemathesis, ZAP or end-to-end jobs until a service exists.
+- `release` was proven with a dry run only; no version is tagged yet.
+- Maven Central rate limits GitHub runners (HTTP 429). Keep the Maven cache
+  steps with `restore-keys`, and scan after the build.
+- Terraform cannot download providers inside Claude's cloud sandbox (the
+  registry is blocked): use a filesystem mirror filled from
+  releases.hashicorp.com, or rely on the `iac-check` workflow.
 - Kyverno 1.20 removed the legacy `ClusterPolicy`; policies are
   `ValidatingPolicy` (CEL). Pod logs are not collected yet (first service);
   Keycloak has no persistence until phase 2.
@@ -68,8 +90,9 @@ None. ADRs 0001 to 0005 are accepted.
 
 ## Next three steps
 
-1. Block 3 (pipelines and security): write its step briefs in
-   `briefs/phase-1.md`.
+1. Block 4: write its step briefs in `briefs/phase-1.md` (service template and
+   generator, reference service, web shell).
 2. Spring MVC adapter for `Problem` and Spring Boot starters, with the first
-   service (block 4).
-3. Wire `HexagonalArchitecture.check` into the service template (block 4).
+   service; set `<image.name>` on its bootstrap module and let `main-build`
+   update its image digest in Git.
+3. Wire `HexagonalArchitecture.check` into the service template.

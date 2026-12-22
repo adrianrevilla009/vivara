@@ -21,7 +21,7 @@ layering violation (proved by tests on deliberately broken fixtures).
 - [x] Step 1.4: `platform-testing` v0 with the hexagonal architecture rules (#8)
 - [x] Block check met; learning note [`phase-1-block-1.md`](../learning/phase-1-block-1.md)
 
-## Block 2: cluster and GitOps (in progress)
+## Block 2: cluster and GitOps (done)
 
 Check: every profile renders and validates without a cluster in `task gate`;
 in CI the `min` profile comes up on k3d with every pod ready and each optional
@@ -36,9 +36,19 @@ group switches on and off on top of it; component memory is measured.
 - [x] Step 1.11: GitOps group (Argo CD, Argo Rollouts, Kyverno) (#18, #19)
 - [x] Block check met; learning note
 
-## Block 3: pipelines and security
+## Block 3: pipelines and security (done)
 
-Not started.
+Check: every pipeline ran green on GitHub; an image built on `main` is scanned,
+has an SBOM and a signature; the cluster admits it and rejects the same image
+unsigned; nothing holds cloud credentials.
+
+- [x] Step 1.12: dependency scanning in the gate, Renovate configuration (ADR 0006) (#21)
+- [x] Step 1.13: affected-module builds and SonarQube Cloud (#22); the analysis
+      starts once the owner adds `SONAR_TOKEN`
+- [x] Step 1.14: signed image pipeline (#23) and signature policy (#27)
+- [x] Step 1.15: Terraform skeleton and `iac-check` (#24, #25)
+- [x] Step 1.16: nightly and release pipelines (#26)
+- [x] Block check met; learning note [`phase-1-block-3.md`](../learning/phase-1-block-3.md)
 
 ## Block 4: reference service and web shell
 

@@ -47,6 +47,7 @@ You do not remember earlier sessions: **this repository is your memory.**
 | `task stack:profile -- min` | Switches to a stack profile (`min`, `dev`, `full`) |
 | `task stack:up -- <c>` / `stack:down -- <c>` / `stack:status` | Switches a component on or off, shows memory |
 | `task stack:check` | Validates component manifests and renders every profile |
+| `task scan` | Fails on fixable high or critical vulnerabilities in dependencies |
 | `task build` | Builds and checks every Maven module (`./mvnw verify`) |
 | `task commit:check -- "feat: x"` | Validates a commit message or PR title |
 

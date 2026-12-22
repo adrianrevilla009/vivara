@@ -200,3 +200,91 @@ Delivery: two PRs. First Kyverno, the policies and Argo Rollouts; then Argo CD
 with the generated applications. "Vivara namespace" for policy purposes means a
 namespace labelled `vivara.io/policy=enforce`. The component namespaces of
 third-party charts are not labelled, so they get warnings, not blocks.
+
+# Block 3: pipelines and security
+
+Rules for the block: every pipeline check has a local `task` command; no
+pipeline holds cloud credentials; third-party actions are avoided when a
+pinned, checksum-verified CLI does the job. Decisions: ADR 0006.
+
+## Step 1.12: dependency scanning and updates
+
+Goal: known vulnerable dependencies fail the gate, and updates arrive as
+pull requests.
+
+Acceptance criteria:
+1. `task scan` runs Trivy on the repository's dependencies and fails on a
+   fixable high or critical vulnerability; it is part of `task gate`.
+2. Trivy is installed at its pin with a verified checksum by
+   `install-tools.sh`.
+3. `renovate.json` covers Maven, GitHub Actions, Helm charts in component
+   manifests, container images and `tools/versions.env`; updates wait seven
+   days after release, and are grouped.
+
+Tests: bats: a POM with a known critical vulnerability fails the scan, a
+clean one passes, and every pin in `versions.env` is known to Renovate or
+listed as a manual one.
+
+## Step 1.13: affected modules and SonarQube Cloud
+
+Goal: a pull request builds only what it can affect, and new code passes the
+SonarQube Cloud quality gate.
+
+Acceptance criteria:
+1. `tools/scripts/affected.sh <base>` prints the Maven modules a change
+   touches, `all` when a shared input changes (root or parent POMs, wrapper,
+   tool versions, workflows), or `none`.
+2. `pr-check` builds the affected modules plus their dependants and
+   dependencies; pushes to `main` always build everything.
+3. A SonarQube Cloud job analyses with the JaCoCo reports and waits for the
+   quality gate. Without `SONAR_TOKEN` it is skipped with a notice, so forks
+   and an unconfigured project do not fail.
+
+## Step 1.14: image pipeline
+
+Goal: an image reaches GitHub Container Registry only when it is built with
+Jib from a pinned base, scanned, listed in an SBOM and signed; Kyverno admits
+only signed Vivara images.
+
+Acceptance criteria:
+1. `platform-parent` configures Jib: base image pinned by digest, non-root
+   user, reproducible timestamps; a module opts in with one property.
+2. `main-build` builds every opted-in module, scans the image with Trivy,
+   creates an SBOM with Syft, pushes, signs by digest and attests the SBOM
+   with Cosign (keyless, GitHub OIDC).
+3. A Kyverno policy rejects unsigned `ghcr.io/adrianrevilla009/vivara/*`
+   images in enforced namespaces.
+4. Until the first service exists, a minimal probe image proves the pipeline,
+   and the smoke test proves the policy with a signed and an unsigned image.
+
+Out of scope: updating image tags in the deployment manifests, which needs
+the first service's manifests (block 4).
+
+## Step 1.15: Terraform skeleton and `iac-check`
+
+Goal: the Azure estate has a tested Terraform skeleton that nothing can apply.
+
+Acceptance criteria:
+1. `infra/modules` holds the first modules (network, observability, registry,
+   key vault, AKS); `infra/envs/dev` and `prod` compose them.
+2. `task iac:check` runs `fmt -check`, `init -backend=false`, `validate`,
+   tflint with the Azure ruleset, a Trivy configuration scan and
+   `terraform test` with mock providers.
+3. `iac-check` runs it on changes under `infra/`, publishes the graph as an
+   artifact, holds no Azure credentials and never plans or applies.
+
+Later phases add the remaining modules with the component that needs them.
+
+## Step 1.16: nightly and release pipelines
+
+Goal: slow checks run every night; a tag publishes the shared libraries.
+
+Acceptance criteria:
+1. `nightly` runs PIT mutation tests on every module with logic and fails
+   under a 70% score, rescans dependencies and the published images.
+2. `release` runs on a `v*` tag: full build, libraries to GitHub Packages, a
+   GitHub release with notes from the merged commits. A pull request that
+   touches it does a dry run that publishes nothing.
+
+Out of scope until a service exists: Schemathesis, OWASP ZAP and full
+end-to-end runs (block 4 and phase 2 add them to `nightly`).

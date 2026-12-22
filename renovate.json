@@ -1,0 +1,40 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "description": "Grouped dependency updates; the same gates decide whether they merge (ADR 0006).",
+  "extends": ["config:recommended", ":semanticCommits", "helpers:pinGitHubActionDigests"],
+  "timezone": "Europe/Madrid",
+  "schedule": ["before 7am on monday"],
+  "minimumReleaseAge": "7 days",
+  "internalChecksFilter": "strict",
+  "prConcurrentLimit": 5,
+  "automerge": false,
+  "semanticCommitType": "build",
+  "semanticCommitScope": "deps",
+  "vulnerabilityAlerts": { "enabled": true, "minimumReleaseAge": null },
+  "kubernetes": { "managerFilePatterns": ["/^deploy/components/.+\\.ya?ml$/"] },
+  "customManagers": [
+    {
+      "customType": "regex",
+      "description": "Tool pins annotated in tools/versions.env",
+      "managerFilePatterns": ["/^tools/versions\\.env$/"],
+      "matchStrings": [
+        "# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)\\n[A-Z0-9_]+_VERSION=(?<currentValue>\\S+)"
+      ],
+      "extractVersionTemplate": "{{#if (equals datasource 'docker')}}^(?<version>.+)${{else}}^v?(?<version>.+)${{/if}}"
+    },
+    {
+      "customType": "regex",
+      "description": "OCI Helm charts in component manifests",
+      "managerFilePatterns": ["/^deploy/components/[^/]+/component\\.yaml$/"],
+      "matchStrings": ["chart: oci://(?<depName>\\S+)\\n\\s+version: (?<currentValue>\\S+)"],
+      "datasourceTemplate": "docker"
+    }
+  ],
+  "packageRules": [
+    { "matchManagers": ["maven", "maven-wrapper"], "matchUpdateTypes": ["minor", "patch"], "groupName": "maven dependencies" },
+    { "matchPackageNames": ["org.jetbrains.kotlin:**"], "groupName": "kotlin" },
+    { "matchManagers": ["github-actions"], "groupName": "github actions" },
+    { "matchFileNames": ["tools/versions.env"], "matchUpdateTypes": ["minor", "patch"], "groupName": "tool versions" },
+    { "matchFileNames": ["deploy/components/**"], "matchUpdateTypes": ["minor", "patch"], "groupName": "stack components" }
+  ]
+}

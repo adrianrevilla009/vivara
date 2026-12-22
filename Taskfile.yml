@@ -48,6 +48,10 @@ tasks:
     cmds:
       - gitleaks git --redact --no-banner .
 
+  scan:
+    desc: Fail on fixable high or critical vulnerabilities in dependencies (Trivy)
+    cmds: [tools/scripts/scan-dependencies.sh]
+
   commit:check:
     desc: 'Check a commit message or PR title, e.g. task commit:check -- "feat: x"'
     cmds: ['tools/scripts/check-commit-msg.sh --message "{{.CLI_ARGS}}"']
@@ -98,5 +102,6 @@ tasks:
       - task: lint
       - task: test
       - task: secrets
+      - task: scan
       - task: stack:check
       - task: build

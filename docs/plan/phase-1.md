@@ -50,6 +50,28 @@ unsigned; nothing holds cloud credentials.
 - [x] Step 1.16: nightly and release pipelines (#26)
 - [x] Block check met; learning note [`phase-1-block-3.md`](../learning/phase-1-block-3.md)
 
-## Block 4: reference service and web shell
+## Block 4: reference service and web shell (done)
 
-Not started.
+- [x] Step 1.17: shared libraries for a service (#29, #30, #31, ADR 0007)
+- [x] Step 1.18: reference service (#32)
+- [x] Step 1.19: deployment, canary and image updates (#33, #34, ADR 0008)
+- [x] Step 1.20: service generator (#36)
+- [x] Step 1.21: web shell (#37, ADR 0009); the owner asked for a futuristic and
+      clean look and will choose from samples
+- [x] Step 1.22: nightly checks (#37) and what fuzzing found (#35)
+- [x] Learning note [`phase-1.md`](../learning/phase-1.md)
+
+## Exit gate
+
+| Criterion | Evidence |
+| --- | --- |
+| An entity travels from the API through outbox and Kafka to the read model, one trace in Grafana | [`e2e` run](https://github.com/adrianrevilla009/vivara/actions/runs/50990550691), steps "An item reaches the read model as one trace" and "A person signs in…" |
+| A canary runs with automatic analysis | Same run, step "Canary releases are promoted and aborted by their analysis" |
+| The generator creates a service that passes every gate with no manual edits | [`generator` run](https://github.com/adrianrevilla009/vivara/actions/runs/50990550775) |
+
+The [`nightly` run](https://github.com/adrianrevilla009/vivara/actions/runs/50990550666)
+of the same commit adds 30,263 generated API requests without a failure, a web
+security scan with six accepted findings (`tests/e2e/zap.conf`) and mutation
+tests above 70% in every module.
+
+- [ ] Phase-exit review (owner)

@@ -1,12 +1,22 @@
 # Changelog
 
-All notable changes, newest first. Entries follow the merged pull requests;
-from phase 1 the `release` workflow generates them from Conventional Commits.
+All notable changes, newest first. Entries follow the merged pull requests and
+are written by hand; the `release` workflow generates the notes of each GitHub
+release separately.
 
 ## Unreleased
 
 ### Phase 1: Platform skeleton
 
+- feat(web): web app shell with login, tracing and nightly checks (#37)
+- feat(tools): create a service from the reference service (#36)
+- fix(platform-errors): answer malformed input with a client error (#35)
+- feat(reference): release by canary and prove the journey end to end (#34)
+- feat(platform): give services a database, change stream and login claims (#33)
+- feat(reference): the reference service from API to read model (#32)
+- feat(platform-outbox): transactional outbox, inbox and messaging (#31)
+- feat(platform-security): tokens, tenant isolation and idempotency (#30)
+- feat(platform-errors): problem+json for Spring MVC, test containers (#29)
 - feat(deploy): only signed Vivara images in enforced namespaces (#27)
 - feat(ci): nightly mutation tests and rescans, release pipeline (#26)
 - feat(infra): registry, key vault and AKS modules (#25)

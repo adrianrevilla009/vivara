@@ -56,13 +56,49 @@ class IdempotencyStore(
         key: IdempotencyKey,
         fingerprint: Fingerprint,
         command: () -> String,
-    ): Outcome<KeyReused, String> {
-        jdbc.update(PURGE, tenant.value)
-        if (jdbc.update(CLAIM, tenant.value, key.value, fingerprint.value) == 1) {
-            val result = command()
-            jdbc.update(COMPLETE, result, tenant.value, key.value)
-            return Outcome.success(result)
+    ): Outcome<KeyReused, String> =
+        earlier(tenant, key, fingerprint)
+            ?: Outcome.success(command().also { jdbc.update(COMPLETE, it, tenant.value, key.value) })
+
+    /**
+     * Like [once], for a command that can refuse. A refusal changes nothing and
+     * is not remembered: the same request may succeed later. [reused] is the
+     * answer to a key that was used for a different command.
+     */
+    fun <E> onceUnlessRefused(
+        tenant: TenantId,
+        key: IdempotencyKey,
+        fingerprint: Fingerprint,
+        reused: E,
+        command: () -> Outcome<E, String>,
+    ): Outcome<E, String> =
+        when (val earlier = earlier(tenant, key, fingerprint)) {
+            is Outcome.Success -> {
+                earlier
+            }
+
+            is Outcome.Failure -> {
+                Outcome.failure(reused)
+            }
+
+            null -> {
+                command().also {
+                    when (it) {
+                        is Outcome.Success -> jdbc.update(COMPLETE, it.value, tenant.value, key.value)
+                        is Outcome.Failure -> jdbc.update(RELEASE, tenant.value, key.value)
+                    }
+                }
+            }
         }
+
+    /** What came of an earlier use of the key; null if there was none, and the key is claimed now. */
+    private fun earlier(
+        tenant: TenantId,
+        key: IdempotencyKey,
+        fingerprint: Fingerprint,
+    ): Outcome<KeyReused, String>? {
+        jdbc.update(PURGE, tenant.value)
+        if (jdbc.update(CLAIM, tenant.value, key.value, fingerprint.value) == 1) return null
         val first = jdbc.queryForMap(FIND, tenant.value, key.value)
         return if (first["fingerprint"] == fingerprint.value) {
             Outcome.success(first["result"].toString())
@@ -78,6 +114,7 @@ class IdempotencyStore(
             "INSERT INTO idempotency_key (tenant_id, key, fingerprint, result) VALUES (?, ?, ?, '') " +
                 "ON CONFLICT DO NOTHING"
         const val COMPLETE = "UPDATE idempotency_key SET result = ? WHERE tenant_id = ? AND key = ?"
+        const val RELEASE = "DELETE FROM idempotency_key WHERE tenant_id = ? AND key = ?"
         const val FIND = "SELECT fingerprint, result FROM idempotency_key WHERE tenant_id = ? AND key = ?"
     }
 }

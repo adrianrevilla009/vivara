@@ -1,0 +1,10 @@
+{
+  "type": "record",
+  "name": "TenantStatusChanged",
+  "namespace": "io.github.adrianrevilla009.vivara.tenant.v1",
+  "doc": "A tenant was suspended or reactivated. Topic vivara.tenant.tenant.v1, key is the tenant id; tenant and event id are headers.",
+  "fields": [
+    { "name": "status", "type": "string", "doc": "ACTIVE or SUSPENDED." },
+    { "name": "occurredAt", "type": { "type": "long", "logicalType": "timestamp-millis" } }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "type": "record",
+  "name": "MembershipChanged",
+  "namespace": "io.github.adrianrevilla009.vivara.tenant.v1",
+  "doc": "A person joined, left or got another role. Topic vivara.tenant.membership.v1, key personId; tenant and event id are headers.",
+  "fields": [
+    { "name": "memberId", "type": { "type": "string", "logicalType": "uuid" } },
+    { "name": "personId", "type": { "type": "string", "logicalType": "uuid" } },
+    { "name": "change", "type": "string", "doc": "JOINED, ROLE_CHANGED or REMOVED." },
+    { "name": "role", "type": "string" },
+    { "name": "occurredAt", "type": { "type": "long", "logicalType": "timestamp-millis" } }
+  ]
+}

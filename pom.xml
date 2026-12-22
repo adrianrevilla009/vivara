@@ -39,6 +39,11 @@
     <module>services/audit/adapters-in</module>
     <module>services/audit/adapters-out</module>
     <module>services/audit/bootstrap</module>
+    <module>services/tenant/domain</module>
+    <module>services/tenant/application</module>
+    <module>services/tenant/adapters-in</module>
+    <module>services/tenant/adapters-out</module>
+    <module>services/tenant/bootstrap</module>
     <module>tools/image-probe</module>
   </modules>
 

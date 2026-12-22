@@ -1,0 +1,179 @@
+package io.github.adrianrevilla009.vivara.tenant.application
+
+import io.github.adrianrevilla009.vivara.platform.idempotency.Fingerprint
+import io.github.adrianrevilla009.vivara.platform.idempotency.IdempotencyKey
+import io.github.adrianrevilla009.vivara.platform.kernel.Outcome
+import io.github.adrianrevilla009.vivara.platform.kernel.context.Actor
+import io.github.adrianrevilla009.vivara.platform.kernel.id.ActorId
+import io.github.adrianrevilla009.vivara.platform.kernel.id.TenantId
+import io.github.adrianrevilla009.vivara.platform.kernel.paging.PageSize
+import io.github.adrianrevilla009.vivara.tenant.domain.EmailAddress
+import io.github.adrianrevilla009.vivara.tenant.domain.Invitation
+import io.github.adrianrevilla009.vivara.tenant.domain.InvitationId
+import io.github.adrianrevilla009.vivara.tenant.domain.InvitationToken
+import io.github.adrianrevilla009.vivara.tenant.domain.Member
+import io.github.adrianrevilla009.vivara.tenant.domain.MemberId
+import io.github.adrianrevilla009.vivara.tenant.domain.Refusal
+import io.github.adrianrevilla009.vivara.tenant.domain.Tenant
+import java.time.Instant
+
+/** Runs work in one transaction; what it sees is decided by whom it runs for. */
+interface Work {
+    fun <T : Any> inTenant(
+        tenant: TenantId,
+        work: () -> T,
+    ): T
+
+    /** Sees the person's own memberships and the tenants they belong to. */
+    fun <T : Any> asPerson(
+        person: ActorId,
+        work: () -> T,
+    ): T
+
+    /** Sees every tenant, but none of their people. */
+    fun <T : Any> asOperator(
+        operator: Actor.Operator,
+        work: () -> T,
+    ): T
+}
+
+/** Runs a command once per key and forgets refusals; call it inside [Work]. */
+fun interface CommandLog {
+    fun once(
+        tenant: TenantId,
+        key: IdempotencyKey,
+        fingerprint: Fingerprint,
+        command: () -> Outcome<Refusal, String>,
+    ): Outcome<Refusal, String>
+}
+
+interface Tenants {
+    fun add(tenant: Tenant)
+
+    fun save(tenant: Tenant)
+
+    fun find(id: TenantId): Tenant?
+
+    /**
+     * Like [find], and makes other changes to the tenant, its members and even
+     * its creation wait until this one is done.
+     */
+    fun lock(id: TenantId): Tenant?
+
+    /** Newest first, starting below [after]. */
+    fun newest(
+        after: TenantId?,
+        limit: PageSize,
+    ): List<Tenant>
+}
+
+interface Members {
+    fun add(member: Member)
+
+    fun save(member: Member)
+
+    fun remove(id: MemberId)
+
+    fun find(id: MemberId): Member?
+
+    fun ofPerson(
+        tenant: TenantId,
+        person: ActorId,
+    ): Member?
+
+    fun withEmail(email: EmailAddress): Member?
+
+    /** All visible memberships of one person. */
+    fun allOf(person: ActorId): List<Member>
+
+    /** Oldest first, starting above [after]. */
+    fun page(
+        after: MemberId?,
+        limit: PageSize,
+    ): List<Member>
+
+    fun usage(): Usage
+}
+
+/** How many people of each kind are members. */
+data class Usage(
+    val admins: Int,
+    val staff: Int,
+    val clients: Int,
+)
+
+interface Invitations {
+    fun add(invitation: Invitation)
+
+    fun save(invitation: Invitation)
+
+    fun remove(id: InvitationId)
+
+    fun find(id: InvitationId): Invitation?
+
+    fun pendingFor(email: EmailAddress): Invitation?
+
+    fun pendingBy(inviter: ActorId): List<Invitation>
+
+    /** Pending and not expired at [now]; newest first, starting below [after]. */
+    fun open(
+        now: Instant,
+        after: InvitationId?,
+        limit: PageSize,
+    ): List<Invitation>
+
+    fun countOpen(now: Instant): Int
+
+    /** Forgets accepted invitations of an address that is no longer a member's. */
+    fun forget(email: EmailAddress)
+
+    fun removeExpired(now: Instant)
+}
+
+/** Delivers the link. Throws when the mail server does not take it. */
+fun interface InvitationMail {
+    fun send(
+        invitation: Invitation,
+        tenant: Tenant,
+        token: InvitationToken,
+    )
+}
+
+fun interface Secrets {
+    fun next(): String
+}
+
+/** Facts for the rest of the system. */
+interface TenantEvents {
+    fun created(tenant: Tenant)
+
+    fun statusChanged(tenant: Tenant)
+
+    fun entitlementsChanged(tenant: Tenant)
+
+    fun memberChanged(
+        member: Member,
+        change: MemberChange,
+    )
+}
+
+enum class MemberChange { JOINED, ROLE_CHANGED, REMOVED }
+
+/** Writes who did what; call it inside [Work]. */
+interface Trail {
+    fun record(
+        tenant: TenantId,
+        actor: Actor,
+        action: String,
+        target: Pair<String, String>,
+        details: Map<String, String>,
+    )
+
+    /** Someone read what is not theirs. */
+    fun looked(
+        tenant: TenantId,
+        actor: Actor,
+        action: String,
+        target: Pair<String, String>,
+    )
+}

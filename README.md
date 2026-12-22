@@ -13,10 +13,19 @@ Requirements and their pinned versions are listed in
 [`tools/versions.env`](tools/versions.env).
 
 ```bash
-task doctor   # check local tools against the pinned versions
-task hooks    # install the git hooks (lefthook)
-task gate     # run the same checks as the pull-request pipeline
+tools/scripts/install-tools.sh    # pinned repository tools, including task (no sudo)
+export PATH="$HOME/.local/share/vivara-tools/bin:$PATH"
+task tools:install:cluster        # k3d, kubectl, helm, kubeconform, yq
+task doctor                       # check local tools against the pinned versions
+task hooks                        # install the git hooks (lefthook)
+(cd web && npm ci && npx playwright install chromium)   # browser of the web tests
+task gate                         # run the same checks as the pull-request pipeline
 ```
+
+To run it on a local cluster, follow
+[Try it locally](docs/learning/phase-1.md#try-it-locally). Code:
+[`services/reference`](services/reference/README.md), [`web`](web/README.md),
+[`contracts`](contracts/README.md), `libs/` and `deploy/`.
 
 ## Licence
 

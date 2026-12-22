@@ -125,6 +125,8 @@ class IdempotencyStoreTest
                 shouldThrow<IllegalArgumentException> { IdempotencyKey(it) }
             }
             IdempotencyKey("x".repeat(128)).toString().length shouldBe 128
+            // In a list, as in a log line, the key is boxed and still reads as its text.
+            listOf(key).toString() shouldBe "[request-1]"
             Fingerprint.of(user, "ab", "c") shouldNotBe Fingerprint.of(user, "a", "bc")
             Fingerprint.of(user, "a") shouldNotBe Fingerprint.of(Actor.User(ActorId.new()), "a")
         }

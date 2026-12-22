@@ -51,6 +51,7 @@ jobs:
         with:
           distribution: temurin
           java-version: ${{ env.JAVA_VERSION }}
+      # main-build's cache holds the image plugin; without it Maven Central may answer 429.
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: |
@@ -59,6 +60,7 @@ jobs:
           key: maven-${{ github.workflow }}-${{ hashFiles('**/pom.xml', '.mvn/wrapper/maven-wrapper.properties') }}
           restore-keys: |
             maven-${{ github.workflow }}-
+            maven-main-build-
             maven-
       - name: Install cluster tooling
         run: tools/scripts/install-tools.sh cluster
@@ -90,16 +92,16 @@ jobs:
         run: tests/e2e/journey.sh reference
       - name: A person signs in and registers an item in the browser
         run: tests/e2e/web.sh
+      - name: Canary releases are promoted and aborted by their analysis
+        run: tests/e2e/canary.sh reference
       - name: The API keeps to its contract (Schemathesis)
         if: inputs.full
         run: |
           pipx install "schemathesis==$SCHEMATHESIS_VERSION"
           tests/e2e/fuzz.sh reference
       - name: The web app has no known weaknesses (OWASP ZAP baseline)
-        if: inputs.full
+        if: ${{ inputs.full && !cancelled() }}
         run: tests/e2e/scan.sh
-      - name: Canary releases are promoted and aborted by their analysis
-        run: tests/e2e/canary.sh reference
       - name: Measured memory
         run: tools/scripts/stack.sh status
       - name: Switch the service off again

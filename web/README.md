@@ -15,8 +15,9 @@ TanStack Query, i18next (English and Spanish). Decisions: [ADR 0009](../docs/adr
 ## Work on it
 
 - `npm ci && npm run dev`, then open <http://localhost:5173>. API calls go to
-  the local cluster; to sign in from this address, add it to the redirect URIs
-  of `vivara-web` in Keycloak's console (local change, not in Git).
+  the local cluster; to sign in from this address, add
+  `http://localhost:5173/*` to the redirect URIs and `http://localhost:5173` to the
+  web origins of `vivara-web` in Keycloak's console (local change, not in Git).
 - `task web:check` runs everything the pipeline runs. The browser tests need
   Chromium once: `npx playwright install chromium`.
 - On the cluster: `task stack:up -- web`, then <https://app.vivara.localhost>.

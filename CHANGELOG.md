@@ -7,6 +7,13 @@ from phase 1 the `release` workflow generates them from Conventional Commits.
 
 ### Phase 1: Platform skeleton
 
+- feat(deploy): only signed Vivara images in enforced namespaces (#27)
+- feat(ci): nightly mutation tests and rescans, release pipeline (#26)
+- feat(infra): registry, key vault and AKS modules (#25)
+- feat(infra): Terraform skeleton with credential-free checks (#24)
+- feat(ci): images built with Jib, scanned, described and signed on main (#23)
+- feat(ci): affected-module builds and the SonarQube Cloud gate (#22)
+- feat(ci): dependency scanning in the gate and Renovate configuration (#21)
 - feat(deploy): Argo CD with one generated application per component (#19)
 - feat(deploy): Kyverno policies and Argo Rollouts in the gitops group (#18)
 - feat(deploy): observability group with Prometheus, Grafana, Tempo, Loki and a collector (#17)

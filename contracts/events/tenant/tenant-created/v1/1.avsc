@@ -1,0 +1,14 @@
+{
+  "type": "record",
+  "name": "TenantCreated",
+  "namespace": "io.github.adrianrevilla009.vivara.tenant.v1",
+  "doc": "A tenant was created. Topic vivara.tenant.tenant.v1, key is the tenant id; tenant and event id are headers.",
+  "fields": [
+    { "name": "name", "type": "string" },
+    { "name": "type", "type": "string", "doc": "GYM, CLINIC or SOLO." },
+    { "name": "plan", "type": "string" },
+    { "name": "timeZone", "type": "string", "doc": "IANA name." },
+    { "name": "locale", "type": "string" },
+    { "name": "occurredAt", "type": { "type": "long", "logicalType": "timestamp-millis" } }
+  ]
+}

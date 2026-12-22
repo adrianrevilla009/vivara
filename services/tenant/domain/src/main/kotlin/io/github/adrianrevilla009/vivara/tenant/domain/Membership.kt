@@ -1,0 +1,89 @@
+package io.github.adrianrevilla009.vivara.tenant.domain
+
+import io.github.adrianrevilla009.vivara.platform.kernel.context.Permission
+import io.github.adrianrevilla009.vivara.platform.kernel.id.ActorId
+import io.github.adrianrevilla009.vivara.platform.kernel.id.TenantId
+import io.github.adrianrevilla009.vivara.platform.kernel.id.parseUuid
+import java.time.Instant
+import java.util.UUID
+
+object Permissions {
+    val TENANT_READ = Permission("tenant:read")
+    val MEMBERS_READ = Permission("members:read")
+
+    /** Invite clients. */
+    val MEMBERS_INVITE = Permission("members:invite")
+
+    /** Invite staff, change roles and remove people. */
+    val MEMBERS_MANAGE = Permission("members:manage")
+    val AUDIT_READ = Permission("audit:read")
+}
+
+/** What a person is in one tenant. Everything but [CLIENT] is staff. */
+enum class Role(
+    val permissions: Set<Permission>,
+) {
+    ADMIN(
+        setOf(
+            Permissions.TENANT_READ,
+            Permissions.MEMBERS_READ,
+            Permissions.MEMBERS_INVITE,
+            Permissions.MEMBERS_MANAGE,
+            Permissions.AUDIT_READ,
+        ),
+    ),
+    COACH(STAFF),
+    NUTRITIONIST(STAFF),
+    INSTRUCTOR(STAFF),
+    FRONT_DESK(STAFF),
+    CLIENT(setOf(Permissions.TENANT_READ)),
+    ;
+
+    val isStaff get() = this != CLIENT
+
+    /** Inviting staff hands out rights, so it takes more than inviting a client. */
+    val permissionToInvite get() = if (isStaff) Permissions.MEMBERS_MANAGE else Permissions.MEMBERS_INVITE
+}
+
+private val STAFF = setOf(Permissions.TENANT_READ, Permissions.MEMBERS_READ, Permissions.MEMBERS_INVITE)
+
+/** Lower-cased, because people type their address in any case and mail servers do not care. */
+@JvmInline
+value class EmailAddress private constructor(
+    val value: String,
+) {
+    override fun toString(): String = value
+
+    companion object {
+        const val MAX_LENGTH = 254
+        private val FORMAT = Regex("^[a-z0-9.!#$%&'*+/=?^_`{|}~-]{1,64}@[a-z0-9-]+(\\.[a-z0-9-]+)+$")
+
+        /** Null when [text] is no plain address; display names and quoted parts are not accepted. */
+        fun of(text: String): EmailAddress? {
+            val address = text.trim().lowercase()
+            return if (address.length <= MAX_LENGTH && FORMAT.matches(address)) EmailAddress(address) else null
+        }
+    }
+}
+
+@JvmInline
+value class MemberId(
+    val value: UUID,
+) {
+    override fun toString(): String = value.toString()
+
+    companion object {
+        fun parse(text: String): MemberId = MemberId(parseUuid(text))
+    }
+}
+
+/** A person's place in a tenant. [email] and [name] are what the person's login said when they joined. */
+data class Member(
+    val id: MemberId,
+    val tenantId: TenantId,
+    val person: ActorId,
+    val email: EmailAddress,
+    val name: String?,
+    val role: Role,
+    val joinedAt: Instant,
+)

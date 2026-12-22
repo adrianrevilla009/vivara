@@ -33,7 +33,7 @@ own memberships.
   service; everything else accepts only the other one.
 - **Row-level security has three bindings**: a tenant, a person (own memberships
   and consents), and explicitly all tenants for operators. Every operator call
-  is audited.
+  that reads or changes tenants is audited, attempts on unknown ones included.
 - **Facts about a person belong to no tenant.** They carry the reserved platform
   tenant id (all zeros), so every row and event still has a `tenant_id`.
 - **Audit entries are events** (`vivara.audit.entry.v1`) written through the

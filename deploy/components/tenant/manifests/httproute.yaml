@@ -1,0 +1,52 @@
+# One origin for the browser: the web app and every API share this host.
+# Argo Rollouts edits the weights during a release.
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: tenant
+spec:
+  parentRefs:
+    - name: vivara
+      namespace: envoy-gateway-system
+      sectionName: https
+  hostnames: [app.vivara.localhost]
+  rules:
+    - matches:
+        - path: {type: PathPrefix, value: /api/tenant}
+      filters:
+        - type: URLRewrite
+          urlRewrite:
+            path: {type: ReplacePrefixMatch, replacePrefixMatch: /}
+      backendRefs:
+        - name: tenant-stable
+          port: 8080
+          weight: 100
+        - name: tenant-canary
+          port: 8080
+          weight: 0
+---
+# Operators only: the longer prefix wins, and securitypolicy.yaml asks for their realm.
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: tenant-root
+spec:
+  parentRefs:
+    - name: vivara
+      namespace: envoy-gateway-system
+      sectionName: https
+  hostnames: [app.vivara.localhost]
+  rules:
+    - matches:
+        - path: {type: PathPrefix, value: /api/tenant/v1/root}
+      filters:
+        - type: URLRewrite
+          urlRewrite:
+            path: {type: ReplacePrefixMatch, replacePrefixMatch: /v1/root}
+      backendRefs:
+        - name: tenant-stable
+          port: 8080
+          weight: 100
+        - name: tenant-canary
+          port: 8080
+          weight: 0

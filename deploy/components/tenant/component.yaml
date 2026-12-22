@@ -1,0 +1,14 @@
+name: tenant
+description: Tenant service, tenants with their members, roles, plans and invitations
+group: services
+layer: optional
+namespace: vivara-tenant
+needs: [envoy-gateway, keycloak, mailpit, postgres, kafka, debezium-connect, argo-rollouts]
+memoryMi: 640
+prepare: prepare.sh
+manifests: manifests
+ready:
+  - resource: rollout.argoproj.io/tenant
+    condition: Healthy
+after: after.sh
+cleanup: cleanup.sh

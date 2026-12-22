@@ -90,6 +90,19 @@ class IdempotencyStoreTest
         }
 
         @Test
+        fun `a refusal frees its key, a success is remembered`() {
+            fun attempt(
+                answer: Outcome<String, String>,
+                fingerprint: Fingerprint = order,
+            ) = asTenant { store.onceUnlessRefused(tenant, key, fingerprint, "reused") { answer } }
+
+            attempt(Outcome.failure("full")) shouldBe Outcome.failure("full")
+            attempt(Outcome.success("done")) shouldBe Outcome.success("done")
+            attempt(Outcome.failure("full")) shouldBe Outcome.success("done")
+            attempt(Outcome.success("x"), Fingerprint.of(user, "other")) shouldBe Outcome.failure("reused")
+        }
+
+        @Test
         fun `a concurrent retry waits for the first attempt`() {
             val started = CountDownLatch(1)
             val finish = CountDownLatch(1)

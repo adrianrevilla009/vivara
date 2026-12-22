@@ -1,0 +1,450 @@
+openapi: 3.1.0
+info:
+  title: Vivara tenant API
+  version: 1.0.0
+  description: >-
+    Tenants, their members and invitations. Behind the gateway it is served under `/api/tenant`.
+  license: { name: MIT, identifier: MIT }
+servers:
+  - url: https://app.vivara.localhost/api/tenant
+security:
+  - bearer: []
+tags:
+  - { name: tenant, description: The active tenant of the access token. }
+  - { name: members, description: People in the active tenant. }
+  - { name: invitations, description: How people join. }
+  - { name: operators, description: "For platform operators, who sign in to a realm of their own." }
+paths:
+  /v1/tenant:
+    get:
+      operationId: getTenant
+      summary: Get the active tenant
+      description: What the signed-in member is in it, and how much of the plan is used.
+      tags: [tenant]
+      responses:
+        "200":
+          description: The tenant.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Overview" }
+        "403": { $ref: "#/components/responses/Problem" }
+        default: { $ref: "#/components/responses/Problem" }
+  /v1/members:
+    get:
+      operationId: listMembers
+      summary: List members, oldest first
+      description: Needs the permission `members:read`.
+      tags: [members]
+      parameters:
+        - name: cursor
+          in: query
+          description: The `next` value of the previous page.
+          schema: { type: string, format: uuid }
+        - name: limit
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 200, default: 50 }
+      responses:
+        "200":
+          description: One page.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/MemberPage" }
+        "403": { $ref: "#/components/responses/Problem" }
+        default: { $ref: "#/components/responses/Problem" }
+  /v1/members/{id}:
+    delete:
+      operationId: removeMember
+      summary: Remove a member, or leave
+      description: Removing others needs `members:manage`. The last admin stays.
+      tags: [members]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "204": { description: Removed. }
+        "403": { $ref: "#/components/responses/Problem" }
+        "404": { $ref: "#/components/responses/Problem" }
+        "409": { $ref: "#/components/responses/Problem" }
+        default: { $ref: "#/components/responses/Problem" }
+  /v1/members/{id}/role:
+    put:
+      operationId: changeRole
+      summary: Change a member's role
+      description: Needs `members:manage`. The last admin stays.
+      tags: [members]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ChangeRole" }
+      responses:
+        "204": { description: Changed. }
+        "403": { $ref: "#/components/responses/Problem" }
+        "404": { $ref: "#/components/responses/Problem" }
+        "409": { $ref: "#/components/responses/Problem" }
+        "422": { $ref: "#/components/responses/Problem" }
+        default: { $ref: "#/components/responses/Problem" }
+  /v1/invitations:
+    get:
+      operationId: listInvitations
+      summary: List open invitations, newest first
+      description: Needs `members:read`.
+      tags: [invitations]
+      parameters:
+        - name: cursor
+          in: query
+          description: The `next` value of the previous page.
+          schema: { type: string, format: uuid }
+        - name: limit
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 200, default: 50 }
+      responses:
+        "200":
+          description: Invitations that can still be accepted.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Invitations" }
+        "403": { $ref: "#/components/responses/Problem" }
+        default: { $ref: "#/components/responses/Problem" }
+    post:
+      operationId: invite
+      summary: Invite someone by email
+      description: Clients need `members:invite`, staff needs `members:manage`. Replaces an open invitation of the same address, which takes the right to send that one too.
+      tags: [invitations]
+      parameters:
+        - name: Idempotency-Key
+          in: header
+          required: true
+          description: The client's name for this attempt; kept for seven days.
+          schema: { type: string, pattern: "^[A-Za-z0-9._:-]{8,128}$" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/Invite" }
+      responses:
+        "201":
+          description: Invited; the link is on its way.
+          headers:
+            Location:
+              description: Path of the new resource below the API's address.
+              schema: { type: string }
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Created" }
+        "403": { $ref: "#/components/responses/Problem" }
+        "409": { $ref: "#/components/responses/Problem" }
+        "422": { $ref: "#/components/responses/Problem" }
+        "503": { $ref: "#/components/responses/Problem" }
+        default: { $ref: "#/components/responses/Problem" }
+  /v1/invitations/{id}:
+    delete:
+      operationId: revokeInvitation
+      summary: Revoke an invitation
+      tags: [invitations]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "204": { description: The link no longer works. }
+        "403": { $ref: "#/components/responses/Problem" }
+        "404": { $ref: "#/components/responses/Problem" }
+        default: { $ref: "#/components/responses/Problem" }
+  /v1/invitations/accept:
+    post:
+      operationId: acceptInvitation
+      summary: Accept an invitation
+      description: Works without an active tenant. The verified email address of the account must be the invited one.
+      tags: [invitations]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/AcceptInvitation" }
+      responses:
+        "200":
+          description: The person is a member now.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Joined" }
+        "403": { $ref: "#/components/responses/Problem" }
+        "404": { $ref: "#/components/responses/Problem" }
+        "409": { $ref: "#/components/responses/Problem" }
+        default: { $ref: "#/components/responses/Problem" }
+  /v1/root/tenants:
+    get:
+      operationId: listTenants
+      summary: List all tenants, newest first
+      tags: [operators]
+      parameters:
+        - name: cursor
+          in: query
+          description: The `next` value of the previous page.
+          schema: { type: string, format: uuid }
+        - name: limit
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 200, default: 50 }
+      responses:
+        "200":
+          description: One page.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/TenantPage" }
+        default: { $ref: "#/components/responses/Problem" }
+    post:
+      operationId: createTenant
+      summary: Create a tenant
+      description: Invites its first admin by email.
+      tags: [operators]
+      parameters:
+        - name: Idempotency-Key
+          in: header
+          required: true
+          description: The client's name for this attempt; kept for seven days.
+          schema: { type: string, pattern: "^[A-Za-z0-9._:-]{8,128}$" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CreateTenant" }
+      responses:
+        "201":
+          description: Created.
+          headers:
+            Location:
+              description: Path of the new resource below the API's address.
+              schema: { type: string }
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Created" }
+        "409": { $ref: "#/components/responses/Problem" }
+        "422": { $ref: "#/components/responses/Problem" }
+        "503": { $ref: "#/components/responses/Problem" }
+        default: { $ref: "#/components/responses/Problem" }
+  /v1/root/tenants/{id}/status:
+    put:
+      operationId: changeTenantStatus
+      summary: Suspend or reactivate a tenant
+      tags: [operators]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ChangeStatus" }
+      responses:
+        "204": { description: Changed. }
+        "404": { $ref: "#/components/responses/Problem" }
+        "422": { $ref: "#/components/responses/Problem" }
+        default: { $ref: "#/components/responses/Problem" }
+  /v1/root/tenants/{id}/plan:
+    put:
+      operationId: changeTenantPlan
+      summary: Change the plan of a tenant
+      description: Members above a lower limit stay.
+      tags: [operators]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ChangePlan" }
+      responses:
+        "204": { description: Changed. }
+        "404": { $ref: "#/components/responses/Problem" }
+        "422": { $ref: "#/components/responses/Problem" }
+        default: { $ref: "#/components/responses/Problem" }
+  /v1/root/tenants/{id}/admin-invitations:
+    post:
+      operationId: inviteFirstAdmin
+      summary: Invite the first admin again
+      description: Only while the tenant has no admin. Replaces the earlier invitation, whatever its address.
+      tags: [operators]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+        - name: Idempotency-Key
+          in: header
+          required: true
+          description: The client's name for this attempt; kept for seven days.
+          schema: { type: string, pattern: "^[A-Za-z0-9._:-]{8,128}$" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/InviteAdmin" }
+      responses:
+        "201":
+          description: Invited; the link is on its way.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Created" }
+        "404": { $ref: "#/components/responses/Problem" }
+        "409": { $ref: "#/components/responses/Problem" }
+        "422": { $ref: "#/components/responses/Problem" }
+        "503": { $ref: "#/components/responses/Problem" }
+        default: { $ref: "#/components/responses/Problem" }
+components:
+  securitySchemes:
+    bearer: { type: http, scheme: bearer, bearerFormat: JWT }
+  responses:
+    Problem:
+      description: The request failed.
+      content:
+        application/problem+json:
+          schema: { $ref: "#/components/schemas/Problem" }
+  schemas:
+    Overview:
+      type: object
+      required: [id, name, type, plan, timeZone, locale, me, staff, clients]
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string }
+        type: { $ref: "#/components/schemas/TenantType" }
+        plan: { $ref: "#/components/schemas/Plan" }
+        timeZone: { type: string, description: IANA name. }
+        locale: { $ref: "#/components/schemas/Locale" }
+        me: { $ref: "#/components/schemas/Me" }
+        staff: { $ref: "#/components/schemas/Usage" }
+        clients: { $ref: "#/components/schemas/Usage" }
+    Me:
+      type: object
+      required: [memberId, role, permissions]
+      properties:
+        memberId: { type: string, format: uuid }
+        role: { $ref: "#/components/schemas/Role" }
+        permissions: { type: array, items: { type: string, examples: ["members:read"] } }
+    Usage:
+      type: object
+      required: [used, limit]
+      properties:
+        used: { type: integer }
+        limit: { type: [integer, "null"], description: Null means none. }
+    Member:
+      type: object
+      required: [id, name, email, role, joinedAt]
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: [string, "null"] }
+        email: { type: string }
+        role: { $ref: "#/components/schemas/Role" }
+        joinedAt: { type: string, format: date-time }
+    MemberPage:
+      type: object
+      required: [items, next]
+      properties:
+        items: { type: array, items: { $ref: "#/components/schemas/Member" } }
+        next: { type: [string, "null"], description: "Cursor of the next page, null on the last one." }
+    Invitation:
+      type: object
+      required: [id, email, role, expiresAt]
+      properties:
+        id: { type: string, format: uuid }
+        email: { type: string }
+        role: { $ref: "#/components/schemas/Role" }
+        expiresAt: { type: string, format: date-time }
+    Invitations:
+      type: object
+      required: [items, next]
+      properties:
+        items: { type: array, items: { $ref: "#/components/schemas/Invitation" } }
+        next: { type: [string, "null"], description: "Cursor of the next page, null on the last one." }
+    Invite:
+      type: object
+      required: [email, role]
+      properties:
+        email: { type: string, format: email, maxLength: 254 }
+        role: { $ref: "#/components/schemas/Role" }
+    InviteAdmin:
+      type: object
+      required: [email]
+      properties:
+        email: { type: string, format: email, maxLength: 254 }
+    ChangeRole:
+      type: object
+      required: [role]
+      properties:
+        role: { $ref: "#/components/schemas/Role" }
+    AcceptInvitation:
+      type: object
+      required: [token]
+      properties:
+        token: { type: string, description: What follows the `#` in the link. }
+    Joined:
+      type: object
+      required: [tenantId, tenantName, role]
+      properties:
+        tenantId: { type: string, format: uuid }
+        tenantName: { type: string }
+        role: { $ref: "#/components/schemas/Role" }
+    Created:
+      type: object
+      required: [id]
+      properties:
+        id: { type: string, format: uuid }
+    CreateTenant:
+      type: object
+      required: [name, type, plan, timeZone, locale, adminEmail]
+      properties:
+        name: { type: string, minLength: 1, maxLength: 120, examples: [Gimnasio Norte] }
+        type: { $ref: "#/components/schemas/TenantType" }
+        plan: { $ref: "#/components/schemas/Plan" }
+        timeZone: { type: string, description: IANA name., examples: [Europe/Madrid] }
+        locale: { $ref: "#/components/schemas/Locale" }
+        adminEmail: { type: string, format: email, maxLength: 254 }
+    Tenant:
+      type: object
+      required: [id, name, type, plan, status, timeZone, locale, createdAt]
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string }
+        type: { $ref: "#/components/schemas/TenantType" }
+        plan: { $ref: "#/components/schemas/Plan" }
+        status: { $ref: "#/components/schemas/TenantStatus" }
+        timeZone: { type: string }
+        locale: { $ref: "#/components/schemas/Locale" }
+        createdAt: { type: string, format: date-time }
+    TenantPage:
+      type: object
+      required: [items, next]
+      properties:
+        items: { type: array, items: { $ref: "#/components/schemas/Tenant" } }
+        next: { type: [string, "null"], description: "Cursor of the next page, null on the last one." }
+    ChangeStatus:
+      type: object
+      required: [status]
+      properties:
+        status: { $ref: "#/components/schemas/TenantStatus" }
+    ChangePlan:
+      type: object
+      required: [plan]
+      properties:
+        plan: { $ref: "#/components/schemas/Plan" }
+    TenantType: { type: string, enum: [GYM, CLINIC, SOLO] }
+    TenantStatus: { type: string, enum: [ACTIVE, SUSPENDED] }
+    Plan: { type: string, enum: [STARTER, GROWTH, UNLIMITED] }
+    Locale: { type: string, enum: [es, en] }
+    Role: { type: string, enum: [ADMIN, COACH, NUTRITIONIST, INSTRUCTOR, FRONT_DESK, CLIENT] }
+    Problem:
+      type: object
+      description: RFC 9457 problem details.
+      required: [type, title, status, code]
+      properties:
+        type: { type: string, format: uri }
+        title: { type: string }
+        status: { type: integer }
+        detail: { type: string }
+        instance: { type: string }
+        code:
+          type: string
+          description: Stable identifier to branch on.
+          examples: [platform.validation-failed]
+        errors:
+          type: array
+          items:
+            type: object
+            required: [pointer, message]
+            properties:
+              pointer: { type: string, description: JSON Pointer to the field. }
+              message: { type: string }

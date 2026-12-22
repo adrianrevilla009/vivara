@@ -1,0 +1,12 @@
+{
+  "type": "record",
+  "name": "EntitlementsChanged",
+  "namespace": "io.github.adrianrevilla009.vivara.tenant.v1",
+  "doc": "What a tenant may use changed. Topic vivara.tenant.tenant.v1, key is the tenant id; tenant and event id are headers.",
+  "fields": [
+    { "name": "plan", "type": "string" },
+    { "name": "maxStaff", "type": ["null", "int"], "default": null, "doc": "Null means no limit." },
+    { "name": "maxClients", "type": ["null", "int"], "default": null, "doc": "Null means no limit." },
+    { "name": "occurredAt", "type": { "type": "long", "logicalType": "timestamp-millis" } }
+  ]
+}

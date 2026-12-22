@@ -7,6 +7,15 @@ from phase 1 the `release` workflow generates them from Conventional Commits.
 
 ### Phase 1: Platform skeleton
 
+- feat(deploy): Argo CD with one generated application per component (#19)
+- feat(deploy): Kyverno policies and Argo Rollouts in the gitops group (#18)
+- feat(deploy): observability group with Prometheus, Grafana, Tempo, Loki and a collector (#17)
+- feat(deploy): events group with Kafka, Debezium Connect and Apicurio (#16)
+- feat(deploy): Keycloak with a realm from Git and gateway routes (#15)
+- feat(deploy): core components, Envoy Gateway, PostgreSQL, Valkey, Mailpit (#13, #14)
+- feat(deploy): k3d cluster, stack commands and the cluster-smoke workflow (#12)
+- feat(deploy): component manifests, profiles and the stack check (#11)
+- build(tools): kubeconform and yq pins, cluster tool installer (#10)
 - feat(platform-testing): hexagonal architecture rules and steppable clock (#8)
 - feat(platform-errors): error taxonomy, code catalog and problem+json model (#7)
 - feat(platform-kernel): time source, UUIDv7 ids, money, paging and request context (#6)

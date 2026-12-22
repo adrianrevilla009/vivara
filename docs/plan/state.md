@@ -1,20 +1,26 @@
 # State
 
-Updated: 2026-12-21
+Updated: 2026-12-22
 
 ## Current phase
 
-**Phase 1: Platform skeleton. Block 1 (build and libraries) is done; block 2
-(cluster and GitOps) is next.** Checklist:
+**Phase 1: Platform skeleton. Blocks 1 (build and libraries) and 2 (cluster
+and GitOps) are done; block 3 (pipelines and security) is next.** Checklist:
 [`phase-1.md`](phase-1.md). Phase 0 is complete (owner exit review pending).
 
 ## Step in progress
 
-Step 1.11: GitOps group, part 2 (Argo CD with generated applications) in PR. Block 2 briefs are in
-[`briefs/phase-1.md`](briefs/phase-1.md) (steps 1.5 to 1.11).
+None. Block 3 starts with its step briefs in
+[`briefs/phase-1.md`](briefs/phase-1.md).
 
 ## Done
 
+- Step 1.10 and 1.11: observability group (#17) and GitOps group (#18, #19).
+  Block 2 check met: every profile renders and validates in `task gate`; in
+  CI `min` comes up with every pod ready and the events, observability and
+  gitops groups each switch on and off. Measured on k3d: core about 700 MiB,
+  events about 680, observability about 1409, gitops about 242 (Argo CD 131,
+  Kyverno 79, Rollouts 32).
 - Step 0.0: repository bootstrapped (MIT licence, README, editor settings).
 - Step 0.1: pull-request pipeline, pinned tool versions, commit format check (#1).
 - Step 0.2: `task doctor` with profiles and lefthook git hooks (#2).
@@ -44,6 +50,10 @@ None. ADRs 0001 to 0005 are accepted.
 
 ## Known problems
 
+- Kyverno 1.20 removed the legacy `ClusterPolicy`; policies are
+  `ValidatingPolicy` (CEL). Pod logs are not collected yet (first service);
+  Keycloak has no persistence until phase 2.
+
 - k3d cannot run inside Claude's cloud sandbox (its helper images come from
   a blocked host), so cluster behaviour is verified only by the
   `cluster-smoke` workflow and later by the owner locally.
@@ -58,8 +68,8 @@ None. ADRs 0001 to 0005 are accepted.
 
 ## Next three steps
 
-1. Block 2 (cluster and GitOps): write step briefs in `briefs/phase-1.md`
-   for k3d, Envoy Gateway, the stack profiles and Argo CD.
+1. Block 3 (pipelines and security): write its step briefs in
+   `briefs/phase-1.md`.
 2. Spring MVC adapter for `Problem` and Spring Boot starters, with the first
    service (block 4).
 3. Wire `HexagonalArchitecture.check` into the service template (block 4).

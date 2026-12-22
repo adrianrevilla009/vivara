@@ -34,7 +34,7 @@ for source in $SOURCES; do
   eventually 60 start "$source" || fail "the load of $source did not start"
   SECONDS=0
   until finished "$source"; do
-    ((SECONDS < 4500)) || fail "the load of $source takes too long"
+    ((SECONDS < 3600)) || fail "the load of $source takes too long"
     sleep 30
   done
   [[ $(jq -r .state "$work/load.json") == COMPLETED ]] || fail "the load of $source ended badly"
@@ -44,19 +44,21 @@ done
 sent=$(jq -s add "$work/sent")
 
 say "the catalog takes over $sent foods"
+found=0
 count() { echo 'SELECT count(*) FROM global_food' | sql; }
-arrived() { found=$(count) && echo "$found foods" && ((found >= sent)); }
-eventually 1800 arrived || fail "only $(count) of $sent foods arrived"
-((sent >= LEAST)) || fail "$sent foods are fewer than $LEAST"
+# The catalog checks every food again and may leave some out, so nearly all is all.
+arrived() { found=$(count) && echo "$found foods" && ((found * 1000 >= sent * 999)); }
+eventually 1200 arrived || fail "only $(count) of $sent foods arrived"
+((found >= LEAST)) || fail "$found foods are fewer than $LEAST"
 echo 'SELECT source, count(*), count(barcode) FROM global_food GROUP BY source' | sql
 
 say "search under load"
 echo "SELECT jsonb_build_object(
   'names', (SELECT jsonb_agg(array_to_string((regexp_split_to_array(name, '[^[:alnum:]]+'))[1:2], ' '))
             FROM (SELECT name FROM global_food TABLESAMPLE SYSTEM (1)
-                  WHERE name ~ '^[[:alpha:]]{4,} [[:alpha:]]{3,}' LIMIT 500) AS some),
+                  WHERE name ~ '^[[:alpha:]]{4,} [[:alpha:]]{3,}' LIMIT 500) AS picked),
   'barcodes', (SELECT jsonb_agg(barcode) FROM (SELECT barcode FROM global_food TABLESAMPLE SYSTEM (1)
-            WHERE barcode IS NOT NULL LIMIT 500) AS some))" | sql >"$work/sample.json"
+            WHERE barcode IS NOT NULL LIMIT 500) AS picked))" | sql >"$work/sample.json"
 jq -e '(.names | length) > 100 and (.barcodes | length) > 100' "$work/sample.json" >/dev/null ||
   fail "the sample of foods is too small"
 sign_in

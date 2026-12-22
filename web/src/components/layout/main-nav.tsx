@@ -21,10 +21,10 @@ export function MainNav({ onNavigate }: { onNavigate?: () => void }) {
               onClick={onNavigate}
               className={({ isActive }) =>
                 cn(
-                  'focus-visible:ring-ring/60 flex min-h-10 items-center gap-3 rounded-md px-3 text-sm font-medium outline-none focus-visible:ring-[3px]',
+                  'focus-visible:ring-ring/60 flex min-h-10 items-center gap-3 rounded-full px-4 text-sm font-medium outline-none focus-visible:ring-[3px]',
                   isActive
-                    ? 'bg-accent text-accent-foreground'
-                    : 'text-muted-foreground hover:bg-muted hover:text-foreground',
+                    ? 'bg-card text-foreground ring-border [&_svg]:text-ring ring-1'
+                    : 'text-muted-foreground hover:bg-card/60 hover:text-foreground',
                 )
               }
             >

@@ -9,6 +9,7 @@ TanStack Query, i18next (English and Spanish). Decisions: [ADR 0009](../docs/adr
 | `src/auth`                           | Login with Keycloak (PKCE), tokens in memory only                                   |
 | `src/telemetry`                      | One span per API call, sent through the gateway                                     |
 | `src/i18n`                           | Texts; the compiler checks the keys, a test that both languages have them           |
+| `src/styles.css`                     | The theme ("Soft Horizon"): colours, type and shapes for light and dark             |
 | `src/components/ui`                  | shadcn/ui components, copied and ours to change                                     |
 | `src/components/layout`, `src/pages` | The shell and its pages                                                             |
 

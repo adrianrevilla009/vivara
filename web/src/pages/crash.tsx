@@ -6,7 +6,7 @@ export function CrashPage() {
   const { t } = useTranslation()
   return (
     <main role="alert" className="grid min-h-svh place-content-center gap-4 p-6 text-center">
-      <h1 className="text-2xl font-semibold tracking-tight">{t('crash.title')}</h1>
+      <h1 className="text-3xl font-bold tracking-tight">{t('crash.title')}</h1>
       <p className="text-muted-foreground">{t('crash.text')}</p>
       <Button
         className="justify-self-center"

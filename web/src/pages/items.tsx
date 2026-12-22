@@ -135,7 +135,7 @@ function ItemList() {
         ) : (
           <table className="w-full text-sm">
             <caption className="sr-only">{t('items.text')}</caption>
-            <thead className="bg-muted/60 text-muted-foreground text-left">
+            <thead className="text-muted-foreground border-b text-left">
               <tr>
                 <th scope="col" className="px-4 py-3 font-medium sm:px-6">
                   {t('items.name')}

@@ -17,7 +17,7 @@ export function DropdownMenuContent({ className, ...props }: ComponentProps<type
         sideOffset={6}
         align="end"
         className={cn(
-          'bg-popover text-popover-foreground z-50 min-w-44 rounded-md border p-1 shadow-md',
+          'bg-popover text-popover-foreground z-50 min-w-44 rounded-lg border p-1.5 shadow-lg',
           className,
         )}
         {...props}

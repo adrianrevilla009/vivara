@@ -17,18 +17,18 @@ export function AppLayout() {
     <div className="min-h-svh lg:grid lg:grid-cols-[16rem_1fr]">
       <a
         href="#content"
-        className="bg-primary text-primary-foreground sr-only z-50 rounded-md px-4 py-2 focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
+        className="bg-primary text-primary-foreground sr-only z-50 rounded-full px-4 py-2 focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
       >
         {t('nav.skip')}
       </a>
-      <aside className="bg-sidebar sticky top-0 hidden h-svh flex-col gap-6 border-r p-4 lg:flex">
+      <aside className="sticky top-0 hidden h-svh flex-col gap-6 border-r p-4 lg:flex">
         <div className="px-2 pt-1">
           <Brand />
         </div>
         <MainNav />
       </aside>
       <div className="flex min-w-0 flex-col">
-        <header className="bg-background/90 sticky top-0 z-40 flex h-16 items-center gap-1 border-b px-4 backdrop-blur-sm sm:px-6">
+        <header className="sticky top-0 z-40 flex h-16 items-center gap-1 px-4 backdrop-blur-md sm:px-6">
           <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
             <SheetTrigger asChild>
               <Button
@@ -61,7 +61,7 @@ export function AppLayout() {
         <main
           id="content"
           tabIndex={-1}
-          className="mx-auto w-full max-w-5xl flex-1 px-4 py-6 outline-none sm:px-6 sm:py-8"
+          className="mx-auto w-full max-w-5xl flex-1 px-4 pt-4 pb-10 outline-none sm:px-6"
         >
           <Outlet />
         </main>

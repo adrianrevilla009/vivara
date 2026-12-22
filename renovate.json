@@ -5,6 +5,7 @@
   "timezone": "Europe/Madrid",
   "schedule": ["before 7am on monday"],
   "minimumReleaseAge": "7 days",
+  "minimumReleaseAgeBehaviour": "timestamp-optional",
   "internalChecksFilter": "strict",
   "prConcurrentLimit": 5,
   "automerge": false,
@@ -27,6 +28,13 @@
       "description": "OCI Helm charts in component manifests",
       "managerFilePatterns": ["/^deploy/components/[^/]+/component\\.yaml$/"],
       "matchStrings": ["chart: oci://(?<depName>\\S+)\\n\\s+version: (?<currentValue>\\S+)"],
+      "datasourceTemplate": "docker"
+    },
+    {
+      "customType": "regex",
+      "description": "Base image of every Vivara image",
+      "managerFilePatterns": ["/^parent/platform-parent/pom\\.xml$/"],
+      "matchStrings": ["<image\\.base>(?<depName>[^:<]+):(?<currentValue>[^@<]+)@(?<currentDigest>sha256:[a-f0-9]+)</image\\.base>"],
       "datasourceTemplate": "docker"
     }
   ],

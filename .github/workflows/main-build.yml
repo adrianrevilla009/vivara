@@ -1,0 +1,103 @@
+name: main-build
+
+# Builds every container image, scans it, writes its SBOM, pushes it to GitHub
+# Container Registry and signs it with this workflow's identity (ADR 0006).
+# On a pull request it does the same against a throwaway local registry, with
+# a read-only token and without signing.
+on:
+  push:
+    branches: [main]
+    paths: &paths
+      - libs/**
+      - services/**
+      - parent/**
+      - pom.xml
+      - .mvn/**
+      - tools/image-probe/**
+      - tools/scripts/image.sh
+      - tools/scripts/install-tools.sh
+      - tools/versions.env
+      - .github/workflows/main-build.yml
+  pull_request:
+    paths: *paths
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: main-build-${{ github.ref }}
+  # A push to main always finishes, so no commit is left half published.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  dry-run:
+    name: images (dry run)
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    services:
+      registry:
+        image: docker.io/library/registry:3.0.0
+        ports: ["5000:5000"]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Read pinned versions
+        run: grep -E '^[A-Z0-9_]+=' tools/versions.env >>"$GITHUB_ENV"
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: ${{ env.JAVA_VERSION }}
+          cache: maven
+      - name: Install Trivy, Syft and Cosign
+        run: tools/scripts/install-tools.sh trivy && tools/scripts/install-tools.sh image
+      - name: Build, scan, SBOM and push to the local registry
+        run: tools/scripts/image.sh publish localhost:5000/vivara "sha-$GITHUB_SHA"
+      - name: Every image starts as a non-root user on a read-only filesystem
+        run: |
+          docker run --rm --read-only --cap-drop ALL "localhost:5000/vivara/image-probe:sha-$GITHUB_SHA" |
+            tee /dev/stderr | grep 'user nonroot'
+
+  publish:
+    name: images
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      packages: write # push images and signatures
+      id-token: write # keyless signing identity
+    env:
+      REGISTRY: ghcr.io/${{ github.repository }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Read pinned versions
+        run: grep -E '^[A-Z0-9_]+=' tools/versions.env >>"$GITHUB_ENV"
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: ${{ env.JAVA_VERSION }}
+          cache: maven
+      - name: Install Trivy, Syft and Cosign
+        run: tools/scripts/install-tools.sh trivy && tools/scripts/install-tools.sh image
+      - name: Sign in to GitHub Container Registry
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin <<<"$GITHUB_TOKEN"
+      - name: Build, scan, SBOM and push
+        run: tools/scripts/image.sh publish "$REGISTRY" "sha-$GITHUB_SHA"
+      - name: Sign the images and attest the SBOMs
+        run: tools/scripts/image.sh sign "$REGISTRY"
+      - name: Verify the signature the way the cluster does
+        run: |
+          for dir in .cache/images/*/; do
+            cosign verify --output text \
+              --certificate-identity "https://github.com/$GITHUB_REPOSITORY/.github/workflows/main-build.yml@refs/heads/main" \
+              --certificate-oidc-issuer https://token.actions.githubusercontent.com \
+              "$REGISTRY/$(basename "$dir")@$(cat "$dir/digest")"
+          done
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: sboms
+          path: .cache/images/*/sbom.cdx.json
+          include-hidden-files: true

@@ -11,6 +11,20 @@ setup() {
   <module>services/food/domain</module>
 </modules></project>
 P
+  pom libs/kernel kernel
+  pom libs/kernel-extra kernel-extra
+  pom services/food/domain food-domain
+}
+
+# pom <module> <artifact> [dependency...]
+pom() {
+  local module_dir=$1
+  mkdir -p "$BATS_TEST_TMPDIR/$module_dir"
+  {
+    printf '<parent>\n<artifactId>platform-parent</artifactId>\n</parent>\n<artifactId>%s</artifactId>\n' "$2"
+    shift 2
+    for dep in "$@"; do printf '<dependency><artifactId>%s</artifactId></dependency>\n' "$dep"; done
+  } >"$BATS_TEST_TMPDIR/$module_dir/pom.xml"
 }
 
 affected() { printf '%s\n' "$@" | "$root/tools/scripts/affected.sh" --stdin; }
@@ -28,14 +42,25 @@ affected() { printf '%s\n' "$@" | "$root/tools/scripts/affected.sh" --stdin; }
 @test "shared inputs select everything" {
   for path in pom.xml parent/platform-bom/pom.xml .mvn/wrapper/maven-wrapper.properties \
     config/detekt.yml tools/versions.env Taskfile.yml .github/workflows/pr-check.yml; do
-    run affected docs/a.txt "$path"
+    run affected docs/a.md "$path"
     [ "$output" = all ] || { echo "$path gave $output"; return 1; }
   done
 }
 
-@test "a path under libs or services outside every module selects everything" {
-  run affected libs/removed/src/A.kt
-  [ "$output" = all ]
+@test "dependants are added, also through another module" {
+  pom libs/kernel-extra kernel-extra kernel
+  pom services/food/domain food-domain kernel-extra
+  run affected libs/kernel/src/A.kt
+  [ "$output" = "libs/kernel,libs/kernel-extra,services/food/domain" ]
+  run affected services/food/domain/src/A.kt
+  [ "$output" = "services/food/domain" ]
+}
+
+@test "a path no rule knows selects everything" {
+  for path in libs/removed/src/A.kt contracts/openapi/food.yaml new-file; do
+    run affected "$path"
+    [ "$output" = all ] || { echo "$path gave $output"; return 1; }
+  done
 }
 
 @test "documentation and deployment files select nothing" {
@@ -47,11 +72,13 @@ affected() { printf '%s\n' "$@" | "$root/tools/scripts/affected.sh" --stdin; }
   repo="$BATS_TEST_TMPDIR/repo"
   mkdir -p "$repo/tools/scripts" "$repo/libs/kernel" "$repo/libs/kernel-extra"
   cp "$root/tools/scripts/affected.sh" "$repo/tools/scripts/"
+  cp "$BATS_TEST_TMPDIR/libs/kernel/pom.xml" "$repo/libs/kernel/"
+  cp "$BATS_TEST_TMPDIR/libs/kernel-extra/pom.xml" "$repo/libs/kernel-extra/"
   git -C "$repo" init -q -b main
   g() { git -C "$repo" -c user.name=t -c user.email=t@example.invalid -c core.hooksPath=/dev/null "$@"; }
   echo content >"$repo/libs/kernel/A.kt"
   g add . && g commit -qm base
-  g switch -qc change && g mv libs/kernel/A.kt libs/kernel-extra/A.kt && g commit -qm move
+  g switch -qc change && g mv libs/kernel/A.kt libs/kernel-extra/Añ.kt && g commit -qm move
   run "$repo/tools/scripts/affected.sh" main
   [ "$output" = "libs/kernel,libs/kernel-extra" ]
 }
@@ -61,10 +88,10 @@ affected() { printf '%s\n' "$@" | "$root/tools/scripts/affected.sh" --stdin; }
   [ "$status" -ne 0 ]
 }
 
-@test "task build limits Maven to MODULES, with dependencies and dependants" {
+@test "task build limits Maven to MODULES and their dependencies" {
   build() { task --taskfile "$root/Taskfile.yml" --dry build 2>&1; }
   MODULES=libs/kernel run build
-  [[ $output == *"./mvnw -B -ntp verify -pl libs/kernel -am -amd"* ]]
+  [[ $output == *"./mvnw -B -ntp verify -pl libs/kernel -am"* ]]
   MODULES=all run build
   [[ $output == *"./mvnw -B -ntp verify"* && $output != *"-pl"* ]]
   MODULES=none run build

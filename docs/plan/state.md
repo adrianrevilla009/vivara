@@ -17,7 +17,7 @@ None.
 - Steps 1.17 to 1.22 (block 4): shared libraries (#29 to #31, ADR 0007),
   reference service (#32), deployment, canary and image updates (#33, #34, ADR
   0008), API input fixes (#35), service generator (#36), web app and nightly
-  checks (#37, ADR 0009).
+  checks (#37, ADR 0009), the "Soft Horizon" theme the owner chose (#39).
 - Steps 1.12 to 1.16 (block 3): Trivy in the gate, Renovate config, affected
   builds, SonarQube Cloud step, signed images with SBOM, Kyverno signature
   policy, Terraform skeleton, nightly and release workflows (#21 to #27, ADR
@@ -62,8 +62,6 @@ None. ADRs 0001 to 0009 are accepted.
 - Renovate: install the GitHub app on the repository (<https://github.com/apps/renovate>).
   Until then no update pull requests are opened.
 - Branch protection on `main` (see below).
-- The look of the web app: the owner wants it futuristic and clean and will
-  choose from samples. The theme lives in `web/src/styles.css`.
 
 ## Known problems
 

@@ -20,7 +20,7 @@ export function SheetContent({
       <Dialog.Content
         aria-describedby={undefined}
         className={cn(
-          'bg-sidebar fixed inset-y-0 left-0 z-50 flex w-72 max-w-[85vw] flex-col gap-4 border-r p-4 shadow-lg',
+          'bg-background rounded-r-xl fixed inset-y-0 left-0 z-50 flex w-72 max-w-[85vw] flex-col gap-4 border-r p-4 shadow-lg',
           className,
         )}
         {...props}
@@ -29,7 +29,7 @@ export function SheetContent({
         {children}
         <Dialog.Close
           aria-label={closeLabel}
-          className="hover:bg-accent focus-visible:ring-ring/60 absolute top-4 right-4 grid size-9 place-items-center rounded-md outline-none focus-visible:ring-[3px]"
+          className="hover:bg-accent focus-visible:ring-ring/60 absolute top-4 right-4 grid size-9 place-items-center rounded-full outline-none focus-visible:ring-[3px]"
         >
           <IconX aria-hidden className="size-5" />
         </Dialog.Close>

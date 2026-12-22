@@ -56,8 +56,8 @@ unsigned; nothing holds cloud credentials.
 - [x] Step 1.18: reference service (#32)
 - [x] Step 1.19: deployment, canary and image updates (#33, #34, ADR 0008)
 - [x] Step 1.20: service generator (#36)
-- [x] Step 1.21: web shell (#37, ADR 0009); the owner asked for a futuristic and
-      clean look and will choose from samples
+- [x] Step 1.21: web shell (#37, ADR 0009); the owner chose the look
+      "Soft Horizon" from four samples (#39)
 - [x] Step 1.22: nightly checks (#37) and what fuzzing found (#35)
 - [x] Learning note [`phase-1.md`](../learning/phase-1.md)
 

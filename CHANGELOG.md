@@ -8,6 +8,8 @@ release separately.
 
 ### Phase 1: Platform skeleton
 
+- feat(web): the "Soft Horizon" theme (#39)
+- docs(plan): close phase 1 with its exit evidence (#38)
 - feat(web): web app shell with login, tracing and nightly checks (#37)
 - feat(tools): create a service from the reference service (#36)
 - fix(platform-errors): answer malformed input with a client error (#35)

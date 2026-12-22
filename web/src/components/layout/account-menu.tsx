@@ -22,7 +22,7 @@ export function AccountMenu() {
     .join('')
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger className="bg-primary text-primary-foreground focus-visible:ring-ring/60 ml-1 grid size-9 place-items-center rounded-full text-sm font-semibold outline-none focus-visible:ring-[3px]">
+      <DropdownMenuTrigger className="bg-linear-to-r from-primary to-primary-end text-primary-foreground focus-visible:ring-ring/60 ml-1 grid size-9 place-items-center rounded-full text-sm font-semibold outline-none focus-visible:ring-[3px]">
         <span aria-hidden>{initials}</span>
         <span className="sr-only">{t('account.open', { name })}</span>
       </DropdownMenuTrigger>

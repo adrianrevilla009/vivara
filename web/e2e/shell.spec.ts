@@ -11,7 +11,8 @@ const test = base.extend<{ sent: Sent }>({
   },
 })
 
-const violations = async (page: Page) => (await new AxeBuilder({ page }).analyze()).violations
+const violations = async (page: Page, part = 'html') =>
+  (await new AxeBuilder({ page }).include(part).analyze()).violations
 
 async function signIn(page: Page) {
   await page.getByRole('button', { name: 'Sign in' }).click()
@@ -84,6 +85,85 @@ for (const scheme of ['light', 'dark'] as const) {
     expect(await violations(page)).toEqual([])
   })
 }
+
+test('has no accessibility violations with a menu open, in Spanish and on an unknown page', async ({
+  page,
+  sent,
+  isMobile,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('/nowhere')
+  await signIn(page)
+  await page.getByRole('link', { name: 'Back to home' }).waitFor()
+  expect(await violations(page)).toEqual([])
+  await page.getByRole('link', { name: 'Back to home' }).click()
+
+  for (const name of ['Language', 'Theme', /^Account of/]) {
+    await page.getByRole('button', { name }).click()
+    await page.getByRole('menu').waitFor()
+    // The page behind an open menu is hidden from assistive technology.
+    expect(await violations(page, '[role=menu]')).toEqual([])
+    await page.keyboard.press('Escape')
+    await expect(page.getByRole('menu')).toHaveCount(0)
+  }
+  if (isMobile) {
+    await page.getByRole('button', { name: 'Open menu' }).click()
+    await page.getByRole('dialog').waitFor()
+    expect(await violations(page, '[role=dialog]')).toEqual([])
+    await page.keyboard.press('Escape')
+  }
+
+  await page.getByRole('button', { name: 'Language' }).click()
+  await page.getByRole('menuitemradio', { name: 'Español' }).click()
+  await page.getByRole('heading', { name: /^Hola/ }).waitFor()
+  expect(await violations(page)).toEqual([])
+  expect(sent.traceparents).toEqual([])
+})
+
+test('signing in, menus and navigation work with the keyboard', async ({
+  page,
+  sent,
+  isMobile,
+}) => {
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Sign in' }).waitFor()
+  const press = async (name: string, role: 'button' | 'link' = 'button') => {
+    const target = page.getByRole(role, { name, exact: true })
+    for (let i = 0; i < 20; i++) {
+      if (await target.evaluate((element) => element === document.activeElement)) break
+      await page.keyboard.press('Tab')
+    }
+    await expect(target).toBeFocused()
+    await page.keyboard.press('Enter')
+  }
+  await press('Sign in')
+  await page.getByRole('link', { name: 'Log in as demo' }).press('Enter')
+  await page.getByRole('heading', { name: 'Hello, Demo' }).waitFor()
+
+  await press('Theme')
+  await page.keyboard.press('ArrowDown')
+  await page.keyboard.press('Escape')
+  await expect(page.getByRole('button', { name: 'Theme' })).toBeFocused()
+
+  await page.evaluate(() => {
+    if (document.activeElement instanceof HTMLElement) document.activeElement.blur()
+  })
+  if (isMobile) await press('Open menu')
+  await press('Items', 'link')
+  await expect(page.getByRole('cell', { name: 'Yoga mat' })).toBeVisible()
+  expect(sent.tokenRequests).toHaveLength(1)
+})
+
+test('shows times in the zone and the language of the browser', async ({ page, sent }) => {
+  await page.goto('/items')
+  await signIn(page)
+  const row = page.getByRole('row', { name: /Yoga mat/ })
+  await expect(row).toContainText('21 Dec 2026, 10:30')
+  await page.getByRole('button', { name: 'Language' }).click()
+  await page.getByRole('menuitemradio', { name: 'Español' }).click()
+  await expect(row).toContainText('21 dic 2026, 10:30')
+  expect(sent.traceparents).not.toHaveLength(0)
+})
 
 test('fits the screen and offers the menu', async ({ page, sent, isMobile }) => {
   await page.goto('/')

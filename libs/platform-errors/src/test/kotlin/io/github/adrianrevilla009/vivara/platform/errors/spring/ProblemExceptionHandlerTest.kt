@@ -163,15 +163,21 @@ class ProblemExceptionHandlerTest
             "limit=, 400",
             "limit=1&limit=2, 400",
             "text=a&text=b, 400",
+            "tag=, 400",
+            "tag=x&tag=, 400",
         )
         fun `a single parameter given twice or without its number is a 400 problem`(
             query: String,
             status: Int,
         ) {
-            mvc
-                .perform(get(URI("/search?$query")))
-                .andReturn()
-                .response.status shouldBe status
+            val result = mvc.perform(get(URI("/search?$query"))).andReturn()
+
+            result.response.status shouldBe status
+            if (status == 400) {
+                result.response.contentType shouldBe "application/problem+json"
+                result.json()["code"] shouldBe "platform.invalid-request"
+                result.json()["detail"] shouldBe "'${query.substringBefore('=')}' is not valid."
+            }
         }
 
         @ParameterizedTest

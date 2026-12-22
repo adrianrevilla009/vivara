@@ -1,6 +1,6 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import type { UserManager } from 'oidc-client-ts'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { AuthProvider } from 'react-oidc-context'
 import { createBrowserRouter, RouterProvider } from 'react-router'
 import { ApiError, createReferenceApi } from '@/api/client'
@@ -38,13 +38,18 @@ export function App({ userManager }: { userManager: UserManager }) {
         },
       }),
   )
+  // However a session ends, its data goes with it.
+  useEffect(
+    () =>
+      userManager.events.addUserUnloaded(() => {
+        queries.clear()
+      }),
+    [userManager, queries],
+  )
   return (
     <AuthProvider
       userManager={userManager}
       onSigninCallback={(user) => void router.navigate(returnPath(user?.state), { replace: true })}
-      onRemoveUser={() => {
-        queries.clear()
-      }}
     >
       <RequireLogin>
         <ReferenceApiContext value={api}>

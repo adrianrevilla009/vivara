@@ -1,10 +1,10 @@
-import { render, screen } from '@testing-library/react'
+import { act, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { User, type UserManager } from 'oidc-client-ts'
 import { beforeEach, expect, test, vi } from 'vitest'
 import { App } from './app'
 import { createUserManager } from './auth/session'
-import { json, stubApi } from './test/fakes'
+import { item, json, stubApi } from './test/fakes'
 
 const user = () =>
   new User({
@@ -86,6 +86,35 @@ test('navigation, language, theme and sign-out work from the layout', async () =
   await userEvent.click(screen.getByRole('button', { name: 'Cuenta de Demo Owner' }))
   await userEvent.click(await screen.findByRole('menuitem', { name: 'Cerrar sesión' }))
   expect(signOut).toHaveBeenCalledOnce()
+})
+
+test('an ended session leads back to the sign-in page and takes its data along', async () => {
+  resumed()
+  let answers = 0
+  let release = () => {}
+  const held = new Promise<void>((resolve) => (release = resolve))
+  stubApi(async () => {
+    answers++
+    if (answers === 1) return json({ items: [item('Private mat')], next: null })
+    if (answers === 2) return json({}, 401)
+    await held
+    return json({ items: [], next: null })
+  })
+  window.history.replaceState(null, '', '/items')
+  render(<App userManager={manager} />)
+  expect(await screen.findByText('Private mat')).toBeVisible()
+
+  noSession()
+  await userEvent.click(screen.getByRole('link', { name: 'Home' }))
+  await userEvent.click(screen.getByRole('link', { name: 'Items' }))
+  expect(await screen.findByRole('button', { name: 'Sign in' })).toBeVisible()
+
+  // The next person signs in on the same page: nothing of the last one may flash up.
+  await act(() => manager.events.load(user()))
+  expect(await screen.findByRole('status', { name: 'Loading…' })).toBeVisible()
+  expect(screen.queryByText('Private mat')).toBeNull()
+  release()
+  expect(await screen.findByText(/No items yet/)).toBeVisible()
 })
 
 test('an unknown address says so and leads home', async () => {

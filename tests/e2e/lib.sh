@@ -10,10 +10,12 @@ cleanup() {
   # Password logins and the admin session end with the tests.
   k -n vivara-keycloak exec deploy/keycloak -- bash -c '
     [[ -f /tmp/kcadm.config ]] || exit 0
+    set -e
+    trap "rm -f /tmp/kcadm.config" EXIT
     kc() { /opt/keycloak/bin/kcadm.sh "$@" --config /tmp/kcadm.config; }
     id=$(kc get clients -r vivara -q clientId=vivara-e2e --fields id --format csv --noquotes)
-    [[ -z $id ]] || kc delete "clients/$id" -r vivara
-    rm -f /tmp/kcadm.config' >/dev/null 2>&1 || true
+    [[ -z $id ]] || kc delete "clients/$id" -r vivara' >/dev/null 2>&1 ||
+    echo "WARNING: the Keycloak client vivara-e2e may still exist; delete it in the admin console" >&2
 }
 trap cleanup EXIT
 

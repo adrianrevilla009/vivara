@@ -11,8 +11,8 @@ import org.springframework.web.method.HandlerMethod
 import org.springframework.web.servlet.HandlerInterceptor
 
 /**
- * Refuses a query parameter that is given twice, or empty where a number or
- * the like belongs. Spring would take the first value, or act as if there was
+ * Refuses a query parameter that is given twice, or empty where anything
+ * but a single text belongs. Spring would take the first value, or act as if there was
  * none, and the caller would never learn that part of the request was ignored.
  */
 class SingleValues : HandlerInterceptor {

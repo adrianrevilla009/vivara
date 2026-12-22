@@ -38,6 +38,7 @@
     "empty": "Aún no hay artículos. Registra el primero arriba.",
     "more": "Mostrar más",
     "loadFailed": "No se pudo cargar la lista.",
+    "moreFailed": "No se pudieron cargar los siguientes artículos.",
     "nameRequired": "Escribe un nombre.",
     "nameTooLong": "Usa 120 caracteres como máximo."
   },

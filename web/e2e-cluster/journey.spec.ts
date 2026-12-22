@@ -39,6 +39,14 @@ test('a person signs in through Keycloak and registers an item', async ({ page }
   await page.reload()
   await expect(page.getByRole('cell', { name })).toBeVisible()
 
+  await page.getByRole('button', { name: /^Account of/ }).click()
+  await page.getByRole('menuitem', { name: 'Sign out' }).click()
+  await expect(page.getByRole('button', { name: 'Sign in' })).toBeVisible()
+  // The Keycloak session has ended too: nothing signs the person in again.
+  await page.goto('/items')
+  await expect(page.getByRole('button', { name: 'Sign in' })).toBeVisible()
+  await expect(page.getByRole('cell', { name })).toHaveCount(0)
+
   expect(refused).toEqual([])
   writeFileSync(TRACE_FILE, trace)
 })

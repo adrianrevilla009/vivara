@@ -28,3 +28,19 @@ spec:
         body:
           type: Inline
           inline: '{"type":"https://github.com/adrianrevilla009/vivara/problems/platform.unavailable","title":"Service unavailable","status":503,"detail":"Try again in a moment.","code":"platform.unavailable"}'
+    - match:
+        statusCodes: [{type: Value, value: 403}]
+        responseHeaders: *text
+      response:
+        contentType: application/problem+json
+        body:
+          type: Inline
+          inline: '{"type":"https://github.com/adrianrevilla009/vivara/problems/platform.forbidden","title":"Forbidden","status":403,"detail":"The access token is not valid for this service.","code":"platform.forbidden"}'
+    - match:
+        statusCodes: [{type: Value, value: 504}]
+        responseHeaders: *text
+      response:
+        contentType: application/problem+json
+        body:
+          type: Inline
+          inline: '{"type":"https://github.com/adrianrevilla009/vivara/problems/platform.unavailable","title":"Service unavailable","status":504,"detail":"The answer took too long. Try again in a moment.","code":"platform.unavailable"}'

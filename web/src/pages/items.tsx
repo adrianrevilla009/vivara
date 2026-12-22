@@ -160,6 +160,11 @@ function ItemList() {
           </table>
         )}
       </Card>
+      {items.isFetchNextPageError && (
+        <p role="alert" className="text-destructive text-center text-sm">
+          {t('items.moreFailed')}
+        </p>
+      )}
       {items.hasNextPage && (
         <Button
           variant="outline"

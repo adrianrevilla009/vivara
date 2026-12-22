@@ -38,6 +38,7 @@
     "empty": "No items yet. Register the first one above.",
     "more": "Show more",
     "loadFailed": "The list could not be loaded.",
+    "moreFailed": "The next items could not be loaded.",
     "nameRequired": "Enter a name.",
     "nameTooLong": "Use at most 120 characters."
   },

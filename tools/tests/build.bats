@@ -42,3 +42,17 @@ setup() {
 @test "jar modules fail when they have no tests, so the coverage check cannot be skipped" {
   grep -q '<failIfNoTests>true</failIfNoTests>' "$root/parent/platform-parent/pom.xml"
 }
+
+@test "a release refuses a snapshot or malformed version" {
+  for version in 1.0.0-SNAPSHOT 1.0 v1.0.0 "1.0.0;id"; do
+    run "$root/tools/scripts/release-libs.sh" "$version" local::file:///dev/null
+    [ "$status" -eq 2 ] || { echo "accepted $version"; return 1; }
+  done
+}
+
+@test "mutation tests use the pinned PIT version and a minimum score" {
+  run task --taskfile "$root/Taskfile.yml" --dry mutation
+  [[ $output =~ pitest-maven:[0-9.]+:mutationCoverage ]]
+  grep -q '<mutationThreshold>${mutation.score.minimum}</mutationThreshold>' "$root/parent/platform-parent/pom.xml"
+  grep -q '<mutation.score.minimum>70</mutation.score.minimum>' "$root/parent/platform-parent/pom.xml"
+}

@@ -99,6 +99,10 @@ jobs:
         run: docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin <<<"$GITHUB_TOKEN"
       - name: Push the scanned images
         run: tools/scripts/image.sh push "$REGISTRY" "sha-$GITHUB_SHA"
+      - name: Publish an unsigned variant of the probe (the cluster must reject it)
+        run: |
+          crane mutate "$REGISTRY/image-probe@$(cat .cache/images/image-probe/digest)" \
+            --label vivara.io/signed=false --tag "$REGISTRY/image-probe:unsigned"
       - name: Sign the images and attest the SBOMs
         run: tools/scripts/image.sh sign "$REGISTRY"
       - name: Verify signature and SBOM attestation the way the cluster does

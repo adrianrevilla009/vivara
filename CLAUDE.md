@@ -49,6 +49,7 @@ You do not remember earlier sessions: **this repository is your memory.**
 | `task stack:check` | Validates component manifests and renders every profile |
 | `task scan` | Fails on fixable high or critical vulnerabilities in dependencies |
 | `task iac:check` | Checks the Terraform code; runs on push when `infra/` changed (tools: `task tools:install:iac`) |
+| `task mutation` | Mutation tests (PIT); `nightly` runs them |
 | `task build` | Builds and checks every Maven module (`./mvnw verify`) |
 | `task commit:check -- "feat: x"` | Validates a commit message or PR title |
 

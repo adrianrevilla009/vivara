@@ -3,7 +3,8 @@ name: e2e
 # The running system on k3d: login token, gateway, service, outbox, Debezium,
 # Kafka, read model, the web app in a browser, the trace in Grafana, and canary releases. Runs when
 # something a deployed service depends on changes. `nightly` calls it with
-# `full`, which adds API fuzzing and a passive security scan.
+# `full`, which adds API fuzzing and a passive security scan, and `food-load`
+# with `load`, which loads the real foods and searches them under load.
 on:
   pull_request:
     paths:
@@ -23,6 +24,10 @@ on:
         description: Fuzz the API and scan the web app too
         type: boolean
         default: false
+      load:
+        description: Only load the foods of the open databases and search them under load
+        type: boolean
+        default: false
   workflow_dispatch:
     inputs: *inputs
 
@@ -30,20 +35,25 @@ permissions:
   contents: read
 
 concurrency:
-  group: e2e-${{ inputs.full }}-${{ github.ref }}
+  group: e2e-${{ inputs.full }}-${{ inputs.load }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
   e2e:
     name: ${{ matrix.name }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 50
+    timeout-minutes: ${{ inputs.load && 180 || 50 }}
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - {suite: reference, name: reference service end to end, images: reference}
-          - {suite: people, name: people and tenants end to end, images: reference web identity tenant audit}
+        include: >-
+          ${{ fromJSON(inputs.load && '[
+            {"suite": "load", "name": "foods under load", "images": "food-catalog data-loader"}
+          ]' || '[
+            {"suite": "reference", "name": "reference service end to end", "images": "reference"},
+            {"suite": "people", "name": "people and tenants end to end", "images": "reference web identity tenant audit"},
+            {"suite": "nutrition", "name": "nutrition end to end", "images": "web identity tenant food-catalog nutrition query-service"}
+          ]') }}
     env:
       KUBECONFIG: ${{ github.workspace }}/.cache/kubeconfig
     steps:
@@ -93,14 +103,23 @@ jobs:
           tools/scripts/stack.sh profile min
           tools/scripts/stack.sh up otel-collector
       - name: Switch on the reference service
+        if: matrix.suite == 'reference' || matrix.suite == 'people'
         run: tools/scripts/stack.sh up reference
       - name: Switch on the other services and the web app
         if: matrix.suite == 'people'
         run: |
           tools/scripts/stack.sh up audit
           tools/scripts/stack.sh up web
+      - name: Switch on the nutrition services and the web app
+        if: matrix.suite == 'nutrition'
+        run: |
+          tools/scripts/stack.sh up query-service
+          tools/scripts/stack.sh up web
+      - name: Switch on the food catalog and its loader
+        if: matrix.suite == 'load'
+        run: tools/scripts/stack.sh up food-catalog data-loader
       - name: Install the browser
-        if: matrix.suite == 'people'
+        if: matrix.suite == 'people' || matrix.suite == 'nutrition'
         run: cd web && npx playwright install --with-deps chromium-headless-shell
       - name: An item reaches the read model as one trace
         if: matrix.suite == 'reference'
@@ -111,6 +130,14 @@ jobs:
       - name: Invitations lead into a tenant, and tokens open nothing else
         if: matrix.suite == 'people'
         run: tests/e2e/invitations.sh
+      - name: A person consents, logs foods and sees them in the trends
+        if: matrix.suite == 'nutrition'
+        run: tests/e2e/nutrition.sh
+      - name: Foods of the open databases are searched under load (k6)
+        if: matrix.suite == 'load'
+        run: |
+          tools/scripts/install-tools.sh k6
+          PATH="$HOME/.local/share/vivara-tools/bin:$PATH" tests/load/food-search.sh
       - name: Canary releases are promoted and aborted by their analysis
         if: matrix.suite == 'reference'
         run: tests/e2e/canary.sh reference
@@ -135,7 +162,7 @@ jobs:
           k get events -A --sort-by=.lastTimestamp | tail -n 60 || true
           k -n vivara-reference describe rollout,analysisrun,httproute,securitypolicy | tail -n 150 || true
           k -n vivara-reference logs -l app.kubernetes.io/name=reference --tail=60 --prefix || true
-          for name in tenant identity audit; do
+          for name in tenant identity audit food-catalog data-loader nutrition query-service; do
             k -n "vivara-$name" describe rollout,pods | tail -n 60 || true
             k -n "vivara-$name" logs -l "app.kubernetes.io/name=$name" --tail=60 --prefix || true
           done

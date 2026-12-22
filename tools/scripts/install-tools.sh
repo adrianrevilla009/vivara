@@ -15,7 +15,7 @@ source "$repo_root/tools/versions.env"
 
 tools_dir=${VIVARA_TOOLS_DIR:-$HOME/.local/share/vivara-tools}
 bin_dir="$tools_dir/bin"
-only=${1:-all}   # all | gitleaks | trivy | image | iac | cluster
+only=${1:-all}   # all | gitleaks | trivy | image | iac | cluster | k6
 
 mkdir -p "$bin_dir"
 
@@ -212,6 +212,22 @@ install_iac_tools() {
   install -m 0755 "$tmp/tflint" "$bin_dir/tflint"
 }
 
+install_k6() {
+  local os arch tmp base archive
+  os=$(uname -s | sed 's/Darwin/macos/; s/Linux/linux/')
+  arch=$(goarch)
+  tmp=$(mktemp -d)
+  trap 'rm -rf "$tmp"' RETURN
+  log "k6 $K6_VERSION (GitHub release, checksum verified)"
+  base="https://github.com/grafana/k6/releases/download/v$K6_VERSION"
+  archive="k6-v$K6_VERSION-$os-$arch.$([[ $os == macos ]] && echo zip || echo tar.gz)"
+  curl -fsSL -o "$tmp/$archive" "$base/$archive"
+  verify "$tmp/$archive" \
+    "$(curl -fsSL "$base/k6-v$K6_VERSION-checksums.txt" | grep "  $archive\$" | cut -d' ' -f1)"
+  if [[ $archive == *.zip ]]; then unzip -qo "$tmp/$archive" -d "$tmp"; else tar -xzf "$tmp/$archive" -C "$tmp"; fi
+  install -m 0755 "$tmp/k6-v$K6_VERSION-$os-$arch/k6" "$bin_dir/k6"
+}
+
 case $only in
   all) install_python_tools; install_node_tools; install_gitleaks; install_trivy ;;
   gitleaks) install_gitleaks ;;
@@ -219,7 +235,8 @@ case $only in
   image) install_image_tools ;;
   iac) install_iac_tools ;;
   cluster) install_cluster_tools ;;
-  *) echo "usage: $0 [all|gitleaks|trivy|image|iac|cluster]" >&2; exit 2 ;;
+  k6) install_k6 ;;
+  *) echo "usage: $0 [all|gitleaks|trivy|image|iac|cluster|k6]" >&2; exit 2 ;;
 esac
 
 if [[ -n ${GITHUB_PATH:-} ]]; then

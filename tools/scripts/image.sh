@@ -4,6 +4,7 @@
 #   image.sh build                  build, scan and describe (SBOM) every image
 #   image.sh push <registry> <tag>  push the built images, record their digests
 #   image.sh sign <registry>        sign and attest the pushed images, by digest
+#   image.sh rescan <registry>      scan the published `main` tag of every image
 #
 # Images travel between the steps as tarballs in .cache/images/<name>/ (image.tar,
 # sbom.cdx.json, digest). So Maven and its plugins run only in `build`, which
@@ -22,6 +23,11 @@ list() {
   done < <(sed -n 's#.*<module>\(.*\)</module>.*#\1#p' pom.xml)
 }
 
+scan() {
+  trivy image --quiet --scanners vuln,secret --severity HIGH,CRITICAL \
+    --ignore-unfixed --skip-version-check --exit-code 1 "$@"
+}
+
 build() {
   local version module name dir
   # Full coordinates: the goal also visits modules that do not inherit platform-parent.
@@ -36,8 +42,7 @@ build() {
       -pl "$module" -am -DskipTests "-Djib.containerize=:$(basename "$module")" "-Djib.to.image=$name" </dev/null
     mv "$module/target/jib-image.tar" "$dir/image.tar"
     echo "==> $name: scan and SBOM"
-    trivy image --quiet --input "$dir/image.tar" --scanners vuln,secret \
-      --severity HIGH,CRITICAL --ignore-unfixed --skip-version-check --exit-code 1
+    scan --input "$dir/image.tar"
     syft scan --quiet "docker-archive:$dir/image.tar" -o "cyclonedx-json=$dir/sbom.cdx.json"
   done < <(list)
 }
@@ -59,7 +64,19 @@ sign() {
     echo "==> sign and attest $ref"
     cosign sign --yes "$ref"
     cosign attest --yes --type cyclonedx --predicate "$dir/sbom.cdx.json" "$ref"
+    # A moving tag for the nightly rescan, set only once the image is signed.
+    # Deployments use the digest.
+    crane tag "$ref" main
   done
+}
+
+rescan() {
+  local name failed=0
+  while read -r _ name; do
+    echo "==> $1/$name:main"
+    scan "$1/$name:main" || failed=1
+  done < <(list)
+  return "$failed"
 }
 
 case ${1:-} in
@@ -67,5 +84,6 @@ case ${1:-} in
   build) build ;;
   push) push "${2:?registry}" "${3:?tag}" ;;
   sign) sign "${2:?registry}" ;;
-  *) sed -n '2,7p' "$0" >&2; exit 2 ;;
+  rescan) rescan "${2:?registry}" ;;
+  *) sed -n '2,8p' "$0" >&2; exit 2 ;;
 esac

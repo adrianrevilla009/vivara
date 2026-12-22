@@ -1,0 +1,100 @@
+name: release
+
+# A tag vX.Y.Z on main publishes the shared libraries to GitHub Packages and
+# creates a GitHub release with notes from the merged pull requests. A pull
+# request that changes this pipeline publishes to a local folder instead.
+on:
+  push:
+    tags: ["v[0-9]+.[0-9]+.[0-9]+*"]
+  pull_request:
+    paths:
+      - .github/workflows/release.yml
+      - tools/scripts/release-libs.sh
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  dry-run:
+    name: release (dry run)
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Read pinned versions
+        run: grep -E '^[A-Z0-9_]+=' tools/versions.env >>"$GITHUB_ENV"
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: ${{ env.JAVA_VERSION }}
+      - &maven-cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.m2/repository
+            ~/.m2/wrapper
+          key: maven-${{ github.workflow }}-${{ hashFiles('**/pom.xml', '.mvn/wrapper/maven-wrapper.properties') }}
+          restore-keys: |
+            maven-${{ github.workflow }}-
+            maven-
+      - name: Publish to a local folder
+        run: tools/scripts/release-libs.sh 0.0.0-dryrun "local::file://$PWD/.cache/release"
+      - name: Every library and parent POM was published, without snapshots
+        run: |
+          for artifact in platform-bom platform-parent platform-kernel platform-errors platform-testing; do
+            test -f ".cache/release/io/github/adrianrevilla009/vivara/$artifact/0.0.0-dryrun/$artifact-0.0.0-dryrun.pom"
+          done
+          if grep -r SNAPSHOT .cache/release; then exit 1; fi
+
+  publish:
+    name: publish
+    if: github.event_name == 'push'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      packages: write # publish the libraries
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: The tag must point at a commit of main
+        run: git merge-base --is-ancestor "$GITHUB_SHA" origin/main
+      - name: Read pinned versions
+        run: grep -E '^[A-Z0-9_]+=' tools/versions.env >>"$GITHUB_ENV"
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: ${{ env.JAVA_VERSION }}
+          server-id: github
+          server-username: GITHUB_ACTOR
+          server-password: GITHUB_TOKEN
+      - *maven-cache
+      - name: Build, test and publish the libraries
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: tools/scripts/release-libs.sh "${GITHUB_REF_NAME#v}" "github::https://maven.pkg.github.com/$GITHUB_REPOSITORY"
+
+  # Separate job: the Maven build never sees a token that can write to the repository.
+  notes:
+    name: GitHub release
+    needs: publish
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write # create the GitHub release
+    steps:
+      - name: Create the GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          kind=()
+          if [[ $GITHUB_REF_NAME == *-* ]]; then kind=(--prerelease); fi
+          gh release create "$GITHUB_REF_NAME" --verify-tag --generate-notes "${kind[@]}"

@@ -39,7 +39,7 @@ d
   [ "$status" -eq 0 ]
   [ "$(cut -d' ' -f1 "$CALLS" | xargs)" = "mvnw trivy syft" ]
   grep -q 'jib-maven-plugin:9.9:buildTar -pl services/food -am' "$CALLS"
-  grep -q 'trivy .*--input .cache/images/food/image.tar .*--exit-code 1' "$CALLS"
+  grep -q 'trivy .*--exit-code 1 --input .cache/images/food/image.tar' "$CALLS"
   [ -f "$repo/.cache/images/food/image.tar" ]
 }
 
@@ -56,12 +56,29 @@ d
   [ "$(cat "$repo/.cache/images/food/digest")" = "sha256:a" ]
 }
 
+@test "rescan scans the published image and fails on a finding" {
+  run "$image" rescan ghcr.io/x
+  [ "$status" -eq 0 ]
+  grep -q 'trivy .*--exit-code 1 ghcr.io/x/food:main' "$CALLS"
+  TRIVY_EXIT=1 run "$image" rescan ghcr.io/x
+  [ "$status" -ne 0 ]
+}
+
 @test "sign signs and attests by digest, never by tag" {
   "$image" build && "$image" push ghcr.io/x sha-1
   run "$image" sign ghcr.io/x
   [ "$status" -eq 0 ]
   grep -q 'cosign sign --yes ghcr.io/x/food@sha256:a' "$CALLS"
   grep -q 'cosign attest .*ghcr.io/x/food@sha256:a' "$CALLS"
+}
+
+@test "the main tag moves only after the image is signed" {
+  "$image" build && "$image" push ghcr.io/x sha-1
+  COSIGN_EXIT=1 run "$image" sign ghcr.io/x
+  [ "$status" -ne 0 ]
+  ! grep -q 'crane tag' "$CALLS"
+  "$image" sign ghcr.io/x
+  [ "$(tail -n 1 "$CALLS")" = "crane tag ghcr.io/x/food@sha256:a main" ]
 }
 
 @test "the base image is pinned by digest and the user is not root" {

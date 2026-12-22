@@ -13,7 +13,11 @@
     "skip": "Skip to content",
     "home": "Home",
     "items": "Items",
-    "members": "People"
+    "members": "People",
+    "diary": "Diary",
+    "recipes": "Recipes",
+    "targets": "Targets",
+    "trends": "Trends"
   },
   "signIn": {
     "title": "Welcome to Vivara",
@@ -42,7 +46,10 @@
     "text": "This is your workspace.",
     "items": "Items",
     "itemsText": "Register an item and see it arrive in the list.",
-    "open": "Open items"
+    "open": "Open items",
+    "diary": "Food diary",
+    "diaryText": "Log what you eat and compare it with your target.",
+    "openDiary": "Open diary"
   },
   "items": {
     "title": "Items",
@@ -75,7 +82,11 @@
     "tooManyInvitations": "Too many invitations are open. Revoke some first.",
     "invitationInvalid": "This invitation has expired, was used or was replaced. Ask your centre for a new one.",
     "emailMismatch": "This invitation is for another email address. Sign in with that address.",
-    "outdatedText": "The text has changed. Reload the page and read it again."
+    "outdatedText": "The text has changed. Reload the page and read it again.",
+    "consentNeeded": "Agree to the use of your health data first.",
+    "dayFull": "This day has too many entries. Remove some first.",
+    "tooManyRecipes": "You have as many recipes as one person can keep. Remove some first.",
+    "tooManyFoods": "You have as many foods of your own as one person can keep. Remove some first."
   },
   "notFound": {
     "title": "Page not found",
@@ -197,5 +208,184 @@
       "ACTIVE": "Active",
       "SUSPENDED": "Suspended"
     }
+  },
+  "nutrient": {
+    "energyKcal": "Energy",
+    "proteinG": "Protein",
+    "carbohydrateG": "Carbohydrate",
+    "fatG": "Fat",
+    "sugarG": "Sugar",
+    "saturatedFatG": "Saturated fat",
+    "fiberG": "Fibre",
+    "saltG": "Salt"
+  },
+  "meal": {
+    "BREAKFAST": "Breakfast",
+    "LUNCH": "Lunch",
+    "DINNER": "Dinner",
+    "SNACK": "Snacks"
+  },
+  "form": {
+    "required": "Fill this in.",
+    "number": "Enter a number that makes sense.",
+    "save": "Save",
+    "saving": "Saving…",
+    "saved": "Saved.",
+    "remove": "Remove",
+    "name": "Name"
+  },
+  "healthData": {
+    "title": "Your diary needs your consent",
+    "private": "Only you see your diary and your targets, not even the staff of your centre. You can take your consent back at any time.",
+    "agree": "Agree and start",
+    "waiting": "One moment, your diary is being opened…"
+  },
+  "diary": {
+    "title": "Diary",
+    "previous": "Previous day",
+    "next": "Next day",
+    "today": "Today",
+    "date": "Day",
+    "summary": "Eaten today",
+    "summaryOf": "Eaten",
+    "of": "{{amount}} of {{goal}}",
+    "left": "{{amount}} left",
+    "over": "{{amount}} over your target",
+    "noTarget": "You have no target yet.",
+    "setTarget": "Set a target",
+    "incomplete": "At least: some foods do not say how much they have.",
+    "add": "Add",
+    "addTo": "Add to {{meal}}",
+    "empty": "Nothing yet",
+    "repeat": "Repeat from the day before",
+    "repeatMeal": "Repeat from the day before: {{meal}}",
+    "nothingBefore": "There was nothing the day before.",
+    "edit": "Change {{name}}",
+    "removeName": "Remove {{name}}",
+    "quick": "Quick entry",
+    "meal": "Meal",
+    "amount": "Amount",
+    "portions": "Portions",
+    "portionsOf_one": "{{count}} portion",
+    "portionsOf_other": "{{count}} portions",
+    "more": "More nutrients"
+  },
+  "add": {
+    "title": "Add to your diary",
+    "how": "What do you want to add?",
+    "food": "Food",
+    "recipe": "Recipe",
+    "quick": "By hand",
+    "log": "Add to diary",
+    "logging": "Adding…",
+    "noRecipes": "No recipes yet.",
+    "newRecipe": "New recipe",
+    "choose": "Add {{name}}",
+    "quickText": "Only calories, or macros too."
+  },
+  "foods": {
+    "search": "Search by name or barcode",
+    "hint": "At least two letters, or the digits under a barcode.",
+    "scan": "Scan a barcode",
+    "scanning": "Hold the barcode in front of the camera.",
+    "noCamera": "The camera cannot be used. Type the digits under the barcode.",
+    "stop": "Close camera",
+    "results": "Foods found",
+    "none": "Nothing found.",
+    "noBarcode": "No food has this barcode yet.",
+    "create": "Add it as a food of your own",
+    "per": "per 100 {{unit}}",
+    "other": "Choose another food",
+    "amountIn": "Unit",
+    "preview": "This has",
+    "new": "New food",
+    "brand": "Brand (optional)",
+    "barcode": "Barcode (optional)",
+    "basis": "Measured in",
+    "G": "grams",
+    "ML": "millilitres",
+    "facts": "Per 100 {{unit}}",
+    "servingLabel": "Serving, such as “slice” (optional)",
+    "servingAmount": "One serving has ({{unit}})",
+    "shared": "For everybody in my centre",
+    "back": "Back to the search",
+    "sources": "Food data: <usda>USDA FoodData Central</usda> (public domain) and <off>Open Food Facts</off> (<odbl>Open Database License</odbl>).",
+    "source": {
+      "OWN": "Own food",
+      "USDA": "USDA",
+      "OPEN_FOOD_FACTS": "Open Food Facts",
+      "BEDCA": "BEDCA",
+      "AESAN": "AESAN"
+    }
+  },
+  "recipes": {
+    "title": "Recipes",
+    "text": "Your recipes and those your centre shares.",
+    "new": "New recipe",
+    "empty": "No recipes yet.",
+    "shared": "Shared",
+    "perPortion": "per portion",
+    "portions": "Portions",
+    "ingredients": "Ingredients",
+    "addIngredient": "Add ingredient",
+    "noIngredients": "Add at least one ingredient.",
+    "save": "Save recipe",
+    "share": "For everybody in my centre",
+    "onePortion": "One portion",
+    "partial": "A nutrient is left out when an ingredient does not say how much it has.",
+    "remove": "Remove recipe",
+    "removeQuestion": "Remove “{{name}}”? What you logged with it stays.",
+    "cookFor": "Portions to cook",
+    "all": "All recipes"
+  },
+  "targets": {
+    "title": "Daily target",
+    "text": "What you want to eat each day. It holds from the day you choose until your next target.",
+    "from": "From",
+    "save": "Save target",
+    "current": "Since {{date}}",
+    "remove": "Remove this target",
+    "removeQuestion": "Remove this target? The one before holds again.",
+    "propose": "Calculate a proposal",
+    "proposeText": "From the Mifflin-St Jeor equation, for adults. A starting point, not medical advice. Your measures are not stored.",
+    "calculate": "Calculate",
+    "sex": "Sex",
+    "sexes": {
+      "FEMALE": "Female",
+      "MALE": "Male"
+    },
+    "age": "Age",
+    "height": "Height (cm)",
+    "weight": "Weight (kg)",
+    "activity": "Activity",
+    "activities": {
+      "SEDENTARY": "Mostly sitting",
+      "LIGHT": "Light, 1 to 3 workouts a week",
+      "MODERATE": "Moderate, 3 to 5 workouts",
+      "HIGH": "High, 6 to 7 workouts",
+      "VERY_HIGH": "Very high, physical work"
+    },
+    "aim": "Aim",
+    "aims": {
+      "LOSE": "Lose weight",
+      "KEEP": "Keep my weight",
+      "GAIN": "Gain weight"
+    },
+    "proposed": "The proposal is in the fields above. Change it as you like and save."
+  },
+  "trends": {
+    "title": "Trends",
+    "text": "Your days with entries, and what you eat on average.",
+    "period": "Period",
+    "days": "Last {{count}} days",
+    "average": "Average per day",
+    "loggedDays_one": "{{count}} day with entries",
+    "loggedDays_other": "{{count}} days with entries",
+    "empty": "No entries in this period.",
+    "chart": "Energy per day, in kcal",
+    "eaten": "Eaten",
+    "goal": "Target",
+    "table": "Show as a table",
+    "day": "Day"
   }
 }

@@ -2,8 +2,8 @@
 
 | Event | Topic | Key | Schema | Consumers |
 | --- | --- | --- | --- | --- |
-| `DiaryDayChanged` | `vivara.nutrition.diary.v1` | person id | [`diary-day-changed/v1`](../../../contracts/events/nutrition/diary-day-changed/v1/) | none yet; the query service is next |
-| `TargetChanged` | `vivara.nutrition.target.v1` | person id | [`target-changed/v1`](../../../contracts/events/nutrition/target-changed/v1/) | none yet; the query service is next |
+| `DiaryDayChanged` | `vivara.nutrition.diary.v1` | person id | [`diary-day-changed/v1`](../../../contracts/events/nutrition/diary-day-changed/v1/) | `query-service` |
+| `TargetChanged` | `vivara.nutrition.target.v1` | person id | [`target-changed/v1`](../../../contracts/events/nutrition/target-changed/v1/) | `query-service` |
 
 Reads of a diary go to the audit log as `diary.read` (access).
 

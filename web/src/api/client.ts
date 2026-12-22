@@ -1,7 +1,10 @@
 import createClient, { type Client } from 'openapi-fetch'
 import type { UserManager } from 'oidc-client-ts'
 import { tracingMiddleware } from '@/telemetry/telemetry'
+import type { paths as FoodPaths, components as Foods } from './food-catalog.gen'
 import type { paths as IdentityPaths, components as Identity } from './identity.gen'
+import type { paths as NutritionPaths, components as Nutrition } from './nutrition.gen'
+import type { paths as QueryPaths, components as Query } from './query-service.gen'
 import type { paths as ReferencePaths, components } from './reference.gen'
 import type { paths as TenantPaths, components as Tenancy } from './tenant.gen'
 
@@ -9,6 +12,9 @@ export interface Apis {
   reference: Client<ReferencePaths>
   tenant: Client<TenantPaths>
   identity: Client<IdentityPaths>
+  foods: Client<FoodPaths>
+  nutrition: Client<NutritionPaths>
+  query: Client<QueryPaths>
 }
 export type Problem = components['schemas']['Problem']
 export type Item = components['schemas']['Item']
@@ -19,6 +25,19 @@ export type Tenant = Tenancy['schemas']['Tenant']
 export type CreateTenant = Tenancy['schemas']['CreateTenant']
 export type Purpose = Identity['schemas']['Purpose']
 export type Consent = Identity['schemas']['Consent']
+export type Food = Foods['schemas']['Food']
+export type AddFood = Foods['schemas']['AddFood']
+export type Meal = Nutrition['schemas']['Meal']
+export type Day = Nutrition['schemas']['Day']
+export type Entry = Nutrition['schemas']['Entry']
+export type FoodAmount = Nutrition['schemas']['FoodAmount']
+export type LogFood = Nutrition['schemas']['LogFood']
+export type ChangeEntry = Nutrition['schemas']['ChangeEntry']
+export type Goal = Nutrition['schemas']['Goal']
+export type Measures = Nutrition['schemas']['Measures']
+export type NewRecipe = Nutrition['schemas']['NewRecipe']
+export type RecipeSummary = Nutrition['schemas']['RecipeSummary']
+export type Overview = Query['schemas']['Overview']
 
 type Session = Pick<UserManager, 'getUser' | 'removeUser'>
 
@@ -27,10 +46,13 @@ export function createApis(session: Session): Apis {
     reference: createApi<ReferencePaths>(session, 'reference'),
     tenant: createApi<TenantPaths>(session, 'tenant'),
     identity: createApi<IdentityPaths>(session, 'identity'),
+    foods: createApi<FoodPaths>(session, 'food-catalog'),
+    nutrition: createApi<NutritionPaths>(session, 'nutrition'),
+    query: createApi<QueryPaths>(session, 'query-service'),
   }
 }
 
-function createApi<Paths extends object>(session: Session, service: keyof Apis): Client<Paths> {
+function createApi<Paths extends object>(session: Session, service: string): Client<Paths> {
   const client = createClient<Paths>({
     baseUrl: `${window.location.origin}/api/${service}`,
     fetch: (request) => globalThis.fetch(request),

@@ -17,6 +17,17 @@ export function LoadError({ error, retry }: { error: Error; retry: () => void })
   )
 }
 
+/** What went wrong, next to what is still there. */
+export function Problem({ error }: { error: Error | null }) {
+  const { t } = useTranslation()
+  if (!error) return null
+  return (
+    <p role="alert" className="text-destructive text-sm">
+      {t(messageOf(error))}
+    </p>
+  )
+}
+
 export function Loading() {
   const { t } = useTranslation()
   return (

@@ -9,3 +9,12 @@ apis:
   identity:
     root: ../contracts/openapi/identity/v1.yaml
     x-openapi-ts: { output: src/api/identity.gen.ts }
+  food-catalog:
+    root: ../contracts/openapi/food-catalog/v1.yaml
+    x-openapi-ts: { output: src/api/food-catalog.gen.ts }
+  nutrition:
+    root: ../contracts/openapi/nutrition/v1.yaml
+    x-openapi-ts: { output: src/api/nutrition.gen.ts }
+  query-service:
+    root: ../contracts/openapi/query-service/v1.yaml
+    x-openapi-ts: { output: src/api/query-service.gen.ts }

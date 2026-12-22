@@ -27,3 +27,4 @@ components:
   - food-catalog
   - data-loader
   - nutrition
+  - query-service

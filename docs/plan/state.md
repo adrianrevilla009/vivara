@@ -9,10 +9,12 @@ Updated: 2026-12-22
 
 ## Step in progress
 
-Step 3.6, targets and recipes. Next: step 3.7, the query service.
+Step 3.9, the exit gate.
 
 ## Done
 
+- Step 3.8: diary, food search, recipes, targets and trends in the web app.
+- Step 3.7: `query-service` with the days of a period, goals and averages.
 - Step 3.6: targets (by hand or proposed) and recipes in `nutrition`.
 - Step 3.5: `nutrition` with the diary, daily totals (checked against an independent
   calculation) and the consent for health data.
@@ -77,6 +79,9 @@ None. ADRs 0001 to 0011 are accepted.
 
 ## Known problems
 
+- `query-service` cannot rebuild days older than seven days from the topics, which do
+  not keep health data for ever. Before real users: a way to publish them again from
+  `nutrition`.
 - When branch protection is on, `main-build` needs a bypass for the
   `github-actions` app to commit image digests (ADR 0008).
 - Not built yet, by design: a dashboard per service, a span of the gateway
@@ -117,9 +122,15 @@ None. ADRs 0001 to 0011 are accepted.
   including international registrations). Fine for a learning project; needs
   a legal check before any commercial use.
 
+- Before real users: the consent for health data (version 1) says that the
+  centre may use the data, while the diary promises that staff cannot see it.
+  The owner decides on a text that names the diary and the targets; it needs
+  version 2 in identity, nutrition and the web app.
+- The barcode camera needs a browser with `BarcodeDetector` (Chrome on
+  Android and macOS); elsewhere the button is absent and the digits are typed.
+
 ## Next three steps
 
-1. Step 3.7: `query-service`, days of a range with totals, target and averages.
-2. Step 3.8: the web screens.
-3. Step 3.9: exit gate. Claude's sandbox cannot reach the food sources
+1. Step 3.9: exit gate. Claude's sandbox cannot reach the food sources
    (fdc.nal.usda.gov, static.openfoodfacts.org); GitHub's runners can.
+2. Phase 4, when the owner asks for it.

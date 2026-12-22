@@ -13,6 +13,10 @@ const known = {
   'tenant.too-many-invitations': 'problem.tooManyInvitations',
   'tenant.invitation-invalid': 'problem.invitationInvalid',
   'tenant.email-mismatch': 'problem.emailMismatch',
+  'nutrition.consent-needed': 'problem.consentNeeded',
+  'nutrition.day-full': 'problem.dayFull',
+  'nutrition.too-many-recipes': 'problem.tooManyRecipes',
+  'food-catalog.limit-reached': 'problem.tooManyFoods',
   'identity.outdated-text': 'problem.outdatedText',
 } as const
 

@@ -4,12 +4,19 @@ import { createBrowserRouter } from 'react-router'
 import { AppLayout } from '@/components/layout/app-layout'
 import { ConsentsPage } from '@/pages/consents'
 import { CrashPage } from '@/pages/crash'
+import { AddEntryPage } from '@/pages/diary/add-entry'
+import { DiaryPage } from '@/pages/diary/diary'
 import { HomePage } from '@/pages/home'
 import { ItemsPage } from '@/pages/items'
 import { JoinPage } from '@/pages/join'
 import { MembersPage } from '@/pages/members'
 import { NotFoundPage } from '@/pages/not-found'
+import { NewRecipePage } from '@/pages/recipes/new-recipe'
+import { RecipePage } from '@/pages/recipes/recipe'
+import { RecipesPage } from '@/pages/recipes/recipes'
 import { SignInPage } from '@/pages/sign-in'
+import { TargetsPage } from '@/pages/targets'
+import { TrendsPage } from '@/pages/trends/trends'
 import { SignedInApp } from '@/signed-in-app'
 import { ConsentGate } from '@/tenancy/consent-gate'
 import { TenantGate } from '@/tenancy/tenant-gate'
@@ -28,6 +35,14 @@ const createRouter = () =>
           element: <TenantGate />,
           children: [
             { index: true, element: <HomePage /> },
+            { path: 'diary', element: <DiaryPage /> },
+            { path: 'diary/:date', element: <DiaryPage /> },
+            { path: 'diary/:date/add', element: <AddEntryPage /> },
+            { path: 'recipes', element: <RecipesPage /> },
+            { path: 'recipes/new', element: <NewRecipePage /> },
+            { path: 'recipes/:id', element: <RecipePage /> },
+            { path: 'targets', element: <TargetsPage /> },
+            { path: 'trends', element: <TrendsPage /> },
             { path: 'items', element: <ItemsPage /> },
             { path: 'members', element: <MembersPage /> },
           ],

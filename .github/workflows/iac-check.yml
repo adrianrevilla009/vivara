@@ -1,0 +1,45 @@
+name: iac-check
+
+# Checks the Terraform code. It has no Azure credentials and never plans or
+# applies anything (ADR 0006, infra/README.md).
+on:
+  pull_request:
+    paths: &paths
+      - infra/**
+      - tools/scripts/iac-check.sh
+      - tools/scripts/install-tools.sh
+      - tools/versions.env
+      - .github/workflows/iac-check.yml
+  push:
+    branches: [main]
+    paths: *paths
+
+permissions:
+  contents: read
+
+concurrency:
+  group: iac-check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  iac-check:
+    name: terraform
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Install Terraform, tflint and Trivy
+        run: tools/scripts/install-tools.sh trivy && tools/scripts/install-tools.sh iac
+      - name: Check format, configuration, security and tests
+        env:
+          GITHUB_TOKEN: ${{ github.token }} # tflint downloads its Azure rules from GitHub
+        run: tools/scripts/iac-check.sh .cache/graphs
+      - name: Render the dependency graphs
+        run: |
+          sudo apt-get install -y --no-install-recommends graphviz >/dev/null
+          for graph in .cache/graphs/*.dot; do dot -Tsvg "$graph" -o "${graph%.dot}.svg"; done
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: terraform-graphs
+          path: .cache/graphs/
+          include-hidden-files: true

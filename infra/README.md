@@ -1,0 +1,21 @@
+# Azure infrastructure (described, never applied)
+
+Terraform for the Azure estate Vivara would run on. It is checked on every
+change and **never applied**: there is no backend, no credentials, and Claude
+Code's settings deny `terraform apply` and `destroy`. So it costs nothing.
+
+| Path | Contents |
+| --- | --- |
+| `modules/network` | Virtual network, node and private-endpoint subnets, private DNS |
+| `modules/observability` | Log Analytics workspace with a daily cap |
+| `modules/platform` | Composes the modules into one environment |
+| `envs/dev`, `envs/prod` | The values that differ |
+| `tests/mocks` | Mocked Azure responses for `terraform test` |
+
+Run `task iac:check` (tools: `task tools:install:iac`). It checks the format,
+validates, lints with tflint and Trivy, and tests against a mocked provider.
+A mock proves the wiring and the rules written in the tests; it does not prove
+that Azure would accept the values.
+
+The remaining modules of the plan (PostgreSQL, Event Hubs, Cosmos DB, storage,
+ingress, policy assignments) arrive with the component that needs them.

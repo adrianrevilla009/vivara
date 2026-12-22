@@ -5,6 +5,7 @@
 # Needs: python3 (with venv), npm, curl, tar, sha256sum or shasum.
 # `install-tools.sh cluster` installs k3d, kubectl, helm, kubeconform and yq.
 # `install-tools.sh image` installs cosign, syft and crane.
+# `install-tools.sh iac` installs terraform and tflint (needs unzip).
 # In GitHub Actions the bin directory is added to GITHUB_PATH automatically.
 set -euo pipefail
 
@@ -14,7 +15,7 @@ source "$repo_root/tools/versions.env"
 
 tools_dir=${VIVARA_TOOLS_DIR:-$HOME/.local/share/vivara-tools}
 bin_dir="$tools_dir/bin"
-only=${1:-all}   # all | gitleaks | trivy | image | cluster
+only=${1:-all}   # all | gitleaks | trivy | image | iac | cluster
 
 mkdir -p "$bin_dir"
 
@@ -185,13 +186,40 @@ install_image_tools() {
   install -m 0755 "$tmp/crane" "$bin_dir/crane"
 }
 
+install_iac_tools() {
+  local os arch tmp base archive
+  os=$(uname -s | tr '[:upper:]' '[:lower:]')
+  arch=$(goarch)
+  tmp=$(mktemp -d)
+  trap 'rm -rf "$tmp"' RETURN
+
+  log "terraform $TERRAFORM_VERSION (releases.hashicorp.com, checksum verified)"
+  base="https://releases.hashicorp.com/terraform/$TERRAFORM_VERSION"
+  archive="terraform_${TERRAFORM_VERSION}_${os}_$arch.zip"
+  curl -fsSL -o "$tmp/$archive" "$base/$archive"
+  verify "$tmp/$archive" \
+    "$(curl -fsSL "$base/terraform_${TERRAFORM_VERSION}_SHA256SUMS" | grep "  $archive\$" | cut -d' ' -f1)"
+  unzip -qo "$tmp/$archive" terraform -d "$tmp"
+  install -m 0755 "$tmp/terraform" "$bin_dir/terraform"
+
+  log "tflint $TFLINT_VERSION (GitHub release, checksum verified)"
+  base="https://github.com/terraform-linters/tflint/releases/download/v$TFLINT_VERSION"
+  archive="tflint_${os}_$arch.zip"
+  curl -fsSL -o "$tmp/$archive" "$base/$archive"
+  verify "$tmp/$archive" \
+    "$(curl -fsSL "$base/checksums.txt" | grep "  $archive\$" | cut -d' ' -f1)"
+  unzip -qo "$tmp/$archive" tflint -d "$tmp"
+  install -m 0755 "$tmp/tflint" "$bin_dir/tflint"
+}
+
 case $only in
   all) install_python_tools; install_node_tools; install_gitleaks; install_trivy ;;
   gitleaks) install_gitleaks ;;
   trivy) install_trivy ;;
   image) install_image_tools ;;
+  iac) install_iac_tools ;;
   cluster) install_cluster_tools ;;
-  *) echo "usage: $0 [all|gitleaks|trivy|image|cluster]" >&2; exit 2 ;;
+  *) echo "usage: $0 [all|gitleaks|trivy|image|iac|cluster]" >&2; exit 2 ;;
 esac
 
 if [[ -n ${GITHUB_PATH:-} ]]; then

@@ -31,6 +31,14 @@
     },
     {
       "customType": "regex",
+      "description": "Azure rules for tflint",
+      "managerFilePatterns": ["/^infra/\\.tflint\\.hcl$/"],
+      "matchStrings": ["version = \"(?<currentValue>[^\"]+)\"\\n\\s+source\\s+= \"github\\.com/(?<depName>[^\"]+)\""],
+      "datasourceTemplate": "github-releases",
+      "extractVersionTemplate": "^v(?<version>.+)$"
+    },
+    {
+      "customType": "regex",
       "description": "Base image of every Vivara image",
       "managerFilePatterns": ["/^parent/platform-parent/pom\\.xml$/"],
       "matchStrings": ["<image\\.base>(?<depName>[^:<]+):(?<currentValue>[^@<]+)@(?<currentDigest>sha256:[a-f0-9]+)</image\\.base>"],

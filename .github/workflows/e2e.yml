@@ -1,8 +1,9 @@
 name: e2e
 
 # The running system on k3d: login token, gateway, service, outbox, Debezium,
-# Kafka, read model, the trace in Grafana, and canary releases. Runs when
-# something a deployed service depends on changes, nightly, and on demand.
+# Kafka, read model, the web app in a browser, the trace in Grafana, and canary releases. Runs when
+# something a deployed service depends on changes. `nightly` calls it with
+# `full`, which adds API fuzzing and a passive security scan.
 on:
   pull_request:
     paths:
@@ -14,16 +15,22 @@ on:
       - tests/**
       - tools/scripts/**
       - tools/versions.env
+      - web/**
       - .github/workflows/e2e.yml
-  schedule:
-    - cron: "41 3 * * *"
+  workflow_call:
+    inputs: &inputs
+      full:
+        description: Fuzz the API and scan the web app too
+        type: boolean
+        default: false
   workflow_dispatch:
+    inputs: *inputs
 
 permissions:
   contents: read
 
 concurrency:
-  group: e2e-${{ github.ref }}
+  group: e2e-${{ inputs.full }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -37,6 +44,9 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Read pinned versions
         run: grep -E '^[A-Z0-9_]+=' tools/versions.env >>"$GITHUB_ENV"
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: temurin
@@ -59,19 +69,35 @@ jobs:
           k3d cluster create --config deploy/local/k3d.yaml --image "rancher/k3s:$K3S_VERSION"
       # This change's image, not the published one. It is unsigned, so Kyverno stays off here;
       # cluster-smoke proves the signature policy.
-      - name: Build the service image and load it
+      - name: Build the images and load them
         run: |
-          tools/scripts/image.sh tar reference vivara.local/reference:e2e .cache/reference.tar
-          k3d image import --cluster vivara .cache/reference.tar
-          tools/scripts/deploy-image.sh reference vivara.local/reference:e2e
+          for name in reference web; do
+            tools/scripts/image.sh tar "$name" "vivara.local/$name:e2e" ".cache/$name.tar"
+            k3d image import --cluster vivara ".cache/$name.tar"
+            tools/scripts/deploy-image.sh "$name" "vivara.local/$name:e2e"
+          done
       - name: Switch on the core and observability
         run: |
           tools/scripts/stack.sh profile min
           tools/scripts/stack.sh up otel-collector
-      - name: Switch on the service
-        run: tools/scripts/stack.sh up reference
+      - name: Switch on the service and the web app
+        run: |
+          tools/scripts/stack.sh up reference
+          tools/scripts/stack.sh up web
+      - name: Install the browser
+        run: cd web && npx playwright install --with-deps chromium-headless-shell
       - name: An item reaches the read model as one trace
         run: tests/e2e/journey.sh reference
+      - name: A person signs in and registers an item in the browser
+        run: tests/e2e/web.sh
+      - name: The API keeps to its contract (Schemathesis)
+        if: inputs.full
+        run: |
+          pipx install "schemathesis==$SCHEMATHESIS_VERSION"
+          tests/e2e/fuzz.sh reference
+      - name: The web app has no known weaknesses (OWASP ZAP baseline)
+        if: inputs.full
+        run: tests/e2e/scan.sh
       - name: Canary releases are promoted and aborted by their analysis
         run: tests/e2e/canary.sh reference
       - name: Measured memory
@@ -86,6 +112,7 @@ jobs:
           k get events -A --sort-by=.lastTimestamp | tail -n 60 || true
           k -n vivara-reference describe rollout,analysisrun,httproute,securitypolicy | tail -n 150 || true
           k -n vivara-reference logs -l app.kubernetes.io/name=reference --tail=60 --prefix || true
+          k -n vivara-web describe pods,httproute | tail -n 60 || true
           k -n vivara-connect logs deploy/debezium-connect --tail=60 || true
           k -n vivara-rollouts logs deploy/argo-rollouts --tail=40 || true
           k -n vivara-otel logs deploy/otel-collector --tail=20 || true

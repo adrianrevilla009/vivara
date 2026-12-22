@@ -11,6 +11,7 @@ on:
       - libs/**
       - services/**
       - contracts/**
+      - web/**
       - parent/**
       - pom.xml
       - .mvn/**
@@ -40,6 +41,9 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Read pinned versions
         run: grep -E '^[A-Z0-9_]+=' tools/versions.env >>"$GITHUB_ENV"
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: temurin
@@ -150,7 +154,7 @@ jobs:
           REGISTRY: ghcr.io/${{ github.repository }}
         run: |
           # Runs can finish out of order: only the newest commit that builds images writes.
-          newest=$(git log -1 --format=%H -- libs services contracts parent pom.xml .mvn tools/image-probe \
+          newest=$(git log -1 --format=%H -- libs services contracts web parent pom.xml .mvn tools/image-probe \
             tools/scripts/image.sh tools/scripts/install-tools.sh tools/versions.env .github/workflows/main-build.yml)
           if ! git merge-base --is-ancestor "$newest" "$GITHUB_SHA"; then
             echo "::notice::the run of $newest writes the digests"

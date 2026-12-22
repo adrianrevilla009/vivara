@@ -34,6 +34,19 @@ d
   [ "$output" = "services/food food" ]
 }
 
+@test "the web app is built by Vite and Docker, scanned like the rest" {
+  mkdir -p "$repo/web" && touch "$repo/web/Dockerfile"
+  for tool in npm docker; do
+    printf '#!/usr/bin/env bash\necho "%s $*" >>"$CALLS"\nif [[ $1 == save ]]; then touch "$4"; fi\n' "$tool" >"$BATS_TEST_TMPDIR/bin/$tool"
+    chmod +x "$BATS_TEST_TMPDIR/bin/$tool"
+  done
+  run "$image" build
+  [ "$status" -eq 0 ]
+  grep -q '^npm ci' "$CALLS"
+  grep -q '^docker build .*--tag web web$' "$CALLS"
+  grep -q 'trivy .*--exit-code 1 --input .cache/images/web/image.tar' "$CALLS"
+}
+
 @test "build scans the tarball it hands over and never touches a registry" {
   run "$image" build
   [ "$status" -eq 0 ]

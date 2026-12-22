@@ -18,12 +18,10 @@
       "directAccessGrantsEnabled": false,
       "protocol": "openid-connect",
       "redirectUris": [
-        "https://app.vivara.localhost/*",
-        "http://app.vivara.localhost/*"
+        "https://app.vivara.localhost/*"
       ],
       "webOrigins": [
-        "https://app.vivara.localhost",
-        "http://app.vivara.localhost"
+        "https://app.vivara.localhost"
       ],
       "attributes": {
         "pkce.code.challenge.method": "S256",

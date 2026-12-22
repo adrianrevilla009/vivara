@@ -2,7 +2,8 @@ name: nightly
 
 # Checks that are too slow for a pull request, or whose answer changes without
 # a commit (new vulnerabilities). GitHub mails the owner when a run fails.
-# Schemathesis, OWASP ZAP and end-to-end runs join when a service exists.
+# The system job runs the end-to-end workflow with API fuzzing (Schemathesis)
+# and a passive security scan (OWASP ZAP).
 on:
   schedule:
     - cron: "23 3 * * *"
@@ -10,6 +11,9 @@ on:
   pull_request:
     paths:
       - .github/workflows/nightly.yml
+      - tests/e2e/fuzz.sh
+      - tests/e2e/scan.sh
+      - tests/e2e/zap.conf
 
 permissions:
   contents: read
@@ -19,6 +23,12 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  system:
+    name: running system
+    uses: ./.github/workflows/e2e.yml
+    with:
+      full: true
+
   mutation:
     name: mutation tests and dependency rescan
     runs-on: ubuntu-24.04

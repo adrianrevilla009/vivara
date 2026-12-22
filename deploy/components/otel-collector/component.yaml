@@ -3,7 +3,7 @@ description: OpenTelemetry Collector (OTLP in; traces to Tempo, logs to Loki, me
 group: observability
 layer: optional
 namespace: vivara-otel
-needs: [prometheus-stack, tempo, loki]
+needs: [envoy-gateway, keycloak, prometheus-stack, tempo, loki]
 memoryMi: 128
 helm:
   chart: oci://ghcr.io/open-telemetry/opentelemetry-helm-charts/opentelemetry-collector

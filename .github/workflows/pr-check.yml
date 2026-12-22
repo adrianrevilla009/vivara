@@ -60,6 +60,8 @@ jobs:
         run: tools/scripts/install-tools.sh
       - name: Install cluster tooling (manifest rendering and validation)
         run: tools/scripts/install-tools.sh cluster
+      - name: Install the browser of the web tests
+        run: cd web && npm ci --no-audit --no-fund --silent && npx playwright install --with-deps chromium-headless-shell
       - name: Check tool versions (repo and build profiles; cluster tools are checked locally)
         run: task doctor -- --profile repo,build
       - name: Select the affected Maven modules (a push to main builds everything)

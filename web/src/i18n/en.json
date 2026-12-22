@@ -1,0 +1,59 @@
+{
+  "common": { "loading": "Loading…", "retry": "Try again" },
+  "nav": {
+    "label": "Main",
+    "open": "Open menu",
+    "close": "Close menu",
+    "menu": "Menu",
+    "skip": "Skip to content",
+    "home": "Home",
+    "items": "Items"
+  },
+  "signIn": {
+    "title": "Welcome to Vivara",
+    "text": "Sign in to manage your centre, your team and your clients.",
+    "action": "Sign in",
+    "failed": "Signing in did not work. Please try again."
+  },
+  "account": { "open": "Account of {{name}}", "signOut": "Sign out" },
+  "language": { "label": "Language", "en": "English", "es": "Español" },
+  "theme": { "label": "Theme", "light": "Light", "dark": "Dark", "system": "System" },
+  "home": {
+    "title": "Hello, {{name}}",
+    "text": "This is your workspace.",
+    "items": "Items",
+    "itemsText": "Register an item and see it arrive in the list.",
+    "open": "Open items"
+  },
+  "items": {
+    "title": "Items",
+    "text": "Everything registered in your centre, newest first.",
+    "new": "New item",
+    "name": "Name",
+    "namePlaceholder": "Yoga mat",
+    "register": "Register",
+    "registering": "Registering…",
+    "registered": "“{{name}}” is registered.",
+    "registeredAt": "Registered",
+    "empty": "No items yet. Register the first one above.",
+    "more": "Show more",
+    "loadFailed": "The list could not be loaded.",
+    "nameRequired": "Enter a name.",
+    "nameTooLong": "Use at most 120 characters."
+  },
+  "problem": {
+    "platform": { "validation-failed": "Check the name: this one is not accepted." },
+    "unknown": "Something went wrong on our side. Please try again.",
+    "offline": "No connection. Check your network and try again."
+  },
+  "notFound": {
+    "title": "Page not found",
+    "text": "This page does not exist or has moved.",
+    "home": "Back to home"
+  },
+  "crash": {
+    "title": "Something went wrong",
+    "text": "Reload the page. If it happens again, tell your centre.",
+    "reload": "Reload"
+  }
+}

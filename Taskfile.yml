@@ -65,6 +65,18 @@ tasks:
     desc: Run the tooling tests (bats)
     cmds: [bats tools/tests]
 
+  web:check:
+    desc: Lint, type-check, test and build the web app, then run it in a real browser
+    dir: web
+    cmds:
+      - npm ci --no-audit --no-fund --silent
+      - npm run --silent generate
+      - npm run --silent lint
+      - npm run --silent typecheck
+      - npm test
+      - npm run --silent build
+      - npm run test:browser
+
   secrets:
     desc: Scan the working tree and git history for secrets
     cmds:
@@ -130,6 +142,7 @@ tasks:
       - task: secrets
       - task: stack:check
       - task: build
+      - task: web:check
       # After the build: Trivy then resolves POMs from the local Maven repository.
       # Asking Maven Central for each one gets CI runners rate limited.
       - task: scan

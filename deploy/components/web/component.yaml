@@ -1,0 +1,11 @@
+name: web
+description: Web app (static files behind nginx)
+group: services
+layer: optional
+namespace: vivara-web
+needs: [envoy-gateway, keycloak]
+memoryMi: 32
+prepare: prepare.sh
+manifests: manifests
+ready:
+  - rollout: deployment/web

@@ -8,8 +8,10 @@ release separately.
 
 ### Phase 3: Nutrition core
 
-- feat(web): diary, food search, recipes, targets and trends (#53)
-- feat(query-service): days of a period with goals and averages (#53)
+- test(e2e): nutrition journey, real foods and search under load (#53)
+- build(tools): pin k6 for the search load test (#51)
+- feat(web): diary, food search, recipes, targets and trends (#52)
+- feat(query-service): days of a period with goals and averages (#52)
 - feat(nutrition): daily targets and recipes (#50)
 - feat(nutrition): food diary with daily totals (#50)
 - feat(data-loader): load foods from USDA and Open Food Facts (#49)

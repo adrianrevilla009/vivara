@@ -9,7 +9,7 @@ Updated: 2026-12-22
 
 ## Step in progress
 
-Step 3.9, the exit gate.
+Step 3.9, the exit gate: the `nutrition` job of `e2e` and the `food-load` workflow.
 
 ## Done
 

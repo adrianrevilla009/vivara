@@ -35,7 +35,7 @@ jib() {
 publish() {
   local registry=$1 tag=$2 module name image scanned pushed
   jib_args=()
-  if [[ $registry == localhost:* ]]; then jib_args=(-DallowInsecureRegistries=true -DsendCredentialsOverHttp=false); fi
+  if [[ $registry == localhost:* ]]; then jib_args=(-Djib.allowInsecureRegistries=true); fi
   while read -r module name; do
     image="$registry/$name:$tag"
     mkdir -p "$out/$name"

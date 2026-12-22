@@ -1,4 +1,12 @@
-import { IconHome, IconPackage, IconUsers } from '@tabler/icons-react'
+import {
+  IconChartBar,
+  IconChefHat,
+  IconHome,
+  IconNotebook,
+  IconPackage,
+  IconTarget,
+  IconUsers,
+} from '@tabler/icons-react'
 import { useTranslation } from 'react-i18next'
 import { NavLink } from 'react-router'
 import { cn } from '@/lib/utils'
@@ -6,6 +14,10 @@ import { useActive } from '@/tenancy/active'
 
 const links = [
   { to: '/', label: 'nav.home', icon: IconHome, needs: undefined },
+  { to: '/diary', label: 'nav.diary', icon: IconNotebook, needs: undefined },
+  { to: '/recipes', label: 'nav.recipes', icon: IconChefHat, needs: undefined },
+  { to: '/targets', label: 'nav.targets', icon: IconTarget, needs: undefined },
+  { to: '/trends', label: 'nav.trends', icon: IconChartBar, needs: undefined },
   { to: '/items', label: 'nav.items', icon: IconPackage, needs: undefined },
   { to: '/members', label: 'nav.members', icon: IconUsers, needs: 'members:read' },
 ] as const

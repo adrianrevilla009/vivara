@@ -13,7 +13,11 @@
     "skip": "Saltar al contenido",
     "home": "Inicio",
     "items": "Artículos",
-    "members": "Personas"
+    "members": "Personas",
+    "diary": "Diario",
+    "recipes": "Recetas",
+    "targets": "Objetivos",
+    "trends": "Evolución"
   },
   "signIn": {
     "title": "Te damos la bienvenida a Vivara",
@@ -42,7 +46,10 @@
     "text": "Este es tu espacio de trabajo.",
     "items": "Artículos",
     "itemsText": "Registra un artículo y mira cómo llega a la lista.",
-    "open": "Abrir artículos"
+    "open": "Abrir artículos",
+    "diary": "Diario de comidas",
+    "diaryText": "Anota lo que comes y compáralo con tu objetivo.",
+    "openDiary": "Abrir el diario"
   },
   "items": {
     "title": "Artículos",
@@ -75,7 +82,11 @@
     "tooManyInvitations": "Hay demasiadas invitaciones abiertas. Anula alguna primero.",
     "invitationInvalid": "Esta invitación ha caducado, ya se usó o fue sustituida. Pide otra a tu centro.",
     "emailMismatch": "Esta invitación es para otra dirección de correo. Inicia sesión con esa dirección.",
-    "outdatedText": "El texto ha cambiado. Recarga la página y vuelve a leerlo."
+    "outdatedText": "El texto ha cambiado. Recarga la página y vuelve a leerlo.",
+    "consentNeeded": "Primero acepta el uso de tus datos de salud.",
+    "dayFull": "Este día tiene demasiadas entradas. Quita alguna primero.",
+    "tooManyRecipes": "Tienes tantas recetas como puede guardar una persona. Quita alguna primero.",
+    "tooManyFoods": "Tienes tantos alimentos propios como puede guardar una persona. Quita alguno primero."
   },
   "notFound": {
     "title": "Página no encontrada",
@@ -197,5 +208,184 @@
       "ACTIVE": "Activo",
       "SUSPENDED": "Suspendido"
     }
+  },
+  "nutrient": {
+    "energyKcal": "Energía",
+    "proteinG": "Proteínas",
+    "carbohydrateG": "Hidratos",
+    "fatG": "Grasas",
+    "sugarG": "Azúcares",
+    "saturatedFatG": "Grasas saturadas",
+    "fiberG": "Fibra",
+    "saltG": "Sal"
+  },
+  "meal": {
+    "BREAKFAST": "Desayuno",
+    "LUNCH": "Comida",
+    "DINNER": "Cena",
+    "SNACK": "Entre horas"
+  },
+  "form": {
+    "required": "Rellena este campo.",
+    "number": "Escribe un número que tenga sentido.",
+    "save": "Guardar",
+    "saving": "Guardando…",
+    "saved": "Guardado.",
+    "remove": "Quitar",
+    "name": "Nombre"
+  },
+  "healthData": {
+    "title": "Tu diario necesita tu consentimiento",
+    "private": "Solo tú ves tu diario y tus objetivos, ni siquiera el personal de tu centro. Puedes retirar tu consentimiento cuando quieras.",
+    "agree": "Aceptar y empezar",
+    "waiting": "Un momento, estamos abriendo tu diario…"
+  },
+  "diary": {
+    "title": "Diario",
+    "previous": "Día anterior",
+    "next": "Día siguiente",
+    "today": "Hoy",
+    "date": "Día",
+    "summary": "Lo que has comido hoy",
+    "summaryOf": "Lo que comiste",
+    "of": "{{amount}} de {{goal}}",
+    "left": "Quedan {{amount}}",
+    "over": "{{amount}} por encima de tu objetivo",
+    "noTarget": "Todavía no tienes un objetivo.",
+    "setTarget": "Fijar un objetivo",
+    "incomplete": "Como mínimo: algunos alimentos no dicen cuánto tienen.",
+    "add": "Añadir",
+    "addTo": "Añadir a {{meal}}",
+    "empty": "Nada todavía",
+    "repeat": "Repetir lo del día anterior",
+    "repeatMeal": "Repetir lo del día anterior: {{meal}}",
+    "nothingBefore": "El día anterior no había nada.",
+    "edit": "Cambiar {{name}}",
+    "removeName": "Quitar {{name}}",
+    "quick": "Entrada rápida",
+    "meal": "Comida del día",
+    "amount": "Cantidad",
+    "portions": "Raciones",
+    "portionsOf_one": "{{count}} ración",
+    "portionsOf_other": "{{count}} raciones",
+    "more": "Más nutrientes"
+  },
+  "add": {
+    "title": "Añadir a tu diario",
+    "how": "¿Qué quieres añadir?",
+    "food": "Alimento",
+    "recipe": "Receta",
+    "quick": "A mano",
+    "log": "Añadir al diario",
+    "logging": "Añadiendo…",
+    "noRecipes": "Todavía no hay recetas.",
+    "newRecipe": "Nueva receta",
+    "choose": "Añadir {{name}}",
+    "quickText": "Solo las calorías, o también los macronutrientes."
+  },
+  "foods": {
+    "search": "Busca por nombre o código de barras",
+    "hint": "Al menos dos letras, o los números del código de barras.",
+    "scan": "Escanear un código",
+    "scanning": "Pon el código de barras delante de la cámara.",
+    "noCamera": "No se puede usar la cámara. Escribe los números del código de barras.",
+    "stop": "Cerrar la cámara",
+    "results": "Alimentos encontrados",
+    "none": "No se ha encontrado nada.",
+    "noBarcode": "Ningún alimento tiene todavía este código.",
+    "create": "Añadirlo como alimento propio",
+    "per": "por 100 {{unit}}",
+    "other": "Elegir otro alimento",
+    "amountIn": "Unidad",
+    "preview": "Esto tiene",
+    "new": "Nuevo alimento",
+    "brand": "Marca (opcional)",
+    "barcode": "Código de barras (opcional)",
+    "basis": "Se mide en",
+    "G": "gramos",
+    "ML": "mililitros",
+    "facts": "Por 100 {{unit}}",
+    "servingLabel": "Porción, como «rebanada» (opcional)",
+    "servingAmount": "Una porción tiene ({{unit}})",
+    "shared": "Para todo mi centro",
+    "back": "Volver a la búsqueda",
+    "sources": "Datos de alimentos: <usda>USDA FoodData Central</usda> (dominio público) y <off>Open Food Facts</off> (<odbl>Open Database License</odbl>).",
+    "source": {
+      "OWN": "Alimento propio",
+      "USDA": "USDA",
+      "OPEN_FOOD_FACTS": "Open Food Facts",
+      "BEDCA": "BEDCA",
+      "AESAN": "AESAN"
+    }
+  },
+  "recipes": {
+    "title": "Recetas",
+    "text": "Tus recetas y las que comparte tu centro.",
+    "new": "Nueva receta",
+    "empty": "Todavía no hay recetas.",
+    "shared": "Compartida",
+    "perPortion": "por ración",
+    "portions": "Raciones",
+    "ingredients": "Ingredientes",
+    "addIngredient": "Añadir ingrediente",
+    "noIngredients": "Añade al menos un ingrediente.",
+    "save": "Guardar receta",
+    "share": "Para todo mi centro",
+    "onePortion": "Una ración",
+    "partial": "Un nutriente no aparece si algún ingrediente no dice cuánto tiene.",
+    "remove": "Quitar la receta",
+    "removeQuestion": "¿Quitar «{{name}}»? Lo que anotaste con ella se queda.",
+    "cookFor": "Raciones que vas a cocinar",
+    "all": "Todas las recetas"
+  },
+  "targets": {
+    "title": "Objetivo diario",
+    "text": "Lo que quieres comer cada día. Vale desde el día que elijas hasta tu siguiente objetivo.",
+    "from": "Desde",
+    "save": "Guardar objetivo",
+    "current": "Desde el {{date}}",
+    "remove": "Quitar este objetivo",
+    "removeQuestion": "¿Quitar este objetivo? Volverá a valer el anterior.",
+    "propose": "Calcular una propuesta",
+    "proposeText": "Con la ecuación de Mifflin-St Jeor, para adultos. Es un punto de partida, no un consejo médico. No guardamos tus medidas.",
+    "calculate": "Calcular",
+    "sex": "Sexo",
+    "sexes": {
+      "FEMALE": "Mujer",
+      "MALE": "Hombre"
+    },
+    "age": "Edad",
+    "height": "Altura (cm)",
+    "weight": "Peso (kg)",
+    "activity": "Actividad",
+    "activities": {
+      "SEDENTARY": "Casi siempre sentado",
+      "LIGHT": "Ligera, de 1 a 3 entrenamientos por semana",
+      "MODERATE": "Moderada, de 3 a 5 entrenamientos",
+      "HIGH": "Alta, 6 o 7 entrenamientos",
+      "VERY_HIGH": "Muy alta, trabajo físico"
+    },
+    "aim": "Meta",
+    "aims": {
+      "LOSE": "Perder peso",
+      "KEEP": "Mantener mi peso",
+      "GAIN": "Ganar peso"
+    },
+    "proposed": "La propuesta está en los campos de arriba. Cámbiala como quieras y guarda."
+  },
+  "trends": {
+    "title": "Evolución",
+    "text": "Tus días con entradas y lo que comes de media.",
+    "period": "Periodo",
+    "days": "Últimos {{count}} días",
+    "average": "Media por día",
+    "loggedDays_one": "{{count}} día con entradas",
+    "loggedDays_other": "{{count}} días con entradas",
+    "empty": "No hay entradas en este periodo.",
+    "chart": "Energía por día, en kcal",
+    "eaten": "Comido",
+    "goal": "Objetivo",
+    "table": "Ver como tabla",
+    "day": "Día"
   }
 }

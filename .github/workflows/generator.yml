@@ -51,7 +51,10 @@ jobs:
             ~/.m2/repository
             ~/.m2/wrapper
           key: maven-${{ github.workflow }}-${{ hashFiles('**/pom.xml', '.mvn/wrapper/maven-wrapper.properties') }}
+          # First what pr-check fetched for the same POMs: a new dependency asked for
+          # from many runners at once gets HTTP 429 from Maven Central.
           restore-keys: |
+            maven-pr-check-${{ hashFiles('**/pom.xml', '.mvn/wrapper/maven-wrapper.properties') }}
             maven-${{ github.workflow }}-
             maven-
       - name: Install tooling

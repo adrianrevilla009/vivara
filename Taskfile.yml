@@ -37,7 +37,17 @@ tasks:
 
   build:
     desc: Build, test and check every Maven module (ktlint, detekt, JaCoCo, enforcer)
-    cmds: ['./mvnw -B -ntp verify {{.CLI_ARGS}}']
+    # MODULES (set by CI from affected.sh): all, none or a list that already holds the dependants.
+    cmds:
+      - >-
+        {{if eq (.MODULES | default "all") "none"}}echo "no Maven module is affected"
+        {{else}}./mvnw -B -ntp verify
+        {{- if ne (.MODULES | default "all") "all"}} -pl {{.MODULES}} -am{{end}} {{.CLI_ARGS}}{{end}}
+
+  sonar:
+    desc: Analyse with SonarQube Cloud and wait for its quality gate (needs SONAR_TOKEN; run after the gate)
+    # Packages without tests: the JaCoCo reports come from the gate's build.
+    cmds: ['./mvnw -B -ntp package -DskipTests sonar:sonar -Dsonar.qualitygate.wait=true']
 
   test:
     desc: Run the tooling tests (bats)
@@ -102,6 +112,8 @@ tasks:
       - task: lint
       - task: test
       - task: secrets
-      - task: scan
       - task: stack:check
       - task: build
+      # After the build: Trivy then resolves POMs from the local Maven repository.
+      # Asking Maven Central for each one gets CI runners rate limited.
+      - task: scan

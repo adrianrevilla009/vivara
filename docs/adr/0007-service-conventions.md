@@ -12,9 +12,11 @@ and leaves the mechanics open.
 
 ## Decision
 
-- **Spring in shared libraries** sits in a `spring` package of the library and
-  its dependencies are `optional`, so the core stays usable without Spring and
-  the number of modules stays small. Auto-configuration switches it on.
+- **Spring in shared libraries**: a library with a framework-free core
+  (`platform-errors`, `platform-idempotency`) marks its Spring dependencies
+  `optional`, so domain and application code can use the core without them. The
+  other libraries are adapters by nature and depend on Spring plainly. No
+  separate starter modules, so their number stays small. Auto-configuration switches it on.
 - **Tenant isolation**: one database and one role per service. Every tenant
   table has `FORCE ROW LEVEL SECURITY` with a policy on `app.tenant_id`, which
   `TenantTransaction` sets for the transaction only. Without it no row is
@@ -22,7 +24,9 @@ and leaves the mechanics open.
 - **Outbox rows are inserted and deleted in the same transaction.** Debezium
   reads the insert from the write-ahead log, the table stays empty and no
   purge job is needed. The event is as durable as the log: the replication
-  slot keeps it until Debezium confirms it.
+  slot keeps it until Debezium confirms it. Publication and slot are created with the
+  database, before the service takes a request, and removed only after the
+  service has stopped and Debezium has caught up.
 - **CDC role**: Debezium connects as `vivara_cdc`, which may select from outbox
   tables only. Its replication right still lets it decode every change of a
   database, past grants and row-level security, so its password is treated as

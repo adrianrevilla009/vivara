@@ -41,6 +41,8 @@ config:
       endpoint: http://loki.vivara-loki.svc:3100/otlp
     prometheus:
       endpoint: 0.0.0.0:8889
+      # Service name and revision become labels; the canary analysis filters on them.
+      resource_constant_labels: {included: [service.name, vivara.revision]}
     debug: null
   service:
     pipelines:

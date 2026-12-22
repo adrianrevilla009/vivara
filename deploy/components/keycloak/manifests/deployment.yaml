@@ -36,6 +36,10 @@ spec:
             - name: KC_BOOTSTRAP_ADMIN_PASSWORD
               valueFrom:
                 secretKeyRef: {name: keycloak-admin, key: password}
+            # Fills ${DEMO_PASSWORD} in the realm: the local demo user (tenant and name in Git, password not).
+            - name: DEMO_PASSWORD
+              valueFrom:
+                secretKeyRef: {name: keycloak-demo, key: password}
             - name: KC_HTTP_ENABLED
               value: "true"
             - name: KC_HOSTNAME_STRICT

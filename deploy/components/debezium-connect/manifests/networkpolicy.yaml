@@ -1,12 +1,11 @@
+# Nobody calls the REST API over the network: it has no login, and whoever can
+# create a connector can use the credential that reads every service's changes.
+# The component hooks use `kubectl exec`.
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
-  name: allow-vivara
+  name: deny-ingress
 spec:
   podSelector: {}
   policyTypes: [Ingress]
-  ingress:
-    - from:
-        - namespaceSelector:
-            matchLabels:
-              app.kubernetes.io/part-of: vivara
+  ingress: []

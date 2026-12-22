@@ -8,12 +8,15 @@ import org.springframework.boot.context.properties.ConfigurationProperties
 import org.springframework.boot.context.properties.EnableConfigurationProperties
 import org.springframework.boot.kafka.autoconfigure.KafkaAutoConfiguration
 import org.springframework.context.annotation.Bean
+import org.springframework.dao.DataAccessResourceFailureException
+import org.springframework.dao.TransientDataAccessException
 import org.springframework.kafka.core.KafkaTemplate
 import org.springframework.kafka.core.ProducerFactory
 import org.springframework.kafka.listener.CommonErrorHandler
 import org.springframework.kafka.listener.DeadLetterPublishingRecoverer
 import org.springframework.kafka.listener.DeadLetterPublishingRecoverer.HeaderNames.HeadersToAdd
 import org.springframework.kafka.listener.DefaultErrorHandler
+import org.springframework.transaction.CannotCreateTransactionException
 import org.springframework.util.backoff.ExponentialBackOff
 import java.time.Duration
 
@@ -22,6 +25,8 @@ import java.time.Duration
 data class MessagingProperties(
     val maxRetries: Long = 5,
     val firstRetryAfter: Duration = Duration.parse("PT0.5S"),
+    /** Longest pause while a store is down; such events are retried until it is back. */
+    val maxRetryInterval: Duration = Duration.ofMinutes(1),
 )
 
 /** Retries with exponential backoff, then moves the message aside so its partition keeps flowing. */
@@ -43,8 +48,21 @@ class MessagingAutoConfiguration {
         recoverer.excludeHeader(HeadersToAdd.EX_MSG, HeadersToAdd.EX_STACKTRACE)
         return DefaultErrorHandler(recoverer, backOff).apply {
             addNotRetryableExceptions(MalformedEventException::class.java)
+            // An outage is not the event's fault: wait for the store instead of moving good events aside.
+            setBackOffFunction { _, failure -> if (isOutage(failure)) outageBackOff(properties) else null }
         }
     }
+
+    private fun outageBackOff(properties: MessagingProperties) =
+        ExponentialBackOff(properties.firstRetryAfter.toMillis(), BACKOFF_MULTIPLIER)
+            .apply { maxInterval = properties.maxRetryInterval.toMillis() }
+
+    private fun isOutage(failure: Throwable) =
+        generateSequence(failure) { it.cause }.any {
+            it is TransientDataAccessException ||
+                it is DataAccessResourceFailureException ||
+                it is CannotCreateTransactionException
+        }
 
     private companion object {
         const val BACKOFF_MULTIPLIER = 2.0

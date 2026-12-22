@@ -5,6 +5,7 @@ layer: optional
 namespace: vivara-connect
 needs: [kafka, postgres]
 memoryMi: 640
+prepare: cdc-role.sh
 manifests: manifests
 ready:
   - rollout: deployment/debezium-connect

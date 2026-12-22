@@ -1,5 +1,5 @@
 # Connectors are registered through the REST API (port 8083), for example by
-# the outbox setup in a later step. Internal topics live on the same Kafka.
+# the hooks of each service's component. Internal topics live on the same Kafka.
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -35,6 +35,16 @@ spec:
             - {name: CONFIG_STORAGE_REPLICATION_FACTOR, value: "1"}
             - {name: OFFSET_STORAGE_REPLICATION_FACTOR, value: "1"}
             - {name: STATUS_STORAGE_REPLICATION_FACTOR, value: "1"}
+            # Connector configurations refer to the password as ${env:CDC_PASSWORD}.
+            - {name: CONNECT_CONFIG_PROVIDERS, value: env}
+            - {name: CONNECT_CONFIG_PROVIDERS_ENV_CLASS, value: org.apache.kafka.common.config.provider.EnvVarConfigProvider}
+            - {name: CONNECT_CONFIG_PROVIDERS_ENV_PARAM_ALLOWLIST_PATTERN, value: "CDC_.*"}
+            - name: CDC_USERNAME
+              valueFrom:
+                secretKeyRef: {name: cdc, key: username}
+            - name: CDC_PASSWORD
+              valueFrom:
+                secretKeyRef: {name: cdc, key: password}
             - {name: KAFKA_HEAP_OPTS, value: "-Xms256m -Xmx384m"}
           ports:
             - name: http

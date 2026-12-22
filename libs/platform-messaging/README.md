@@ -7,5 +7,6 @@
   predecessor. It writes the newest and reads all.
 - A failing listener is retried with exponential backoff
   (`vivara.messaging.max-retries`, `first-retry-after`), then the message goes to
-  `<topic>-dlt` and the partition continues. `MalformedEventException` skips the
+  `<topic>-dlt` and the partition continues. While the database is down it keeps
+  retrying, at most a minute apart. `MalformedEventException` skips the
   retries.

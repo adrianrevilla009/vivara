@@ -1,0 +1,171 @@
+openapi: 3.1.0
+info:
+  title: Vivara data-loader API
+  version: 1.0.0
+  description: >-
+    Loads foods from open databases into the food catalog. For operators only (realm `vivara-root`).
+    Behind the gateway it is served under `/api/data-loader`.
+  license: { name: MIT, identifier: MIT }
+servers:
+  - url: https://app.vivara.localhost/api/data-loader
+security:
+  - bearer: []
+tags:
+  - name: operators
+    description: For Vivara's own operators.
+paths:
+  /v1/root/loads:
+    post:
+      operationId: startLoad
+      summary: Start loading a source
+      description: >-
+        Answers at once; the load goes on by itself and can take an hour. Only foods that are new or changed since
+        the last load go to the catalog. Repeating the request with the same key returns the first result.
+      tags: [operators]
+      parameters:
+        - name: Idempotency-Key
+          in: header
+          required: true
+          description: The client's name for this attempt; kept for seven days.
+          schema: { type: string, pattern: "^[A-Za-z0-9._:-]{8,128}$" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/StartLoad" }
+      responses:
+        "202":
+          description: Started.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Started" }
+        "409":
+          description: >-
+            `data-loader.already-running`, `data-loader.source-not-offered` when this installation does not load it, or
+            `platform.idempotency-key-reused`.
+          content:
+            application/problem+json:
+              schema: { $ref: "#/components/schemas/Problem" }
+        "422": { $ref: "#/components/responses/Problem" }
+        default: { $ref: "#/components/responses/Problem" }
+    get:
+      operationId: listLoads
+      summary: List the last 50 loads, newest first
+      tags: [operators]
+      responses:
+        "200":
+          description: The loads.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/LoadList" }
+        default: { $ref: "#/components/responses/Problem" }
+  /v1/root/loads/{id}/rejected:
+    get:
+      operationId: listRejected
+      summary: List the records a load left out
+      description: In the order of the source.
+      tags: [operators]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+        - name: cursor
+          in: query
+          description: The `next` value of the previous page.
+          schema: { type: string }
+        - name: limit
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 200, default: 50 }
+      responses:
+        "200":
+          description: One page.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/RejectedPage" }
+        "404": { $ref: "#/components/responses/Problem" }
+        default: { $ref: "#/components/responses/Problem" }
+components:
+  securitySchemes:
+    bearer: { type: http, scheme: bearer, bearerFormat: JWT }
+  responses:
+    Problem:
+      description: The request failed.
+      content:
+        application/problem+json:
+          schema: { $ref: "#/components/schemas/Problem" }
+  schemas:
+    Source:
+      type: string
+      enum: [USDA, OPEN_FOOD_FACTS, BEDCA, AESAN]
+    StartLoad:
+      type: object
+      required: [source]
+      properties:
+        source: { $ref: "#/components/schemas/Source" }
+    Started:
+      type: object
+      required: [id]
+      properties:
+        id: { type: string, format: uuid }
+    Load:
+      type: object
+      required: [id, source, state, startedAt, finishedAt, read, rejected, sent, failure]
+      properties:
+        id: { type: string, format: uuid }
+        source: { $ref: "#/components/schemas/Source" }
+        state:
+          type: string
+          description: INTERRUPTED when the process that ran it went away; start it again.
+          enum: [RUNNING, COMPLETED, FAILED, INTERRUPTED]
+        startedAt: { type: string, format: date-time }
+        finishedAt: { type: [string, "null"], format: date-time }
+        read: { type: integer, format: int64, description: Records read so far. }
+        rejected: { type: integer, format: int64, description: Records left out. }
+        sent: { type: integer, format: int64, description: New or changed foods sent to the catalog. }
+        failure: { type: [string, "null"], description: What went wrong. }
+    LoadList:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items: { $ref: "#/components/schemas/Load" }
+    Rejected:
+      type: object
+      required: [position, sourceId, defect]
+      properties:
+        position: { type: integer, format: int64, description: Counted from 1 in the order of the source. }
+        sourceId: { type: string }
+        defect:
+          type: string
+          enum: [NO_ID, NO_NAME, NO_ENERGY, IMPOSSIBLE_AMOUNT, PART_ABOVE_WHOLE, MORE_THAN_THE_WHOLE]
+    RejectedPage:
+      type: object
+      required: [items, next]
+      properties:
+        items:
+          type: array
+          items: { $ref: "#/components/schemas/Rejected" }
+        next:
+          type: [string, "null"]
+          description: Cursor of the next page, null on the last one.
+    Problem:
+      type: object
+      description: RFC 9457 problem details.
+      required: [type, title, status, code]
+      properties:
+        type: { type: string, format: uri }
+        title: { type: string }
+        status: { type: integer }
+        detail: { type: string }
+        instance: { type: string }
+        code:
+          type: string
+          description: Stable identifier to branch on.
+          examples: [platform.validation-failed]
+        errors:
+          type: array
+          items:
+            type: object
+            required: [pointer, message]
+            properties:
+              pointer: { type: string, description: JSON Pointer to the field. }
+              message: { type: string }

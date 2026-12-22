@@ -54,6 +54,11 @@
     <module>services/food-catalog/adapters-in</module>
     <module>services/food-catalog/adapters-out</module>
     <module>services/food-catalog/bootstrap</module>
+    <module>services/data-loader/domain</module>
+    <module>services/data-loader/application</module>
+    <module>services/data-loader/adapters-in</module>
+    <module>services/data-loader/adapters-out</module>
+    <module>services/data-loader/bootstrap</module>
     <module>tools/image-probe</module>
   </modules>
 

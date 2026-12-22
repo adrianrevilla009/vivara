@@ -9,10 +9,12 @@ Updated: 2026-12-22
 
 ## Step in progress
 
-Step 3.3, the import of batches. Next: step 3.4, the data loader.
+Step 3.4, the data loader. Next: step 3.5, the diary.
 
 ## Done
 
+- Step 3.4: `data-loader` for USDA and Open Food Facts. BEDCA and AESAN wait until
+  their reuse is settled (see the brief).
 - Step 3.3: `food-catalog` takes foods for everybody from `vivara.data-loader.foods.v1`.
 - Steps 3.1 and 3.2: phase plan, ADR 0011, `food-catalog` with search, barcodes
   and own foods. Measured with 500,000 synthetic foods on 4 cores: search p95

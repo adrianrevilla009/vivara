@@ -17,7 +17,10 @@ value class ItemId(
     }
 }
 
-/** A name of 1 to [MAX_LENGTH] characters, without surrounding spaces or control characters. */
+/**
+ * A name of 1 to [MAX_LENGTH] characters, without surrounding spaces or control
+ * characters. Counts code points, as the contract and PostgreSQL do.
+ */
 @JvmInline
 value class ItemName private constructor(
     val value: String,
@@ -31,7 +34,7 @@ value class ItemName private constructor(
             val name = text.trim()
             return when {
                 name.isEmpty() -> Outcome.failure(InvalidItemName.BLANK)
-                name.length > MAX_LENGTH -> Outcome.failure(InvalidItemName.TOO_LONG)
+                name.codePointCount(0, name.length) > MAX_LENGTH -> Outcome.failure(InvalidItemName.TOO_LONG)
                 name.any(Char::isISOControl) -> Outcome.failure(InvalidItemName.CONTROL_CHARACTER)
                 else -> Outcome.success(ItemName(name))
             }

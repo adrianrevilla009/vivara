@@ -19,6 +19,7 @@ class ItemTest {
             .getOrNull()
             ?.value
             ?.length shouldBe 120
+        ItemName.of("🧘".repeat(120)).getOrNull()?.value shouldBe "🧘".repeat(120)
     }
 
     @Test

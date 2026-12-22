@@ -4,9 +4,11 @@ import io.github.adrianrevilla009.vivara.platform.errors.PlatformErrors
 import io.github.adrianrevilla009.vivara.platform.errors.PlatformException
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldNotContain
+import org.apache.tomcat.util.http.InvalidParameterException
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.CsvSource
+import org.junit.jupiter.params.provider.ValueSource
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.boot.autoconfigure.EnableAutoConfiguration
 import org.springframework.boot.test.context.SpringBootTest
@@ -26,6 +28,7 @@ import org.springframework.web.bind.annotation.PathVariable
 import org.springframework.web.bind.annotation.PostMapping
 import org.springframework.web.bind.annotation.RequestBody
 import org.springframework.web.bind.annotation.RestController
+import org.springframework.web.multipart.MultipartException
 import org.springframework.web.server.ResponseStatusException
 import tools.jackson.databind.json.JsonMapper
 
@@ -62,6 +65,8 @@ class ProblemExceptionHandlerTest
                     "token" -> BadCredentialsException("secret")
                     "identity-down" -> AuthenticationServiceException("secret")
                     "denied" -> AccessDeniedException("secret")
+                    "query" -> InvalidParameterException("secret")
+                    "multipart" -> MultipartException("secret")
                     "gone" -> ResponseStatusException(HttpStatus.GONE, "secret")
                     "limited" -> ResponseStatusException(HttpStatus.TOO_MANY_REQUESTS, "secret")
                     "gateway" -> ResponseStatusException(HttpStatus.BAD_GATEWAY, "secret")
@@ -96,6 +101,8 @@ class ProblemExceptionHandlerTest
             "token, 401, platform.unauthenticated",
             "identity-down, 503, platform.unavailable",
             "denied, 403, platform.forbidden",
+            "query, 400, platform.invalid-request",
+            "multipart, 400, platform.invalid-request",
             "gone, 410, platform.invalid-request",
             "limited, 429, platform.rate-limited",
             "gateway, 500, platform.internal",
@@ -137,6 +144,16 @@ class ProblemExceptionHandlerTest
 
             result.response.status shouldBe 400
             result.json()["detail"] shouldBe "'number' is not valid."
+        }
+
+        @ParameterizedTest
+        @ValueSource(strings = ["1", "1.5", "true"])
+        fun `a number or boolean where the contract has a text is a 400 problem`(value: String) {
+            val body = """{"name": $value}"""
+            val result =
+                mvc.perform(post("/echo").contentType(MediaType.APPLICATION_JSON).content(body)).andReturn()
+
+            result.response.status shouldBe 400
         }
 
         @Test

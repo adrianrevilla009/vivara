@@ -99,6 +99,7 @@ components:
           type: string
           minLength: 1
           maxLength: 120
+          pattern: "^[^\\u0000-\\u001F\\u007F-\\u009F]*[^\\s\\u0000-\\u001F\\u007F-\\u009F][^\\u0000-\\u001F\\u007F-\\u009F]*$"
           description: Surrounding spaces are removed; control characters are refused.
           examples: [Yoga mat]
     Registered:

@@ -8,6 +8,9 @@ Code's settings deny `terraform apply` and `destroy`. So it costs nothing.
 | --- | --- |
 | `modules/network` | Virtual network, node and private-endpoint subnets, private DNS |
 | `modules/observability` | Log Analytics workspace with a daily cap |
+| `modules/registry` | Container registry, private when a private endpoint is given |
+| `modules/key-vault` | Key Vault behind a private endpoint, role-based access, audited |
+| `modules/aks` | Private AKS: Entra sign-in, workload identity, Cilium, Azure Policy |
 | `modules/platform` | Composes the modules into one environment |
 | `envs/dev`, `envs/prod` | The values that differ |
 | `tests/mocks` | Mocked Azure responses for `terraform test` |

@@ -29,3 +29,35 @@ mock_resource "azurerm_log_analytics_workspace" {
     id = "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg/providers/Microsoft.OperationalInsights/workspaces/logs"
   }
 }
+
+mock_resource "azurerm_container_registry" {
+  defaults = {
+    id = "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg/providers/Microsoft.ContainerRegistry/registries/acr"
+  }
+}
+
+mock_resource "azurerm_key_vault" {
+  defaults = {
+    id = "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg/providers/Microsoft.KeyVault/vaults/kv"
+  }
+}
+
+mock_resource "azurerm_kubernetes_cluster" {
+  defaults = {
+    id = "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg/providers/Microsoft.ContainerService/managedClusters/aks"
+  }
+}
+
+mock_resource "azurerm_user_assigned_identity" {
+  defaults = {
+    id           = "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg/providers/Microsoft.ManagedIdentity/userAssignedIdentities/identity"
+    client_id    = "00000000-0000-0000-0000-000000000000"
+    principal_id = "00000000-0000-0000-0000-000000000000"
+  }
+}
+
+mock_data "azurerm_client_config" {
+  defaults = {
+    tenant_id = "00000000-0000-0000-0000-000000000000"
+  }
+}

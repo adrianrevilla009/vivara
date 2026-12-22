@@ -134,6 +134,25 @@ jobs:
           # The same pod only draws warnings in a namespace that is not enforced.
           k create namespace policy-audit
           k -n policy-audit run nolimits --image=registry.k8s.io/pause:3.10
+          # Vivara's own images need the signature of main-build: the same image
+          # without one is rejected, for a reason that names the policy.
+          vivara_pod() {
+            k -n policy-test run "$1" --image="ghcr.io/$GITHUB_REPOSITORY/image-probe:$2" --labels="app.kubernetes.io/name=$1" \
+              --overrides='{"spec":{"containers":[{"name":"'"$1"'","image":"ghcr.io/'"$GITHUB_REPOSITORY"'/image-probe:'"$2"'","resources":{"requests":{"cpu":"10m","memory":"32Mi"},"limits":{"memory":"128Mi"}}}]}}'
+          }
+          retry vivara_pod signed main
+          # It must exist, or the rejection would prove nothing.
+          docker buildx imagetools inspect "ghcr.io/$GITHUB_REPOSITORY/image-probe:unsigned" >/dev/null
+          unsigned_rejected() {
+            if out=$("$@" 2>&1); then
+              echo "an unsigned image was admitted: $*" >&2
+              exit 1
+            fi
+            echo "$out"
+            grep 'must be signed by the main-build workflow' <<<"$out"
+          }
+          unsigned_rejected vivara_pod unsigned unsigned
+          unsigned_rejected k -n policy-test debug good --image="ghcr.io/$GITHUB_REPOSITORY/image-probe:unsigned" --attach=false
           k delete namespace policy-test policy-audit --wait=false
           # Rollouts loaded the Gateway API plugin.
           plugin() { k -n vivara-rollouts logs deploy/argo-rollouts | grep -i 'gatewayAPI'; }

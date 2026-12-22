@@ -47,8 +47,8 @@ tools on a public repository, with every check available locally.
 - Renovate and SonarQube Cloud need a one-time setup by the owner.
 - Without network access to Trivy's database, `task gate` fails rather than
   passing without a scan.
-- Signature checks need a reachable registry and Sigstore; the local stack
-  keeps `failurePolicy: Ignore`, a production cluster would use `Fail`.
+- Signature checks need a reachable registry and Sigstore. The policy fails
+  closed, so in enforced namespaces no pod starts while Kyverno cannot check.
 - Known limits: checksums come from the same release as the archive, so they
   catch corruption and proxies, not a compromised release (the update wait
   covers that). The source scan reads compile and runtime dependencies from

@@ -29,12 +29,12 @@ group switches on and off on top of it; component memory is measured.
 
 - [x] Step 1.5: cluster tooling pins (kubeconform, yq) and installer (#10)
 - [x] Step 1.6: component manifests, profiles and the stack check (ADR 0005) (#11)
-- [ ] Step 1.7: k3d cluster and stack commands
+- [x] Step 1.7: k3d cluster and stack commands (#12)
 - [x] Step 1.8: core components (Envoy Gateway, PostgreSQL, Valkey, Mailpit, Keycloak) (#13, #14, #15)
 - [x] Step 1.9: events group (Strimzi Kafka, Debezium, Apicurio Registry) (#16)
-- [x] Step 1.10: observability group (Prometheus, Grafana, Tempo, Loki, Collector)
-- [x] Step 1.11: GitOps group (Argo CD, Argo Rollouts, Kyverno)
-- [ ] Block check met; learning note
+- [x] Step 1.10: observability group (Prometheus, Grafana, Tempo, Loki, Collector) (#17)
+- [x] Step 1.11: GitOps group (Argo CD, Argo Rollouts, Kyverno) (#18, #19)
+- [x] Block check met; learning note
 
 ## Block 3: pipelines and security
 

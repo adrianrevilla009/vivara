@@ -55,3 +55,11 @@ it consistent. kubeconform may lack schemas for a few CRDs; those are skipped
 (reported in the summary) rather than failing, and the k3d smoke test covers
 them on a real API server. Memory figures start as estimates and are replaced
 by measured values from `stack status`.
+
+## Addendum (block 2 delivery)
+
+Components may declare an `after` script that runs once they are ready; Argo
+CD uses it to create one manual-sync Application per component. Admission
+policies are Kyverno `ValidatingPolicy` (CEL), enforced in namespaces labelled
+`vivara.io/policy=enforce` and warning elsewhere, because Kyverno 1.20 no
+longer accepts `ClusterPolicy`.

@@ -41,6 +41,16 @@ async function fakeNutrition(page: Page) {
       loggedAt: '2026-12-01T08:00:00Z',
     },
   ]
+  const consents = ['TERMS', 'PRIVACY_POLICY', 'HEALTH_DATA'].map((purpose, i) => ({
+    purpose,
+    required: i < 2,
+    currentVersion: 1,
+    inForce: true,
+    decidedAt: '2026-12-01T10:30:00Z',
+  }))
+  await page.route('**/api/identity/v1/me', (route) =>
+    route.fulfill({ json: { id: uuid(9), consents } }),
+  )
   await page.route('**/api/food-catalog/v1/foods?*', (route) =>
     route.fulfill({ json: { items: [lentils, { ...lentils, id: uuid(4), brand: null }] } }),
   )

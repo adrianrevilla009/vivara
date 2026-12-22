@@ -6,6 +6,10 @@ release separately.
 
 ## Unreleased
 
+### Phase 3: Nutrition core
+
+- feat(food-catalog): find foods by name and barcode, add own foods (#47)
+
 ### Phase 2: Identity and tenancy
 
 - docs(plan): close phase 2 with its exit evidence (#46)

@@ -49,6 +49,11 @@
     <module>services/identity/adapters-in</module>
     <module>services/identity/adapters-out</module>
     <module>services/identity/bootstrap</module>
+    <module>services/food-catalog/domain</module>
+    <module>services/food-catalog/application</module>
+    <module>services/food-catalog/adapters-in</module>
+    <module>services/food-catalog/adapters-out</module>
+    <module>services/food-catalog/bootstrap</module>
     <module>tools/image-probe</module>
   </modules>
 

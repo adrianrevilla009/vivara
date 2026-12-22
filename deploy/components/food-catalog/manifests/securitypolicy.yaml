@@ -1,0 +1,17 @@
+# First check of the token; the service checks it again.
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: SecurityPolicy
+metadata:
+  name: food-catalog
+spec:
+  targetRefs:
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute
+      name: food-catalog
+  jwt:
+    providers:
+      - name: vivara
+        issuer: https://auth.vivara.localhost/realms/vivara
+        audiences: [vivara-api]
+        remoteJWKS:
+          uri: http://keycloak.vivara-keycloak.svc:8080/realms/vivara/protocol/openid-connect/certs

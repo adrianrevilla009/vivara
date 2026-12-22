@@ -1,0 +1,248 @@
+openapi: 3.1.0
+info:
+  title: Vivara food catalog API
+  version: 1.0.0
+  description: >-
+    Finds foods and their nutrients. Behind the gateway it is served under `/api/food-catalog`.
+  license: { name: MIT, identifier: MIT }
+servers:
+  - url: https://app.vivara.localhost/api/food-catalog
+security:
+  - bearer: []
+tags:
+  - name: foods
+    description: Foods for everybody, plus those of the person and tenant in the access token.
+paths:
+  /v1/foods:
+    get:
+      operationId: searchFoods
+      summary: Search foods by name or brand
+      description: >-
+        Spanish and English, with or without accents; the last word may be unfinished. If nothing
+        has all the words, names that are spelled alike are returned.
+      tags: [foods]
+      parameters:
+        - name: q
+          in: query
+          required: true
+          description: At least two letters or digits.
+          schema: { type: string, minLength: 2, maxLength: 100 }
+        - name: limit
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 50, default: 20 }
+      responses:
+        "200":
+          description: The best matches, best first. There are no further pages; ask for more words instead.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/FoodList" }
+        default: { $ref: "#/components/responses/Problem" }
+    post:
+      operationId: addFood
+      summary: Add a food of one's own
+      description: >-
+        For oneself or, with `shared` and the permission `foods:manage`, for the whole tenant.
+        Repeating the request with the same key returns the first result. A person can have 1000
+        foods in a tenant (`food-catalog.limit-reached`).
+      tags: [foods]
+      parameters:
+        - name: Idempotency-Key
+          in: header
+          required: true
+          description: The client's name for this attempt; kept for seven days.
+          schema: { type: string, pattern: "^[A-Za-z0-9._:-]{8,128}$" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/AddFood" }
+      responses:
+        "201":
+          description: Added.
+          headers:
+            Location:
+              description: Path of the food below the API's address.
+              schema: { type: string }
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Added" }
+        "403": { $ref: "#/components/responses/Problem" }
+        "409": { $ref: "#/components/responses/Problem" }
+        "422": { $ref: "#/components/responses/Problem" }
+        default: { $ref: "#/components/responses/Problem" }
+  /v1/foods/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+    get:
+      operationId: getFood
+      summary: Get a food
+      tags: [foods]
+      responses:
+        "200":
+          description: The food.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Food" }
+        "404": { $ref: "#/components/responses/Problem" }
+        default: { $ref: "#/components/responses/Problem" }
+    delete:
+      operationId: removeFood
+      summary: Remove a food of one's own
+      description: Diaries keep what was logged with it. A shared food needs `foods:manage`.
+      tags: [foods]
+      responses:
+        "204": { description: Removed. }
+        "403": { $ref: "#/components/responses/Problem" }
+        "404": { $ref: "#/components/responses/Problem" }
+        default: { $ref: "#/components/responses/Problem" }
+  /v1/barcodes/{code}:
+    get:
+      operationId: getFoodByBarcode
+      summary: Get the food with a barcode
+      description: Own foods come before global ones.
+      tags: [foods]
+      parameters:
+        - name: code
+          in: path
+          required: true
+          description: EAN-8, UPC-A, EAN-13 or GTIN-14, with a valid check digit.
+          schema: { type: string, pattern: "^[0-9]{8,14}$" }
+      responses:
+        "200":
+          description: The food.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Food" }
+        "404": { $ref: "#/components/responses/Problem" }
+        default: { $ref: "#/components/responses/Problem" }
+components:
+  securitySchemes:
+    bearer: { type: http, scheme: bearer, bearerFormat: JWT }
+  responses:
+    Problem:
+      description: The request failed.
+      content:
+        application/problem+json:
+          schema: { $ref: "#/components/schemas/Problem" }
+  schemas:
+    Basis:
+      type: string
+      enum: [G, ML]
+      description: What nutrients are measured against, 100 grams or 100 millilitres, and the unit of servings.
+    Nutrition:
+      type: object
+      description: >-
+        Amounts in 100 g or 100 ml; the name ends with the unit. A nutrient nobody measured is
+        absent. Carbohydrate is without fibre. Sugar is part of it, as saturated fat is of fat.
+      required: [energyKcal]
+      additionalProperties: false
+      properties:
+        energyKcal: { type: number, minimum: 0, maximum: 950 }
+        proteinG: { type: number, minimum: 0, maximum: 100 }
+        carbohydrateG: { type: number, minimum: 0, maximum: 100 }
+        sugarG: { type: number, minimum: 0, maximum: 100 }
+        fatG: { type: number, minimum: 0, maximum: 100 }
+        saturatedFatG: { type: number, minimum: 0, maximum: 100 }
+        fiberG: { type: number, minimum: 0, maximum: 100 }
+        saltG: { type: number, minimum: 0, maximum: 100 }
+        calciumMg: { type: number, minimum: 0, maximum: 100000 }
+        ironMg: { type: number, minimum: 0, maximum: 100000 }
+        magnesiumMg: { type: number, minimum: 0, maximum: 100000 }
+        phosphorusMg: { type: number, minimum: 0, maximum: 100000 }
+        potassiumMg: { type: number, minimum: 0, maximum: 100000 }
+        zincMg: { type: number, minimum: 0, maximum: 100000 }
+        vitaminCMg: { type: number, minimum: 0, maximum: 100000 }
+        vitaminEMg: { type: number, minimum: 0, maximum: 100000 }
+        thiaminMg: { type: number, minimum: 0, maximum: 100000 }
+        riboflavinMg: { type: number, minimum: 0, maximum: 100000 }
+        niacinMg: { type: number, minimum: 0, maximum: 100000 }
+        vitaminB6Mg: { type: number, minimum: 0, maximum: 100000 }
+        iodineUg: { type: number, minimum: 0, maximum: 1000000 }
+        seleniumUg: { type: number, minimum: 0, maximum: 1000000 }
+        vitaminAUg: { type: number, minimum: 0, maximum: 1000000 }
+        vitaminB12Ug: { type: number, minimum: 0, maximum: 1000000 }
+        vitaminDUg: { type: number, minimum: 0, maximum: 1000000 }
+        folateUg: { type: number, minimum: 0, maximum: 1000000 }
+    Serving:
+      type: object
+      required: [label, amount]
+      properties:
+        label: { type: string, minLength: 1, maxLength: 200, examples: [slice] }
+        amount: { type: number, exclusiveMinimum: 0, maximum: 5000, description: In the unit of `basis`. }
+    AddFood:
+      type: object
+      required: [name, nutrition]
+      properties:
+        name: { type: string, minLength: 1, maxLength: 200, examples: [Lentil stew] }
+        brand: { type: string, minLength: 1, maxLength: 200 }
+        barcode: { type: string, pattern: "^[0-9]{8,14}$" }
+        basis: { $ref: "#/components/schemas/Basis" }
+        nutrition: { $ref: "#/components/schemas/Nutrition" }
+        servings:
+          type: array
+          maxItems: 10
+          items: { $ref: "#/components/schemas/Serving" }
+        shared: { type: boolean, default: false, description: For the whole tenant. }
+    Added:
+      type: object
+      required: [id]
+      properties:
+        id: { type: string, format: uuid }
+    Origin:
+      type: object
+      required: [source, sourceId, licence, shared]
+      properties:
+        source:
+          type: string
+          enum: [OWN, USDA, OPEN_FOOD_FACTS, BEDCA, AESAN]
+          description: OWN for a food of the person or tenant.
+        sourceId: { type: [string, "null"] }
+        licence: { type: [string, "null"], description: SPDX licence identifier. }
+        shared: { type: [boolean, "null"], description: Set for own foods only. }
+    Food:
+      type: object
+      required: [id, name, otherName, brand, barcode, basis, nutrition, servings, origin]
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string }
+        otherName: { type: [string, "null"], description: The name in another language. }
+        brand: { type: [string, "null"] }
+        barcode: { type: [string, "null"], description: As GTIN-14. }
+        basis: { $ref: "#/components/schemas/Basis" }
+        nutrition: { $ref: "#/components/schemas/Nutrition" }
+        servings:
+          type: array
+          items: { $ref: "#/components/schemas/Serving" }
+        origin: { $ref: "#/components/schemas/Origin" }
+    FoodList:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items: { $ref: "#/components/schemas/Food" }
+    Problem:
+      type: object
+      description: RFC 9457 problem details.
+      required: [type, title, status, code]
+      properties:
+        type: { type: string, format: uri }
+        title: { type: string }
+        status: { type: integer }
+        detail: { type: string }
+        instance: { type: string }
+        code:
+          type: string
+          description: Stable identifier to branch on.
+          examples: [platform.validation-failed]
+        errors:
+          type: array
+          items:
+            type: object
+            required: [pointer, message]
+            properties:
+              pointer: { type: string, description: JSON Pointer to the field. }
+              message: { type: string }

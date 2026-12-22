@@ -113,6 +113,21 @@ class TenantTransactionTest
         }
 
         @Test
+        fun `a policy can ask for tenant and person at once`() {
+            jdbc.execute("ALTER POLICY tenant ON thing USING ($BOTH)")
+            val (ana, ben) = ActorId.new() to ActorId.new()
+            transaction.execute(a, ana) { insert(a, "$ana") }
+
+            transaction.execute(a, ana) { names() } shouldContainExactly listOf("$ana")
+            transaction.execute(a, ben) { names() }.shouldBeEmpty()
+            transaction.execute(b, ana) { names() }.shouldBeEmpty()
+            transaction.execute(a) { names() }.shouldBeEmpty()
+            shouldThrow<IllegalStateException> {
+                transaction.execute(a, ana) { transaction.execute(a, ben) { 1 } }
+            }
+        }
+
+        @Test
         fun `reading across tenants is explicit, read-only and never joins a tenant's transaction`() {
             openToPeopleAndOperators()
             transaction.execute(a) { insert(a, "of a") }
@@ -163,6 +178,10 @@ class TenantTransactionTest
         }
 
         companion object {
+            private const val BOTH =
+                "tenant_id = nullif(current_setting('app.tenant_id', true), '')::uuid " +
+                    "AND name = current_setting('app.person_id', true)"
+
             @JvmStatic
             @DynamicPropertySource
             fun properties(registry: DynamicPropertyRegistry) =

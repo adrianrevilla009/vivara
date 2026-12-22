@@ -4,16 +4,18 @@ Updated: 2026-12-22
 
 ## Current phase
 
-**Phase 2: Identity and tenancy is complete; its exit gate is met** (evidence in
-[`phase-2.md`](phase-2.md#exit-gate)). Phase 3 has not started; it waits for the
-owner's word.
+**Phase 3: Nutrition core** ([plan](phase-3.md), [briefs](briefs/phase-3.md),
+[ADR 0011](../adr/0011-nutrition-core.md)). Phases 1 and 2 are complete.
 
 ## Step in progress
 
-None.
+Step 3.2, the food catalog. Next: step 3.3, the import of batches.
 
 ## Done
 
+- Steps 3.1 and 3.2: phase plan, ADR 0011, `food-catalog` with search, barcodes
+  and own foods. Measured with 500,000 synthetic foods on 4 cores: search p95
+  74 ms at 40 requests per second.
 - Steps 2.1 to 2.10 (phase 2): audit trail libraries (#40, ADR 0010), audit
   service (#41), tenant service (#42), active tenant, token claims and Keycloak
   on PostgreSQL (#43), identity service (#44), web app and the end-to-end
@@ -57,7 +59,7 @@ None.
 
 ## Decisions pending
 
-None. ADRs 0001 to 0010 are accepted.
+None. ADRs 0001 to 0011 are accepted.
 
 ## Waiting for the owner (nothing blocks on it)
 
@@ -111,8 +113,7 @@ None. ADRs 0001 to 0010 are accepted.
 
 ## Next three steps
 
-1. Owner: exit review of phases 1 and 2 (try them with the learning notes
-   [1](../learning/phase-1.md) and [2](../learning/phase-2.md)).
-2. Write `phase-3.md` and its first step briefs from the roadmap in
-   [`plan.md`](plan.md).
-3. Create the first service of phase 3 with `task service:new`.
+1. Step 3.3: import of batches into the catalog (`contracts/events/data-loader`).
+2. Step 3.4: the data loader. Claude's sandbox cannot reach the sources
+   (fdc.nal.usda.gov, static.openfoodfacts.org, bedca.net); GitHub's runners can.
+3. Step 3.5: the diary.

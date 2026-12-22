@@ -13,9 +13,9 @@ setup() {
 }
 
 @test "a generated service keeps nothing of the reference service" {
-  "$script" food-catalog
+  "$script" sample-shop
   cd "$VIVARA_ROOT"
-  for dir in services/food-catalog contracts/openapi/food-catalog contracts/events/food-catalog deploy/components/food-catalog; do
+  for dir in services/sample-shop contracts/openapi/sample-shop contracts/events/sample-shop deploy/components/sample-shop; do
     [ -d "$dir" ] || { echo "missing $dir"; return 1; }
     run grep -rniw 'reference' "$dir"
     [ -z "$output" ] || { echo "$output"; return 1; }
@@ -25,25 +25,25 @@ setup() {
 }
 
 @test "packages have no dashes, everything else keeps the name" {
-  "$script" food-catalog
+  "$script" sample-shop
   cd "$VIVARA_ROOT"
-  main=services/food-catalog/bootstrap/src/main/kotlin/io/github/adrianrevilla009/vivara/foodcatalog/bootstrap/FoodCatalogApplication.kt
-  grep -q '^package io.github.adrianrevilla009.vivara.foodcatalog.bootstrap$' "$main"
-  grep -q 'class FoodCatalogApplication' "$main"
-  grep -rq '"vivara.food-catalog.item.v1"' services/food-catalog/adapters-in
-  grep -q '<artifactId>food-catalog-domain</artifactId>' services/food-catalog/domain/pom.xml
-  [ -x deploy/components/food-catalog/prepare.sh ]
+  main=services/sample-shop/bootstrap/src/main/kotlin/io/github/adrianrevilla009/vivara/sampleshop/bootstrap/SampleShopApplication.kt
+  grep -q '^package io.github.adrianrevilla009.vivara.sampleshop.bootstrap$' "$main"
+  grep -q 'class SampleShopApplication' "$main"
+  grep -rq '"vivara.sample-shop.item.v1"' services/sample-shop/adapters-in
+  grep -q '<artifactId>sample-shop-domain</artifactId>' services/sample-shop/domain/pom.xml
+  [ -x deploy/components/sample-shop/prepare.sh ]
 }
 
 @test "modules and profiles are registered and the image starts at main" {
-  "$script" food-catalog
+  "$script" sample-shop
   cd "$VIVARA_ROOT"
-  [ "$(grep -c '<module>services/food-catalog/' pom.xml)" -eq 5 ]
+  [ "$(grep -c '<module>services/sample-shop/' pom.xml)" -eq 5 ]
   for profile in dev full; do
-    yq -e '.components | contains(["food-catalog"])' "deploy/profiles/$profile.yaml"
+    yq -e '.components | contains(["sample-shop"])' "deploy/profiles/$profile.yaml"
   done
-  [ "$(yq -o json -I 0 '.images[0]' deploy/components/food-catalog/manifests/kustomization.yaml)" = \
-    '{"name":"food-catalog","newName":"ghcr.io/adrianrevilla009/vivara/food-catalog","newTag":"main"}' ]
+  [ "$(yq -o json -I 0 '.images[0]' deploy/components/sample-shop/manifests/kustomization.yaml)" = \
+    '{"name":"sample-shop","newName":"ghcr.io/adrianrevilla009/vivara/sample-shop","newTag":"main"}' ]
   VIVARA_DEPLOY_DIR="$VIVARA_ROOT/deploy" "$root/tools/scripts/stack.sh" check
 }
 

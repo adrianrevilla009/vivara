@@ -82,6 +82,9 @@ None. ADRs 0001 to 0011 are accepted.
 
 ## Known problems
 
+- `food-load` depends on the machine CI gives it: p95 between 61 and 377 ms for the same
+  code. When it fails, read the lines that begin with `machine:` and `database:` in its
+  log before changing the search. Keep the budget at 200 ms.
 - `query-service` cannot rebuild days older than seven days from the topics, which do
   not keep health data for ever. Before real users: a way to publish them again from
   `nutrition`.

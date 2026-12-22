@@ -8,6 +8,7 @@ release separately.
 
 ### Phase 3: Nutrition core
 
+- test(load): the food load shows what else keeps the machine busy (#54)
 - test(e2e): nutrition journey, real foods and search under load; faster search for common
   words, faster sending of a new source (#53)
 - build(tools): pin k6 for the search load test (#51)

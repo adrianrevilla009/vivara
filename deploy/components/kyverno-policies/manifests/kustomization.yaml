@@ -5,3 +5,4 @@ resources:
   - disallow-latest-tag.yaml
   - disallow-privileged.yaml
   - require-labels.yaml
+  - require-signed-images.yaml

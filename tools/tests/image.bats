@@ -52,9 +52,7 @@ d
   "$image" build && : >"$CALLS"
   run "$image" push ghcr.io/x sha-1
   [ "$status" -eq 0 ]
-  [ "$(head -n 1 "$CALLS")" = "crane push .cache/images/food//image.tar ghcr.io/x/food:sha-1" ]
-  grep -qx 'crane tag ghcr.io/x/food@sha256:a main' "$CALLS"
-  ! grep -q mvnw "$CALLS"
+  [ "$(cat "$CALLS")" = "crane push .cache/images/food//image.tar ghcr.io/x/food:sha-1" ]
   [ "$(cat "$repo/.cache/images/food/digest")" = "sha256:a" ]
 }
 
@@ -72,6 +70,15 @@ d
   [ "$status" -eq 0 ]
   grep -q 'cosign sign --yes ghcr.io/x/food@sha256:a' "$CALLS"
   grep -q 'cosign attest .*ghcr.io/x/food@sha256:a' "$CALLS"
+}
+
+@test "the main tag moves only after the image is signed" {
+  "$image" build && "$image" push ghcr.io/x sha-1
+  COSIGN_EXIT=1 run "$image" sign ghcr.io/x
+  [ "$status" -ne 0 ]
+  ! grep -q 'crane tag' "$CALLS"
+  "$image" sign ghcr.io/x
+  [ "$(tail -n 1 "$CALLS")" = "crane tag ghcr.io/x/food@sha256:a main" ]
 }
 
 @test "the base image is pinned by digest and the user is not root" {

@@ -53,8 +53,6 @@ push() {
     name=$(basename "$dir")
     ref=$(crane push "$dir/image.tar" "$1/$name:$2")
     echo "${ref##*@}" >"$dir/digest"
-    # A moving tag for the nightly rescan; deployments use the digest.
-    crane tag "$1/$name@${ref##*@}" main
     echo "==> pushed $1/$name:$2@${ref##*@}"
   done
 }
@@ -66,6 +64,9 @@ sign() {
     echo "==> sign and attest $ref"
     cosign sign --yes "$ref"
     cosign attest --yes --type cyclonedx --predicate "$dir/sbom.cdx.json" "$ref"
+    # A moving tag for the nightly rescan, set only once the image is signed.
+    # Deployments use the digest.
+    crane tag "$ref" main
   done
 }
 

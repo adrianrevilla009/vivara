@@ -167,6 +167,17 @@ class LoadStoreTest
         }
 
         @Test
+        fun `the database knows how much was staged before it is asked for it`() {
+            put(*Array(50) { food("$it") })
+            work.run { staging.complete() }
+
+            jdbc.queryForObject(
+                "SELECT reltuples FROM pg_class WHERE relname = 'staged_food'",
+                Int::class.java,
+            ) shouldBe 50
+        }
+
+        @Test
         fun `rejected records are listed in pages`() {
             val run = run()
             val rejected = (1L..3L).map { Rejected(it, "id-$it", Defect.NO_ENERGY) }

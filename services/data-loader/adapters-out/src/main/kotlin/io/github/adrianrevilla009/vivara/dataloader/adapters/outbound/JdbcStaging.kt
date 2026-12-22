@@ -37,6 +37,14 @@ class JdbcStaging(
         )
     }
 
+    /**
+     * PostgreSQL still remembers the table as it was before the load and would sort all
+     * of a new source for every batch. Its own refresh can come many minutes later.
+     */
+    override fun complete() {
+        jdbc.sql("ANALYZE staged_food").update()
+    }
+
     override fun unsent(
         source: Source,
         limit: Int,

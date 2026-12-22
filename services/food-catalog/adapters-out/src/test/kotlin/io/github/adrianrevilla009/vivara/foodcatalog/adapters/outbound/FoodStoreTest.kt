@@ -96,7 +96,8 @@ class FoodStoreTest
             text: String,
             person: ActorId = ana,
             tenant: TenantId = gym,
-        ) = work.run(tenant, person) { foods.search(SearchText.of(text)!!, 10) }.map { it.facts.name.value }
+            limit: Int = 10,
+        ) = work.run(tenant, person) { foods.search(SearchText.of(text)!!, limit) }.map { it.facts.name.value }
 
         @AfterEach
         fun clear() {
@@ -140,6 +141,15 @@ class FoodStoreTest
 
             search("rice") shouldContainExactly
                 listOf("Rice", "Rice", "Rice, white, cooked", "Rice cakes", "Chicken soup with rice")
+        }
+
+        @Test
+        fun `the best foods are the same whatever their number`() {
+            listOf("Chicken with rice", "Rice pudding", "Rice", "Rice cakes").forEach { addGlobal(it) }
+            addOwn(facts("Rice at home"))
+            val all = listOf("Rice", "Rice cakes", "Rice at home", "Rice pudding", "Chicken with rice")
+
+            (1..all.size).forEach { limit -> search("rice", limit = limit) shouldContainExactly all.take(limit) }
         }
 
         @Test

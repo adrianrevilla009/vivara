@@ -42,6 +42,12 @@
   had all been small.
 - Shares of 100% each with a sum over `Int` overflowed for absurd input. Bound
   every number before calculating with it.
+- The search took 74 ms (p95) with half a million invented foods on a quiet
+  machine, and 268 ms with the real ones on a small database next to everything
+  else. Common words have their foods all over the table. The search now looks
+  at names that begin like the text first and goes further only when it has to.
+- The loader sent the second source ten times slower than the first: PostgreSQL
+  planned with statistics from before the load. After a bulk load, `ANALYZE`.
 
 ## Try it locally
 

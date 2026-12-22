@@ -134,6 +134,7 @@ class LoadFoods(
             if (chunk.size == CHUNK) flush()
         }
         flush()
+        work.run { stores.staging.complete() }
     }
 
     private fun stageChunk(

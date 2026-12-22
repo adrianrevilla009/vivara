@@ -78,6 +78,9 @@ interface Staging {
         foods: List<LoadedFood>,
     )
 
+    /** Everything is there. Call it before asking what is unsent. */
+    fun complete()
+
     /** Foods that differ from what was sent last. */
     fun unsent(
         source: Source,

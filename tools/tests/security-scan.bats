@@ -2,6 +2,8 @@
 # Dependency scan and update guards (step 1.12). Uses the real Trivy.
 
 setup() {
+  # The fixtures need no parent or transitive POMs, so skip Maven Central.
+  export TRIVY_OFFLINE_SCAN=true
   root="$BATS_TEST_DIRNAME/../.."
   scan="$root/tools/scripts/scan-dependencies.sh"
   project="$BATS_TEST_TMPDIR/project"

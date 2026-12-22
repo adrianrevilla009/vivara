@@ -112,6 +112,8 @@ tasks:
       - task: lint
       - task: test
       - task: secrets
-      - task: scan
       - task: stack:check
       - task: build
+      # After the build: Trivy then resolves POMs from the local Maven repository.
+      # Asking Maven Central for each one gets CI runners rate limited.
+      - task: scan

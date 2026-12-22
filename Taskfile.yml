@@ -34,8 +34,9 @@ tasks:
     cmds: [lefthook install]
 
   lint:
-    desc: Lint shell scripts and GitHub Actions workflows
+    desc: Lint shell scripts and GitHub Actions workflows, and find leftovers of a merge
     cmds:
+      - "! git grep -nE '^(<{7}|>{7}) '"
       - git ls-files -co --exclude-standard -z '*.sh' | xargs -0 -r shellcheck
       - actionlint
 

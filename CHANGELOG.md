@@ -8,7 +8,7 @@ release separately.
 
 ### Phase 3: Nutrition core
 
-- feat(nutrition): daily targets and recipes (#51)
+- feat(nutrition): daily targets and recipes (#50)
 - feat(nutrition): food diary with daily totals (#50)
 - feat(data-loader): load foods from USDA and Open Food Facts (#49)
 - feat(food-catalog): import foods from the data loader's events (#48)

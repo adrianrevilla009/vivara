@@ -13,10 +13,11 @@ flowchart LR
   only; `own_food` belongs to a person, or to their tenant when shared. They are
   apart because PostgreSQL does not use a search index below a row-level security
   policy that has to look at the row first.
-- **Search** asks in three ways at once: the exact name, names that begin like the
-  text, and all words in any form (Spanish, English or as typed). Each way stops at
-  a fixed number of candidates, so a very common word stays fast and the exact name
-  is never lost. Only if nothing is found, names that are spelled alike.
+- **Search** asks for the exact name and for names that begin like the text. Only if
+  those are too few, it adds foods with all the words in any form (Spanish, English or
+  as typed). The first kind ranks higher anyway, and the foods of a common word lie all
+  over the table: reading them made the search miss its budget of 200 ms. Each way
+  stops at a fixed number of candidates, and the exact name is never lost. Only if nothing is found, names that are spelled alike.
 - **Ranking** needs no scores: exact name, beginning, foods without a brand, short
   names. The same name of the same brand is shown once.
 - **Barcodes** are kept with 14 digits, so EAN-8, UPC-A and EAN-13 compare equal.

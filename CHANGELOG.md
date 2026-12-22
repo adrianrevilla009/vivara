@@ -8,7 +8,8 @@ release separately.
 
 ### Phase 3: Nutrition core
 
-- test(e2e): nutrition journey, real foods and search under load (#53)
+- test(e2e): nutrition journey, real foods and search under load; faster search for common
+  words, faster sending of a new source (#53)
 - build(tools): pin k6 for the search load test (#51)
 - feat(web): diary, food search, recipes, targets and trends (#52)
 - feat(query-service): days of a period with goals and averages (#52)

@@ -23,9 +23,9 @@ task gate                         # run the same checks as the pull-request pipe
 ```
 
 To run it on a local cluster, follow
-[Try it locally](docs/learning/phase-2.md#try-it-locally). Code:
-[`services`](services) (`tenant`, `identity`, `audit`, and `reference`, the one
-new services are copied from), [`web`](web/README.md),
+[Try it locally](docs/learning/phase-3.md#try-it-locally). Code:
+[`services`](services) (`tenant`, `identity`, `audit`, `food-catalog`, `data-loader`,
+`nutrition`, `query-service`, and `reference`, the one new services are copied from), [`web`](web/README.md),
 [`contracts`](contracts/README.md), `libs/` and `deploy/`.
 
 ## Licence

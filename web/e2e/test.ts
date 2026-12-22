@@ -21,8 +21,16 @@ export const test = base.extend<{ sent: Sent; tenancy: Tenancy }>({
   ],
 })
 
-export const violations = async (page: Page, part = 'html') =>
-  (await new AxeBuilder({ page }).include(part).analyze()).violations
+export async function violations(page: Page, part = 'html') {
+  // Halfway through a transition a text has a colour that nobody gets to read.
+  await page.waitForFunction(() =>
+    document.getAnimations().every(({ effect, playState }) => {
+      const endless = effect?.getComputedTiming().endTime === Infinity
+      return endless || playState !== 'running'
+    }),
+  )
+  return (await new AxeBuilder({ page }).include(part).analyze()).violations
+}
 
 export async function signIn(page: Page) {
   await page.getByRole('button', { name: 'Sign in' }).click()

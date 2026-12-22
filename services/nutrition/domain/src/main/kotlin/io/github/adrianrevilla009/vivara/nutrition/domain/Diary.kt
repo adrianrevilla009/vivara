@@ -80,6 +80,16 @@ sealed interface Content {
         override val nutrients = perBase * quantity.value.divide(measure.base)
     }
 
+    /** Portions of a recipe, copied like a food. */
+    data class Dish(
+        val id: RecipeId,
+        val name: String,
+        val portions: Quantity,
+        val perPortion: Nutrients,
+    ) : Content {
+        override val nutrients = perPortion * portions.value
+    }
+
     /** Calories and macros typed in by hand. */
     @ConsistentCopyVisibility
     data class Quick private constructor(

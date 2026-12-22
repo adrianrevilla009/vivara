@@ -8,10 +8,10 @@ import io.github.adrianrevilla009.vivara.nutrition.application.Intake
 import io.github.adrianrevilla009.vivara.nutrition.domain.Content
 import io.github.adrianrevilla009.vivara.nutrition.domain.Entry
 import io.github.adrianrevilla009.vivara.nutrition.domain.FoodId
-import io.github.adrianrevilla009.vivara.nutrition.domain.Meal
 import io.github.adrianrevilla009.vivara.nutrition.domain.NutrientKey
 import io.github.adrianrevilla009.vivara.nutrition.domain.Nutrients
 import io.github.adrianrevilla009.vivara.nutrition.domain.Quantity
+import io.github.adrianrevilla009.vivara.nutrition.domain.RecipeId
 import java.math.BigDecimal
 import java.time.Instant
 import java.time.LocalDate
@@ -36,9 +36,15 @@ data class QuickMessage(
     val fatG: BigDecimal?,
 )
 
+data class DishMessage(
+    val id: String?,
+    val portions: BigDecimal?,
+)
+
 data class LogRequest(
     val meal: String?,
     val food: FoodIntakeMessage?,
+    val recipe: DishMessage?,
     val quick: QuickMessage?,
 )
 
@@ -65,20 +71,27 @@ data class CopiedResponse(
 data class EntryResponse(
     val id: UUID,
     val meal: String,
-    /** FOOD or QUICK. */
+    /** FOOD, RECIPE or QUICK. */
     val kind: String,
     val name: String?,
     val brand: String?,
     val foodId: UUID?,
+    val recipeId: UUID?,
     val amount: BigDecimal?,
     val measure: String?,
     val nutrients: Map<String, BigDecimal>,
     val loggedAt: Instant,
 )
 
+data class TargetResponse(
+    val from: LocalDate,
+    val goal: GoalMessage,
+)
+
 data class DayResponse(
     val date: LocalDate,
     val canLog: Boolean,
+    val target: TargetResponse?,
     val entries: List<EntryResponse>,
     val totals: Map<String, BigDecimal>,
     val incomplete: List<String>,
@@ -88,6 +101,7 @@ internal fun Day.toResponse() =
     DayResponse(
         date = date,
         canLog = canLog,
+        target = target?.let { TargetResponse(it.from, it.goal.toMessage()) },
         entries = entries.map { it.toResponse() },
         totals = totals.nutrients.toMessage(),
         incomplete = totals.incomplete.map { it.value },
@@ -95,44 +109,55 @@ internal fun Day.toResponse() =
 
 private fun Entry.toResponse(): EntryResponse {
     val food = content as? Content.Food
+    val dish = content as? Content.Dish
     return EntryResponse(
         id = id.value,
         meal = meal.name,
-        kind = if (food == null) "QUICK" else "FOOD",
-        name = food?.name ?: (content as? Content.Quick)?.name,
+        kind =
+            when (content) {
+                is Content.Food -> "FOOD"
+                is Content.Dish -> "RECIPE"
+                is Content.Quick -> "QUICK"
+            },
+        name = food?.name ?: dish?.name ?: (content as? Content.Quick)?.name,
         brand = food?.brand,
         foodId = food?.id?.value,
-        amount = food?.quantity?.value,
+        recipeId = dish?.id?.value,
+        amount = (food?.quantity ?: dish?.portions)?.value,
         measure = food?.measure?.name,
         nutrients = content.nutrients.rounded().toMessage(),
         loggedAt = loggedAt,
     )
 }
 
-private fun Nutrients.toMessage() = amounts.mapKeys { it.key.value }
+internal fun Nutrients.toMessage() = amounts.mapKeys { it.key.value }
 
 internal fun LogRequest.toIntake(): Intake =
-    when {
-        food != null && quick == null -> food.toIntake()
-        quick != null && food == null -> Intake.Quick(quick.toContent())
-        else -> throw violation("", "needs either 'food' or 'quick'")
-    }
+    listOfNotNull(food?.toIntake("/food"), recipe?.toIntake(), quick?.toContent()?.let(Intake::Quick))
+        .singleOrNull()
+        .orWrong("", "needs exactly one of 'food', 'recipe' and 'quick'")
 
-private fun FoodIntakeMessage.toIntake(): Intake {
-    val food = id?.let { runCatching { FoodId.parse(it) }.getOrNull() }.orWrong("/food/id")
+private fun DishMessage.toIntake() =
+    Intake.Dish(
+        id?.let { runCatching { RecipeId.parse(it) }.getOrNull() }.orWrong("/recipe/id"),
+        portions?.let(Quantity::of).orWrong("/recipe/portions"),
+    )
+
+internal fun FoodIntakeMessage.toIntake(pointer: String): Intake.Food {
+    val food = id?.let { runCatching { FoodId.parse(it) }.getOrNull() }.orWrong("$pointer/id")
     val helping =
         when {
             amount != null && servings == null -> {
-                Helping.Measured(Quantity.of(amount).orWrong("/food/amount"))
+                Helping.Measured(Quantity.of(amount).orWrong("$pointer/amount"))
             }
 
             servings != null && amount == null -> {
-                val count = servings.count?.let(Quantity::of).orWrong("/food/servings/count")
-                Helping.Servings(servings.label.orWrong("/food/servings/label"), count)
+                val count = servings.count?.let(Quantity::of).orWrong("$pointer/servings/count")
+                Helping.Servings(servings.label.orWrong("$pointer/servings/label"), count)
             }
 
             else -> {
-                throw violation("/food", "needs either 'amount' or 'servings'")
+                throw violation(pointer, "needs either 'amount' or 'servings'")
             }
         }
     return Intake.Food(food, helping)
@@ -163,16 +188,3 @@ internal fun CopyRequest.toCopy() =
         meal = meal(meal, "/meal"),
         asMeal = meal(asMeal, "/asMeal").also { if (it != null) meal.orWrong("/meal", "is needed with 'asMeal'") },
     )
-
-/** Null when it is not given. */
-internal fun meal(
-    text: String?,
-    pointer: String,
-): Meal? = text?.let { Meal.entries.find { meal -> meal.name == it }.orWrong(pointer) }
-
-private const val FIRST_YEAR = 2000
-private const val LAST_YEAR = 2199
-
-/** Null when it is no date of a diary. */
-internal fun diaryDate(text: String): LocalDate? =
-    runCatching { LocalDate.parse(text) }.getOrNull()?.takeIf { it.year in FIRST_YEAR..LAST_YEAR }

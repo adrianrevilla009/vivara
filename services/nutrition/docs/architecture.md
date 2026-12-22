@@ -17,7 +17,12 @@ flowchart LR
 - **One day changes one at a time**: each change first writes the row of the day,
   which locks it and counts a revision. The event carries the whole day.
 - **Dates** are the person's local dates and stored as such; no time zone moves an entry.
-- **Consent**: without `HEALTH_DATA` nothing is added or changed. Reading and
+- **Targets** hold from a date until the next one begins, so past days keep the
+  target they had. A proposal (Mifflin-St Jeor, activity, aim, split) only
+  calculates: body measures are neither stored nor logged.
+- **Recipes** copy the nutrients of their foods, and entries copy those of a
+  portion. A nutrient one ingredient says nothing about is left out of the portion.
+- **Consent**: without `HEALTH_DATA` nothing is added or changed in the diary or the targets. Reading and
   removing always work. A consent takes a moment to arrive from the identity service.
 
 ## Threats
@@ -28,6 +33,7 @@ flowchart LR
 | Health data without a legal basis | Consent, and the version of its text, checked in the same transaction as the change |
 | Nobody knows who read a diary | Each read is in the access log, without dates or foods |
 | Seeing foods of others through this service | The catalog is asked with the person's own token |
-| Health data in logs or messages | No payloads logged; database errors leave out row values. The topic does hold day totals: erasure has to cover it (phase 9) |
+| Health data in logs or messages | No payloads logged; database errors leave out row values. The topics do hold day totals and targets, removed ones too: erasure has to cover them (phase 9) |
 | Numbers that exhaust the memory | Amounts bounded before any arithmetic |
+| A member puts recipes in front of the whole tenant | Permission `foods:manage` to share and to withdraw |
 | Replayed or duplicated command | Idempotency key bound to person and request |

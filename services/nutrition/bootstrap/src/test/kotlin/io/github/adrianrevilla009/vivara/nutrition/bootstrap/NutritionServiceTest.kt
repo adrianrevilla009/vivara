@@ -58,12 +58,12 @@ class NutritionServiceTest
             path: String,
             body: String? = null,
             person: String = ana,
-            zone: String = "Europe/Madrid",
+            claims: Map<String, Any> = mapOf("tz" to "Europe/Madrid"),
         ): MockHttpServletResponse =
             mvc
                 .perform(
                     request(HttpMethod.valueOf(method), path)
-                        .header("Authorization", "Bearer ${issuer.token(tenant, person, mapOf("tz" to zone))}")
+                        .header("Authorization", "Bearer ${issuer.token(tenant, person, claims)}")
                         .header("Idempotency-Key", "${UUID.randomUUID()}")
                         .apply { body?.let { contentType(MediaType.APPLICATION_JSON).content(it) } },
                 ).andReturn()
@@ -76,25 +76,28 @@ class NutritionServiceTest
             type: String,
             schema: String,
             at: Long,
+            person: String = ana,
         ) {
             val codec = AvroEventCodec.load("events/$schema/v1")
             val event =
                 GenericRecordBuilder(codec.schema)
-                    .set("personId", ana)
+                    .set("personId", person)
                     .set("purpose", "HEALTH_DATA")
                     .set("version", 1)
                     .set("occurredAt", at)
                     .build()
-            val record = ProducerRecord("vivara.identity.user.v1", ana, codec.encode(event))
+            val record = ProducerRecord("vivara.identity.user.v1", person, codec.encode(event))
             mapOf("id" to "${UUID.randomUUID()}", "tenant_id" to "${TenantId.PLATFORM}", "type" to type)
                 .forEach { (name, value) -> record.headers().add(name, value.toByteArray()) }
             producer.send(record).get()
         }
 
-        private fun awaitCanLog(expected: Boolean) =
-            await.atMost(Duration.ofSeconds(20)).untilAsserted {
-                call("GET", DAY).json()["canLog"].asBoolean() shouldBe expected
-            }
+        private fun awaitCanLog(
+            expected: Boolean,
+            person: String = ana,
+        ) = await.atMost(Duration.ofSeconds(20)).untilAsserted {
+            call("GET", DAY, person = person).json()["canLog"].asBoolean() shouldBe expected
+        }
 
         @Test
         fun `after the consent people log what they eat, without it they can only take it back`() {
@@ -113,14 +116,58 @@ class NutritionServiceTest
                 call("GET", it).json()["totals"]["energyKcal"].asString() shouldBe "861.5"
             }
             // Somebody who travels finds everything on the day where it was.
-            call("GET", DAY, zone = "Pacific/Auckland").json()["entries"].size() shouldBe 2
+            call("GET", DAY, claims = mapOf("tz" to "Pacific/Auckland")).json()["entries"].size() shouldBe 2
             call("GET", DAY, person = "${UUID.randomUUID()}").json()["entries"].size() shouldBe 0
+
+            val goal = """{"energyKcal":2000,"proteinG":100,"carbohydrateG":250,"fatG":67}"""
+            call("PUT", "/v1/targets/2026-12-02", goal).status shouldBe 204
+            val milk = """{"name":"Hot milk","portions":2,"ingredients":[{"id":"$FOOD","amount":400}]}"""
+            val recipe = call("POST", "/v1/recipes", milk).json()["id"].asString()
+            val portion = """{"meal":"SNACK","recipe":{"id":"$recipe","portions":1}}"""
+            call("POST", "/v1/diary/2026-12-02/entries", portion).status shouldBe 201
+            call("DELETE", "/v1/recipes/$recipe").status shouldBe 204
+            call("GET", "/v1/diary/2026-12-02").json().let {
+                it["totals"]["energyKcal"].asString() shouldBe "984.5"
+                it["target"]["goal"]["energyKcal"].asInt() shouldBe 2000
+            }
+            call("GET", DAY).json()["target"].isNull shouldBe true
 
             answer("ConsentWithdrawn", "consent-withdrawn", 2_000)
             awaitCanLog(false)
             call("POST", "$DAY/entries", lunch).status shouldBe 403
             call("DELETE", "/v1/entries/$id").status shouldBe 204
             call("GET", DAY).json()["entries"].size() shouldBe 1
+        }
+
+        @Test
+        fun `a colleague logs a shared recipe, not a private one`() {
+            val (coach, bea) = List(2) { "${UUID.randomUUID()}" }
+            answer("ConsentGranted", "consent-granted", 1_000, bea)
+            awaitCanLog(true, bea)
+
+            fun add(shared: Boolean) =
+                call(
+                    "POST",
+                    "/v1/recipes",
+                    """{"name":"Milk","portions":2,"ingredients":[{"id":"$FOOD","amount":400}],"shared":$shared}""",
+                    person = coach,
+                    claims = mapOf("perms" to listOf("foods:manage")),
+                ).json()["id"].asString()
+
+            fun log(recipe: String) =
+                call(
+                    "POST",
+                    "$DAY/entries",
+                    """{"meal":"SNACK","recipe":{"id":"$recipe","portions":1}}""",
+                    person = bea,
+                )
+
+            val (shared, private) = listOf(true, false).map(::add)
+            log(shared).status shouldBe 201
+            log(private).contentAsString shouldContain "/recipe/id"
+            call("GET", "/v1/recipes/$private", person = bea).status shouldBe 404
+            call("DELETE", "/v1/recipes/$shared", person = bea).status shouldBe 403
+            call("GET", DAY, person = bea).json()["totals"]["energyKcal"].asInt() shouldBe 123
         }
 
         @Test

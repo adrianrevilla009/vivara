@@ -5,11 +5,24 @@ import io.github.adrianrevilla009.vivara.nutrition.domain.Entry
 import io.github.adrianrevilla009.vivara.nutrition.domain.FoodId
 import io.github.adrianrevilla009.vivara.nutrition.domain.Meal
 import io.github.adrianrevilla009.vivara.nutrition.domain.Quantity
+import io.github.adrianrevilla009.vivara.nutrition.domain.RecipeId
+import io.github.adrianrevilla009.vivara.nutrition.domain.Target
 import io.github.adrianrevilla009.vivara.nutrition.domain.Totals
 import io.github.adrianrevilla009.vivara.platform.kernel.Outcome
 import java.time.LocalDate
 
-enum class Refusal { NO_CONSENT, NOT_FOUND, FOOD_NOT_FOUND, NO_SUCH_SERVING, WRONG_AMOUNT, DAY_FULL, KEY_REUSED }
+enum class Refusal {
+    NO_CONSENT,
+    NOT_ALLOWED,
+    NOT_FOUND,
+    FOOD_NOT_FOUND,
+    RECIPE_NOT_FOUND,
+    NO_SUCH_SERVING,
+    WRONG_AMOUNT,
+    DAY_FULL,
+    LIMIT_REACHED,
+    KEY_REUSED,
+}
 
 /** How much of a food: in its own measure, or in servings the catalog knows. */
 sealed interface Helping {
@@ -28,6 +41,11 @@ sealed interface Intake {
     data class Food(
         val id: FoodId,
         val helping: Helping,
+    ) : Intake
+
+    data class Dish(
+        val id: RecipeId,
+        val portions: Quantity,
     ) : Intake
 
     data class Quick(
@@ -53,18 +71,22 @@ data class Day(
     val date: LocalDate,
     val entries: List<Entry>,
     val totals: Totals,
+    /** What the person wanted to eat that day. */
+    val target: Target?,
     /** False without the consent: the day can be read and entries removed, no more. */
     val canLog: Boolean,
 )
 
-/** What the diary keeps of it. */
-internal fun Catalog.contentOf(intake: Intake): Outcome<Refusal, Content> =
-    when (intake) {
-        is Intake.Quick -> Outcome.success(intake.content)
-        is Intake.Food -> find(intake.id)?.helped(intake.helping) ?: Outcome.failure(Refusal.FOOD_NOT_FOUND)
-    }
+/** What the diary or a recipe keeps of a food. */
+internal fun Catalog.foodOf(intake: Intake.Food): Outcome<Refusal, Content.Food> =
+    find(intake.id)?.helped(intake.helping) ?: Outcome.failure(Refusal.FOOD_NOT_FOUND)
 
-private fun CatalogFood.helped(helping: Helping): Outcome<Refusal, Content> {
+internal fun Recipes.dishOf(intake: Intake.Dish): Outcome<Refusal, Content.Dish> =
+    find(intake.id)
+        ?.let { Outcome.success(Content.Dish(it.id, "${it.name}", intake.portions, it.perPortion)) }
+        ?: Outcome.failure(Refusal.RECIPE_NOT_FOUND)
+
+private fun CatalogFood.helped(helping: Helping): Outcome<Refusal, Content.Food> {
     val serving = (helping as? Helping.Servings)?.let { servings[it.label] }
     val quantity =
         when (helping) {
@@ -82,5 +104,6 @@ private fun CatalogFood.helped(helping: Helping): Outcome<Refusal, Content> {
 internal fun Content.changed(change: Change): Content? =
     when (this) {
         is Content.Food -> if (change.quick == null) copy(quantity = change.quantity ?: quantity) else null
+        is Content.Dish -> if (change.quick == null) copy(portions = change.quantity ?: portions) else null
         is Content.Quick -> if (change.quantity == null) change.quick ?: this else null
     }

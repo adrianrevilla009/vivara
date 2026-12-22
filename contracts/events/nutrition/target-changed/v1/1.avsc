@@ -1,0 +1,13 @@
+{
+  "type": "record",
+  "name": "TargetChanged",
+  "namespace": "io.github.adrianrevilla009.vivara.nutrition.v1",
+  "doc": "What somebody wants to eat each day from a date on, until their next target. Health data. Topic vivara.nutrition.target.v1, key personId; the event id and the tenant id are headers. For one person, tenant and date the highest revision counts.",
+  "fields": [
+    { "name": "personId", "type": { "type": "string", "logicalType": "uuid" } },
+    { "name": "validFrom", "type": "string", "doc": "Local date, such as 2026-12-01." },
+    { "name": "revision", "type": "long" },
+    { "name": "nutrients", "type": ["null", { "type": "map", "values": "string" }], "default": null, "doc": "Decimal amounts of energyKcal, proteinG, carbohydrateG and fatG; null when the target was removed." },
+    { "name": "occurredAt", "type": { "type": "long", "logicalType": "timestamp-millis" } }
+  ]
+}

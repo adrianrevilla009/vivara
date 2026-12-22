@@ -1,6 +1,7 @@
 package io.github.adrianrevilla009.vivara.nutrition.application
 
 import io.github.adrianrevilla009.vivara.nutrition.domain.Content
+import io.github.adrianrevilla009.vivara.nutrition.domain.DailyGoal
 import io.github.adrianrevilla009.vivara.nutrition.domain.Entry
 import io.github.adrianrevilla009.vivara.nutrition.domain.EntryId
 import io.github.adrianrevilla009.vivara.nutrition.domain.FoodId
@@ -9,6 +10,10 @@ import io.github.adrianrevilla009.vivara.nutrition.domain.Measure
 import io.github.adrianrevilla009.vivara.nutrition.domain.NutrientKey
 import io.github.adrianrevilla009.vivara.nutrition.domain.Nutrients
 import io.github.adrianrevilla009.vivara.nutrition.domain.Quantity
+import io.github.adrianrevilla009.vivara.nutrition.domain.Recipe
+import io.github.adrianrevilla009.vivara.nutrition.domain.RecipeId
+import io.github.adrianrevilla009.vivara.nutrition.domain.RecipeName
+import io.github.adrianrevilla009.vivara.nutrition.domain.Target
 import io.github.adrianrevilla009.vivara.platform.idempotency.Fingerprint
 import io.github.adrianrevilla009.vivara.platform.idempotency.IdempotencyKey
 import io.github.adrianrevilla009.vivara.platform.kernel.Outcome
@@ -29,7 +34,7 @@ import java.time.Instant
 import java.time.LocalDate
 
 /** One person's diary in memory. */
-private class Notebook :
+internal class Notebook :
     Work,
     CommandLog,
     Diary,
@@ -98,9 +103,52 @@ private class Notebook :
     }
 }
 
+/** Targets and recipes in memory. */
+internal class Cupboard :
+    Targets,
+    Recipes {
+    val targets = sortedMapOf<LocalDate, DailyGoal?>()
+    val recipes = mutableListOf<Recipe>()
+    private var revision = 0L
+
+    override fun on(date: LocalDate) =
+        targets.entries
+            .lastOrNull { (from, goal) -> from <= date && goal != null }
+            ?.let { (from, goal) -> Target(from, goal!!) }
+
+    override fun put(
+        from: LocalDate,
+        goal: DailyGoal?,
+    ): Long? =
+        if (goal == null && targets[from] == null) {
+            null
+        } else {
+            targets[from] = goal
+            ++revision
+        }
+
+    override fun newest(
+        before: RecipeId?,
+        limit: Int,
+    ) = recipes.reversed().filter { before == null || "${it.id}" < "$before" }.take(limit)
+
+    override fun find(id: RecipeId) = recipes.find { it.id == id }
+
+    override fun count(author: ActorId) = recipes.count { it.author == author }
+
+    override fun add(recipe: Recipe) {
+        recipes += recipe
+    }
+
+    override fun remove(id: RecipeId) {
+        recipes.removeAll { it.id == id }
+    }
+}
+
 class KeepDiaryTest {
     private val time = SteppableTimeSource(Instant.parse("2026-12-01T12:00:00Z"))
     private val notebook = Notebook()
+    private val cupboard = Cupboard()
     private val events = mutableListOf<DayChanged>()
     private val reads = mutableListOf<String>()
     private var catalogIsDown = false
@@ -110,7 +158,14 @@ class KeepDiaryTest {
             notebook,
             notebook,
             { if (catalogIsDown) error("The catalog is down") else shelf[it] },
-            Book(notebook, notebook, events::add) { _, reader, person -> reads += "$reader reads $person" },
+            Book(
+                notebook,
+                notebook,
+                events::add,
+                { _, reader, person -> reads += "$reader reads $person" },
+                cupboard,
+                cupboard,
+            ),
             time,
         )
     private val ana = ActorId.new()
@@ -277,8 +332,25 @@ class KeepDiaryTest {
     }
 
     @Test
+    fun `portions of a recipe are logged like a food`() {
+        val bread = Content.Food(bread.id, "Bread", null, quantity("200"), Measure.G, bread.perBase)
+        val toast =
+            Recipe(RecipeId(UuidV7.generate()), RecipeName.of("Toast")!!, quantity("4"), listOf(bread), ana, false)
+        cupboard.add(toast)
+
+        val id = log(Intake.Dish(toast.id, quantity("2"))).getOrNull()!!
+        cupboard.remove(toast.id)
+
+        energy() shouldBe "250"
+        diary.change(context, id, Change(Meal.LUNCH, quantity("3"))) shouldBe Outcome.success(Unit)
+        energy() shouldBe "375"
+        diary.change(context, id, Change(Meal.LUNCH, quick = pizza)) shouldBe Outcome.failure(Refusal.WRONG_AMOUNT)
+        log(Intake.Dish(toast.id, quantity("2"))) shouldBe Outcome.failure(Refusal.RECIPE_NOT_FOUND)
+    }
+
+    @Test
     fun `an agreement to an older text is none`() {
-        notebook.agreed = KeepDiary.CONSENT_VERSION - 1
+        notebook.agreed = CONSENT_VERSION - 1
 
         diary.day(context, monday).canLog shouldBe false
         log(Intake.Quick(pizza)) shouldBe Outcome.failure(Refusal.NO_CONSENT)

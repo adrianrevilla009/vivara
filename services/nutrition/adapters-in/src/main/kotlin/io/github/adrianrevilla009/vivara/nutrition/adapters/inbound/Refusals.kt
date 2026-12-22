@@ -11,33 +11,54 @@ import io.github.adrianrevilla009.vivara.platform.kernel.Outcome
 
 private val CONSENT_NEEDED = ErrorCode("nutrition", "consent-needed", ErrorCategory.FORBIDDEN)
 private val DAY_FULL = ErrorCode("nutrition", "day-full", ErrorCategory.CONFLICT)
+private val TOO_MANY = ErrorCode("nutrition", "too-many-recipes", ErrorCategory.CONFLICT)
 
-internal fun <T> Outcome<Refusal, T>.orRefuse(): T =
+internal fun <T> Outcome<Refusal, T>.orRefuse(
+    what: String = "entry",
+    /** Where the request names its foods, when that is a list. */
+    foods: String? = null,
+): T =
     when (this) {
         is Outcome.Success -> value
-        is Outcome.Failure -> throw problem(error)
+        is Outcome.Failure -> throw problem(error, what, foods)
     }
 
-private fun problem(refusal: Refusal): Exception =
+private fun problem(
+    refusal: Refusal,
+    what: String,
+    foods: String?,
+): Exception =
     when (refusal) {
         Refusal.NO_CONSENT -> {
             PlatformException(CONSENT_NEEDED, "The diary needs your consent to keep data about your health.")
         }
 
         Refusal.NOT_FOUND -> {
-            PlatformException(PlatformErrors.NOT_FOUND, "There is no such entry in your diary.")
+            PlatformException(PlatformErrors.NOT_FOUND, "There is no such $what for you.")
+        }
+
+        Refusal.NOT_ALLOWED -> {
+            PlatformException(PlatformErrors.FORBIDDEN, "Only staff who manage foods share a $what.")
         }
 
         Refusal.FOOD_NOT_FOUND -> {
-            violation("/food/id", "is no food you can see")
+            violation(foods ?: "/food/id", "is no food you can see")
+        }
+
+        Refusal.RECIPE_NOT_FOUND -> {
+            violation("/recipe/id", "is no recipe you can see")
         }
 
         Refusal.NO_SUCH_SERVING -> {
-            violation("/food/servings/label", "is no serving of this food")
+            violation(foods ?: "/food/servings/label", "is no serving of this food")
+        }
+
+        Refusal.LIMIT_REACHED -> {
+            PlatformException(TOO_MANY, "One person cannot keep more recipes than this.")
         }
 
         Refusal.WRONG_AMOUNT -> {
-            violation("", "has an amount that does not fit this entry")
+            violation("", "has an amount that does not fit this $what")
         }
 
         Refusal.DAY_FULL -> {

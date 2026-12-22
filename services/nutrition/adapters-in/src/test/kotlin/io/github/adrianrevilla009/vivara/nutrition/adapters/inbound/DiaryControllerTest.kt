@@ -120,14 +120,16 @@ class DiaryControllerTest
             val milk = Content.Food(FoodId.parse(ID), "Milk", null, quantity("50.5"), Measure.ML, per100)
             val quick = Content.Quick.of(null, mapOf(NutrientKey.ENERGY to BigDecimal("800")))!!
             val entries = listOf(milk, quick).map { Entry(EntryId.parse(ID), date, Meal.SNACK, it, at) }
-            every { diary.day(context, date) } returns Day(date, entries, Totals.of(entries), canLog = false)
+            every { diary.day(context, date) } returns
+                Day(date, entries, Totals.of(entries), target = null, canLog = false)
 
             call("GET", "/v1/diary/$DATE").contentAsString shouldBe
-                """{"date":"$DATE","canLog":false,"entries":[""" +
+                """{"date":"$DATE","canLog":false,"target":null,"entries":[""" +
                 """{"id":"$ID","meal":"SNACK","kind":"FOOD","name":"Milk","brand":null,"foodId":"$ID",""" +
-                """"amount":50.5,"measure":"ML","nutrients":{"energyKcal":31.058,"fatG":1.683},"loggedAt":"$at"},""" +
-                """{"id":"$ID","meal":"SNACK","kind":"QUICK","name":null,"brand":null,"foodId":null,"amount":null,""" +
-                """"measure":null,"nutrients":{"energyKcal":800},"loggedAt":"$at"}],""" +
+                """"recipeId":null,"amount":50.5,"measure":"ML",""" +
+                """"nutrients":{"energyKcal":31.058,"fatG":1.683},"loggedAt":"$at"},""" +
+                """{"id":"$ID","meal":"SNACK","kind":"QUICK","name":null,"brand":null,"foodId":null,""" +
+                """"recipeId":null,"amount":null,"measure":null,"nutrients":{"energyKcal":800},"loggedAt":"$at"}],""" +
                 """"totals":{"energyKcal":831.058,"fatG":1.683},"incomplete":["fatG"]}"""
         }
 
@@ -172,6 +174,8 @@ class DiaryControllerTest
                 """/food/amount|{"meal":"LUNCH","food":{"id":"$ID","amount":1e-999999}}""",
                 """/food/servings/count|{"meal":"LUNCH","food":{"id":"$ID","servings":{"label":"a","count":-1}}}""",
                 """/food/servings/label|{"meal":"LUNCH","food":{"id":"$ID","servings":{"count":1}}}""",
+                """/recipe/id|{"meal":"LUNCH","recipe":{"portions":1}}""",
+                """/recipe/portions|{"meal":"LUNCH","recipe":{"id":"$ID"}}""",
                 """/quick|{"meal":"LUNCH","quick":{"proteinG":1}}""",
             ],
         )
@@ -219,6 +223,9 @@ class DiaryControllerTest
             "NO_CONSENT, 403, nutrition.consent-needed",
             "NOT_FOUND, 404, platform.not-found",
             "FOOD_NOT_FOUND, 422, /food/id",
+            "RECIPE_NOT_FOUND, 422, /recipe/id",
+            "NOT_ALLOWED, 403, platform.forbidden",
+            "LIMIT_REACHED, 409, nutrition.too-many-recipes",
             "NO_SUCH_SERVING, 422, /food/servings/label",
             "WRONG_AMOUNT, 422, platform.validation-failed",
             "DAY_FULL, 409, nutrition.day-full",

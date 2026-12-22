@@ -5,10 +5,15 @@ import io.github.adrianrevilla009.vivara.nutrition.application.Consents
 import io.github.adrianrevilla009.vivara.nutrition.application.DayChanged
 import io.github.adrianrevilla009.vivara.nutrition.application.Diary
 import io.github.adrianrevilla009.vivara.nutrition.application.DiaryEvents
+import io.github.adrianrevilla009.vivara.nutrition.application.Recipes
 import io.github.adrianrevilla009.vivara.nutrition.application.Refusal
+import io.github.adrianrevilla009.vivara.nutrition.application.TargetChanged
+import io.github.adrianrevilla009.vivara.nutrition.application.TargetEvents
+import io.github.adrianrevilla009.vivara.nutrition.application.Targets
 import io.github.adrianrevilla009.vivara.nutrition.application.Trail
 import io.github.adrianrevilla009.vivara.nutrition.application.Work
 import io.github.adrianrevilla009.vivara.nutrition.domain.Content
+import io.github.adrianrevilla009.vivara.nutrition.domain.DailyGoal
 import io.github.adrianrevilla009.vivara.nutrition.domain.Entry
 import io.github.adrianrevilla009.vivara.nutrition.domain.EntryId
 import io.github.adrianrevilla009.vivara.nutrition.domain.FoodId
@@ -17,6 +22,9 @@ import io.github.adrianrevilla009.vivara.nutrition.domain.Measure
 import io.github.adrianrevilla009.vivara.nutrition.domain.NutrientKey
 import io.github.adrianrevilla009.vivara.nutrition.domain.Nutrients
 import io.github.adrianrevilla009.vivara.nutrition.domain.Quantity
+import io.github.adrianrevilla009.vivara.nutrition.domain.Recipe
+import io.github.adrianrevilla009.vivara.nutrition.domain.RecipeId
+import io.github.adrianrevilla009.vivara.nutrition.domain.RecipeName
 import io.github.adrianrevilla009.vivara.nutrition.domain.Totals
 import io.github.adrianrevilla009.vivara.platform.idempotency.Fingerprint
 import io.github.adrianrevilla009.vivara.platform.idempotency.IdempotencyKey
@@ -65,6 +73,9 @@ class DiaryStoreTest
         private val consents: Consents,
         private val events: DiaryEvents,
         private val trail: Trail,
+        private val targets: Targets,
+        private val targetEvents: TargetEvents,
+        private val recipes: Recipes,
         private val jdbc: JdbcTemplate,
     ) {
         @EnableAutoConfiguration(
@@ -105,7 +116,14 @@ class DiaryStoreTest
 
         @Test
         fun `entries come back as they were, in their day`() {
-            val entries = listOf(entry(), entry(pizza))
+            val toast =
+                Content.Dish(
+                    RecipeId(UuidV7.generate()),
+                    "Toast",
+                    Quantity.of(BigDecimal("1.5"))!!,
+                    milk.perBase,
+                )
+            val entries = listOf(entry(), entry(pizza), entry(toast))
             add(*entries.toTypedArray(), entry(date = monday.plusDays(1)))
 
             mine { diary.on(monday) } shouldContainExactly entries
@@ -213,6 +231,24 @@ class DiaryStoreTest
             val totals = Totals.of(listOf(entry(), entry(pizza)))
             mine { events.changed(DayChanged(gym, ana, monday, 7, 2, totals, at)) }
 
+            mine {
+                targetEvents.changed(TargetChanged(gym, ana, monday, goal("2000"), 3, at))
+                targetEvents.changed(TargetChanged(gym, ana, monday, null, 4, at))
+            }
+            val codec = AvroEventCodec.load("events/target-changed/v1")
+            jdbc
+                .queryForList("SELECT * FROM passed WHERE aggregatetype = 'nutrition.target.v1'")
+                .map { codec.decode(it["payload"] as ByteArray) to it["aggregateid"] }
+                .map { (event, key) ->
+                    "$key ${event["validFrom"]} ${event["revision"]} ${(event["nutrients"] as Map<*, *>?)?.toSortedMap(
+                        compareBy { "$it" },
+                    )}"
+                } shouldBe
+                listOf(
+                    "$ana 2026-11-30 3 {carbohydrateG=50.5, energyKcal=2000, fatG=50.5, proteinG=50.5}",
+                    "$ana 2026-11-30 4 null",
+                )
+
             mine { trail.read(gym, Actor.User(ana), ana) }
 
             val row = jdbc.queryForMap("SELECT * FROM passed WHERE aggregatetype = 'nutrition.diary.v1'")
@@ -231,6 +267,80 @@ class DiaryStoreTest
                 listOf("$ana", "2026-11-30", "7", "2", "[calciumMg]", "${at.toEpochMilli()}")
             (event["totals"] as Map<*, *>).map { (key, amount) -> "$key $amount" }.toSet() shouldBe
                 setOf("energyKcal 923.077", "calciumMg 226.141")
+        }
+
+        private fun goal(energy: String) =
+            DailyGoal.of(
+                mapOf(NutrientKey.ENERGY to BigDecimal(energy)) +
+                    listOf(NutrientKey.PROTEIN, NutrientKey.CARBOHYDRATE, NutrientKey.FAT)
+                        .associateWith { BigDecimal("50.5") },
+            )!!
+
+        @Test
+        fun `the target that began last holds, for its person only`() {
+            fun energyOn(
+                days: Long,
+                person: ActorId = ana,
+            ) = work
+                .run(gym, person) { Optional.ofNullable(targets.on(monday.plusDays(days))) }
+                .map { "${it.from} ${it.goal.nutrients[NutrientKey.ENERGY]}" }
+                .orElse(null)
+
+            mine { targets.put(monday, goal("2000"))!! } shouldBe 1
+            mine { targets.put(monday.plusDays(7), goal("1800"))!! } shouldBe 1
+            mine { targets.put(monday.plusDays(7), goal("1900"))!! } shouldBe 2
+
+            listOf(-1L, 6, 7).map { energyOn(it) } shouldBe listOf(null, "2026-11-30 2000", "2026-12-07 1900")
+            energyOn(7, ActorId.new()) shouldBe null
+
+            mine { targets.put(monday.plusDays(7), null)!! } shouldBe 3
+            mine { Optional.ofNullable(targets.put(monday.plusDays(7), null)) }.isPresent shouldBe false
+            energyOn(7) shouldBe "2026-11-30 2000"
+            mine { targets.put(monday.plusDays(7), goal("1700"))!! } shouldBe 4
+        }
+
+        @Test
+        fun `a recipe is seen by its author, or by the tenant when shared`() {
+            fun recipe(
+                name: String,
+                shared: Boolean,
+            ) = Recipe(
+                RecipeId(UuidV7.generate()),
+                RecipeName.of(name)!!,
+                Quantity.of(BigDecimal("2.5"))!!,
+                listOf(milk, milk.copy(brand = null)),
+                ana,
+                shared,
+            )
+            val secret = recipe("Secret", shared = false)
+            Thread.sleep(2) // ids of one millisecond have no order
+            val open = recipe("Open", shared = true)
+            mine { listOf(secret, open).forEach(recipes::add) }
+
+            fun seenBy(
+                tenant: TenantId,
+                person: ActorId,
+            ) = work.run(tenant, person) { recipes.newest(null, 10) }
+
+            seenBy(gym, ana) shouldContainExactly listOf(open, secret)
+            seenBy(gym, ActorId.new()) shouldContainExactly listOf(open)
+            seenBy(TenantId.new(), ana).shouldBeEmpty()
+            mine { recipes.newest(open.id, 10) } shouldContainExactly listOf(secret)
+            mine { recipes.newest(null, 1) } shouldContainExactly listOf(open)
+            mine { recipes.count(ana) } shouldBe 2
+            shouldThrow<DataAccessException> {
+                work.run(gym, ActorId.new()) { recipes.add(recipe("Forged", shared = true)) }
+            }
+
+            work.run(gym, ActorId.new()) {
+                recipes.remove(secret.id)
+                listOfNotNull(recipes.find(secret.id)).shouldBeEmpty()
+                recipes.find(open.id)!! shouldBe open
+                jdbc.update("UPDATE recipe SET author_id = current_setting('app.person_id')::uuid") shouldBe 0
+            }
+            mine { recipes.find(secret.id)!! } shouldBe secret
+            mine { recipes.remove(secret.id) }
+            seenBy(gym, ana) shouldContainExactly listOf(open)
         }
 
         @Test

@@ -1,13 +1,14 @@
 # nutrition
 
-What people eat: a food diary with meals and daily totals. Nobody but the person
-sees it, not even the staff of their tenant.
+What people eat and want to eat: a food diary with meals and daily totals, daily
+targets and recipes. Nobody but the person sees it, not even the staff of their
+tenant; only recipes can be shared, by staff.
 
 | Module | Holds |
 | --- | --- |
-| `domain` | Nutrients, diary entries and the totals of a day, pure Kotlin |
-| `application` | `KeepDiary` (log, change, copy, remove, read), `FollowConsents`, and the ports |
-| `adapters-in` | HTTP controller and the listener for consents |
+| `domain` | Nutrients, diary entries, totals of a day, targets and recipes, pure Kotlin |
+| `application` | `KeepDiary` (log, change, copy, remove, read), `KeepTargets`, `KeepRecipes`, `FollowConsents`, and the ports |
+| `adapters-in` | HTTP controllers and the listener for consents |
 | `adapters-out` | PostgreSQL, outbox, migrations and the client of the food catalog |
 | `bootstrap` | Spring wiring, configuration and the runnable application |
 

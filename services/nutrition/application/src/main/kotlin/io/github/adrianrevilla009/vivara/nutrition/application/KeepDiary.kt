@@ -1,5 +1,6 @@
 package io.github.adrianrevilla009.vivara.nutrition.application
 
+import io.github.adrianrevilla009.vivara.nutrition.domain.Content
 import io.github.adrianrevilla009.vivara.nutrition.domain.Entry
 import io.github.adrianrevilla009.vivara.nutrition.domain.EntryId
 import io.github.adrianrevilla009.vivara.nutrition.domain.Meal
@@ -23,6 +24,8 @@ data class Book(
     val consents: Consents,
     val events: DiaryEvents,
     val trail: Trail,
+    val targets: Targets,
+    val recipes: Recipes,
 )
 
 /** Everything a person does with their own diary. */
@@ -43,7 +46,7 @@ class KeepDiary(
         work.within(context) {
             val entries = diary.on(date)
             book.trail.read(context.tenantId, context.actor, context.person)
-            Day(date, entries, Totals.of(entries), mayKeep())
+            Day(date, entries, Totals.of(entries), book.targets.on(date), book.consents.allowKeeping())
         }
 
     fun log(
@@ -54,14 +57,23 @@ class KeepDiary(
         intake: Intake,
     ): Outcome<Refusal, EntryId> {
         // Opened inside: a repeated request gets its first answer although the catalog is down or the food gone.
-        val answer = runCatching { catalog.contentOf(intake) }
+        val answer = runCatching { contentOf(intake) }
         return once(context, key, Fingerprint.of(context.actor, "log", "$date", "$meal", "$intake")) {
-            answer.getOrThrow().flatMap { content ->
+            val found = answer.getOrThrow() ?: book.recipes.dishOf(intake as Intake.Dish)
+            found.flatMap { content ->
                 val entry = Entry(EntryId(ids.next()), date, meal, content, time.now())
                 add(context, date) { listOf(entry) }.map { "${entry.id}" }
             }
         }.map(EntryId::parse)
     }
+
+    /** Null for a recipe, which is ours and read inside the transaction. */
+    private fun contentOf(intake: Intake): Outcome<Refusal, Content>? =
+        when (intake) {
+            is Intake.Quick -> Outcome.success(intake.content)
+            is Intake.Food -> catalog.foodOf(intake)
+            is Intake.Dish -> null
+        }
 
     /** Returns how many entries were added. */
     fun copy(
@@ -97,8 +109,6 @@ class KeepDiary(
         id: EntryId,
     ): Outcome<Refusal, Unit> = withEntry(context, id, needsConsent = false) { Outcome.success(diary.remove(it.id)) }
 
-    private fun mayKeep() = book.consents.agreedTo()?.let { it >= CONSENT_VERSION } ?: false
-
     private fun once(
         context: RequestContext,
         key: IdempotencyKey,
@@ -107,7 +117,7 @@ class KeepDiary(
     ): Outcome<Refusal, String> =
         work.within(context) {
             log.once(context.tenantId, key, fingerprint) {
-                if (mayKeep()) command() else Outcome.failure(Refusal.NO_CONSENT)
+                if (book.consents.allowKeeping()) command() else Outcome.failure(Refusal.NO_CONSENT)
             }
         }
 
@@ -140,7 +150,7 @@ class KeepDiary(
                     Outcome.failure(Refusal.NOT_FOUND)
                 }
 
-                needsConsent && !mayKeep() -> {
+                needsConsent && !book.consents.allowKeeping() -> {
                     Outcome.failure(Refusal.NO_CONSENT)
                 }
 
@@ -172,11 +182,14 @@ class KeepDiary(
 
     companion object {
         const val MOST_PER_DAY = 100
-
-        /** The text about health data people must have agreed to. Raise it with `Purpose.HEALTH_DATA` of identity. */
-        const val CONSENT_VERSION = 1
     }
 }
+
+/** The text about health data people must have agreed to. Raise it with `Purpose.HEALTH_DATA` of identity. */
+const val CONSENT_VERSION = 1
+
+/** Whether we may keep something new about the health of the person in the transaction. */
+internal fun Consents.allowKeeping() = agreedTo()?.let { it >= CONSENT_VERSION } ?: false
 
 /** Remembers what people agreed to in the identity service. */
 class FollowConsents(

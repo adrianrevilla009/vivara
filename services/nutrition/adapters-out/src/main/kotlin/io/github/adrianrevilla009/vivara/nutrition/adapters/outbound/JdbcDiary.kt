@@ -10,6 +10,7 @@ import io.github.adrianrevilla009.vivara.nutrition.domain.Measure
 import io.github.adrianrevilla009.vivara.nutrition.domain.NutrientKey
 import io.github.adrianrevilla009.vivara.nutrition.domain.Nutrients
 import io.github.adrianrevilla009.vivara.nutrition.domain.Quantity
+import io.github.adrianrevilla009.vivara.nutrition.domain.RecipeId
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcOperations
 import org.springframework.jdbc.core.simple.JdbcClient
 import org.springframework.stereotype.Repository
@@ -21,6 +22,11 @@ import java.time.LocalDate
 import java.util.UUID
 
 private val json = JsonMapper()
+
+/** The person of the transaction, in the order of the keys. */
+internal const val OWNER = "current_setting('app.tenant_id')::uuid, current_setting('app.person_id')::uuid"
+
+internal fun <T : Any> T?.stored(): T = checkNotNull(this) { "Something is stored with a value that is not valid" }
 
 /** Tenant and person come from the transaction, which the policies of the tables compare with. */
 @Repository
@@ -69,16 +75,18 @@ class JdbcDiary(
 
     private fun Entry.toColumns(): Map<String, Any?> {
         val food = content as? Content.Food
-        val stored = food?.perBase ?: content.nutrients
+        val dish = content as? Content.Dish
+        val stored = food?.perBase ?: dish?.perPortion ?: content.nutrients
         return mapOf(
             "id" to id.value,
             "date" to date,
             "meal" to meal.name,
-            "kind" to if (food == null) "QUICK" else "FOOD",
+            "kind" to content.kind,
             "foodId" to food?.id?.value,
-            "name" to (food?.name ?: (content as? Content.Quick)?.name),
+            "recipeId" to dish?.id?.value,
+            "name" to (food?.name ?: dish?.name ?: (content as? Content.Quick)?.name),
             "brand" to food?.brand,
-            "quantity" to food?.quantity?.value,
+            "quantity" to (food?.quantity ?: dish?.portions)?.value,
             "measure" to food?.measure?.name,
             "nutrients" to stored.toJson(),
             "loggedAt" to Timestamp.from(loggedAt),
@@ -88,17 +96,34 @@ class JdbcDiary(
     private fun ResultSet.toEntry(): Entry {
         val nutrients = nutrientsOf(getString("nutrients"))
         val content =
-            if (getString("kind") == "FOOD") {
-                Content.Food(
-                    FoodId(getObject("food_id", UUID::class.java)),
-                    getString("name"),
-                    getString("brand"),
-                    Quantity.of(getBigDecimal("quantity")).stored(),
-                    Measure.valueOf(getString("measure")),
-                    nutrients,
-                )
-            } else {
-                Content.Quick.of(getString("name"), nutrients.amounts).stored()
+            when (val kind = getString("kind")) {
+                "FOOD" -> {
+                    Content.Food(
+                        FoodId(getObject("food_id", UUID::class.java)),
+                        getString("name"),
+                        getString("brand"),
+                        Quantity.of(getBigDecimal("quantity")).stored(),
+                        Measure.valueOf(getString("measure")),
+                        nutrients,
+                    )
+                }
+
+                "DISH" -> {
+                    Content.Dish(
+                        RecipeId(getObject("recipe_id", UUID::class.java)),
+                        getString("name"),
+                        Quantity.of(getBigDecimal("quantity")).stored(),
+                        nutrients,
+                    )
+                }
+
+                "QUICK" -> {
+                    Content.Quick.of(getString("name"), nutrients.amounts).stored()
+                }
+
+                else -> {
+                    error("No entry is a $kind")
+                }
             }
         return Entry(
             EntryId(getObject("id", UUID::class.java)),
@@ -109,14 +134,18 @@ class JdbcDiary(
         )
     }
 
-    private fun <T : Any> T?.stored(): T = checkNotNull(this) { "An entry is stored with a value that is not valid" }
+    private val Content.kind get() =
+        when (this) {
+            is Content.Food -> "FOOD"
+            is Content.Dish -> "DISH"
+            is Content.Quick -> "QUICK"
+        }
 
     private companion object {
-        const val OWNER = "current_setting('app.tenant_id')::uuid, current_setting('app.person_id')::uuid"
         const val ADD =
-            "INSERT INTO diary_entry (id, tenant_id, person_id, date, meal, kind, food_id, name, brand, quantity, " +
-                "measure, nutrients, logged_at) VALUES (:id, $OWNER, :date, :meal, :kind, :foodId, :name, :brand, " +
-                ":quantity, :measure, :nutrients::jsonb, :loggedAt)"
+            "INSERT INTO diary_entry (id, tenant_id, person_id, date, meal, kind, food_id, recipe_id, name, " +
+                "brand, quantity, measure, nutrients, logged_at) VALUES (:id, $OWNER, :date, :meal, :kind, " +
+                ":foodId, :recipeId, :name, :brand, :quantity, :measure, :nutrients::jsonb, :loggedAt)"
         const val REPLACE =
             "UPDATE diary_entry SET meal = :meal, name = :name, quantity = :quantity, " +
                 "nutrients = :nutrients::jsonb WHERE id = :id"

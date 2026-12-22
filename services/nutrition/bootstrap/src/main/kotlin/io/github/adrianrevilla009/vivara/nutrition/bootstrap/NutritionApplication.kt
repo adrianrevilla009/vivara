@@ -9,6 +9,11 @@ import io.github.adrianrevilla009.vivara.nutrition.application.Diary
 import io.github.adrianrevilla009.vivara.nutrition.application.DiaryEvents
 import io.github.adrianrevilla009.vivara.nutrition.application.FollowConsents
 import io.github.adrianrevilla009.vivara.nutrition.application.KeepDiary
+import io.github.adrianrevilla009.vivara.nutrition.application.KeepRecipes
+import io.github.adrianrevilla009.vivara.nutrition.application.KeepTargets
+import io.github.adrianrevilla009.vivara.nutrition.application.Recipes
+import io.github.adrianrevilla009.vivara.nutrition.application.TargetEvents
+import io.github.adrianrevilla009.vivara.nutrition.application.Targets
 import io.github.adrianrevilla009.vivara.nutrition.application.Trail
 import io.github.adrianrevilla009.vivara.nutrition.application.Work
 import io.github.adrianrevilla009.vivara.platform.kernel.time.TimeSource
@@ -31,12 +36,31 @@ fun main(args: Array<String>) {
 @Configuration(proxyBeanMethods = false)
 class UseCases {
     @Bean
+    @Suppress("LongParameterList") // one per port of the diary
     fun book(
         diary: Diary,
         consents: Consents,
         events: DiaryEvents,
         trail: Trail,
-    ) = Book(diary, consents, events, trail)
+        targets: Targets,
+        recipes: Recipes,
+    ) = Book(diary, consents, events, trail, targets, recipes)
+
+    @Bean
+    fun keepTargets(
+        work: Work,
+        targets: Targets,
+        consents: Consents,
+        events: TargetEvents,
+    ) = KeepTargets(work, targets, consents, events, TimeSource.system())
+
+    @Bean
+    fun keepRecipes(
+        work: Work,
+        log: CommandLog,
+        catalog: Catalog,
+        recipes: Recipes,
+    ) = KeepRecipes(work, log, catalog, recipes, TimeSource.system())
 
     @Bean
     fun keepDiary(
@@ -58,6 +82,9 @@ class UseCases {
 class Topics {
     @Bean
     fun diary() = topic("vivara.nutrition.diary.v1")
+
+    @Bean
+    fun targets() = topic("vivara.nutrition.target.v1")
 
     @Bean
     fun people(): NewTopic =

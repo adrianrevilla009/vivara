@@ -1,10 +1,21 @@
 package io.github.adrianrevilla009.vivara.foodcatalog.bootstrap
 
+import io.github.adrianrevilla009.vivara.foodcatalog.adapters.inbound.FoodsLoadedListener
+import io.github.adrianrevilla009.vivara.platform.kernel.id.TenantId
+import io.github.adrianrevilla009.vivara.platform.messaging.AvroEventCodec
+import io.github.adrianrevilla009.vivara.platform.testing.containers.TestKafka
 import io.github.adrianrevilla009.vivara.platform.testing.containers.TestPostgres
 import io.github.adrianrevilla009.vivara.platform.testing.security.TestTokenIssuer
 import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.collections.shouldContainExactly
 import io.kotest.matchers.shouldBe
+import org.apache.avro.generic.GenericRecordBuilder
+import org.apache.kafka.clients.producer.KafkaProducer
+import org.apache.kafka.clients.producer.ProducerRecord
+import org.apache.kafka.common.serialization.ByteArraySerializer
+import org.apache.kafka.common.serialization.StringSerializer
+import org.awaitility.kotlin.await
+import org.awaitility.kotlin.untilAsserted
 import org.junit.jupiter.api.AfterAll
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
@@ -25,9 +36,10 @@ import org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandl
 import org.yaml.snakeyaml.Yaml
 import tools.jackson.databind.JsonNode
 import tools.jackson.databind.json.JsonMapper
+import java.time.Duration
 import java.util.UUID
 
-/** The whole service on real PostgreSQL. */
+/** The whole service on real PostgreSQL and Kafka. */
 @SpringBootTest(useMainMethod = SpringBootTest.UseMainMethod.ALWAYS)
 @AutoConfigureMockMvc
 class FoodCatalogServiceTest
@@ -83,6 +95,41 @@ class FoodCatalogServiceTest
             call(get("/v1/barcodes/8480000109262")).json()["id"].asString() shouldBe id
             call(delete("/v1/foods/$id")).status shouldBe 204
             call(get("/v1/foods/$id")).status shouldBe 404
+        }
+
+        @Test
+        fun `a loaded batch can be found by everybody`() {
+            val codec = AvroEventCodec.load("events/foods-loaded/v1")
+            val foodSchema =
+                codec.schema
+                    .getField("foods")
+                    .schema()
+                    .elementType
+            val food =
+                GenericRecordBuilder(foodSchema)
+                    .set("sourceId", "1")
+                    .set("name", "Quinoa, cooked")
+                    .set("nutrition", mapOf("energyKcal" to "120"))
+                    .build()
+            val event =
+                GenericRecordBuilder(codec.schema)
+                    .set("source", "USDA")
+                    .set("loadedAt", 1L)
+                    .set("foods", listOf(food))
+                    .build()
+            val record = ProducerRecord<String, ByteArray>(FoodsLoadedListener.TOPIC, "1", codec.encode(event))
+            mapOf("id" to "${UUID.randomUUID()}", "tenant_id" to "${TenantId.PLATFORM}", "type" to "FoodsLoaded")
+                .forEach { (name, value) -> record.headers().add(name, value.toByteArray()) }
+
+            KafkaProducer(
+                mapOf<String, Any>("bootstrap.servers" to TestKafka.bootstrapServers),
+                StringSerializer(),
+                ByteArraySerializer(),
+            ).use { it.send(record).get() }
+
+            await.atMost(Duration.ofSeconds(30)).untilAsserted {
+                found("quinoa", "${UUID.randomUUID()}") shouldContainExactly listOf("Quinoa, cooked")
+            }
         }
 
         @Test
@@ -167,7 +214,7 @@ class FoodCatalogServiceTest
             @JvmStatic
             @DynamicPropertySource
             fun properties(registry: DynamicPropertyRegistry) {
-                listOf(TestPostgres::register, issuer::register).forEach { register ->
+                listOf(TestPostgres::register, TestKafka::register, issuer::register).forEach { register ->
                     register { name, value -> registry.add(name, value) }
                 }
             }

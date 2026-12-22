@@ -23,8 +23,9 @@ between them, who may see a diary, and what the sources allow.
 - **Search stays in PostgreSQL**: full text in Spanish and English without accents,
   and trigrams for typing errors. OpenSearch only if the budget (p95 200 ms) fails.
 - **The loader sends batches of foods as events** (up to 100 per event) through its
-  outbox; the catalog upserts by source and source id, and skips what did not
-  change. No service gets a bulk write API or a credential for another's database.
+  outbox; the loader leaves out what did not change, and the
+  catalog upserts by source and source id unless it has the food from the same load or
+  a newer one. No service gets a bulk write API or a credential for another's database.
 - **The diary copies the nutrients** of a food when it is logged. A later correction
   of the food does not rewrite the past. The nutrition service asks the catalog
   over HTTP with the caller's own token, so it sees what the caller may see.

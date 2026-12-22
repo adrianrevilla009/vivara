@@ -5,6 +5,7 @@ flowchart LR
   person -->|GET /v1/foods, /v1/barcodes| api[FoodController] --> find[FindFoods]
   person -->|POST, DELETE /v1/foods| api --> manage[ManageOwnFoods]
   find --> global[(global_food)] & own[(own_food)]
+  loader[[vivara.data-loader.foods.v1]] --> listener[FoodsLoadedListener] --> import[ImportFoods] --> global
   manage -->|one transaction| own & outbox[(outbox: audit entry when shared)]
 ```
 
@@ -25,7 +26,7 @@ flowchart LR
 | Threat | Answer |
 | --- | --- |
 | Reading or removing another's foods | Tenant and person only from the validated token; row-level security on both; a foreign id is a 404 |
-| Changing foods everybody uses | No API for it; the policies accept writes for the platform tenant only |
+| Changing foods everybody uses | No API for it; the policies accept writes for the platform tenant only; Kafka accepts Vivara namespaces only |
 | Putting foods in front of a whole tenant | Permission `foods:manage`, and an audit entry |
 | Costly searches | At most 8 words and 100 characters, 50 results, bounded candidates |
 | Filling the catalog | At most 1000 own foods per person and tenant |

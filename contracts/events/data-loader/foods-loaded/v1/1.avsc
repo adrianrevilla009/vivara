@@ -1,0 +1,31 @@
+{
+  "type": "record",
+  "name": "FoodsLoaded",
+  "namespace": "io.github.adrianrevilla009.vivara.dataloader.v1",
+  "doc": "Up to 100 foods of one source that are new or changed. Topic vivara.data-loader.foods.v1; the event id and the platform's tenant id (all zeros) are headers. Batches may arrive in any order: for one food the newest loadedAt counts.",
+  "fields": [
+    { "name": "source", "type": "string", "doc": "USDA, OPEN_FOOD_FACTS, BEDCA or AESAN." },
+    { "name": "loadedAt", "type": { "type": "long", "logicalType": "timestamp-millis" }, "doc": "When the load began; the same in all of its batches." },
+    { "name": "foods", "type": { "type": "array", "items": {
+      "type": "record",
+      "name": "LoadedFood",
+      "fields": [
+        { "name": "sourceId", "type": "string", "doc": "Stable id of the food in its source: 1 to 40 printable ASCII characters without spaces." },
+        { "name": "name", "type": "string" },
+        { "name": "otherName", "type": ["null", "string"], "default": null, "doc": "The name in another language." },
+        { "name": "brand", "type": ["null", "string"], "default": null },
+        { "name": "barcode", "type": ["null", "string"], "default": null, "doc": "GTIN-14." },
+        { "name": "basis", "type": "string", "default": "G", "doc": "G or ML: nutrients are in 100 of it." },
+        { "name": "nutrition", "type": { "type": "map", "values": "string" }, "doc": "Decimal amounts by the keys of the food catalog's API, such as energyKcal." },
+        { "name": "servings", "default": [], "type": { "type": "array", "items": {
+          "type": "record",
+          "name": "LoadedServing",
+          "fields": [
+            { "name": "label", "type": "string" },
+            { "name": "amount", "type": "string", "doc": "Decimal, in the unit of basis." }
+          ]
+        } } }
+      ]
+    } } }
+  ]
+}

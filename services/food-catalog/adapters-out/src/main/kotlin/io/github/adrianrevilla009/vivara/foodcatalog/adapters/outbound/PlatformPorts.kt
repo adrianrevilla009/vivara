@@ -26,6 +26,8 @@ class TransactionalWork(
         person: ActorId,
         work: () -> T,
     ): T = transaction.execute(tenant, person, work)
+
+    override fun <T : Any> asPlatform(work: () -> T): T = transaction.execute(TenantId.PLATFORM, work)
 }
 
 /** Ports the platform libraries implement as they are. */

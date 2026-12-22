@@ -9,10 +9,11 @@ Updated: 2026-12-22
 
 ## Step in progress
 
-Step 3.2, the food catalog. Next: step 3.3, the import of batches.
+Step 3.3, the import of batches. Next: step 3.4, the data loader.
 
 ## Done
 
+- Step 3.3: `food-catalog` takes foods for everybody from `vivara.data-loader.foods.v1`.
 - Steps 3.1 and 3.2: phase plan, ADR 0011, `food-catalog` with search, barcodes
   and own foods. Measured with 500,000 synthetic foods on 4 cores: search p95
   74 ms at 40 requests per second.

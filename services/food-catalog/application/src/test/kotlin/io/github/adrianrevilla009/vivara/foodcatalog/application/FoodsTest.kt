@@ -25,6 +25,7 @@ import io.kotest.matchers.nulls.shouldBeNull
 import io.kotest.matchers.nulls.shouldNotBeNull
 import io.kotest.matchers.shouldBe
 import org.junit.jupiter.api.Test
+import java.time.Instant
 
 /** Holds foods in memory and remembers for whom it was asked. */
 private class Shelf :
@@ -46,6 +47,8 @@ private class Shelf :
         askedFor += tenant to person
         return work()
     }
+
+    override fun <T : Any> asPlatform(work: () -> T): T = work()
 
     override fun once(
         tenant: TenantId,
@@ -174,5 +177,22 @@ class FoodsTest {
         manage.remove(staff, global.id) shouldBe Outcome.failure(Refusal.NOT_ALLOWED)
         shelf.foods shouldContainExactly listOf(global)
         shelf.trail.shouldBeEmpty()
+    }
+
+    @Test
+    fun `a batch is stored in the order of its ids, as foods of its source`() {
+        val stored = mutableListOf<Pair<Food, Instant>>()
+        val import =
+            ImportFoods(shelf) { foods, at ->
+                stored += foods.map { it to at }
+                foods.size
+            }
+        val loadedAt = Instant.parse("2026-12-01T03:00:00Z")
+
+        import.handle(Batch(Source.USDA, loadedAt, mapOf("2" to stew, "1" to stew))) shouldBe 2
+
+        stored.map { (food, _) -> food.origin } shouldContainExactly
+            listOf(Origin.Global(Source.USDA, "1"), Origin.Global(Source.USDA, "2"))
+        stored.all { (food, at) -> food.facts == stew && at == loadedAt } shouldBe true
     }
 }

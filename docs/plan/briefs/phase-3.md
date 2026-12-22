@@ -15,8 +15,8 @@ Acceptance criteria:
 ## Step 3.3: import
 
 Acceptance criteria:
-1. A batch adds and updates global foods; a redelivery or an unchanged food writes
-   nothing.
+1. A batch adds and updates global foods; a redelivery writes nothing. (Unchanged
+   foods are left out by the loader, 3.4.3.)
 2. An older load never overwrites a newer one.
 
 ## Step 3.4: data loader

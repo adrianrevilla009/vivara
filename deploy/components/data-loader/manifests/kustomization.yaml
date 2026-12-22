@@ -18,4 +18,4 @@ resources:
 images:
   - name: data-loader
     newName: ghcr.io/adrianrevilla009/vivara/data-loader
-    digest: sha256:825acb3994147607ed42b22d48601f17cddd81cf655f24188b7c2269a9ca7d98
+    digest: sha256:06b7ac273c66a4b8a21c6b4d3eaef47c162aad09be08fc20344d3256f3b4d925

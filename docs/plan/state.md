@@ -4,18 +4,20 @@ Updated: 2026-12-22
 
 ## Current phase
 
-**Phase 1: Platform skeleton. Blocks 1 (build and libraries), 2 (cluster and
-GitOps) and 3 (pipelines and security) are done; block 4 (reference service
-and web shell) is next.** Checklist:
-[`phase-1.md`](phase-1.md). Phase 0 is complete (owner exit review pending).
+**Phase 1: Platform skeleton is complete; its exit gate is met** (evidence in
+[`phase-1.md`](phase-1.md#exit-gate)). The owner's exit review of phases 0 and 1
+is pending. Phase 2 does not start before it.
 
 ## Step in progress
 
-None. Block 4 starts with its step briefs in
-[`briefs/phase-1.md`](briefs/phase-1.md).
+None.
 
 ## Done
 
+- Steps 1.17 to 1.22 (block 4): shared libraries (#29 to #31, ADR 0007),
+  reference service (#32), deployment, canary and image updates (#33, #34, ADR
+  0008), API input fixes (#35), service generator (#36), web app and nightly
+  checks (#37, ADR 0009).
 - Steps 1.12 to 1.16 (block 3): Trivy in the gate, Renovate config, affected
   builds, SonarQube Cloud step, signed images with SBOM, Kyverno signature
   policy, Terraform skeleton, nightly and release workflows (#21 to #27, ADR
@@ -51,7 +53,7 @@ None. Block 4 starts with its step briefs in
 
 ## Decisions pending
 
-None. ADRs 0001 to 0006 are accepted.
+None. ADRs 0001 to 0009 are accepted.
 
 ## Waiting for the owner (nothing blocks on it)
 
@@ -60,12 +62,22 @@ None. ADRs 0001 to 0006 are accepted.
 - Renovate: install the GitHub app on the repository (<https://github.com/apps/renovate>).
   Until then no update pull requests are opened.
 - Branch protection on `main` (see below).
+- The look of the web app: the owner wants it futuristic and clean and will
+  choose from samples. The theme lives in `web/src/styles.css`.
 
 ## Known problems
 
-- `main-build` does not update image tags in deployment manifests yet: there
-  is no Vivara workload to deploy. Block 4 adds it with the first service.
-- `nightly` has no Schemathesis, ZAP or end-to-end jobs until a service exists.
+- When branch protection is on, `main-build` needs a bypass for the
+  `github-actions` app to commit image digests (ADR 0008).
+- Not built yet, by design: a dashboard per service, a span of the gateway
+  itself, registration of event schemas in Apicurio, alerts (replication slot
+  size, dead-letter topics), log redaction. Plan them with the first business
+  service.
+- The `reference` topic list includes `reference.message`, which only holds
+  Debezium heartbeats.
+- With no pod ready, the gateway's 503 has no body (see the service's runbook).
+- The web app is one bundle of about 230 kB (gzip); split it by route when a
+  second area arrives.
 - `release` was proven with a dry run only; no version is tagged yet.
 - Maven Central rate limits GitHub runners (HTTP 429). Keep the Maven cache
   steps with `restore-keys`, and scan after the build.
@@ -73,8 +85,8 @@ None. ADRs 0001 to 0006 are accepted.
   registry is blocked): use a filesystem mirror filled from
   releases.hashicorp.com, or rely on the `iac-check` workflow.
 - Kyverno 1.20 removed the legacy `ClusterPolicy`; policies are
-  `ValidatingPolicy` (CEL). Pod logs are not collected yet (first service);
-  Keycloak has no persistence until phase 2.
+  `ValidatingPolicy` (CEL). Service logs leave through the OpenTelemetry agent
+  to Loki, which no test covers yet. Keycloak has no persistence until phase 2.
 
 - k3d cannot run inside Claude's cloud sandbox (its helper images come from
   a blocked host), so cluster behaviour is verified only by the
@@ -90,9 +102,8 @@ None. ADRs 0001 to 0006 are accepted.
 
 ## Next three steps
 
-1. Block 4: write its step briefs in `briefs/phase-1.md` (service template and
-   generator, reference service, web shell).
-2. Spring MVC adapter for `Problem` and Spring Boot starters, with the first
-   service; set `<image.name>` on its bootstrap module and let `main-build`
-   update its image digest in Git.
-3. Wire `HexagonalArchitecture.check` into the service template.
+1. Owner: exit review of phase 1 (try it with the
+   [learning note](../learning/phase-1.md)).
+2. Write `phase-2.md` and its first step briefs from the roadmap in
+   [`plan.md`](plan.md).
+3. Create the first business service with `task service:new`.

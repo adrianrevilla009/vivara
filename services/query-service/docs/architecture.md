@@ -16,7 +16,8 @@ flowchart LR
   the nutrition service itself; only views over time read here.
 - **Built from what the topics still hold**, seven days by default: they carry health
   data, so they do not keep it for ever. The service runs from the start of
-  `nutrition`; a lost database comes back from its backup, not from the topics.
+  `nutrition`. Older days of a lost database cannot be rebuilt yet: there is no backup,
+  and `nutrition` has no way to publish them again.
 
 ## Threats
 

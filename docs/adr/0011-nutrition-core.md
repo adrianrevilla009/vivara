@@ -44,8 +44,8 @@ between them, who may see a diary, and what the sources allow.
   import. USDA FoodData Central is public domain. Open Food Facts is ODbL: we show
   the attribution, and a published derived database must be ODbL too. BEDCA allows
   personal and educational use with attribution, forbids changing the data and asks
-  for a permit for anything else; AESAN's file states no licence. Both are off by
-  default and never leave the installation that loaded them. No data is committed.
+  for a permit for anything else; AESAN's file states no licence. Neither is
+  loaded yet; once added, they are off by default and never leave the installation. No data is committed.
 
 ## Alternatives considered
 

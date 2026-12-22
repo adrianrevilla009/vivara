@@ -13,8 +13,10 @@ cleanup() {
     set -e
     trap "rm -f /tmp/kcadm.config" EXIT
     kc() { /opt/keycloak/bin/kcadm.sh "$@" --config /tmp/kcadm.config; }
-    id=$(kc get clients -r vivara -q clientId=vivara-e2e --fields id --format csv --noquotes)
-    [[ -z $id ]] || kc delete "clients/$id" -r vivara' >/dev/null 2>&1 ||
+    for realm in vivara vivara-root; do
+      id=$(kc get clients -r "$realm" -q clientId=vivara-e2e --fields id --format csv --noquotes)
+      [[ -z $id ]] || kc delete "clients/$id" -r "$realm"
+    done' >/dev/null 2>&1 ||
     echo "WARNING: the Keycloak client vivara-e2e may still exist; delete it in the admin console" >&2
 }
 trap cleanup EXIT
@@ -35,29 +37,32 @@ eventually() {
   done
 }
 
-# A client for scripts, with the claims of the web client; cleanup removes it.
+# create_test_client [realm] [client to copy]: a client for scripts, with the
+# claims of the web client; cleanup removes it.
 create_test_client() {
+  local realm=${1:-vivara} from=${2:-vivara-web}
   # shellcheck disable=SC2016 # expanded in the pod
   k -n vivara-keycloak exec deploy/keycloak -- bash -c '
     set -e
     kc() { /opt/keycloak/bin/kcadm.sh "$@" --config /tmp/kcadm.config; }
     kc config credentials --server http://localhost:8080 --realm master \
       --user "$KC_BOOTSTRAP_ADMIN_USERNAME" --password "$KC_BOOTSTRAP_ADMIN_PASSWORD" 2>/dev/null
-    kc get clients -r vivara -q clientId=vivara-e2e --fields id --format csv | grep -q . && exit 0
-    kc get clients -r vivara -q clientId=vivara-web' >"$work/web.json"
+    kc get clients -r "$1" -q clientId=vivara-e2e --fields id --format csv | grep -q . && exit 0
+    kc get clients -r "$1" -q "clientId=$2"' _ "$realm" "$from" >"$work/web.json"
   [[ -s $work/web.json ]] || return 0
   jq '{clientId: "vivara-e2e", publicClient: true, enabled: true, standardFlowEnabled: false,
        directAccessGrantsEnabled: true, protocolMappers: [.[0].protocolMappers[] | del(.id)]}' "$work/web.json" |
-    k -n vivara-keycloak exec -i deploy/keycloak -- /opt/keycloak/bin/kcadm.sh create clients -r vivara -f - --config /tmp/kcadm.config
+    k -n vivara-keycloak exec -i deploy/keycloak -- /opt/keycloak/bin/kcadm.sh create clients -r "$realm" -f - --config /tmp/kcadm.config
 }
 
-demo_password() { k -n vivara-keycloak get secret keycloak-demo -o jsonpath='{.data.password}' | base64 -d; }
+password_of() { k -n vivara-keycloak get secret "keycloak-$1" -o jsonpath='{.data.password}' | base64 -d; }
+demo_password() { password_of demo; }
 
-# Writes an Authorization header to $work/auth. Tokens live five minutes.
+# sign_in [realm] [user]: writes an Authorization header to $work/auth. Tokens live five minutes.
 sign_in() {
-  local token
-  token=$(http https://auth.vivara.localhost/realms/vivara/protocol/openid-connect/token \
-    -d grant_type=password -d client_id=vivara-e2e -d username=demo --data-urlencode "password@"<(demo_password) |
+  local token realm=${1:-vivara} user=${2:-demo}
+  token=$(http "https://auth.vivara.localhost/realms/$realm/protocol/openid-connect/token" \
+    -d grant_type=password -d client_id=vivara-e2e -d "username=$user" --data-urlencode "password@"<(password_of "$user") |
     jq -er .access_token) || fail "Keycloak gave no token"
   echo "Authorization: Bearer $token" >"$work/auth.new"
   mv "$work/auth.new" "$work/auth"

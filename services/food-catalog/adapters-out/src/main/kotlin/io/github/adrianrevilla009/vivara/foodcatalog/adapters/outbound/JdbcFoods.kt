@@ -51,6 +51,11 @@ private val CLOSEST_FIRST =
         .thenBy { it.nameKey.length }
         .thenBy { it.nameKey }
 
+private const val EXACT = "SELECT id, name_key, brand FROM %s WHERE name_key = :text LIMIT 500"
+private const val BEGINNING =
+    "SELECT id, name_key, brand FROM %s WHERE name_key ~>=~ :text AND name_key ~<~ :beyond LIMIT 2000"
+private const val ANYWHERE = "SELECT id, name_key, brand FROM %s WHERE words @@ food_query(:words) LIMIT 2000"
+
 /** Row-level security limits own foods to what the person may see. */
 @Repository
 class JdbcFoods(
@@ -82,22 +87,28 @@ class JdbcFoods(
      * brand, then short names. The same name of the same brand is shown once. A
      * very common word matches tens of thousands of foods; the inner limits keep
      * the time for it bounded.
+     *
+     * Names that begin like the text come before all others, so when they are
+     * enough nobody looks further. That is the case for the common words, whose
+     * foods lie all over the table and take the longest to read.
      */
     private fun FoodTable.byWords(
+        text: SearchText,
+        limit: Int,
+    ): List<Hit> {
+        val beginning = among(listOf(EXACT, BEGINNING), text, limit)
+        return if (beginning.size == limit) beginning else among(listOf(EXACT, BEGINNING, ANYWHERE), text, limit)
+    }
+
+    private fun FoodTable.among(
+        candidates: List<String>,
         text: SearchText,
         limit: Int,
     ): List<Hit> =
         jdbc
             .sql(
                 """
-                WITH hit AS (
-                  (SELECT id, name_key, brand FROM $table WHERE name_key = :text LIMIT 500)
-                  UNION
-                  (SELECT id, name_key, brand FROM $table
-                   WHERE name_key ~>=~ :text AND name_key ~<~ :beyond LIMIT 2000)
-                  UNION
-                  (SELECT id, name_key, brand FROM $table WHERE words @@ food_query(:words) LIMIT 2000)
-                ), best AS (
+                WITH hit AS (${candidates.joinToString(" UNION ") { "(${it.format(table)})" }}), best AS (
                   SELECT (array_agg(id ORDER BY id))[1] AS id, name_key, brand FROM hit GROUP BY $sameness
                   ORDER BY name_key = :text DESC, starts_with(name_key, :text) DESC, brand IS NOT NULL,
                     length(name_key), name_key, brand LIMIT :limit

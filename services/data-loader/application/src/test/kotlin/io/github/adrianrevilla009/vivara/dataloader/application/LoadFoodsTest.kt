@@ -35,6 +35,7 @@ private class Warehouse :
     val staged = sortedMapOf<String, LoadedFood>()
     val sent = mutableMapOf<String, LoadedFood>()
     val refused = mutableListOf<Rejected>()
+    val asked = mutableListOf<String>()
     var transaction = 0
     var announced = 0
 
@@ -95,8 +96,15 @@ private class Warehouse :
 
     override fun unsent(
         source: Source,
+        after: String,
         limit: Int,
-    ) = staged.values.filter { it != sent[it.sourceId] }.take(limit)
+    ): List<LoadedFood> {
+        asked += after
+        return staged.values
+            .filter { it != sent[it.sourceId] && it.sourceId > after }
+            .sortedBy { it.sourceId }
+            .take(limit)
+    }
 
     override fun markSent(
         source: Source,
@@ -195,6 +203,17 @@ class LoadFoodsTest {
             listOf(Rejected(500, "500", Defect.NO_NAME), Rejected(1_000, "1000", Defect.NO_NAME))
         load.rejected(id, 500, 10)?.size shouldBe 1
         started shouldContainExactly listOf("$operator USDA")
+    }
+
+    @Test
+    fun `every batch starts behind the one before, and every load at the beginning`() {
+        records = (1_000..1_249).map { record(it) }
+        runAll()
+        house.asked.take(3) shouldContainExactly listOf("", "1099", "1199")
+
+        house.asked.clear()
+        runAll()
+        house.asked.first() shouldBe ""
     }
 
     @Test

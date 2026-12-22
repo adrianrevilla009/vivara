@@ -17,7 +17,19 @@ Briefs: [`briefs/phase-3.md`](briefs/phase-3.md). Design:
 - [x] Step 3.6: nutrition: targets and recipes
 - [x] Step 3.7: query service: trends for the dashboard
 - [x] Step 3.8: web app: diary, food search, barcode, recipes, targets, trends
-- [ ] Step 3.9: end-to-end journey, search load test and exit gate
+- [x] Step 3.9: end-to-end journey, search load test and exit gate
+
+## Exit gate
+
+| Criterion | Evidence |
+| --- | --- |
+| Several hundred thousand foods loaded | [`food-load` run](https://github.com/adrianrevilla009/vivara/actions/runs/51153198419/job/157978857039): 690,612 foods in the catalog, 428,252 from USDA and 262,360 from Open Food Facts (Spain) |
+| Search within the latency budget, load test passes | Same run: 40 requests per second for three minutes, p95 110 ms (budget 200 ms), by name 117 ms, by barcode 8 ms, no errors. One name in a hundred took more than 200 ms |
+| Daily totals match a reference calculation | `TotalsTest` in `services/nutrition/domain` against `reference-days.json`, which `reference_days.py` calculates on its own; runs in every `task gate` |
+| A person logs a day and sees it in the trends | [`e2e` run](https://github.com/adrianrevilla009/vivara/actions/runs/51153198371/job/157978856585), job "nutrition end to end" |
+
+The first load test failed with a p95 of 268 ms; the
+[learning note](../learning/phase-3.md) says what changed.
 
 ## Left out on purpose
 

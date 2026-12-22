@@ -35,6 +35,18 @@ SH
   [ "$status" -ne 0 ]
 }
 
+@test "a service without events gets no replication slot and stays closed to Debezium" {
+  "$script" database audit --no-events
+  grep -q 'ALTER ROLE "audit" LOGIN' "$FAKE/sql"
+  run grep -E 'replication_slot|vivara_cdc|PUBLICATION' "$FAKE/sql"
+  [ "$status" -ne 0 ]
+  "$script" database billing
+  grep -q 'billing_outbox' "$FAKE/sql"
+  grep -q 'TO vivara_cdc' "$FAKE/sql"
+  run "$script" database billing --unknown
+  [ "$status" -eq 2 ]
+}
+
 @test "an existing secret keeps its password" {
   "$script" database billing
   cp "$FAKE/secret-database" "$FAKE/before"

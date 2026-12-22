@@ -1,0 +1,12 @@
+name: audit
+description: Audit service, the immutable record of who did what
+group: services
+layer: optional
+namespace: vivara-audit
+needs: [envoy-gateway, keycloak, postgres, kafka, argo-rollouts]
+memoryMi: 640
+prepare: prepare.sh
+manifests: manifests
+ready:
+  - resource: rollout.argoproj.io/audit
+    condition: Healthy

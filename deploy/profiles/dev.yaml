@@ -21,3 +21,4 @@ components:
   - argo-cd
   - reference
   - web
+  - audit

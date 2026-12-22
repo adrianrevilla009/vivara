@@ -1,0 +1,132 @@
+openapi: 3.1.0
+info:
+  title: Vivara audit API
+  version: 1.0.0
+  description: >-
+    Reads the immutable record of who did what. Behind the gateway it is served
+    under `/api/audit`.
+  license: { name: MIT, identifier: MIT }
+servers:
+  - url: https://app.vivara.localhost/api/audit
+security:
+  - bearer: []
+tags:
+  - name: entries
+    description: Entries of the tenant in the access token.
+  - name: operators
+    description: For platform operators, who sign in to a realm of their own.
+paths:
+  /v1/entries:
+    get:
+      operationId: listEntries
+      summary: List the tenant's entries
+      description: Needs the permission `audit:read`.
+      tags: [entries]
+      parameters:
+        - name: cursor
+          in: query
+          description: The `next` value of the previous page.
+          schema: { type: string, format: uuid }
+        - name: limit
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 200, default: 50 }
+      responses:
+        "200":
+          description: One page, newest first.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/EntryPage" }
+        default: { $ref: "#/components/responses/Problem" }
+  /v1/root/entries:
+    get:
+      operationId: listEntriesOfTenant
+      summary: List the entries of any tenant
+      description: Every call leaves an entry in the trail it reads.
+      tags: [operators]
+      parameters:
+        - name: tenant
+          in: query
+          description: Without it, entries that belong to no tenant.
+          schema: { type: string, format: uuid }
+        - name: cursor
+          in: query
+          description: The `next` value of the previous page.
+          schema: { type: string, format: uuid }
+        - name: limit
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 200, default: 50 }
+      responses:
+        "200":
+          description: One page, newest first.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/EntryPage" }
+        default: { $ref: "#/components/responses/Problem" }
+components:
+  securitySchemes:
+    bearer: { type: http, scheme: bearer, bearerFormat: JWT }
+  responses:
+    Problem:
+      description: The request failed.
+      content:
+        application/problem+json:
+          schema: { $ref: "#/components/schemas/Problem" }
+  schemas:
+    EntryPage:
+      type: object
+      required: [items, next]
+      properties:
+        items:
+          type: array
+          items: { $ref: "#/components/schemas/Entry" }
+        next:
+          type: [string, "null"]
+          description: Cursor of the next page, null on the last one.
+    Entry:
+      type: object
+      required: [id, occurredAt, category, actor, action, target, details]
+      properties:
+        id: { type: string, format: uuid }
+        occurredAt: { type: string, format: date-time }
+        category:
+          type: string
+          enum: [CHANGE, ACCESS]
+          description: Whether something was changed or something sensitive was read.
+        actor:
+          type: object
+          required: [type, id]
+          properties:
+            type: { type: string, enum: [USER, OPERATOR, SERVICE, SYSTEM] }
+            id: { type: string }
+        action: { type: string, examples: [tenant.suspended] }
+        target:
+          type: object
+          required: [type, id]
+          properties:
+            type: { type: string }
+            id: { type: string }
+        details:
+          type: object
+          additionalProperties: { type: string }
+    Problem:
+      type: object
+      description: RFC 9457 problem details.
+      required: [type, title, status, code]
+      properties:
+        type: { type: string, format: uri }
+        title: { type: string }
+        status: { type: integer }
+        detail: { type: string }
+        instance: { type: string }
+        code:
+          type: string
+          description: Stable identifier to branch on.
+          examples: [platform.validation-failed]
+        errors:
+          type: array
+          items:
+            type: object
+            required: [pointer, message]
+            properties:
+              pointer: { type: string, description: JSON Pointer to the field. }
+              message: { type: string }

@@ -12,7 +12,7 @@ Briefs: [`briefs/phase-2.md`](briefs/phase-2.md). Design:
 - [x] Step 2.1: phase plan and ADR 0010
 - [x] Step 2.2: shared libraries: permissions, the signed-in person, operator
       access, the audit trail
-- [ ] Step 2.3: audit service
+- [x] Step 2.3: audit service
 - [ ] Step 2.4: tenant service: tenants, plans and the operator API
 - [ ] Step 2.5: tenant service: members, roles and invitations
 - [ ] Step 2.6: tenant service: active tenant and token claims

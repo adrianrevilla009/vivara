@@ -18,4 +18,4 @@ resources:
 images:
   - name: nutrition
     newName: ghcr.io/adrianrevilla009/vivara/nutrition
-    newTag: main
+    digest: sha256:909b3d1ff50102256f80dcc01ec6f0ec79a8aa25950bf0da4b3a09ce11f2cdba

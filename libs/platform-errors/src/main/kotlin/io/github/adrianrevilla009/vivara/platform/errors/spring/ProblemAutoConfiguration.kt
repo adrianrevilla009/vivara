@@ -7,9 +7,14 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnClass
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean
 import org.springframework.boot.context.properties.ConfigurationProperties
 import org.springframework.boot.context.properties.EnableConfigurationProperties
+import org.springframework.boot.jackson.autoconfigure.JsonMapperBuilderCustomizer
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
 import org.springframework.web.servlet.DispatcherServlet
+import tools.jackson.databind.MapperFeature
+import tools.jackson.databind.cfg.CoercionAction
+import tools.jackson.databind.cfg.CoercionInputShape
+import tools.jackson.databind.type.LogicalType
 import java.net.URI
 
 /** Where problem types are documented; each error code is appended to it. */
@@ -34,6 +39,17 @@ class ProblemAutoConfiguration {
         mapper: ProblemMapper,
         translators: ObjectProvider<ExceptionTranslator>,
     ) = ProblemExceptionHandler(mapper, translators.orderedStream().toList())
+
+    /** A number is not a text and a text is not a number: the contract says which, so the wrong one is a 400. */
+    @Bean
+    fun strictJsonTypes() =
+        JsonMapperBuilderCustomizer { builder ->
+            builder.disable(MapperFeature.ALLOW_COERCION_OF_SCALARS)
+            builder.withCoercionConfig(LogicalType.Textual) { text ->
+                listOf(CoercionInputShape.Boolean, CoercionInputShape.Integer, CoercionInputShape.Float)
+                    .forEach { text.setCoercion(it, CoercionAction.Fail) }
+            }
+        }
 
     @Configuration(proxyBeanMethods = false)
     @ConditionalOnClass(name = ["org.springframework.security.core.AuthenticationException"])

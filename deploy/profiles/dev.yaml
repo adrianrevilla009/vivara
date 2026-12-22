@@ -26,3 +26,4 @@ components:
   - identity
   - food-catalog
   - data-loader
+  - nutrition

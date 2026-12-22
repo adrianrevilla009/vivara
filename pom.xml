@@ -59,6 +59,11 @@
     <module>services/data-loader/adapters-in</module>
     <module>services/data-loader/adapters-out</module>
     <module>services/data-loader/bootstrap</module>
+    <module>services/nutrition/domain</module>
+    <module>services/nutrition/application</module>
+    <module>services/nutrition/adapters-in</module>
+    <module>services/nutrition/adapters-out</module>
+    <module>services/nutrition/bootstrap</module>
     <module>tools/image-probe</module>
   </modules>
 

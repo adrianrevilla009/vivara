@@ -1,0 +1,37 @@
+# Judges one revision by the requests it answered. Health probes do not count.
+# No requests is inconclusive: the release then waits for a person.
+apiVersion: argoproj.io/v1alpha1
+kind: AnalysisTemplate
+metadata:
+  name: healthy-requests
+spec:
+  args:
+    - name: revision
+  metrics:
+    - name: error-rate
+      initialDelay: 60s
+      interval: 15s
+      count: 4
+      failureLimit: 1
+      inconclusiveLimit: 1
+      successCondition: len(result) > 0 && result[0] < 0.01
+      failureCondition: len(result) > 0 && result[0] >= 0.01
+      provider:
+        prometheus:
+          address: http://kps-prometheus.vivara-monitoring.svc:9090
+          query: |
+            (sum(rate(http_server_request_duration_seconds_count{service_name="nutrition", vivara_revision="{{args.revision}}", http_route!~"/actuator.*", http_response_status_code=~"5.."}[1m])) or vector(0))
+            / (sum(rate(http_server_request_duration_seconds_count{service_name="nutrition", vivara_revision="{{args.revision}}", http_route!~"/actuator.*"}[1m])) > 0)
+    - name: p95-seconds
+      initialDelay: 60s
+      interval: 15s
+      count: 4
+      failureLimit: 1
+      inconclusiveLimit: 1
+      successCondition: len(result) > 0 && result[0] < 0.4
+      failureCondition: len(result) > 0 && result[0] >= 0.4
+      provider:
+        prometheus:
+          address: http://kps-prometheus.vivara-monitoring.svc:9090
+          query: |
+            histogram_quantile(0.95, sum by (le) (rate(http_server_request_duration_seconds_bucket{service_name="nutrition", vivara_revision="{{args.revision}}", http_route!~"/actuator.*"}[1m]))) >= 0

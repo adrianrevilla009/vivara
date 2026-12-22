@@ -1,0 +1,4640 @@
+[
+ {
+  "entries": [
+   {
+    "food": "Lentils, cooked",
+    "grams": "526.926",
+    "per100": {
+     "energyKcal": "116",
+     "proteinG": "9.02",
+     "carbohydrateG": "12.23",
+     "fatG": "0.38",
+     "fiberG": "7.9",
+     "calciumMg": "19",
+     "vitaminB12Ug": "0"
+    }
+   },
+   {
+    "food": "Milk, whole",
+    "grams": "234.131",
+    "per100": {
+     "energyKcal": "61",
+     "proteinG": "3.15",
+     "carbohydrateG": "4.8",
+     "fatG": "3.25",
+     "fiberG": "0",
+     "calciumMg": "113",
+     "vitaminB12Ug": "0.45"
+    }
+   }
+  ],
+  "totals": {
+   "calciumMg": "364.684",
+   "carbohydrateG": "75.681",
+   "energyKcal": "754.054",
+   "fatG": "9.612",
+   "fiberG": "41.627",
+   "proteinG": "54.904",
+   "vitaminB12Ug": "1.054"
+  },
+  "incomplete": []
+ },
+ {
+  "entries": [
+   {
+    "food": "Salmon, Atlantic, raw",
+    "grams": "574.422",
+    "per100": {
+     "energyKcal": "208",
+     "proteinG": "20.42",
+     "carbohydrateG": "0",
+     "fatG": "13.42",
+     "fiberG": "0",
+     "calciumMg": "9",
+     "vitaminB12Ug": "3.23"
+    }
+   },
+   {
+    "food": "Yogurt of a small brand",
+    "grams": "462.522",
+    "per100": {
+     "energyKcal": "97.333",
+     "proteinG": "9.001",
+     "carbohydrateG": "3.999",
+     "fatG": "5.005"
+    }
+   },
+   {
+    "food": "Egg, whole, raw",
+    "grams": "2.658",
+    "per100": {
+     "energyKcal": "143",
+     "proteinG": "12.56",
+     "carbohydrateG": "0.72",
+     "fatG": "9.51",
+     "fiberG": "0",
+     "calciumMg": "56",
+     "vitaminB12Ug": "0.89"
+    }
+   },
+   {
+    "food": "Milk, whole",
+    "grams": "116.116",
+    "per100": {
+     "energyKcal": "61",
+     "proteinG": "3.15",
+     "carbohydrateG": "4.8",
+     "fatG": "3.25",
+     "fiberG": "0",
+     "calciumMg": "113",
+     "vitaminB12Ug": "0.45"
+    }
+   },
+   {
+    "food": "Olive oil",
+    "grams": "102.815",
+    "per100": {
+     "energyKcal": "884",
+     "proteinG": "0",
+     "carbohydrateG": "0",
+     "fatG": "100",
+     "fiberG": "0",
+     "calciumMg": "1",
+     "vitaminB12Ug": "0"
+    }
+   },
+   {
+    "food": "Yogurt of a small brand",
+    "grams": "12.047",
+    "per100": {
+     "energyKcal": "97.333",
+     "proteinG": "9.001",
+     "carbohydrateG": "3.999",
+     "fatG": "5.005"
+    }
+   },
+   {
+    "food": "Yogurt of a small brand",
+    "grams": "329.498",
+    "per100": {
+     "energyKcal": "97.333",
+     "proteinG": "9.001",
+     "carbohydrateG": "3.999",
+     "fatG": "5.005"
+    }
+   },
+   {
+    "food": "Egg, whole, raw",
+    "grams": "416.513",
+    "per100": {
+     "energyKcal": "143",
+     "proteinG": "12.56",
+     "carbohydrateG": "0.72",
+     "fatG": "9.51",
+     "fiberG": "0",
+     "calciumMg": "56",
+     "vitaminB12Ug": "0.89"
+    }
+   },
+   {
+    "food": "Olive oil",
+    "grams": "364.546",
+    "per100": {
+     "energyKcal": "884",
+     "proteinG": "0",
+     "carbohydrateG": "0",
+     "fatG": "100",
+     "fiberG": "0",
+     "calciumMg": "1",
+     "vitaminB12Ug": "0"
+    }
+   },
+   {
+    "food": "Lentils, cooked",
+    "grams": "394.626",
+    "per100": {
+     "energyKcal": "116",
+     "proteinG": "9.02",
+     "carbohydrateG": "12.23",
+     "fatG": "0.38",
+     "fiberG": "7.9",
+     "calciumMg": "19",
+     "vitaminB12Ug": "0"
+    }
+   },
+   {
+    "food": "Milk, whole",
+    "grams": "356.93",
+    "per100": {
+     "energyKcal": "61",
+     "proteinG": "3.15",
+     "carbohydrateG": "4.8",
+     "fatG": "3.25",
+     "fiberG": "0",
+     "calciumMg": "113",
+     "vitaminB12Ug": "0.45"
+    }
+   },
+   {
+    "food": "Milk, whole",
+    "grams": "584.53",
+    "per100": {
+     "energyKcal": "61",
+     "proteinG": "3.15",
+     "carbohydrateG": "4.8",
+     "fatG": "3.25",
+     "fiberG": "0",
+     "calciumMg": "113",
+     "vitaminB12Ug": "0.45"
+    }
+   },
+   {
+    "food": "Olive oil",
+    "grams": "301.573",
+    "per100": {
+     "energyKcal": "884",
+     "proteinG": "0",
+     "carbohydrateG": "0",
+     "fatG": "100",
+     "fiberG": "0",
+     "calciumMg": "1",
+     "vitaminB12Ug": "0"
+    }
+   },
+   {
+    "food": "Yogurt of a small brand",
+    "grams": "147.733",
+    "per100": {
+     "energyKcal": "97.333",
+     "proteinG": "9.001",
+     "carbohydrateG": "3.999",
+     "fatG": "5.005"
+    }
+   },
+   {
+    "food": "Olive oil",
+    "grams": "25.942",
+    "per100": {
+     "energyKcal": "884",
+     "proteinG": "0",
+     "carbohydrateG": "0",
+     "fatG": "100",
+     "fiberG": "0",
+     "calciumMg": "1",
+     "vitaminB12Ug": "0"
+    }
+   }
+  ],
+  "totals": {
+   "calciumMg": "1564.422",
+   "carbohydrateG": "140.107",
+   "energyKcal": "10850.219",
+   "fatG": "995.335",
+   "fiberG": "31.175",
+   "proteinG": "324.525",
+   "vitaminB12Ug": "27.044"
+  },
+  "incomplete": [
+   "calciumMg",
+   "fiberG",
+   "vitaminB12Ug"
+  ]
+ },
+ {
+  "entries": [
+   {
+    "food": "Lentils, cooked",
+    "grams": "381.202",
+    "per100": {
+     "energyKcal": "116",
+     "proteinG": "9.02",
+     "carbohydrateG": "12.23",
+     "fatG": "0.38",
+     "fiberG": "7.9",
+     "calciumMg": "19",
+     "vitaminB12Ug": "0"
+    }
+   },
+   {
+    "food": "Yogurt of a small brand",
+    "grams": "442.728",
+    "per100": {
+     "energyKcal": "97.333",
+     "proteinG": "9.001",
+     "carbohydrateG": "3.999",
+     "fatG": "5.005"
+    }
+   },
+   {
+    "food": "Milk, whole",
+    "grams": "418.145",
+    "per100": {
+     "energyKcal": "61",
+     "proteinG": "3.15",
+     "carbohydrateG": "4.8",
+     "fatG": "3.25",
+     "fiberG": "0",
+     "calciumMg": "113",
+     "vitaminB12Ug": "0.45"
+    }
+   },
+   {
+    "food": "Yogurt of a small brand",
+    "grams": "122.105",
+    "per100": {
+     "energyKcal": "97.333",
+     "proteinG": "9.001",
+     "carbohydrateG": "3.999",
+     "fatG": "5.005"
+    }
+   },
+   {
+    "food": "Salmon, Atlantic, raw",
+    "grams": "530.956",
+    "per100": {
+     "energyKcal": "208",
+     "proteinG": "20.42",
+     "carbohydrateG": "0",
+     "fatG": "13.42",
+     "fiberG": "0",
+     "calciumMg": "9",
+     "vitaminB12Ug": "3.23"
+    }
+   },
+   {
+    "food": "Yogurt of a small brand",
+    "grams": "417.489",
+    "per100": {
+     "energyKcal": "97.333",
+     "proteinG": "9.001",
+     "carbohydrateG": "3.999",
+     "fatG": "5.005"
+    }
+   },
+   {
+    "food": "Olive oil",
+    "grams": "440.367",
+    "per100": {
+     "energyKcal": "884",
+     "proteinG": "0",
+     "carbohydrateG": "0",
+     "fatG": "100",
+     "fiberG": "0",
+     "calciumMg": "1",
+     "vitaminB12Ug": "0"
+    }
+   },
+   {
+    "food": "Yogurt of a small brand",
+    "grams": "537.867",
+    "per100": {
+     "energyKcal": "97.333",
+     "proteinG": "9.001",
+     "carbohydrateG": "3.999",
+     "fatG": "5.005"
+    }
+   },
+   {
+    "food": "Banana, raw",
+    "grams": "235.432",
+    "per100": {
+     "energyKcal": "89",
+     "proteinG": "1.09",
+     "carbohydrateG": "20.24",
+     "fatG": "0.33",
+     "fiberG": "2.6",
+     "calciumMg": "5",
+     "vitaminB12Ug": "0"
+    }
+   },
+   {
+    "food": "Bread, whole wheat",
+    "grams": "51.263",
+    "per100": {
+     "energyKcal": "252",
+     "proteinG": "12.45",
+     "carbohydrateG": "36.71",
+     "fatG": "3.5",
+     "fiberG": "6",
+     "calciumMg": "161"
+    }
+   },
+   {
+    "food": "Milk, whole",
+    "grams": "450.269",
+    "per100": {
+     "energyKcal": "61",
+     "proteinG": "3.15",
+     "carbohydrateG": "4.8",
+     "fatG": "3.25",
+     "fiberG": "0",
+     "calciumMg": "113",
+     "vitaminB12Ug": "0.45"
+    }
+   },
+   {
+    "food": "Yogurt of a small brand",
+    "grams": "149.331",
+    "per100": {
+     "energyKcal": "97.333",
+     "proteinG": "9.001",
+     "carbohydrateG": "3.999",
+     "fatG": "5.005"
+    }
+   },
+   {
+    "food": "Yogurt of a small brand",
+    "grams": "240.048",
+    "per100": {
+     "energyKcal": "97.333",
+     "proteinG": "9.001",
+     "carbohydrateG": "3.999",
+     "fatG": "5.005"
+    }
+   },
+   {
+    "food": "Milk, whole",
+    "grams": "478.986",
+    "per100": {
+     "energyKcal": "61",
+     "proteinG": "3.15",
+     "carbohydrateG": "4.8",
+     "fatG": "3.25",
+     "fiberG": "0",
+     "calciumMg": "113",
+     "vitaminB12Ug": "0.45"
+    }
+   }
+  ],
+  "totals": {
+   "calciumMg": "1741.485",
+   "carbohydrateG": "254.13",
+   "energyKcal": "8458.698",
+   "fatG": "655.005",
+   "fiberG": "39.312",
+   "proteinG": "366.077",
+   "vitaminB12Ug": "23.213"
+  },
+  "incomplete": [
+   "calciumMg",
+   "fiberG",
+   "vitaminB12Ug"
+  ]
+ },
+ {
+  "entries": [
+   {
+    "food": "Yogurt of a small brand",
+    "grams": "572.137",
+    "per100": {
+     "energyKcal": "97.333",
+     "proteinG": "9.001",
+     "carbohydrateG": "3.999",
+     "fatG": "5.005"
+    }
+   },
+   {
+    "food": "Olive oil",
+    "grams": "586.989",
+    "per100": {
+     "energyKcal": "884",
+     "proteinG": "0",
+     "carbohydrateG": "0",
+     "fatG": "100",
+     "fiberG": "0",
+     "calciumMg": "1",
+     "vitaminB12Ug": "0"
+    }
+   },
+   {
+    "food": "Salmon, Atlantic, raw",
+    "grams": "322.571",
+    "per100": {
+     "energyKcal": "208",
+     "proteinG": "20.42",
+     "carbohydrateG": "0",
+     "fatG": "13.42",
+     "fiberG": "0",
+     "calciumMg": "9",
+     "vitaminB12Ug": "3.23"
+    }
+   },
+   {
+    "food": "Yogurt of a small brand",
+    "grams": "421.474",
+    "per100": {
+     "energyKcal": "97.333",
+     "proteinG": "9.001",
+     "carbohydrateG": "3.999",
+     "fatG": "5.005"
+    }
+   },
+   {
+    "food": "Salmon, Atlantic, raw",
+    "grams": "212.37",
+    "per100": {
+     "energyKcal": "208",
+     "proteinG": "20.42",
+     "carbohydrateG": "0",
+     "fatG": "13.42",
+     "fiberG": "0",
+     "calciumMg": "9",
+     "vitaminB12Ug": "3.23"
+    }
+   },
+   {
+    "food": "Olive oil",
+    "grams": "282.105",
+    "per100": {
+     "energyKcal": "884",
+     "proteinG": "0",
+     "carbohydrateG": "0",
+     "fatG": "100",
+     "fiberG": "0",
+     "calciumMg": "1",
+     "vitaminB12Ug": "0"
+    }
+   },
+   {
+    "food": "Banana, raw",
+    "grams": "34.718",
+    "per100": {
+     "energyKcal": "89",
+     "proteinG": "1.09",
+     "carbohydrateG": "20.24",
+     "fatG": "0.33",
+     "fiberG": "2.6",
+     "calciumMg": "5",
+     "vitaminB12Ug": "0"
+    }
+   },
+   {
+    "food": "Bread, whole wheat",
+    "grams": "480.487",
+    "per100": {
+     "energyKcal": "252",
+     "proteinG": "12.45",
+     "carbohydrateG": "36.71",
+     "fatG": "3.5",
+     "fiberG": "6",
+     "calciumMg": "161"
+    }
+   },
+   {
+    "food": "Yogurt of a small brand",
+    "grams": "377.421",
+    "per100": {
+     "energyKcal": "97.333",
+     "proteinG": "9.001",
+     "carbohydrateG": "3.999",
+     "fatG": "5.005"
+    }
+   },
+   {
+    "food": "Egg, whole, raw",
+    "grams": "272.746",
+    "per100": {
+     "energyKcal": "143",
+     "proteinG": "12.56",
+     "carbohydrateG": "0.72",
+     "fatG": "9.51",
+     "fiberG": "0",
+     "calciumMg": "56",
+     "vitaminB12Ug": "0.89"
+    }
+   },
+   {
+    "food": "Yogurt of a small brand",
+    "grams": "489.325",
+    "per100": {
+     "energyKcal": "97.333",
+     "proteinG": "9.001",
+     "carbohydrateG": "3.999",
+     "fatG": "5.005"
+    }
+   }
+  ],
+  "totals": {
+   "calciumMg": "984.893",
+   "carbohydrateG": "259.773",
+   "energyKcal": "12237.963",
+   "fatG": "1076.864",
+   "fiberG": "29.732",
+   "proteinG": "371.142",
+   "vitaminB12Ug": "19.706"
+  },
+  "incomplete": [
+   "calciumMg",
+   "fiberG",
+   "vitaminB12Ug"
+  ]
+ },
+ {
+  "entries": [
+   {
+    "food": "Yogurt of a small brand",
+    "grams": "455.323",
+    "per100": {
+     "energyKcal": "97.333",
+     "proteinG": "9.001",
+     "carbohydrateG": "3.999",
+     "fatG": "5.005"
+    }
+   },
+   {
+    "food": "Banana, raw",
+    "grams": "304.16",
+    "per100": {
+     "energyKcal": "89",
+     "proteinG": "1.09",
+     "carbohydrateG": "20.24",
+     "fatG": "0.33",
+     "fiberG": "2.6",
+     "calciumMg": "5",
+     "vitaminB12Ug": "0"
+    }
+   },
+   {
+    "food": "Lentils, cooked",
+    "grams": "479.887",
+    "per100": {
+     "energyKcal": "116",
+     "proteinG": "9.02",
+     "carbohydrateG": "12.23",
+     "fatG": "0.38",
+     "fiberG": "7.9",
+     "calciumMg": "19",
+     "vitaminB12Ug": "0"
+    }
+   },
+   {
+    "food": "Milk, whole",
+    "grams": "459.75",
+    "per100": {
+     "energyKcal": "61",
+     "proteinG": "3.15",
+     "carbohydrateG": "4.8",
+     "fatG": "3.25",
+     "fiberG": "0",
+     "calciumMg": "113",
+     "vitaminB12Ug": "0.45"
+    }
+   },
+   {
+    "food": "Olive oil",
+    "grams": "474.922",
+    "per100": {
+     "energyKcal": "884",
+     "proteinG": "0",
+     "carbohydrateG": "0",
+     "fatG": "100",
+     "fiberG": "0",
+     "calciumMg": "1",
+     "vitaminB12Ug": "0"
+    }
+   },
+   {
+    "food": "Bread, whole wheat",
+    "grams": "446.46",
+    "per100": {
+     "energyKcal": "252",
+     "proteinG": "12.45",
+     "carbohydrateG": "36.71",
+     "fatG": "3.5",
+     "fiberG": "6",
+     "calciumMg": "161"
+    }
+   },
+   {
+    "food": "Yogurt of a small brand",
+    "grams": "67.419",
+    "per100": {
+     "energyKcal": "97.333",
+     "proteinG": "9.001",
+     "carbohydrateG": "3.999",
+     "fatG": "5.005"
+    }
+   },
+   {
+    "food": "Olive oil",
+    "grams": "522.633",
+    "per100": {
+     "energyKcal": "884",
+     "proteinG": "0",
+     "carbohydrateG": "0",
+     "fatG": "100",
+     "fiberG": "0",
+     "calciumMg": "1",
+     "vitaminB12Ug": "0"
+    }
+   },
+   {
+    "food": "Lentils, cooked",
+    "grams": "101.359",
+    "per100": {
+     "energyKcal": "116",
+     "proteinG": "9.02",
+     "carbohydrateG": "12.23",
+     "fatG": "0.38",
+     "fiberG": "7.9",
+     "calciumMg": "19",
+     "vitaminB12Ug": "0"
+    }
+   }
+  ],
+  "totals": {
+   "calciumMg": "1373.938",
+   "carbohydrateG": "339.516",
+   "energyKcal": "11677.661",
+   "fatG": "1057.499",
+   "fiberG": "80.614",
+   "proteinG": "172.862",
+   "vitaminB12Ug": "2.069"
+  },
+  "incomplete": [
+   "calciumMg",
+   "fiberG",
+   "vitaminB12Ug"
+  ]
+ },
+ {
+  "entries": [
+   {
+    "food": "Salmon, Atlantic, raw",
+    "grams": "153.469",
+    "per100": {
+     "energyKcal": "208",
+     "proteinG": "20.42",
+     "carbohydrateG": "0",
+     "fatG": "13.42",
+     "fiberG": "0",
+     "calciumMg": "9",
+     "vitaminB12Ug": "3.23"
+    }
+   },
+   {
+    "food": "Yogurt of a small brand",
+    "grams": "14.715",
+    "per100": {
+     "energyKcal": "97.333",
+     "proteinG": "9.001",
+     "carbohydrateG": "3.999",
+     "fatG": "5.005"
+    }
+   },
+   {
+    "food": "Milk, whole",
+    "grams": "0.225",
+    "per100": {
+     "energyKcal": "61",
+     "proteinG": "3.15",
+     "carbohydrateG": "4.8",
+     "fatG": "3.25",
+     "fiberG": "0",
+     "calciumMg": "113",
+     "vitaminB12Ug": "0.45"
+    }
+   },
+   {
+    "food": "Yogurt of a small brand",
+    "grams": "573.142",
+    "per100": {
+     "energyKcal": "97.333",
+     "proteinG": "9.001",
+     "carbohydrateG": "3.999",
+     "fatG": "5.005"
+    }
+   }
+  ],
+  "totals": {
+   "calciumMg": "14.066",
+   "carbohydrateG": "23.519",
+   "energyKcal": "891.532",
+   "fatG": "50.025",
+   "fiberG": "0",
+   "proteinG": "84.258",
+   "vitaminB12Ug": "4.958"
+  },
+  "incomplete": [
+   "calciumMg",
+   "fiberG",
+   "vitaminB12Ug"
+  ]
+ },
+ {
+  "entries": [
+   {
+    "food": "Milk, whole",
+    "grams": "208.449",
+    "per100": {
+     "energyKcal": "61",
+     "proteinG": "3.15",
+     "carbohydrateG": "4.8",
+     "fatG": "3.25",
+     "fiberG": "0",
+     "calciumMg": "113",
+     "vitaminB12Ug": "0.45"
+    }
+   },
+   {
+    "food": "Egg, whole, raw",
+    "grams": "126.688",
+    "per100": {
+     "energyKcal": "143",
+     "proteinG": "12.56",
+     "carbohydrateG": "0.72",
+     "fatG": "9.51",
+     "fiberG": "0",
+     "calciumMg": "56",
+     "vitaminB12Ug": "0.89"
+    }
+   },
+   {
+    "food": "Banana, raw",
+    "grams": "572.993",
+    "per100": {
+     "energyKcal": "89",
+     "proteinG": "1.09",
+     "carbohydrateG": "20.24",
+     "fatG": "0.33",
+     "fiberG": "2.6",
+     "calciumMg": "5",
+     "vitaminB12Ug": "0"
+    }
+   },
+   {
+    "food": "Olive oil",
+    "grams": "374.605",
+    "per100": {
+     "energyKcal": "884",
+     "proteinG": "0",
+     "carbohydrateG": "0",
+     "fatG": "100",
+     "fiberG": "0",
+     "calciumMg": "1",
+     "vitaminB12Ug": "0"
+    }
+   },
+   {
+    "food": "Bread, whole wheat",
+    "grams": "5.381",
+    "per100": {
+     "energyKcal": "252",
+     "proteinG": "12.45",
+     "carbohydrateG": "36.71",
+     "fatG": "3.5",
+     "fiberG": "6",
+     "calciumMg": "161"
+    }
+   },
+   {
+    "food": "Lentils, cooked",
+    "grams": "515.888",
+    "per100": {
+     "energyKcal": "116",
+     "proteinG": "9.02",
+     "carbohydrateG": "12.23",
+     "fatG": "0.38",
+     "fiberG": "7.9",
+     "calciumMg": "19",
+     "vitaminB12Ug": "0"
+    }
+   },
+   {
+    "food": "Bread, whole wheat",
+    "grams": "572.317",
+    "per100": {
+     "energyKcal": "252",
+     "proteinG": "12.45",
+     "carbohydrateG": "36.71",
+     "fatG": "3.5",
+     "fiberG": "6",
+     "calciumMg": "161"
+    }
+   },
+   {
+    "food": "Egg, whole, raw",
+    "grams": "495.96",
+    "per100": {
+     "energyKcal": "143",
+     "proteinG": "12.56",
+     "carbohydrateG": "0.72",
+     "fatG": "9.51",
+     "fiberG": "0",
+     "calciumMg": "56",
+     "vitaminB12Ug": "0.89"
+    }
+   },
+   {
+    "food": "Bread, whole wheat",
+    "grams": "529.239",
+    "per100": {
+     "energyKcal": "252",
+     "proteinG": "12.45",
+     "carbohydrateG": "36.71",
+     "fatG": "3.5",
+     "fiberG": "6",
+     "calciumMg": "161"
+    }
+   },
+   {
+    "food": "Olive oil",
+    "grams": "88.535",
+    "per100": {
+     "energyKcal": "884",
+     "proteinG": "0",
+     "carbohydrateG": "0",
+     "fatG": "100",
+     "fiberG": "0",
+     "calciumMg": "1",
+     "vitaminB12Ug": "0"
+    }
+   },
+   {
+    "food": "Salmon, Atlantic, raw",
+    "grams": "167.9",
+    "per100": {
+     "energyKcal": "208",
+     "proteinG": "20.42",
+     "carbohydrateG": "0",
+     "fatG": "13.42",
+     "fiberG": "0",
+     "calciumMg": "9",
+     "vitaminB12Ug": "3.23"
+    }
+   },
+   {
+    "food": "Bread, whole wheat",
+    "grams": "320.869",
+    "per100": {
+     "energyKcal": "252",
+     "proteinG": "12.45",
+     "carbohydrateG": "36.71",
+     "fatG": "3.5",
+     "fiberG": "6",
+     "calciumMg": "161"
+    }
+   },
+   {
+    "food": "Salmon, Atlantic, raw",
+    "grams": "409.372",
+    "per100": {
+     "energyKcal": "208",
+     "proteinG": "20.42",
+     "carbohydrateG": "0",
+     "fatG": "13.42",
+     "fiberG": "0",
+     "calciumMg": "9",
+     "vitaminB12Ug": "3.23"
+    }
+   },
+   {
+    "food": "Bread, whole wheat",
+    "grams": "545.292",
+    "per100": {
+     "energyKcal": "252",
+     "proteinG": "12.45",
+     "carbohydrateG": "36.71",
+     "fatG": "3.5",
+     "fiberG": "6",
+     "calciumMg": "161"
+    }
+   },
+   {
+    "food": "Egg, whole, raw",
+    "grams": "394.272",
+    "per100": {
+     "energyKcal": "143",
+     "proteinG": "12.56",
+     "carbohydrateG": "0.72",
+     "fatG": "9.51",
+     "fiberG": "0",
+     "calciumMg": "56",
+     "vitaminB12Ug": "0.89"
+    }
+   }
+  ],
+  "totals": {
+   "calciumMg": "4164.965",
+   "carbohydrateG": "920.719",
+   "energyKcal": "12956.834",
+   "fatG": "717.003",
+   "fiberG": "174.039",
+   "proteinG": "550.6",
+   "vitaminB12Ug": "28.634"
+  },
+  "incomplete": [
+   "vitaminB12Ug"
+  ]
+ },
+ {
+  "entries": [
+   {
+    "food": "Milk, whole",
+    "grams": "408.261",
+    "per100": {
+     "energyKcal": "61",
+     "proteinG": "3.15",
+     "carbohydrateG": "4.8",
+     "fatG": "3.25",
+     "fiberG": "0",
+     "calciumMg": "113",
+     "vitaminB12Ug": "0.45"
+    }
+   }
+  ],
+  "totals": {
+   "calciumMg": "461.335",
+   "carbohydrateG": "19.597",
+   "energyKcal": "249.039",
+   "fatG": "13.268",
+   "fiberG": "0",
+   "proteinG": "12.86",
+   "vitaminB12Ug": "1.837"
+  },
+  "incomplete": []
+ },
+ {
+  "entries": [
+   {
+    "food": "Milk, whole",
+    "grams": "53.871",
+    "per100": {
+     "energyKcal": "61",
+     "proteinG": "3.15",
+     "carbohydrateG": "4.8",
+     "fatG": "3.25",
+     "fiberG": "0",
+     "calciumMg": "113",
+     "vitaminB12Ug": "0.45"
+    }
+   },
+   {
+    "food": "Lentils, cooked",
+    "grams": "370.57",
+    "per100": {
+     "energyKcal": "116",
+     "proteinG": "9.02",
+     "carbohydrateG": "12.23",
+     "fatG": "0.38",
+     "fiberG": "7.9",
+     "calciumMg": "19",
+     "vitaminB12Ug": "0"
+    }
+   },
+   {
+    "food": "Banana, raw",
+    "grams": "26.825",
+    "per100": {
+     "energyKcal": "89",
+     "proteinG": "1.09",
+     "carbohydrateG": "20.24",
+     "fatG": "0.33",
+     "fiberG": "2.6",
+     "calciumMg": "5",
+     "vitaminB12Ug": "0"
+    }
+   },
+   {
+    "food": "Yogurt of a small brand",
+    "grams": "343.682",
+    "per100": {
+     "energyKcal": "97.333",
+     "proteinG": "9.001",
+     "carbohydrateG": "3.999",
+     "fatG": "5.005"
+    }
+   },
+   {
+    "food": "Olive oil",
+    "grams": "472.007",
+    "per100": {
+     "energyKcal": "884",
+     "proteinG": "0",
+     "carbohydrateG": "0",
+     "fatG": "100",
+     "fiberG": "0",
+     "calciumMg": "1",
+     "vitaminB12Ug": "0"
+    }
+   },
+   {
+    "food": "Lentils, cooked",
+    "grams": "127.269",
+    "per100": {
+     "energyKcal": "116",
+     "proteinG": "9.02",
+     "carbohydrateG": "12.23",
+     "fatG": "0.38",
+     "fiberG": "7.9",
+     "calciumMg": "19",
+     "vitaminB12Ug": "0"
+    }
+   },
+   {
+    "food": "Yogurt of a small brand",
+    "grams": "489.248",
+    "per100": {
+     "energyKcal": "97.333",
+     "proteinG": "9.001",
+     "carbohydrateG": "3.999",
+     "fatG": "5.005"
+    }
+   },
+   {
+    "food": "Bread, whole wheat",
+    "grams": "161.366",
+    "per100": {
+     "energyKcal": "252",
+     "proteinG": "12.45",
+     "carbohydrateG": "36.71",
+     "fatG": "3.5",
+     "fiberG": "6",
+     "calciumMg": "161"
+    }
+   },
+   {
+    "food": "Egg, whole, raw",
+    "grams": "454.671",
+    "per100": {
+     "energyKcal": "143",
+     "proteinG": "12.56",
+     "carbohydrateG": "0.72",
+     "fatG": "9.51",
+     "fiberG": "0",
+     "calciumMg": "56",
+     "vitaminB12Ug": "0.89"
+    }
+   },
+   {
+    "food": "Lentils, cooked",
+    "grams": "481.105",
+    "per100": {
+     "energyKcal": "116",
+     "proteinG": "9.02",
+     "carbohydrateG": "12.23",
+     "fatG": "0.38",
+     "fiberG": "7.9",
+     "calciumMg": "19",
+     "vitaminB12Ug": "0"
+    }
+   },
+   {
+    "food": "Egg, whole, raw",
+    "grams": "72.885",
+    "per100": {
+     "energyKcal": "143",
+     "proteinG": "12.56",
+     "carbohydrateG": "0.72",
+     "fatG": "9.51",
+     "fiberG": "0",
+     "calciumMg": "56",
+     "vitaminB12Ug": "0.89"
+    }
+   },
+   {
+    "food": "Salmon, Atlantic, raw",
+    "grams": "35.812",
+    "per100": {
+     "energyKcal": "208",
+     "proteinG": "20.42",
+     "carbohydrateG": "0",
+     "fatG": "13.42",
+     "fiberG": "0",
+     "calciumMg": "9",
+     "vitaminB12Ug": "3.23"
+    }
+   },
+   {
+    "food": "Egg, whole, raw",
+    "grams": "181.786",
+    "per100": {
+     "energyKcal": "143",
+     "proteinG": "12.56",
+     "carbohydrateG": "0.72",
+     "fatG": "9.51",
+     "fiberG": "0",
+     "calciumMg": "56",
+     "vitaminB12Ug": "0.89"
+    }
+   },
+   {
+    "food": "Banana, raw",
+    "grams": "571.23",
+    "per100": {
+     "energyKcal": "89",
+     "proteinG": "1.09",
+     "carbohydrateG": "20.24",
+     "fatG": "0.33",
+     "fiberG": "2.6",
+     "calciumMg": "5",
+     "vitaminB12Ug": "0"
+    }
+   },
+   {
+    "food": "Banana, raw",
+    "grams": "473.769",
+    "per100": {
+     "energyKcal": "89",
+     "proteinG": "1.09",
+     "carbohydrateG": "20.24",
+     "fatG": "0.33",
+     "fiberG": "2.6",
+     "calciumMg": "5",
+     "vitaminB12Ug": "0"
+    }
+   }
+  ],
+  "totals": {
+   "calciumMg": "965.439",
+   "carbohydrateG": "436.901",
+   "energyKcal": "8601.108",
+   "fatG": "600.615",
+   "fiberG": "114.886",
+   "proteinG": "293.149",
+   "vitaminB12Ug": "7.712"
+  },
+  "incomplete": [
+   "calciumMg",
+   "fiberG",
+   "vitaminB12Ug"
+  ]
+ },
+ {
+  "entries": [
+   {
+    "food": "Egg, whole, raw",
+    "grams": "507.344",
+    "per100": {
+     "energyKcal": "143",
+     "proteinG": "12.56",
+     "carbohydrateG": "0.72",
+     "fatG": "9.51",
+     "fiberG": "0",
+     "calciumMg": "56",
+     "vitaminB12Ug": "0.89"
+    }
+   },
+   {
+    "food": "Banana, raw",
+    "grams": "135.413",
+    "per100": {
+     "energyKcal": "89",
+     "proteinG": "1.09",
+     "carbohydrateG": "20.24",
+     "fatG": "0.33",
+     "fiberG": "2.6",
+     "calciumMg": "5",
+     "vitaminB12Ug": "0"
+    }
+   },
+   {
+    "food": "Egg, whole, raw",
+    "grams": "541.96",
+    "per100": {
+     "energyKcal": "143",
+     "proteinG": "12.56",
+     "carbohydrateG": "0.72",
+     "fatG": "9.51",
+     "fiberG": "0",
+     "calciumMg": "56",
+     "vitaminB12Ug": "0.89"
+    }
+   },
+   {
+    "food": "Bread, whole wheat",
+    "grams": "168.182",
+    "per100": {
+     "energyKcal": "252",
+     "proteinG": "12.45",
+     "carbohydrateG": "36.71",
+     "fatG": "3.5",
+     "fiberG": "6",
+     "calciumMg": "161"
+    }
+   },
+   {
+    "food": "Bread, whole wheat",
+    "grams": "408.915",
+    "per100": {
+     "energyKcal": "252",
+     "proteinG": "12.45",
+     "carbohydrateG": "36.71",
+     "fatG": "3.5",
+     "fiberG": "6",
+     "calciumMg": "161"
+    }
+   },
+   {
+    "food": "Olive oil",
+    "grams": "446.017",
+    "per100": {
+     "energyKcal": "884",
+     "proteinG": "0",
+     "carbohydrateG": "0",
+     "fatG": "100",
+     "fiberG": "0",
+     "calciumMg": "1",
+     "vitaminB12Ug": "0"
+    }
+   },
+   {
+    "food": "Salmon, Atlantic, raw",
+    "grams": "82.48",
+    "per100": {
+     "energyKcal": "208",
+     "proteinG": "20.42",
+     "carbohydrateG": "0",
+     "fatG": "13.42",
+     "fiberG": "0",
+     "calciumMg": "9",
+     "vitaminB12Ug": "3.23"
+    }
+   },
+   {
+    "food": "Salmon, Atlantic, raw",
+    "grams": "319.721",
+    "per100": {
+     "energyKcal": "208",
+     "proteinG": "20.42",
+     "carbohydrateG": "0",
+     "fatG": "13.42",
+     "fiberG": "0",
+     "calciumMg": "9",
+     "vitaminB12Ug": "3.23"
+    }
+   },
+   {
+    "food": "Bread, whole wheat",
+    "grams": "360.78",
+    "per100": {
+     "energyKcal": "252",
+     "proteinG": "12.45",
+     "carbohydrateG": "36.71",
+     "fatG": "3.5",
+     "fiberG": "6",
+     "calciumMg": "161"
+    }
+   },
+   {
+    "food": "Bread, whole wheat",
+    "grams": "276.241",
+    "per100": {
+     "energyKcal": "252",
+     "proteinG": "12.45",
+     "carbohydrateG": "36.71",
+     "fatG": "3.5",
+     "fiberG": "6",
+     "calciumMg": "161"
+    }
+   },
+   {
+    "food": "Yogurt of a small brand",
+    "grams": "521.774",
+    "per100": {
+     "energyKcal": "97.333",
+     "proteinG": "9.001",
+     "carbohydrateG": "3.999",
+     "fatG": "5.005"
+    }
+   },
+   {
+    "food": "Salmon, Atlantic, raw",
+    "grams": "301.645",
+    "per100": {
+     "energyKcal": "208",
+     "proteinG": "20.42",
+     "carbohydrateG": "0",
+     "fatG": "13.42",
+     "fiberG": "0",
+     "calciumMg": "9",
+     "vitaminB12Ug": "3.23"
+    }
+   },
+   {
+    "food": "Yogurt of a small brand",
+    "grams": "185.559",
+    "per100": {
+     "energyKcal": "97.333",
+     "proteinG": "9.001",
+     "carbohydrateG": "3.999",
+     "fatG": "5.005"
+    }
+   },
+   {
+    "food": "Lentils, cooked",
+    "grams": "544.563",
+    "per100": {
+     "energyKcal": "116",
+     "proteinG": "9.02",
+     "carbohydrateG": "12.23",
+     "fatG": "0.38",
+     "fiberG": "7.9",
+     "calciumMg": "19",
+     "vitaminB12Ug": "0"
+    }
+   }
+  ],
+  "totals": {
+   "calciumMg": "2720.384",
+   "carbohydrateG": "575.552",
+   "energyKcal": "11407.551",
+   "fatG": "720.674",
+   "fiberG": "119.388",
+   "proteinG": "540.938",
+   "vitaminB12Ug": "32.073"
+  },
+  "incomplete": [
+   "calciumMg",
+   "fiberG",
+   "vitaminB12Ug"
+  ]
+ },
+ {
+  "entries": [
+   {
+    "food": "Yogurt of a small brand",
+    "grams": "125.94",
+    "per100": {
+     "energyKcal": "97.333",
+     "proteinG": "9.001",
+     "carbohydrateG": "3.999",
+     "fatG": "5.005"
+    }
+   },
+   {
+    "food": "Olive oil",
+    "grams": "99.16",
+    "per100": {
+     "energyKcal": "884",
+     "proteinG": "0",
+     "carbohydrateG": "0",
+     "fatG": "100",
+     "fiberG": "0",
+     "calciumMg": "1",
+     "vitaminB12Ug": "0"
+    }
+   },
+   {
+    "food": "Egg, whole, raw",
+    "grams": "242.573",
+    "per100": {
+     "energyKcal": "143",
+     "proteinG": "12.56",
+     "carbohydrateG": "0.72",
+     "fatG": "9.51",
+     "fiberG": "0",
+     "calciumMg": "56",
+     "vitaminB12Ug": "0.89"
+    }
+   },
+   {
+    "food": "Banana, raw",
+    "grams": "97.643",
+    "per100": {
+     "energyKcal": "89",
+     "proteinG": "1.09",
+     "carbohydrateG": "20.24",
+     "fatG": "0.33",
+     "fiberG": "2.6",
+     "calciumMg": "5",
+     "vitaminB12Ug": "0"
+    }
+   },
+   {
+    "food": "Yogurt of a small brand",
+    "grams": "346.494",
+    "per100": {
+     "energyKcal": "97.333",
+     "proteinG": "9.001",
+     "carbohydrateG": "3.999",
+     "fatG": "5.005"
+    }
+   },
+   {
+    "food": "Salmon, Atlantic, raw",
+    "grams": "571.537",
+    "per100": {
+     "energyKcal": "208",
+     "proteinG": "20.42",
+     "carbohydrateG": "0",
+     "fatG": "13.42",
+     "fiberG": "0",
+     "calciumMg": "9",
+     "vitaminB12Ug": "3.23"
+    }
+   },
+   {
+    "food": "Bread, whole wheat",
+    "grams": "28.506",
+    "per100": {
+     "energyKcal": "252",
+     "proteinG": "12.45",
+     "carbohydrateG": "36.71",
+     "fatG": "3.5",
+     "fiberG": "6",
+     "calciumMg": "161"
+    }
+   },
+   {
+    "food": "Lentils, cooked",
+    "grams": "164.374",
+    "per100": {
+     "energyKcal": "116",
+     "proteinG": "9.02",
+     "carbohydrateG": "12.23",
+     "fatG": "0.38",
+     "fiberG": "7.9",
+     "calciumMg": "19",
+     "vitaminB12Ug": "0"
+    }
+   }
+  ],
+  "totals": {
+   "calciumMg": "270.279",
+   "carbohydrateG": "70.97",
+   "energyKcal": "3221.496",
+   "fatG": "224.519",
+   "fiberG": "17.235",
+   "proteinG": "209.139",
+   "vitaminB12Ug": "20.62"
+  },
+  "incomplete": [
+   "calciumMg",
+   "fiberG",
+   "vitaminB12Ug"
+  ]
+ },
+ {
+  "entries": [
+   {
+    "food": "Egg, whole, raw",
+    "grams": "115.022",
+    "per100": {
+     "energyKcal": "143",
+     "proteinG": "12.56",
+     "carbohydrateG": "0.72",
+     "fatG": "9.51",
+     "fiberG": "0",
+     "calciumMg": "56",
+     "vitaminB12Ug": "0.89"
+    }
+   },
+   {
+    "food": "Olive oil",
+    "grams": "582.799",
+    "per100": {
+     "energyKcal": "884",
+     "proteinG": "0",
+     "carbohydrateG": "0",
+     "fatG": "100",
+     "fiberG": "0",
+     "calciumMg": "1",
+     "vitaminB12Ug": "0"
+    }
+   },
+   {
+    "food": "Egg, whole, raw",
+    "grams": "597.516",
+    "per100": {
+     "energyKcal": "143",
+     "proteinG": "12.56",
+     "carbohydrateG": "0.72",
+     "fatG": "9.51",
+     "fiberG": "0",
+     "calciumMg": "56",
+     "vitaminB12Ug": "0.89"
+    }
+   },
+   {
+    "food": "Olive oil",
+    "grams": "590.172",
+    "per100": {
+     "energyKcal": "884",
+     "proteinG": "0",
+     "carbohydrateG": "0",
+     "fatG": "100",
+     "fiberG": "0",
+     "calciumMg": "1",
+     "vitaminB12Ug": "0"
+    }
+   },
+   {
+    "food": "Olive oil",
+    "grams": "582.73",
+    "per100": {
+     "energyKcal": "884",
+     "proteinG": "0",
+     "carbohydrateG": "0",
+     "fatG": "100",
+     "fiberG": "0",
+     "calciumMg": "1",
+     "vitaminB12Ug": "0"
+    }
+   },
+   {
+    "food": "Bread, whole wheat",
+    "grams": "106.385",
+    "per100": {
+     "energyKcal": "252",
+     "proteinG": "12.45",
+     "carbohydrateG": "36.71",
+     "fatG": "3.5",
+     "fiberG": "6",
+     "calciumMg": "161"
+    }
+   }
+  ],
+  "totals": {
+   "calciumMg": "587.858",
+   "carbohydrateG": "44.184",
+   "energyKcal": "16807.416",
+   "fatG": "1827.187",
+   "fiberG": "6.383",
+   "proteinG": "102.74",
+   "vitaminB12Ug": "6.342"
+  },
+  "incomplete": [
+   "vitaminB12Ug"
+  ]
+ },
+ {
+  "entries": [
+   {
+    "food": "Olive oil",
+    "grams": "101.115",
+    "per100": {
+     "energyKcal": "884",
+     "proteinG": "0",
+     "carbohydrateG": "0",
+     "fatG": "100",
+     "fiberG": "0",
+     "calciumMg": "1",
+     "vitaminB12Ug": "0"
+    }
+   },
+   {
+    "food": "Salmon, Atlantic, raw",
+    "grams": "179.595",
+    "per100": {
+     "energyKcal": "208",
+     "proteinG": "20.42",
+     "carbohydrateG": "0",
+     "fatG": "13.42",
+     "fiberG": "0",
+     "calciumMg": "9",
+     "vitaminB12Ug": "3.23"
+    }
+   },
+   {
+    "food": "Milk, whole",
+    "grams": "63.362",
+    "per100": {
+     "energyKcal": "61",
+     "proteinG": "3.15",
+     "carbohydrateG": "4.8",
+     "fatG": "3.25",
+     "fiberG": "0",
+     "calciumMg": "113",
+     "vitaminB12Ug": "0.45"
+    }
+   },
+   {
+    "food": "Lentils, cooked",
+    "grams": "194.506",
+    "per100": {
+     "energyKcal": "116",
+     "proteinG": "9.02",
+     "carbohydrateG": "12.23",
+     "fatG": "0.38",
+     "fiberG": "7.9",
+     "calciumMg": "19",
+     "vitaminB12Ug": "0"
+    }
+   },
+   {
+    "food": "Milk, whole",
+    "grams": "531.237",
+    "per100": {
+     "energyKcal": "61",
+     "proteinG": "3.15",
+     "carbohydrateG": "4.8",
+     "fatG": "3.25",
+     "fiberG": "0",
+     "calciumMg": "113",
+     "vitaminB12Ug": "0.45"
+    }
+   },
+   {
+    "food": "Lentils, cooked",
+    "grams": "290.232",
+    "per100": {
+     "energyKcal": "116",
+     "proteinG": "9.02",
+     "carbohydrateG": "12.23",
+     "fatG": "0.38",
+     "fiberG": "7.9",
+     "calciumMg": "19",
+     "vitaminB12Ug": "0"
+    }
+   },
+   {
+    "food": "Milk, whole",
+    "grams": "305.174",
+    "per100": {
+     "energyKcal": "61",
+     "proteinG": "3.15",
+     "carbohydrateG": "4.8",
+     "fatG": "3.25",
+     "fiberG": "0",
+     "calciumMg": "113",
+     "vitaminB12Ug": "0.45"
+    }
+   },
+   {
+    "food": "Lentils, cooked",
+    "grams": "169.231",
+    "per100": {
+     "energyKcal": "116",
+     "proteinG": "9.02",
+     "carbohydrateG": "12.23",
+     "fatG": "0.38",
+     "fiberG": "7.9",
+     "calciumMg": "19",
+     "vitaminB12Ug": "0"
+    }
+   },
+   {
+    "food": "Olive oil",
+    "grams": "268.566",
+    "per100": {
+     "energyKcal": "884",
+     "proteinG": "0",
+     "carbohydrateG": "0",
+     "fatG": "100",
+     "fiberG": "0",
+     "calciumMg": "1",
+     "vitaminB12Ug": "0"
+    }
+   },
+   {
+    "food": "Milk, whole",
+    "grams": "14.545",
+    "per100": {
+     "energyKcal": "61",
+     "proteinG": "3.15",
+     "carbohydrateG": "4.8",
+     "fatG": "3.25",
+     "fiberG": "0",
+     "calciumMg": "113",
+     "vitaminB12Ug": "0.45"
+    }
+   },
+   {
+    "food": "Salmon, Atlantic, raw",
+    "grams": "269.529",
+    "per100": {
+     "energyKcal": "208",
+     "proteinG": "20.42",
+     "carbohydrateG": "0",
+     "fatG": "13.42",
+     "fiberG": "0",
+     "calciumMg": "9",
+     "vitaminB12Ug": "3.23"
+    }
+   },
+   {
+    "food": "Salmon, Atlantic, raw",
+    "grams": "16.18",
+    "per100": {
+     "energyKcal": "208",
+     "proteinG": "20.42",
+     "carbohydrateG": "0",
+     "fatG": "13.42",
+     "fiberG": "0",
+     "calciumMg": "9",
+     "vitaminB12Ug": "3.23"
+    }
+   },
+   {
+    "food": "Banana, raw",
+    "grams": "101.136",
+    "per100": {
+     "energyKcal": "89",
+     "proteinG": "1.09",
+     "carbohydrateG": "20.24",
+     "fatG": "0.33",
+     "fiberG": "2.6",
+     "calciumMg": "5",
+     "vitaminB12Ug": "0"
+    }
+   }
+  ],
+  "totals": {
+   "calciumMg": "1208.064",
+   "carbohydrateG": "144.338",
+   "energyKcal": "5642.161",
+   "fatG": "464.659",
+   "fiberG": "54.293",
+   "proteinG": "183.906",
+   "vitaminB12Ug": "19.144"
+  },
+  "incomplete": []
+ },
+ {
+  "entries": [
+   {
+    "food": "Banana, raw",
+    "grams": "324.974",
+    "per100": {
+     "energyKcal": "89",
+     "proteinG": "1.09",
+     "carbohydrateG": "20.24",
+     "fatG": "0.33",
+     "fiberG": "2.6",
+     "calciumMg": "5",
+     "vitaminB12Ug": "0"
+    }
+   },
+   {
+    "food": "Milk, whole",
+    "grams": "98.43",
+    "per100": {
+     "energyKcal": "61",
+     "proteinG": "3.15",
+     "carbohydrateG": "4.8",
+     "fatG": "3.25",
+     "fiberG": "0",
+     "calciumMg": "113",
+     "vitaminB12Ug": "0.45"
+    }
+   },
+   {
+    "food": "Lentils, cooked",
+    "grams": "330.275",
+    "per100": {
+     "energyKcal": "116",
+     "proteinG": "9.02",
+     "carbohydrateG": "12.23",
+     "fatG": "0.38",
+     "fiberG": "7.9",
+     "calciumMg": "19",
+     "vitaminB12Ug": "0"
+    }
+   },
+   {
+    "food": "Yogurt of a small brand",
+    "grams": "39.858",
+    "per100": {
+     "energyKcal": "97.333",
+     "proteinG": "9.001",
+     "carbohydrateG": "3.999",
+     "fatG": "5.005"
+    }
+   }
+  ],
+  "totals": {
+   "calciumMg": "190.227",
+   "carbohydrateG": "112.486",
+   "energyKcal": "771.183",
+   "fatG": "7.521",
+   "fiberG": "34.541",
+   "proteinG": "40.021",
+   "vitaminB12Ug": "0.443"
+  },
+  "incomplete": [
+   "calciumMg",
+   "fiberG",
+   "vitaminB12Ug"
+  ]
+ },
+ {
+  "entries": [
+   {
+    "food": "Salmon, Atlantic, raw",
+    "grams": "331.417",
+    "per100": {
+     "energyKcal": "208",
+     "proteinG": "20.42",
+     "carbohydrateG": "0",
+     "fatG": "13.42",
+     "fiberG": "0",
+     "calciumMg": "9",
+     "vitaminB12Ug": "3.23"
+    }
+   },
+   {
+    "food": "Egg, whole, raw",
+    "grams": "485.145",
+    "per100": {
+     "energyKcal": "143",
+     "proteinG": "12.56",
+     "carbohydrateG": "0.72",
+     "fatG": "9.51",
+     "fiberG": "0",
+     "calciumMg": "56",
+     "vitaminB12Ug": "0.89"
+    }
+   },
+   {
+    "food": "Salmon, Atlantic, raw",
+    "grams": "125.243",
+    "per100": {
+     "energyKcal": "208",
+     "proteinG": "20.42",
+     "carbohydrateG": "0",
+     "fatG": "13.42",
+     "fiberG": "0",
+     "calciumMg": "9",
+     "vitaminB12Ug": "3.23"
+    }
+   },
+   {
+    "food": "Lentils, cooked",
+    "grams": "525.612",
+    "per100": {
+     "energyKcal": "116",
+     "proteinG": "9.02",
+     "carbohydrateG": "12.23",
+     "fatG": "0.38",
+     "fiberG": "7.9",
+     "calciumMg": "19",
+     "vitaminB12Ug": "0"
+    }
+   },
+   {
+    "food": "Olive oil",
+    "grams": "407.946",
+    "per100": {
+     "energyKcal": "884",
+     "proteinG": "0",
+     "carbohydrateG": "0",
+     "fatG": "100",
+     "fiberG": "0",
+     "calciumMg": "1",
+     "vitaminB12Ug": "0"
+    }
+   },
+   {
+    "food": "Olive oil",
+    "grams": "373.627",
+    "per100": {
+     "energyKcal": "884",
+     "proteinG": "0",
+     "carbohydrateG": "0",
+     "fatG": "100",
+     "fiberG": "0",
+     "calciumMg": "1",
+     "vitaminB12Ug": "0"
+    }
+   },
+   {
+    "food": "Banana, raw",
+    "grams": "457.957",
+    "per100": {
+     "energyKcal": "89",
+     "proteinG": "1.09",
+     "carbohydrateG": "20.24",
+     "fatG": "0.33",
+     "fiberG": "2.6",
+     "calciumMg": "5",
+     "vitaminB12Ug": "0"
+    }
+   },
+   {
+    "food": "Banana, raw",
+    "grams": "295.102",
+    "per100": {
+     "energyKcal": "89",
+     "proteinG": "1.09",
+     "carbohydrateG": "20.24",
+     "fatG": "0.33",
+     "fiberG": "2.6",
+     "calciumMg": "5",
+     "vitaminB12Ug": "0"
+    }
+   },
+   {
+    "food": "Lentils, cooked",
+    "grams": "303.622",
+    "per100": {
+     "energyKcal": "116",
+     "proteinG": "9.02",
+     "carbohydrateG": "12.23",
+     "fatG": "0.38",
+     "fiberG": "7.9",
+     "calciumMg": "19",
+     "vitaminB12Ug": "0"
+    }
+   },
+   {
+    "food": "Milk, whole",
+    "grams": "311.367",
+    "per100": {
+     "energyKcal": "61",
+     "proteinG": "3.15",
+     "carbohydrateG": "4.8",
+     "fatG": "3.25",
+     "fiberG": "0",
+     "calciumMg": "113",
+     "vitaminB12Ug": "0.45"
+    }
+   },
+   {
+    "food": "Salmon, Atlantic, raw",
+    "grams": "334.373",
+    "per100": {
+     "energyKcal": "208",
+     "proteinG": "20.42",
+     "carbohydrateG": "0",
+     "fatG": "13.42",
+     "fiberG": "0",
+     "calciumMg": "9",
+     "vitaminB12Ug": "3.23"
+    }
+   },
+   {
+    "food": "Banana, raw",
+    "grams": "568.493",
+    "per100": {
+     "energyKcal": "89",
+     "proteinG": "1.09",
+     "carbohydrateG": "20.24",
+     "fatG": "0.33",
+     "fiberG": "2.6",
+     "calciumMg": "5",
+     "vitaminB12Ug": "0"
+    }
+   },
+   {
+    "food": "Lentils, cooked",
+    "grams": "207.04",
+    "per100": {
+     "energyKcal": "116",
+     "proteinG": "9.02",
+     "carbohydrateG": "12.23",
+     "fatG": "0.38",
+     "fiberG": "7.9",
+     "calciumMg": "19",
+     "vitaminB12Ug": "0"
+    }
+   },
+   {
+    "food": "Banana, raw",
+    "grams": "118.068",
+    "per100": {
+     "energyKcal": "89",
+     "proteinG": "1.09",
+     "carbohydrateG": "20.24",
+     "fatG": "0.33",
+     "fiberG": "2.6",
+     "calciumMg": "5",
+     "vitaminB12Ug": "0"
+    }
+   },
+   {
+    "food": "Bread, whole wheat",
+    "grams": "128.645",
+    "per100": {
+     "energyKcal": "252",
+     "proteinG": "12.45",
+     "carbohydrateG": "36.71",
+     "fatG": "3.5",
+     "fiberG": "6",
+     "calciumMg": "161"
+    }
+   }
+  ],
+  "totals": {
+   "calciumMg": "1178.526",
+   "carbohydrateG": "483.78",
+   "energyKcal": "12245.67",
+   "fatG": "957.178",
+   "fiberG": "127.014",
+   "proteinG": "357.451",
+   "vitaminB12Ug": "31.269"
+  },
+  "incomplete": [
+   "vitaminB12Ug"
+  ]
+ },
+ {
+  "entries": [
+   {
+    "food": "Banana, raw",
+    "grams": "131.788",
+    "per100": {
+     "energyKcal": "89",
+     "proteinG": "1.09",
+     "carbohydrateG": "20.24",
+     "fatG": "0.33",
+     "fiberG": "2.6",
+     "calciumMg": "5",
+     "vitaminB12Ug": "0"
+    }
+   },
+   {
+    "food": "Lentils, cooked",
+    "grams": "316.923",
+    "per100": {
+     "energyKcal": "116",
+     "proteinG": "9.02",
+     "carbohydrateG": "12.23",
+     "fatG": "0.38",
+     "fiberG": "7.9",
+     "calciumMg": "19",
+     "vitaminB12Ug": "0"
+    }
+   }
+  ],
+  "totals": {
+   "calciumMg": "66.805",
+   "carbohydrateG": "65.434",
+   "energyKcal": "484.922",
+   "fatG": "1.639",
+   "fiberG": "28.463",
+   "proteinG": "30.023",
+   "vitaminB12Ug": "0"
+  },
+  "incomplete": []
+ },
+ {
+  "entries": [
+   {
+    "food": "Salmon, Atlantic, raw",
+    "grams": "132.433",
+    "per100": {
+     "energyKcal": "208",
+     "proteinG": "20.42",
+     "carbohydrateG": "0",
+     "fatG": "13.42",
+     "fiberG": "0",
+     "calciumMg": "9",
+     "vitaminB12Ug": "3.23"
+    }
+   }
+  ],
+  "totals": {
+   "calciumMg": "11.919",
+   "carbohydrateG": "0",
+   "energyKcal": "275.461",
+   "fatG": "17.773",
+   "fiberG": "0",
+   "proteinG": "27.043",
+   "vitaminB12Ug": "4.278"
+  },
+  "incomplete": []
+ },
+ {
+  "entries": [
+   {
+    "food": "Salmon, Atlantic, raw",
+    "grams": "402.765",
+    "per100": {
+     "energyKcal": "208",
+     "proteinG": "20.42",
+     "carbohydrateG": "0",
+     "fatG": "13.42",
+     "fiberG": "0",
+     "calciumMg": "9",
+     "vitaminB12Ug": "3.23"
+    }
+   },
+   {
+    "food": "Salmon, Atlantic, raw",
+    "grams": "250.931",
+    "per100": {
+     "energyKcal": "208",
+     "proteinG": "20.42",
+     "carbohydrateG": "0",
+     "fatG": "13.42",
+     "fiberG": "0",
+     "calciumMg": "9",
+     "vitaminB12Ug": "3.23"
+    }
+   },
+   {
+    "food": "Salmon, Atlantic, raw",
+    "grams": "230.231",
+    "per100": {
+     "energyKcal": "208",
+     "proteinG": "20.42",
+     "carbohydrateG": "0",
+     "fatG": "13.42",
+     "fiberG": "0",
+     "calciumMg": "9",
+     "vitaminB12Ug": "3.23"
+    }
+   },
+   {
+    "food": "Bread, whole wheat",
+    "grams": "192.38",
+    "per100": {
+     "energyKcal": "252",
+     "proteinG": "12.45",
+     "carbohydrateG": "36.71",
+     "fatG": "3.5",
+     "fiberG": "6",
+     "calciumMg": "161"
+    }
+   },
+   {
+    "food": "Banana, raw",
+    "grams": "567.627",
+    "per100": {
+     "energyKcal": "89",
+     "proteinG": "1.09",
+     "carbohydrateG": "20.24",
+     "fatG": "0.33",
+     "fiberG": "2.6",
+     "calciumMg": "5",
+     "vitaminB12Ug": "0"
+    }
+   },
+   {
+    "food": "Salmon, Atlantic, raw",
+    "grams": "267.36",
+    "per100": {
+     "energyKcal": "208",
+     "proteinG": "20.42",
+     "carbohydrateG": "0",
+     "fatG": "13.42",
+     "fiberG": "0",
+     "calciumMg": "9",
+     "vitaminB12Ug": "3.23"
+    }
+   }
+  ],
+  "totals": {
+   "calciumMg": "441.729",
+   "carbohydrateG": "185.51",
+   "energyKcal": "3384.663",
+   "fatG": "163.109",
+   "fiberG": "26.301",
+   "proteinG": "265.231",
+   "vitaminB12Ug": "37.187"
+  },
+  "incomplete": [
+   "vitaminB12Ug"
+  ]
+ },
+ {
+  "entries": [
+   {
+    "food": "Bread, whole wheat",
+    "grams": "239.344",
+    "per100": {
+     "energyKcal": "252",
+     "proteinG": "12.45",
+     "carbohydrateG": "36.71",
+     "fatG": "3.5",
+     "fiberG": "6",
+     "calciumMg": "161"
+    }
+   },
+   {
+    "food": "Banana, raw",
+    "grams": "17.402",
+    "per100": {
+     "energyKcal": "89",
+     "proteinG": "1.09",
+     "carbohydrateG": "20.24",
+     "fatG": "0.33",
+     "fiberG": "2.6",
+     "calciumMg": "5",
+     "vitaminB12Ug": "0"
+    }
+   },
+   {
+    "food": "Olive oil",
+    "grams": "567.437",
+    "per100": {
+     "energyKcal": "884",
+     "proteinG": "0",
+     "carbohydrateG": "0",
+     "fatG": "100",
+     "fiberG": "0",
+     "calciumMg": "1",
+     "vitaminB12Ug": "0"
+    }
+   },
+   {
+    "food": "Yogurt of a small brand",
+    "grams": "438.179",
+    "per100": {
+     "energyKcal": "97.333",
+     "proteinG": "9.001",
+     "carbohydrateG": "3.999",
+     "fatG": "5.005"
+    }
+   },
+   {
+    "food": "Olive oil",
+    "grams": "330.034",
+    "per100": {
+     "energyKcal": "884",
+     "proteinG": "0",
+     "carbohydrateG": "0",
+     "fatG": "100",
+     "fiberG": "0",
+     "calciumMg": "1",
+     "vitaminB12Ug": "0"
+    }
+   },
+   {
+    "food": "Bread, whole wheat",
+    "grams": "93.792",
+    "per100": {
+     "energyKcal": "252",
+     "proteinG": "12.45",
+     "carbohydrateG": "36.71",
+     "fatG": "3.5",
+     "fiberG": "6",
+     "calciumMg": "161"
+    }
+   },
+   {
+    "food": "Bread, whole wheat",
+    "grams": "579.844",
+    "per100": {
+     "energyKcal": "252",
+     "proteinG": "12.45",
+     "carbohydrateG": "36.71",
+     "fatG": "3.5",
+     "fiberG": "6",
+     "calciumMg": "161"
+    }
+   },
+   {
+    "food": "Banana, raw",
+    "grams": "539.018",
+    "per100": {
+     "energyKcal": "89",
+     "proteinG": "1.09",
+     "carbohydrateG": "20.24",
+     "fatG": "0.33",
+     "fiberG": "2.6",
+     "calciumMg": "5",
+     "vitaminB12Ug": "0"
+    }
+   },
+   {
+    "food": "Olive oil",
+    "grams": "357.264",
+    "per100": {
+     "energyKcal": "884",
+     "proteinG": "0",
+     "carbohydrateG": "0",
+     "fatG": "100",
+     "fiberG": "0",
+     "calciumMg": "1",
+     "vitaminB12Ug": "0"
+    }
+   },
+   {
+    "food": "Lentils, cooked",
+    "grams": "58.989",
+    "per100": {
+     "energyKcal": "116",
+     "proteinG": "9.02",
+     "carbohydrateG": "12.23",
+     "fatG": "0.38",
+     "fiberG": "7.9",
+     "calciumMg": "19",
+     "vitaminB12Ug": "0"
+    }
+   },
+   {
+    "food": "Banana, raw",
+    "grams": "254.602",
+    "per100": {
+     "energyKcal": "89",
+     "proteinG": "1.09",
+     "carbohydrateG": "20.24",
+     "fatG": "0.33",
+     "fiberG": "2.6",
+     "calciumMg": "5",
+     "vitaminB12Ug": "0"
+    }
+   },
+   {
+    "food": "Yogurt of a small brand",
+    "grams": "61.129",
+    "per100": {
+     "energyKcal": "97.333",
+     "proteinG": "9.001",
+     "carbohydrateG": "3.999",
+     "fatG": "5.005"
+    }
+   },
+   {
+    "food": "Egg, whole, raw",
+    "grams": "533.327",
+    "per100": {
+     "energyKcal": "143",
+     "proteinG": "12.56",
+     "carbohydrateG": "0.72",
+     "fatG": "9.51",
+     "fiberG": "0",
+     "calciumMg": "56",
+     "vitaminB12Ug": "0.89"
+    }
+   }
+  ],
+  "totals": {
+   "calciumMg": "1832.867",
+   "carbohydrateG": "530.327",
+   "energyKcal": "15431.453",
+   "fatG": "1365.3",
+   "fiberG": "80.526",
+   "proteinG": "239.756",
+   "vitaminB12Ug": "4.747"
+  },
+  "incomplete": [
+   "calciumMg",
+   "fiberG",
+   "vitaminB12Ug"
+  ]
+ },
+ {
+  "entries": [
+   {
+    "food": "Bread, whole wheat",
+    "grams": "418.46",
+    "per100": {
+     "energyKcal": "252",
+     "proteinG": "12.45",
+     "carbohydrateG": "36.71",
+     "fatG": "3.5",
+     "fiberG": "6",
+     "calciumMg": "161"
+    }
+   },
+   {
+    "food": "Lentils, cooked",
+    "grams": "243.808",
+    "per100": {
+     "energyKcal": "116",
+     "proteinG": "9.02",
+     "carbohydrateG": "12.23",
+     "fatG": "0.38",
+     "fiberG": "7.9",
+     "calciumMg": "19",
+     "vitaminB12Ug": "0"
+    }
+   },
+   {
+    "food": "Olive oil",
+    "grams": "360.383",
+    "per100": {
+     "energyKcal": "884",
+     "proteinG": "0",
+     "carbohydrateG": "0",
+     "fatG": "100",
+     "fiberG": "0",
+     "calciumMg": "1",
+     "vitaminB12Ug": "0"
+    }
+   },
+   {
+    "food": "Egg, whole, raw",
+    "grams": "392.93",
+    "per100": {
+     "energyKcal": "143",
+     "proteinG": "12.56",
+     "carbohydrateG": "0.72",
+     "fatG": "9.51",
+     "fiberG": "0",
+     "calciumMg": "56",
+     "vitaminB12Ug": "0.89"
+    }
+   },
+   {
+    "food": "Lentils, cooked",
+    "grams": "481.578",
+    "per100": {
+     "energyKcal": "116",
+     "proteinG": "9.02",
+     "carbohydrateG": "12.23",
+     "fatG": "0.38",
+     "fiberG": "7.9",
+     "calciumMg": "19",
+     "vitaminB12Ug": "0"
+    }
+   },
+   {
+    "food": "Yogurt of a small brand",
+    "grams": "575.454",
+    "per100": {
+     "energyKcal": "97.333",
+     "proteinG": "9.001",
+     "carbohydrateG": "3.999",
+     "fatG": "5.005"
+    }
+   },
+   {
+    "food": "Yogurt of a small brand",
+    "grams": "327.359",
+    "per100": {
+     "energyKcal": "97.333",
+     "proteinG": "9.001",
+     "carbohydrateG": "3.999",
+     "fatG": "5.005"
+    }
+   },
+   {
+    "food": "Egg, whole, raw",
+    "grams": "165.984",
+    "per100": {
+     "energyKcal": "143",
+     "proteinG": "12.56",
+     "carbohydrateG": "0.72",
+     "fatG": "9.51",
+     "fiberG": "0",
+     "calciumMg": "56",
+     "vitaminB12Ug": "0.89"
+    }
+   },
+   {
+    "food": "Salmon, Atlantic, raw",
+    "grams": "161.25",
+    "per100": {
+     "energyKcal": "208",
+     "proteinG": "20.42",
+     "carbohydrateG": "0",
+     "fatG": "13.42",
+     "fiberG": "0",
+     "calciumMg": "9",
+     "vitaminB12Ug": "3.23"
+    }
+   },
+   {
+    "food": "Yogurt of a small brand",
+    "grams": "5.57",
+    "per100": {
+     "energyKcal": "97.333",
+     "proteinG": "9.001",
+     "carbohydrateG": "3.999",
+     "fatG": "5.005"
+    }
+   },
+   {
+    "food": "Lentils, cooked",
+    "grams": "548.644",
+    "per100": {
+     "energyKcal": "116",
+     "proteinG": "9.02",
+     "carbohydrateG": "12.23",
+     "fatG": "0.38",
+     "fiberG": "7.9",
+     "calciumMg": "19",
+     "vitaminB12Ug": "0"
+    }
+   },
+   {
+    "food": "Salmon, Atlantic, raw",
+    "grams": "39.329",
+    "per100": {
+     "energyKcal": "208",
+     "proteinG": "20.42",
+     "carbohydrateG": "0",
+     "fatG": "13.42",
+     "fiberG": "0",
+     "calciumMg": "9",
+     "vitaminB12Ug": "3.23"
+    }
+   },
+   {
+    "food": "Bread, whole wheat",
+    "grams": "88.298",
+    "per100": {
+     "energyKcal": "252",
+     "proteinG": "12.45",
+     "carbohydrateG": "36.71",
+     "fatG": "3.5",
+     "fiberG": "6",
+     "calciumMg": "161"
+    }
+   },
+   {
+    "food": "Olive oil",
+    "grams": "390.903",
+    "per100": {
+     "energyKcal": "884",
+     "proteinG": "0",
+     "carbohydrateG": "0",
+     "fatG": "100",
+     "fiberG": "0",
+     "calciumMg": "1",
+     "vitaminB12Ug": "0"
+    }
+   }
+  ],
+  "totals": {
+   "calciumMg": "1396.503",
+   "carbohydrateG": "382.195",
+   "energyKcal": "11496.881",
+   "fatG": "899.399",
+   "fiberG": "131.054",
+   "proteinG": "370.93",
+   "vitaminB12Ug": "11.453"
+  },
+  "incomplete": [
+   "calciumMg",
+   "fiberG",
+   "vitaminB12Ug"
+  ]
+ },
+ {
+  "entries": [
+   {
+    "food": "Olive oil",
+    "grams": "144.663",
+    "per100": {
+     "energyKcal": "884",
+     "proteinG": "0",
+     "carbohydrateG": "0",
+     "fatG": "100",
+     "fiberG": "0",
+     "calciumMg": "1",
+     "vitaminB12Ug": "0"
+    }
+   },
+   {
+    "food": "Milk, whole",
+    "grams": "19.244",
+    "per100": {
+     "energyKcal": "61",
+     "proteinG": "3.15",
+     "carbohydrateG": "4.8",
+     "fatG": "3.25",
+     "fiberG": "0",
+     "calciumMg": "113",
+     "vitaminB12Ug": "0.45"
+    }
+   },
+   {
+    "food": "Egg, whole, raw",
+    "grams": "321.61",
+    "per100": {
+     "energyKcal": "143",
+     "proteinG": "12.56",
+     "carbohydrateG": "0.72",
+     "fatG": "9.51",
+     "fiberG": "0",
+     "calciumMg": "56",
+     "vitaminB12Ug": "0.89"
+    }
+   },
+   {
+    "food": "Banana, raw",
+    "grams": "412.38",
+    "per100": {
+     "energyKcal": "89",
+     "proteinG": "1.09",
+     "carbohydrateG": "20.24",
+     "fatG": "0.33",
+     "fiberG": "2.6",
+     "calciumMg": "5",
+     "vitaminB12Ug": "0"
+    }
+   },
+   {
+    "food": "Salmon, Atlantic, raw",
+    "grams": "565.163",
+    "per100": {
+     "energyKcal": "208",
+     "proteinG": "20.42",
+     "carbohydrateG": "0",
+     "fatG": "13.42",
+     "fiberG": "0",
+     "calciumMg": "9",
+     "vitaminB12Ug": "3.23"
+    }
+   },
+   {
+    "food": "Bread, whole wheat",
+    "grams": "533.476",
+    "per100": {
+     "energyKcal": "252",
+     "proteinG": "12.45",
+     "carbohydrateG": "36.71",
+     "fatG": "3.5",
+     "fiberG": "6",
+     "calciumMg": "161"
+    }
+   },
+   {
+    "food": "Milk, whole",
+    "grams": "89.692",
+    "per100": {
+     "energyKcal": "61",
+     "proteinG": "3.15",
+     "carbohydrateG": "4.8",
+     "fatG": "3.25",
+     "fiberG": "0",
+     "calciumMg": "113",
+     "vitaminB12Ug": "0.45"
+    }
+   },
+   {
+    "food": "Bread, whole wheat",
+    "grams": "408.119",
+    "per100": {
+     "energyKcal": "252",
+     "proteinG": "12.45",
+     "carbohydrateG": "36.71",
+     "fatG": "3.5",
+     "fiberG": "6",
+     "calciumMg": "161"
+    }
+   },
+   {
+    "food": "Lentils, cooked",
+    "grams": "574.086",
+    "per100": {
+     "energyKcal": "116",
+     "proteinG": "9.02",
+     "carbohydrateG": "12.23",
+     "fatG": "0.38",
+     "fiberG": "7.9",
+     "calciumMg": "19",
+     "vitaminB12Ug": "0"
+    }
+   }
+  ],
+  "totals": {
+   "calciumMg": "2001.174",
+   "carbohydrateG": "506.88",
+   "energyKcal": "6386.491",
+   "fatG": "291.132",
+   "fiberG": "112.57",
+   "proteinG": "332.738",
+   "vitaminB12Ug": "21.607"
+  },
+  "incomplete": [
+   "vitaminB12Ug"
+  ]
+ },
+ {
+  "entries": [
+   {
+    "food": "Olive oil",
+    "grams": "43.609",
+    "per100": {
+     "energyKcal": "884",
+     "proteinG": "0",
+     "carbohydrateG": "0",
+     "fatG": "100",
+     "fiberG": "0",
+     "calciumMg": "1",
+     "vitaminB12Ug": "0"
+    }
+   },
+   {
+    "food": "Egg, whole, raw",
+    "grams": "170.091",
+    "per100": {
+     "energyKcal": "143",
+     "proteinG": "12.56",
+     "carbohydrateG": "0.72",
+     "fatG": "9.51",
+     "fiberG": "0",
+     "calciumMg": "56",
+     "vitaminB12Ug": "0.89"
+    }
+   },
+   {
+    "food": "Olive oil",
+    "grams": "309.636",
+    "per100": {
+     "energyKcal": "884",
+     "proteinG": "0",
+     "carbohydrateG": "0",
+     "fatG": "100",
+     "fiberG": "0",
+     "calciumMg": "1",
+     "vitaminB12Ug": "0"
+    }
+   },
+   {
+    "food": "Olive oil",
+    "grams": "374.576",
+    "per100": {
+     "energyKcal": "884",
+     "proteinG": "0",
+     "carbohydrateG": "0",
+     "fatG": "100",
+     "fiberG": "0",
+     "calciumMg": "1",
+     "vitaminB12Ug": "0"
+    }
+   },
+   {
+    "food": "Bread, whole wheat",
+    "grams": "407.49",
+    "per100": {
+     "energyKcal": "252",
+     "proteinG": "12.45",
+     "carbohydrateG": "36.71",
+     "fatG": "3.5",
+     "fiberG": "6",
+     "calciumMg": "161"
+    }
+   }
+  ],
+  "totals": {
+   "calciumMg": "758.588",
+   "carbohydrateG": "150.814",
+   "energyKcal": "7704.043",
+   "fatG": "758.259",
+   "fiberG": "24.449",
+   "proteinG": "72.096",
+   "vitaminB12Ug": "1.514"
+  },
+  "incomplete": [
+   "vitaminB12Ug"
+  ]
+ },
+ {
+  "entries": [
+   {
+    "food": "Banana, raw",
+    "grams": "503.33",
+    "per100": {
+     "energyKcal": "89",
+     "proteinG": "1.09",
+     "carbohydrateG": "20.24",
+     "fatG": "0.33",
+     "fiberG": "2.6",
+     "calciumMg": "5",
+     "vitaminB12Ug": "0"
+    }
+   },
+   {
+    "food": "Salmon, Atlantic, raw",
+    "grams": "372.935",
+    "per100": {
+     "energyKcal": "208",
+     "proteinG": "20.42",
+     "carbohydrateG": "0",
+     "fatG": "13.42",
+     "fiberG": "0",
+     "calciumMg": "9",
+     "vitaminB12Ug": "3.23"
+    }
+   },
+   {
+    "food": "Bread, whole wheat",
+    "grams": "541.265",
+    "per100": {
+     "energyKcal": "252",
+     "proteinG": "12.45",
+     "carbohydrateG": "36.71",
+     "fatG": "3.5",
+     "fiberG": "6",
+     "calciumMg": "161"
+    }
+   },
+   {
+    "food": "Banana, raw",
+    "grams": "188.349",
+    "per100": {
+     "energyKcal": "89",
+     "proteinG": "1.09",
+     "carbohydrateG": "20.24",
+     "fatG": "0.33",
+     "fiberG": "2.6",
+     "calciumMg": "5",
+     "vitaminB12Ug": "0"
+    }
+   }
+  ],
+  "totals": {
+   "calciumMg": "939.585",
+   "carbohydrateG": "338.694",
+   "energyKcal": "2755.287",
+   "fatG": "71.275",
+   "fiberG": "50.46",
+   "proteinG": "151.08",
+   "vitaminB12Ug": "12.046"
+  },
+  "incomplete": [
+   "vitaminB12Ug"
+  ]
+ },
+ {
+  "entries": [
+   {
+    "food": "Bread, whole wheat",
+    "grams": "171.902",
+    "per100": {
+     "energyKcal": "252",
+     "proteinG": "12.45",
+     "carbohydrateG": "36.71",
+     "fatG": "3.5",
+     "fiberG": "6",
+     "calciumMg": "161"
+    }
+   },
+   {
+    "food": "Banana, raw",
+    "grams": "122.367",
+    "per100": {
+     "energyKcal": "89",
+     "proteinG": "1.09",
+     "carbohydrateG": "20.24",
+     "fatG": "0.33",
+     "fiberG": "2.6",
+     "calciumMg": "5",
+     "vitaminB12Ug": "0"
+    }
+   },
+   {
+    "food": "Banana, raw",
+    "grams": "392.752",
+    "per100": {
+     "energyKcal": "89",
+     "proteinG": "1.09",
+     "carbohydrateG": "20.24",
+     "fatG": "0.33",
+     "fiberG": "2.6",
+     "calciumMg": "5",
+     "vitaminB12Ug": "0"
+    }
+   },
+   {
+    "food": "Milk, whole",
+    "grams": "385.873",
+    "per100": {
+     "energyKcal": "61",
+     "proteinG": "3.15",
+     "carbohydrateG": "4.8",
+     "fatG": "3.25",
+     "fiberG": "0",
+     "calciumMg": "113",
+     "vitaminB12Ug": "0.45"
+    }
+   },
+   {
+    "food": "Olive oil",
+    "grams": "226.694",
+    "per100": {
+     "energyKcal": "884",
+     "proteinG": "0",
+     "carbohydrateG": "0",
+     "fatG": "100",
+     "fiberG": "0",
+     "calciumMg": "1",
+     "vitaminB12Ug": "0"
+    }
+   },
+   {
+    "food": "Bread, whole wheat",
+    "grams": "260.21",
+    "per100": {
+     "energyKcal": "252",
+     "proteinG": "12.45",
+     "carbohydrateG": "36.71",
+     "fatG": "3.5",
+     "fiberG": "6",
+     "calciumMg": "161"
+    }
+   }
+  ],
+  "totals": {
+   "calciumMg": "1159.76",
+   "carbohydrateG": "281.41",
+   "energyKcal": "3786.736",
+   "fatG": "256.059",
+   "fiberG": "39.32",
+   "proteinG": "71.568",
+   "vitaminB12Ug": "1.736"
+  },
+  "incomplete": [
+   "vitaminB12Ug"
+  ]
+ },
+ {
+  "entries": [
+   {
+    "food": "Milk, whole",
+    "grams": "342.142",
+    "per100": {
+     "energyKcal": "61",
+     "proteinG": "3.15",
+     "carbohydrateG": "4.8",
+     "fatG": "3.25",
+     "fiberG": "0",
+     "calciumMg": "113",
+     "vitaminB12Ug": "0.45"
+    }
+   },
+   {
+    "food": "Yogurt of a small brand",
+    "grams": "112.611",
+    "per100": {
+     "energyKcal": "97.333",
+     "proteinG": "9.001",
+     "carbohydrateG": "3.999",
+     "fatG": "5.005"
+    }
+   },
+   {
+    "food": "Milk, whole",
+    "grams": "399.716",
+    "per100": {
+     "energyKcal": "61",
+     "proteinG": "3.15",
+     "carbohydrateG": "4.8",
+     "fatG": "3.25",
+     "fiberG": "0",
+     "calciumMg": "113",
+     "vitaminB12Ug": "0.45"
+    }
+   }
+  ],
+  "totals": {
+   "calciumMg": "838.3",
+   "carbohydrateG": "40.112",
+   "energyKcal": "562.141",
+   "fatG": "29.747",
+   "fiberG": "0",
+   "proteinG": "33.505",
+   "vitaminB12Ug": "3.338"
+  },
+  "incomplete": [
+   "calciumMg",
+   "fiberG",
+   "vitaminB12Ug"
+  ]
+ },
+ {
+  "entries": [
+   {
+    "food": "Olive oil",
+    "grams": "123.26",
+    "per100": {
+     "energyKcal": "884",
+     "proteinG": "0",
+     "carbohydrateG": "0",
+     "fatG": "100",
+     "fiberG": "0",
+     "calciumMg": "1",
+     "vitaminB12Ug": "0"
+    }
+   },
+   {
+    "food": "Lentils, cooked",
+    "grams": "497.425",
+    "per100": {
+     "energyKcal": "116",
+     "proteinG": "9.02",
+     "carbohydrateG": "12.23",
+     "fatG": "0.38",
+     "fiberG": "7.9",
+     "calciumMg": "19",
+     "vitaminB12Ug": "0"
+    }
+   },
+   {
+    "food": "Yogurt of a small brand",
+    "grams": "126.814",
+    "per100": {
+     "energyKcal": "97.333",
+     "proteinG": "9.001",
+     "carbohydrateG": "3.999",
+     "fatG": "5.005"
+    }
+   },
+   {
+    "food": "Egg, whole, raw",
+    "grams": "376.101",
+    "per100": {
+     "energyKcal": "143",
+     "proteinG": "12.56",
+     "carbohydrateG": "0.72",
+     "fatG": "9.51",
+     "fiberG": "0",
+     "calciumMg": "56",
+     "vitaminB12Ug": "0.89"
+    }
+   },
+   {
+    "food": "Yogurt of a small brand",
+    "grams": "361.884",
+    "per100": {
+     "energyKcal": "97.333",
+     "proteinG": "9.001",
+     "carbohydrateG": "3.999",
+     "fatG": "5.005"
+    }
+   }
+  ],
+  "totals": {
+   "calciumMg": "306.36",
+   "carbohydrateG": "83.086",
+   "energyKcal": "2680.12",
+   "fatG": "185.377",
+   "fiberG": "39.297",
+   "proteinG": "136.094",
+   "vitaminB12Ug": "3.347"
+  },
+  "incomplete": [
+   "calciumMg",
+   "fiberG",
+   "vitaminB12Ug"
+  ]
+ },
+ {
+  "entries": [
+   {
+    "food": "Milk, whole",
+    "grams": "92.136",
+    "per100": {
+     "energyKcal": "61",
+     "proteinG": "3.15",
+     "carbohydrateG": "4.8",
+     "fatG": "3.25",
+     "fiberG": "0",
+     "calciumMg": "113",
+     "vitaminB12Ug": "0.45"
+    }
+   },
+   {
+    "food": "Yogurt of a small brand",
+    "grams": "327.184",
+    "per100": {
+     "energyKcal": "97.333",
+     "proteinG": "9.001",
+     "carbohydrateG": "3.999",
+     "fatG": "5.005"
+    }
+   }
+  ],
+  "totals": {
+   "calciumMg": "104.114",
+   "carbohydrateG": "17.507",
+   "energyKcal": "374.661",
+   "fatG": "19.37",
+   "fiberG": "0",
+   "proteinG": "32.352",
+   "vitaminB12Ug": "0.415"
+  },
+  "incomplete": [
+   "calciumMg",
+   "fiberG",
+   "vitaminB12Ug"
+  ]
+ },
+ {
+  "entries": [
+   {
+    "food": "Egg, whole, raw",
+    "grams": "176.519",
+    "per100": {
+     "energyKcal": "143",
+     "proteinG": "12.56",
+     "carbohydrateG": "0.72",
+     "fatG": "9.51",
+     "fiberG": "0",
+     "calciumMg": "56",
+     "vitaminB12Ug": "0.89"
+    }
+   },
+   {
+    "food": "Lentils, cooked",
+    "grams": "453.611",
+    "per100": {
+     "energyKcal": "116",
+     "proteinG": "9.02",
+     "carbohydrateG": "12.23",
+     "fatG": "0.38",
+     "fiberG": "7.9",
+     "calciumMg": "19",
+     "vitaminB12Ug": "0"
+    }
+   },
+   {
+    "food": "Lentils, cooked",
+    "grams": "338.369",
+    "per100": {
+     "energyKcal": "116",
+     "proteinG": "9.02",
+     "carbohydrateG": "12.23",
+     "fatG": "0.38",
+     "fiberG": "7.9",
+     "calciumMg": "19",
+     "vitaminB12Ug": "0"
+    }
+   },
+   {
+    "food": "Yogurt of a small brand",
+    "grams": "422.649",
+    "per100": {
+     "energyKcal": "97.333",
+     "proteinG": "9.001",
+     "carbohydrateG": "3.999",
+     "fatG": "5.005"
+    }
+   },
+   {
+    "food": "Lentils, cooked",
+    "grams": "185.329",
+    "per100": {
+     "energyKcal": "116",
+     "proteinG": "9.02",
+     "carbohydrateG": "12.23",
+     "fatG": "0.38",
+     "fiberG": "7.9",
+     "calciumMg": "19",
+     "vitaminB12Ug": "0"
+    }
+   }
+  ],
+  "totals": {
+   "calciumMg": "284.539",
+   "carbohydrateG": "137.698",
+   "energyKcal": "1797.478",
+   "fatG": "41.654",
+   "fiberG": "77.207",
+   "proteinG": "148.367",
+   "vitaminB12Ug": "1.571"
+  },
+  "incomplete": [
+   "calciumMg",
+   "fiberG",
+   "vitaminB12Ug"
+  ]
+ },
+ {
+  "entries": [
+   {
+    "food": "Yogurt of a small brand",
+    "grams": "230.866",
+    "per100": {
+     "energyKcal": "97.333",
+     "proteinG": "9.001",
+     "carbohydrateG": "3.999",
+     "fatG": "5.005"
+    }
+   },
+   {
+    "food": "Lentils, cooked",
+    "grams": "367.112",
+    "per100": {
+     "energyKcal": "116",
+     "proteinG": "9.02",
+     "carbohydrateG": "12.23",
+     "fatG": "0.38",
+     "fiberG": "7.9",
+     "calciumMg": "19",
+     "vitaminB12Ug": "0"
+    }
+   },
+   {
+    "food": "Salmon, Atlantic, raw",
+    "grams": "400.166",
+    "per100": {
+     "energyKcal": "208",
+     "proteinG": "20.42",
+     "carbohydrateG": "0",
+     "fatG": "13.42",
+     "fiberG": "0",
+     "calciumMg": "9",
+     "vitaminB12Ug": "3.23"
+    }
+   },
+   {
+    "food": "Egg, whole, raw",
+    "grams": "161.878",
+    "per100": {
+     "energyKcal": "143",
+     "proteinG": "12.56",
+     "carbohydrateG": "0.72",
+     "fatG": "9.51",
+     "fiberG": "0",
+     "calciumMg": "56",
+     "vitaminB12Ug": "0.89"
+    }
+   }
+  ],
+  "totals": {
+   "calciumMg": "196.418",
+   "carbohydrateG": "55.296",
+   "energyKcal": "1714.39",
+   "fatG": "82.047",
+   "fiberG": "29.002",
+   "proteinG": "155.94",
+   "vitaminB12Ug": "14.366"
+  },
+  "incomplete": [
+   "calciumMg",
+   "fiberG",
+   "vitaminB12Ug"
+  ]
+ },
+ {
+  "entries": [
+   {
+    "food": "Bread, whole wheat",
+    "grams": "452.247",
+    "per100": {
+     "energyKcal": "252",
+     "proteinG": "12.45",
+     "carbohydrateG": "36.71",
+     "fatG": "3.5",
+     "fiberG": "6",
+     "calciumMg": "161"
+    }
+   },
+   {
+    "food": "Olive oil",
+    "grams": "344.954",
+    "per100": {
+     "energyKcal": "884",
+     "proteinG": "0",
+     "carbohydrateG": "0",
+     "fatG": "100",
+     "fiberG": "0",
+     "calciumMg": "1",
+     "vitaminB12Ug": "0"
+    }
+   },
+   {
+    "food": "Milk, whole",
+    "grams": "335.581",
+    "per100": {
+     "energyKcal": "61",
+     "proteinG": "3.15",
+     "carbohydrateG": "4.8",
+     "fatG": "3.25",
+     "fiberG": "0",
+     "calciumMg": "113",
+     "vitaminB12Ug": "0.45"
+    }
+   },
+   {
+    "food": "Olive oil",
+    "grams": "466.039",
+    "per100": {
+     "energyKcal": "884",
+     "proteinG": "0",
+     "carbohydrateG": "0",
+     "fatG": "100",
+     "fiberG": "0",
+     "calciumMg": "1",
+     "vitaminB12Ug": "0"
+    }
+   },
+   {
+    "food": "Olive oil",
+    "grams": "152.424",
+    "per100": {
+     "energyKcal": "884",
+     "proteinG": "0",
+     "carbohydrateG": "0",
+     "fatG": "100",
+     "fiberG": "0",
+     "calciumMg": "1",
+     "vitaminB12Ug": "0"
+    }
+   },
+   {
+    "food": "Olive oil",
+    "grams": "245.674",
+    "per100": {
+     "energyKcal": "884",
+     "proteinG": "0",
+     "carbohydrateG": "0",
+     "fatG": "100",
+     "fiberG": "0",
+     "calciumMg": "1",
+     "vitaminB12Ug": "0"
+    }
+   },
+   {
+    "food": "Lentils, cooked",
+    "grams": "150.434",
+    "per100": {
+     "energyKcal": "116",
+     "proteinG": "9.02",
+     "carbohydrateG": "12.23",
+     "fatG": "0.38",
+     "fiberG": "7.9",
+     "calciumMg": "19",
+     "vitaminB12Ug": "0"
+    }
+   },
+   {
+    "food": "Milk, whole",
+    "grams": "280.925",
+    "per100": {
+     "energyKcal": "61",
+     "proteinG": "3.15",
+     "carbohydrateG": "4.8",
+     "fatG": "3.25",
+     "fiberG": "0",
+     "calciumMg": "113",
+     "vitaminB12Ug": "0.45"
+    }
+   }
+  ],
+  "totals": {
+   "calciumMg": "1465.443",
+   "carbohydrateG": "214.01",
+   "energyKcal": "12378.599",
+   "fatG": "1245.528",
+   "fiberG": "39.019",
+   "proteinG": "89.294",
+   "vitaminB12Ug": "2.774"
+  },
+  "incomplete": [
+   "vitaminB12Ug"
+  ]
+ },
+ {
+  "entries": [
+   {
+    "food": "Yogurt of a small brand",
+    "grams": "420.736",
+    "per100": {
+     "energyKcal": "97.333",
+     "proteinG": "9.001",
+     "carbohydrateG": "3.999",
+     "fatG": "5.005"
+    }
+   },
+   {
+    "food": "Salmon, Atlantic, raw",
+    "grams": "22.776",
+    "per100": {
+     "energyKcal": "208",
+     "proteinG": "20.42",
+     "carbohydrateG": "0",
+     "fatG": "13.42",
+     "fiberG": "0",
+     "calciumMg": "9",
+     "vitaminB12Ug": "3.23"
+    }
+   },
+   {
+    "food": "Lentils, cooked",
+    "grams": "429.56",
+    "per100": {
+     "energyKcal": "116",
+     "proteinG": "9.02",
+     "carbohydrateG": "12.23",
+     "fatG": "0.38",
+     "fiberG": "7.9",
+     "calciumMg": "19",
+     "vitaminB12Ug": "0"
+    }
+   },
+   {
+    "food": "Lentils, cooked",
+    "grams": "99.622",
+    "per100": {
+     "energyKcal": "116",
+     "proteinG": "9.02",
+     "carbohydrateG": "12.23",
+     "fatG": "0.38",
+     "fiberG": "7.9",
+     "calciumMg": "19",
+     "vitaminB12Ug": "0"
+    }
+   },
+   {
+    "food": "Yogurt of a small brand",
+    "grams": "572.954",
+    "per100": {
+     "energyKcal": "97.333",
+     "proteinG": "9.001",
+     "carbohydrateG": "3.999",
+     "fatG": "5.005"
+    }
+   }
+  ],
+  "totals": {
+   "calciumMg": "102.594",
+   "carbohydrateG": "104.457",
+   "energyKcal": "1628.413",
+   "fatG": "54.802",
+   "fiberG": "41.805",
+   "proteinG": "141.825",
+   "vitaminB12Ug": "0.736"
+  },
+  "incomplete": [
+   "calciumMg",
+   "fiberG",
+   "vitaminB12Ug"
+  ]
+ },
+ {
+  "entries": [
+   {
+    "food": "Egg, whole, raw",
+    "grams": "445.054",
+    "per100": {
+     "energyKcal": "143",
+     "proteinG": "12.56",
+     "carbohydrateG": "0.72",
+     "fatG": "9.51",
+     "fiberG": "0",
+     "calciumMg": "56",
+     "vitaminB12Ug": "0.89"
+    }
+   },
+   {
+    "food": "Lentils, cooked",
+    "grams": "346.498",
+    "per100": {
+     "energyKcal": "116",
+     "proteinG": "9.02",
+     "carbohydrateG": "12.23",
+     "fatG": "0.38",
+     "fiberG": "7.9",
+     "calciumMg": "19",
+     "vitaminB12Ug": "0"
+    }
+   },
+   {
+    "food": "Banana, raw",
+    "grams": "419.183",
+    "per100": {
+     "energyKcal": "89",
+     "proteinG": "1.09",
+     "carbohydrateG": "20.24",
+     "fatG": "0.33",
+     "fiberG": "2.6",
+     "calciumMg": "5",
+     "vitaminB12Ug": "0"
+    }
+   },
+   {
+    "food": "Bread, whole wheat",
+    "grams": "11.027",
+    "per100": {
+     "energyKcal": "252",
+     "proteinG": "12.45",
+     "carbohydrateG": "36.71",
+     "fatG": "3.5",
+     "fiberG": "6",
+     "calciumMg": "161"
+    }
+   },
+   {
+    "food": "Olive oil",
+    "grams": "586.072",
+    "per100": {
+     "energyKcal": "884",
+     "proteinG": "0",
+     "carbohydrateG": "0",
+     "fatG": "100",
+     "fiberG": "0",
+     "calciumMg": "1",
+     "vitaminB12Ug": "0"
+    }
+   },
+   {
+    "food": "Olive oil",
+    "grams": "136.944",
+    "per100": {
+     "energyKcal": "884",
+     "proteinG": "0",
+     "carbohydrateG": "0",
+     "fatG": "100",
+     "fiberG": "0",
+     "calciumMg": "1",
+     "vitaminB12Ug": "0"
+    }
+   },
+   {
+    "food": "Lentils, cooked",
+    "grams": "434.764",
+    "per100": {
+     "energyKcal": "116",
+     "proteinG": "9.02",
+     "carbohydrateG": "12.23",
+     "fatG": "0.38",
+     "fiberG": "7.9",
+     "calciumMg": "19",
+     "vitaminB12Ug": "0"
+    }
+   },
+   {
+    "food": "Yogurt of a small brand",
+    "grams": "506.376",
+    "per100": {
+     "energyKcal": "97.333",
+     "proteinG": "9.001",
+     "carbohydrateG": "3.999",
+     "fatG": "5.005"
+    }
+   },
+   {
+    "food": "Lentils, cooked",
+    "grams": "12.325",
+    "per100": {
+     "energyKcal": "116",
+     "proteinG": "9.02",
+     "carbohydrateG": "12.23",
+     "fatG": "0.38",
+     "fiberG": "7.9",
+     "calciumMg": "19",
+     "vitaminB12Ug": "0"
+    }
+   }
+  ],
+  "totals": {
+   "calciumMg": "445.955",
+   "carbohydrateG": "209.401",
+   "energyKcal": "8842.181",
+   "fatG": "795.47",
+   "fiberG": "74.254",
+   "proteinG": "179.001",
+   "vitaminB12Ug": "3.961"
+  },
+  "incomplete": [
+   "calciumMg",
+   "fiberG",
+   "vitaminB12Ug"
+  ]
+ },
+ {
+  "entries": [
+   {
+    "food": "Egg, whole, raw",
+    "grams": "126.711",
+    "per100": {
+     "energyKcal": "143",
+     "proteinG": "12.56",
+     "carbohydrateG": "0.72",
+     "fatG": "9.51",
+     "fiberG": "0",
+     "calciumMg": "56",
+     "vitaminB12Ug": "0.89"
+    }
+   }
+  ],
+  "totals": {
+   "calciumMg": "70.958",
+   "carbohydrateG": "0.912",
+   "energyKcal": "181.197",
+   "fatG": "12.05",
+   "fiberG": "0",
+   "proteinG": "15.915",
+   "vitaminB12Ug": "1.128"
+  },
+  "incomplete": []
+ },
+ {
+  "entries": [
+   {
+    "food": "Olive oil",
+    "grams": "342.48",
+    "per100": {
+     "energyKcal": "884",
+     "proteinG": "0",
+     "carbohydrateG": "0",
+     "fatG": "100",
+     "fiberG": "0",
+     "calciumMg": "1",
+     "vitaminB12Ug": "0"
+    }
+   },
+   {
+    "food": "Banana, raw",
+    "grams": "219.388",
+    "per100": {
+     "energyKcal": "89",
+     "proteinG": "1.09",
+     "carbohydrateG": "20.24",
+     "fatG": "0.33",
+     "fiberG": "2.6",
+     "calciumMg": "5",
+     "vitaminB12Ug": "0"
+    }
+   },
+   {
+    "food": "Yogurt of a small brand",
+    "grams": "539.956",
+    "per100": {
+     "energyKcal": "97.333",
+     "proteinG": "9.001",
+     "carbohydrateG": "3.999",
+     "fatG": "5.005"
+    }
+   },
+   {
+    "food": "Olive oil",
+    "grams": "387.38",
+    "per100": {
+     "energyKcal": "884",
+     "proteinG": "0",
+     "carbohydrateG": "0",
+     "fatG": "100",
+     "fiberG": "0",
+     "calciumMg": "1",
+     "vitaminB12Ug": "0"
+    }
+   },
+   {
+    "food": "Milk, whole",
+    "grams": "582.762",
+    "per100": {
+     "energyKcal": "61",
+     "proteinG": "3.15",
+     "carbohydrateG": "4.8",
+     "fatG": "3.25",
+     "fiberG": "0",
+     "calciumMg": "113",
+     "vitaminB12Ug": "0.45"
+    }
+   },
+   {
+    "food": "Egg, whole, raw",
+    "grams": "565.142",
+    "per100": {
+     "energyKcal": "143",
+     "proteinG": "12.56",
+     "carbohydrateG": "0.72",
+     "fatG": "9.51",
+     "fiberG": "0",
+     "calciumMg": "56",
+     "vitaminB12Ug": "0.89"
+    }
+   },
+   {
+    "food": "Banana, raw",
+    "grams": "100.237",
+    "per100": {
+     "energyKcal": "89",
+     "proteinG": "1.09",
+     "carbohydrateG": "20.24",
+     "fatG": "0.33",
+     "fiberG": "2.6",
+     "calciumMg": "5",
+     "vitaminB12Ug": "0"
+    }
+   },
+   {
+    "food": "Bread, whole wheat",
+    "grams": "346.013",
+    "per100": {
+     "energyKcal": "252",
+     "proteinG": "12.45",
+     "carbohydrateG": "36.71",
+     "fatG": "3.5",
+     "fiberG": "6",
+     "calciumMg": "161"
+    }
+   },
+   {
+    "food": "Egg, whole, raw",
+    "grams": "485.978",
+    "per100": {
+     "energyKcal": "143",
+     "proteinG": "12.56",
+     "carbohydrateG": "0.72",
+     "fatG": "9.51",
+     "fiberG": "0",
+     "calciumMg": "56",
+     "vitaminB12Ug": "0.89"
+    }
+   },
+   {
+    "food": "Egg, whole, raw",
+    "grams": "179.074",
+    "per100": {
+     "energyKcal": "143",
+     "proteinG": "12.56",
+     "carbohydrateG": "0.72",
+     "fatG": "9.51",
+     "fiberG": "0",
+     "calciumMg": "56",
+     "vitaminB12Ug": "0.89"
+    }
+   },
+   {
+    "food": "Olive oil",
+    "grams": "88.377",
+    "per100": {
+     "energyKcal": "884",
+     "proteinG": "0",
+     "carbohydrateG": "0",
+     "fatG": "100",
+     "fiberG": "0",
+     "calciumMg": "1",
+     "vitaminB12Ug": "0"
+    }
+   }
+  ],
+  "totals": {
+   "calciumMg": "1928.674",
+   "carbohydrateG": "250.136",
+   "energyKcal": "11029.852",
+   "fatG": "994.358",
+   "fiberG": "29.071",
+   "proteinG": "268.033",
+   "vitaminB12Ug": "13.571"
+  },
+  "incomplete": [
+   "calciumMg",
+   "fiberG",
+   "vitaminB12Ug"
+  ]
+ },
+ {
+  "entries": [
+   {
+    "food": "Salmon, Atlantic, raw",
+    "grams": "547.148",
+    "per100": {
+     "energyKcal": "208",
+     "proteinG": "20.42",
+     "carbohydrateG": "0",
+     "fatG": "13.42",
+     "fiberG": "0",
+     "calciumMg": "9",
+     "vitaminB12Ug": "3.23"
+    }
+   },
+   {
+    "food": "Bread, whole wheat",
+    "grams": "113.305",
+    "per100": {
+     "energyKcal": "252",
+     "proteinG": "12.45",
+     "carbohydrateG": "36.71",
+     "fatG": "3.5",
+     "fiberG": "6",
+     "calciumMg": "161"
+    }
+   },
+   {
+    "food": "Banana, raw",
+    "grams": "284.033",
+    "per100": {
+     "energyKcal": "89",
+     "proteinG": "1.09",
+     "carbohydrateG": "20.24",
+     "fatG": "0.33",
+     "fiberG": "2.6",
+     "calciumMg": "5",
+     "vitaminB12Ug": "0"
+    }
+   },
+   {
+    "food": "Salmon, Atlantic, raw",
+    "grams": "46.64",
+    "per100": {
+     "energyKcal": "208",
+     "proteinG": "20.42",
+     "carbohydrateG": "0",
+     "fatG": "13.42",
+     "fiberG": "0",
+     "calciumMg": "9",
+     "vitaminB12Ug": "3.23"
+    }
+   },
+   {
+    "food": "Bread, whole wheat",
+    "grams": "576.961",
+    "per100": {
+     "energyKcal": "252",
+     "proteinG": "12.45",
+     "carbohydrateG": "36.71",
+     "fatG": "3.5",
+     "fiberG": "6",
+     "calciumMg": "161"
+    }
+   },
+   {
+    "food": "Egg, whole, raw",
+    "grams": "493.638",
+    "per100": {
+     "energyKcal": "143",
+     "proteinG": "12.56",
+     "carbohydrateG": "0.72",
+     "fatG": "9.51",
+     "fiberG": "0",
+     "calciumMg": "56",
+     "vitaminB12Ug": "0.89"
+    }
+   },
+   {
+    "food": "Lentils, cooked",
+    "grams": "360.247",
+    "per100": {
+     "energyKcal": "116",
+     "proteinG": "9.02",
+     "carbohydrateG": "12.23",
+     "fatG": "0.38",
+     "fiberG": "7.9",
+     "calciumMg": "19",
+     "vitaminB12Ug": "0"
+    }
+   },
+   {
+    "food": "Lentils, cooked",
+    "grams": "333.257",
+    "per100": {
+     "energyKcal": "116",
+     "proteinG": "9.02",
+     "carbohydrateG": "12.23",
+     "fatG": "0.38",
+     "fiberG": "7.9",
+     "calciumMg": "19",
+     "vitaminB12Ug": "0"
+    }
+   },
+   {
+    "food": "Yogurt of a small brand",
+    "grams": "267.754",
+    "per100": {
+     "energyKcal": "97.333",
+     "proteinG": "9.001",
+     "carbohydrateG": "3.999",
+     "fatG": "5.005"
+    }
+   },
+   {
+    "food": "Yogurt of a small brand",
+    "grams": "342.92",
+    "per100": {
+     "energyKcal": "97.333",
+     "proteinG": "9.001",
+     "carbohydrateG": "3.999",
+     "fatG": "5.005"
+    }
+   }
+  ],
+  "totals": {
+   "calciumMg": "1587.174",
+   "carbohydrateG": "423.676",
+   "energyKcal": "5332.093",
+   "fatG": "184.927",
+   "fiberG": "103.588",
+   "proteinG": "389.807",
+   "vitaminB12Ug": "23.573"
+  },
+  "incomplete": [
+   "calciumMg",
+   "fiberG",
+   "vitaminB12Ug"
+  ]
+ },
+ {
+  "entries": [
+   {
+    "food": "Olive oil",
+    "grams": "38.499",
+    "per100": {
+     "energyKcal": "884",
+     "proteinG": "0",
+     "carbohydrateG": "0",
+     "fatG": "100",
+     "fiberG": "0",
+     "calciumMg": "1",
+     "vitaminB12Ug": "0"
+    }
+   },
+   {
+    "food": "Yogurt of a small brand",
+    "grams": "139.707",
+    "per100": {
+     "energyKcal": "97.333",
+     "proteinG": "9.001",
+     "carbohydrateG": "3.999",
+     "fatG": "5.005"
+    }
+   },
+   {
+    "food": "Banana, raw",
+    "grams": "504.029",
+    "per100": {
+     "energyKcal": "89",
+     "proteinG": "1.09",
+     "carbohydrateG": "20.24",
+     "fatG": "0.33",
+     "fiberG": "2.6",
+     "calciumMg": "5",
+     "vitaminB12Ug": "0"
+    }
+   },
+   {
+    "food": "Lentils, cooked",
+    "grams": "266.184",
+    "per100": {
+     "energyKcal": "116",
+     "proteinG": "9.02",
+     "carbohydrateG": "12.23",
+     "fatG": "0.38",
+     "fiberG": "7.9",
+     "calciumMg": "19",
+     "vitaminB12Ug": "0"
+    }
+   },
+   {
+    "food": "Yogurt of a small brand",
+    "grams": "208.388",
+    "per100": {
+     "energyKcal": "97.333",
+     "proteinG": "9.001",
+     "carbohydrateG": "3.999",
+     "fatG": "5.005"
+    }
+   },
+   {
+    "food": "Lentils, cooked",
+    "grams": "286.927",
+    "per100": {
+     "energyKcal": "116",
+     "proteinG": "9.02",
+     "carbohydrateG": "12.23",
+     "fatG": "0.38",
+     "fiberG": "7.9",
+     "calciumMg": "19",
+     "vitaminB12Ug": "0"
+    }
+   },
+   {
+    "food": "Salmon, Atlantic, raw",
+    "grams": "318.838",
+    "per100": {
+     "energyKcal": "208",
+     "proteinG": "20.42",
+     "carbohydrateG": "0",
+     "fatG": "13.42",
+     "fiberG": "0",
+     "calciumMg": "9",
+     "vitaminB12Ug": "3.23"
+    }
+   },
+   {
+    "food": "Egg, whole, raw",
+    "grams": "56.82",
+    "per100": {
+     "energyKcal": "143",
+     "proteinG": "12.56",
+     "carbohydrateG": "0.72",
+     "fatG": "9.51",
+     "fiberG": "0",
+     "calciumMg": "56",
+     "vitaminB12Ug": "0.89"
+    }
+   },
+   {
+    "food": "Salmon, Atlantic, raw",
+    "grams": "67.691",
+    "per100": {
+     "energyKcal": "208",
+     "proteinG": "20.42",
+     "carbohydrateG": "0",
+     "fatG": "13.42",
+     "fiberG": "0",
+     "calciumMg": "9",
+     "vitaminB12Ug": "3.23"
+    }
+   },
+   {
+    "food": "Olive oil",
+    "grams": "506.04",
+    "per100": {
+     "energyKcal": "884",
+     "proteinG": "0",
+     "carbohydrateG": "0",
+     "fatG": "100",
+     "fiberG": "0",
+     "calciumMg": "1",
+     "vitaminB12Ug": "0"
+    }
+   },
+   {
+    "food": "Milk, whole",
+    "grams": "534.391",
+    "per100": {
+     "energyKcal": "61",
+     "proteinG": "3.15",
+     "carbohydrateG": "4.8",
+     "fatG": "3.25",
+     "fiberG": "0",
+     "calciumMg": "113",
+     "vitaminB12Ug": "0.45"
+    }
+   },
+   {
+    "food": "Lentils, cooked",
+    "grams": "513",
+    "per100": {
+     "energyKcal": "116",
+     "proteinG": "9.02",
+     "carbohydrateG": "12.23",
+     "fatG": "0.38",
+     "fiberG": "7.9",
+     "calciumMg": "19",
+     "vitaminB12Ug": "0"
+    }
+   },
+   {
+    "food": "Lentils, cooked",
+    "grams": "356.107",
+    "per100": {
+     "energyKcal": "116",
+     "proteinG": "9.02",
+     "carbohydrateG": "12.23",
+     "fatG": "0.38",
+     "fiberG": "7.9",
+     "calciumMg": "19",
+     "vitaminB12Ug": "0"
+    }
+   },
+   {
+    "food": "Lentils, cooked",
+    "grams": "189.961",
+    "per100": {
+     "energyKcal": "116",
+     "proteinG": "9.02",
+     "carbohydrateG": "12.23",
+     "fatG": "0.38",
+     "fiberG": "7.9",
+     "calciumMg": "19",
+     "vitaminB12Ug": "0"
+    }
+   }
+  ],
+  "totals": {
+   "calciumMg": "1007.429",
+   "carbohydrateG": "339.165",
+   "energyKcal": "8682.461",
+   "fatG": "644.394",
+   "fiberG": "140.467",
+   "proteinG": "285.144",
+   "vitaminB12Ug": "15.395"
+  },
+  "incomplete": [
+   "calciumMg",
+   "fiberG",
+   "vitaminB12Ug"
+  ]
+ },
+ {
+  "entries": [
+   {
+    "food": "Bread, whole wheat",
+    "grams": "269.998",
+    "per100": {
+     "energyKcal": "252",
+     "proteinG": "12.45",
+     "carbohydrateG": "36.71",
+     "fatG": "3.5",
+     "fiberG": "6",
+     "calciumMg": "161"
+    }
+   },
+   {
+    "food": "Salmon, Atlantic, raw",
+    "grams": "111.531",
+    "per100": {
+     "energyKcal": "208",
+     "proteinG": "20.42",
+     "carbohydrateG": "0",
+     "fatG": "13.42",
+     "fiberG": "0",
+     "calciumMg": "9",
+     "vitaminB12Ug": "3.23"
+    }
+   }
+  ],
+  "totals": {
+   "calciumMg": "444.735",
+   "carbohydrateG": "99.116",
+   "energyKcal": "912.379",
+   "fatG": "24.417",
+   "fiberG": "16.2",
+   "proteinG": "56.389",
+   "vitaminB12Ug": "3.602"
+  },
+  "incomplete": [
+   "vitaminB12Ug"
+  ]
+ },
+ {
+  "entries": [
+   {
+    "food": "Egg, whole, raw",
+    "grams": "30.279",
+    "per100": {
+     "energyKcal": "143",
+     "proteinG": "12.56",
+     "carbohydrateG": "0.72",
+     "fatG": "9.51",
+     "fiberG": "0",
+     "calciumMg": "56",
+     "vitaminB12Ug": "0.89"
+    }
+   },
+   {
+    "food": "Yogurt of a small brand",
+    "grams": "252.598",
+    "per100": {
+     "energyKcal": "97.333",
+     "proteinG": "9.001",
+     "carbohydrateG": "3.999",
+     "fatG": "5.005"
+    }
+   },
+   {
+    "food": "Egg, whole, raw",
+    "grams": "449.827",
+    "per100": {
+     "energyKcal": "143",
+     "proteinG": "12.56",
+     "carbohydrateG": "0.72",
+     "fatG": "9.51",
+     "fiberG": "0",
+     "calciumMg": "56",
+     "vitaminB12Ug": "0.89"
+    }
+   },
+   {
+    "food": "Bread, whole wheat",
+    "grams": "538.635",
+    "per100": {
+     "energyKcal": "252",
+     "proteinG": "12.45",
+     "carbohydrateG": "36.71",
+     "fatG": "3.5",
+     "fiberG": "6",
+     "calciumMg": "161"
+    }
+   },
+   {
+    "food": "Egg, whole, raw",
+    "grams": "283.832",
+    "per100": {
+     "energyKcal": "143",
+     "proteinG": "12.56",
+     "carbohydrateG": "0.72",
+     "fatG": "9.51",
+     "fiberG": "0",
+     "calciumMg": "56",
+     "vitaminB12Ug": "0.89"
+    }
+   },
+   {
+    "food": "Yogurt of a small brand",
+    "grams": "143.352",
+    "per100": {
+     "energyKcal": "97.333",
+     "proteinG": "9.001",
+     "carbohydrateG": "3.999",
+     "fatG": "5.005"
+    }
+   },
+   {
+    "food": "Lentils, cooked",
+    "grams": "381.416",
+    "per100": {
+     "energyKcal": "116",
+     "proteinG": "9.02",
+     "carbohydrateG": "12.23",
+     "fatG": "0.38",
+     "fiberG": "7.9",
+     "calciumMg": "19",
+     "vitaminB12Ug": "0"
+    }
+   },
+   {
+    "food": "Salmon, Atlantic, raw",
+    "grams": "558.58",
+    "per100": {
+     "energyKcal": "208",
+     "proteinG": "20.42",
+     "carbohydrateG": "0",
+     "fatG": "13.42",
+     "fiberG": "0",
+     "calciumMg": "9",
+     "vitaminB12Ug": "3.23"
+    }
+   },
+   {
+    "food": "Egg, whole, raw",
+    "grams": "159.376",
+    "per100": {
+     "energyKcal": "143",
+     "proteinG": "12.56",
+     "carbohydrateG": "0.72",
+     "fatG": "9.51",
+     "fiberG": "0",
+     "calciumMg": "56",
+     "vitaminB12Ug": "0.89"
+    }
+   },
+   {
+    "food": "Bread, whole wheat",
+    "grams": "150.972",
+    "per100": {
+     "energyKcal": "252",
+     "proteinG": "12.45",
+     "carbohydrateG": "36.71",
+     "fatG": "3.5",
+     "fiberG": "6",
+     "calciumMg": "161"
+    }
+   },
+   {
+    "food": "Bread, whole wheat",
+    "grams": "64.045",
+    "per100": {
+     "energyKcal": "252",
+     "proteinG": "12.45",
+     "carbohydrateG": "36.71",
+     "fatG": "3.5",
+     "fiberG": "6",
+     "calciumMg": "161"
+    }
+   },
+   {
+    "food": "Banana, raw",
+    "grams": "293.987",
+    "per100": {
+     "energyKcal": "89",
+     "proteinG": "1.09",
+     "carbohydrateG": "20.24",
+     "fatG": "0.33",
+     "fiberG": "2.6",
+     "calciumMg": "5",
+     "vitaminB12Ug": "0"
+    }
+   },
+   {
+    "food": "Olive oil",
+    "grams": "187.681",
+    "per100": {
+     "energyKcal": "884",
+     "proteinG": "0",
+     "carbohydrateG": "0",
+     "fatG": "100",
+     "fiberG": "0",
+     "calciumMg": "1",
+     "vitaminB12Ug": "0"
+    }
+   },
+   {
+    "food": "Bread, whole wheat",
+    "grams": "280.556",
+    "per100": {
+     "energyKcal": "252",
+     "proteinG": "12.45",
+     "carbohydrateG": "36.71",
+     "fatG": "3.5",
+     "fiberG": "6",
+     "calciumMg": "161"
+    }
+   },
+   {
+    "food": "Lentils, cooked",
+    "grams": "134.207",
+    "per100": {
+     "energyKcal": "116",
+     "proteinG": "9.02",
+     "carbohydrateG": "12.23",
+     "fatG": "0.38",
+     "fiberG": "7.9",
+     "calciumMg": "19",
+     "vitaminB12Ug": "0"
+    }
+   }
+  ],
+  "totals": {
+   "calciumMg": "2346.947",
+   "carbohydrateG": "524.703",
+   "energyKcal": "7992.651",
+   "fatG": "409.394",
+   "fiberG": "110.43",
+   "proteinG": "444.142",
+   "vitaminB12Ug": "26.26"
+  },
+  "incomplete": [
+   "calciumMg",
+   "fiberG",
+   "vitaminB12Ug"
+  ]
+ },
+ {
+  "entries": [
+   {
+    "food": "Bread, whole wheat",
+    "grams": "195.635",
+    "per100": {
+     "energyKcal": "252",
+     "proteinG": "12.45",
+     "carbohydrateG": "36.71",
+     "fatG": "3.5",
+     "fiberG": "6",
+     "calciumMg": "161"
+    }
+   },
+   {
+    "food": "Banana, raw",
+    "grams": "194.652",
+    "per100": {
+     "energyKcal": "89",
+     "proteinG": "1.09",
+     "carbohydrateG": "20.24",
+     "fatG": "0.33",
+     "fiberG": "2.6",
+     "calciumMg": "5",
+     "vitaminB12Ug": "0"
+    }
+   },
+   {
+    "food": "Bread, whole wheat",
+    "grams": "434.024",
+    "per100": {
+     "energyKcal": "252",
+     "proteinG": "12.45",
+     "carbohydrateG": "36.71",
+     "fatG": "3.5",
+     "fiberG": "6",
+     "calciumMg": "161"
+    }
+   },
+   {
+    "food": "Yogurt of a small brand",
+    "grams": "572.597",
+    "per100": {
+     "energyKcal": "97.333",
+     "proteinG": "9.001",
+     "carbohydrateG": "3.999",
+     "fatG": "5.005"
+    }
+   },
+   {
+    "food": "Banana, raw",
+    "grams": "315.253",
+    "per100": {
+     "energyKcal": "89",
+     "proteinG": "1.09",
+     "carbohydrateG": "20.24",
+     "fatG": "0.33",
+     "fiberG": "2.6",
+     "calciumMg": "5",
+     "vitaminB12Ug": "0"
+    }
+   },
+   {
+    "food": "Egg, whole, raw",
+    "grams": "539.574",
+    "per100": {
+     "energyKcal": "143",
+     "proteinG": "12.56",
+     "carbohydrateG": "0.72",
+     "fatG": "9.51",
+     "fiberG": "0",
+     "calciumMg": "56",
+     "vitaminB12Ug": "0.89"
+    }
+   },
+   {
+    "food": "Lentils, cooked",
+    "grams": "569.111",
+    "per100": {
+     "energyKcal": "116",
+     "proteinG": "9.02",
+     "carbohydrateG": "12.23",
+     "fatG": "0.38",
+     "fiberG": "7.9",
+     "calciumMg": "19",
+     "vitaminB12Ug": "0"
+    }
+   },
+   {
+    "food": "Milk, whole",
+    "grams": "488.259",
+    "per100": {
+     "energyKcal": "61",
+     "proteinG": "3.15",
+     "carbohydrateG": "4.8",
+     "fatG": "3.25",
+     "fiberG": "0",
+     "calciumMg": "113",
+     "vitaminB12Ug": "0.45"
+    }
+   }
+  ],
+  "totals": {
+   "calciumMg": "2001.271",
+   "carbohydrateG": "454.174",
+   "energyKcal": "4327.48",
+   "fatG": "121.724",
+   "fiberG": "95.997",
+   "proteinG": "269.974",
+   "vitaminB12Ug": "6.999"
+  },
+  "incomplete": [
+   "calciumMg",
+   "fiberG",
+   "vitaminB12Ug"
+  ]
+ },
+ {
+  "entries": [
+   {
+    "food": "Salmon, Atlantic, raw",
+    "grams": "162.549",
+    "per100": {
+     "energyKcal": "208",
+     "proteinG": "20.42",
+     "carbohydrateG": "0",
+     "fatG": "13.42",
+     "fiberG": "0",
+     "calciumMg": "9",
+     "vitaminB12Ug": "3.23"
+    }
+   },
+   {
+    "food": "Lentils, cooked",
+    "grams": "152.721",
+    "per100": {
+     "energyKcal": "116",
+     "proteinG": "9.02",
+     "carbohydrateG": "12.23",
+     "fatG": "0.38",
+     "fiberG": "7.9",
+     "calciumMg": "19",
+     "vitaminB12Ug": "0"
+    }
+   },
+   {
+    "food": "Banana, raw",
+    "grams": "493.709",
+    "per100": {
+     "energyKcal": "89",
+     "proteinG": "1.09",
+     "carbohydrateG": "20.24",
+     "fatG": "0.33",
+     "fiberG": "2.6",
+     "calciumMg": "5",
+     "vitaminB12Ug": "0"
+    }
+   },
+   {
+    "food": "Banana, raw",
+    "grams": "60.995",
+    "per100": {
+     "energyKcal": "89",
+     "proteinG": "1.09",
+     "carbohydrateG": "20.24",
+     "fatG": "0.33",
+     "fiberG": "2.6",
+     "calciumMg": "5",
+     "vitaminB12Ug": "0"
+    }
+   },
+   {
+    "food": "Milk, whole",
+    "grams": "370.175",
+    "per100": {
+     "energyKcal": "61",
+     "proteinG": "3.15",
+     "carbohydrateG": "4.8",
+     "fatG": "3.25",
+     "fiberG": "0",
+     "calciumMg": "113",
+     "vitaminB12Ug": "0.45"
+    }
+   },
+   {
+    "food": "Olive oil",
+    "grams": "344.743",
+    "per100": {
+     "energyKcal": "884",
+     "proteinG": "0",
+     "carbohydrateG": "0",
+     "fatG": "100",
+     "fiberG": "0",
+     "calciumMg": "1",
+     "vitaminB12Ug": "0"
+    }
+   },
+   {
+    "food": "Banana, raw",
+    "grams": "171.768",
+    "per100": {
+     "energyKcal": "89",
+     "proteinG": "1.09",
+     "carbohydrateG": "20.24",
+     "fatG": "0.33",
+     "fiberG": "2.6",
+     "calciumMg": "5",
+     "vitaminB12Ug": "0"
+    }
+   },
+   {
+    "food": "Egg, whole, raw",
+    "grams": "94.429",
+    "per100": {
+     "energyKcal": "143",
+     "proteinG": "12.56",
+     "carbohydrateG": "0.72",
+     "fatG": "9.51",
+     "fiberG": "0",
+     "calciumMg": "56",
+     "vitaminB12Ug": "0.89"
+    }
+   },
+   {
+    "food": "Salmon, Atlantic, raw",
+    "grams": "454.172",
+    "per100": {
+     "energyKcal": "208",
+     "proteinG": "20.42",
+     "carbohydrateG": "0",
+     "fatG": "13.42",
+     "fiberG": "0",
+     "calciumMg": "9",
+     "vitaminB12Ug": "3.23"
+    }
+   },
+   {
+    "food": "Egg, whole, raw",
+    "grams": "178.96",
+    "per100": {
+     "energyKcal": "143",
+     "proteinG": "12.56",
+     "carbohydrateG": "0.72",
+     "fatG": "9.51",
+     "fiberG": "0",
+     "calciumMg": "56",
+     "vitaminB12Ug": "0.89"
+    }
+   },
+   {
+    "food": "Egg, whole, raw",
+    "grams": "235.566",
+    "per100": {
+     "energyKcal": "143",
+     "proteinG": "12.56",
+     "carbohydrateG": "0.72",
+     "fatG": "9.51",
+     "fiberG": "0",
+     "calciumMg": "56",
+     "vitaminB12Ug": "0.89"
+    }
+   }
+  ],
+  "totals": {
+   "calciumMg": "827.605",
+   "carbohydrateG": "187.149",
+   "energyKcal": "6107.637",
+   "fatG": "490.917",
+   "fiberG": "30.953",
+   "proteinG": "223.214",
+   "vitaminB12Ug": "26.116"
+  },
+  "incomplete": []
+ }
+]

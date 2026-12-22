@@ -1,0 +1,15 @@
+{
+  "type": "record",
+  "name": "DiaryDayChanged",
+  "namespace": "io.github.adrianrevilla009.vivara.nutrition.v1",
+  "doc": "A day of somebody's diary as it is after a change. Health data. Topic vivara.nutrition.diary.v1, key personId; the event id and the tenant id are headers. For one person, tenant and date the highest revision counts.",
+  "fields": [
+    { "name": "personId", "type": { "type": "string", "logicalType": "uuid" } },
+    { "name": "date", "type": "string", "doc": "Local date, such as 2026-12-01." },
+    { "name": "revision", "type": "long" },
+    { "name": "entries", "type": "int", "doc": "How many the day has; zero when all were removed." },
+    { "name": "totals", "type": { "type": "map", "values": "string" }, "doc": "Decimal amounts by the keys of the food catalog's API, such as energyKcal." },
+    { "name": "incomplete", "type": { "type": "array", "items": "string" }, "doc": "Keys of totals that some entries say nothing about." },
+    { "name": "occurredAt", "type": { "type": "long", "logicalType": "timestamp-millis" } }
+  ]
+}

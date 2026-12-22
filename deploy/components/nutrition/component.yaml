@@ -1,0 +1,14 @@
+name: nutrition
+description: Food diary with daily totals (API, outbox and consumer), released by canary
+group: services
+layer: optional
+namespace: vivara-nutrition
+needs: [envoy-gateway, keycloak, postgres, kafka, debezium-connect, argo-rollouts, food-catalog]
+memoryMi: 640
+prepare: prepare.sh
+manifests: manifests
+ready:
+  - resource: rollout.argoproj.io/nutrition
+    condition: Healthy
+after: after.sh
+cleanup: cleanup.sh

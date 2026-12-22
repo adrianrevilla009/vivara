@@ -17,6 +17,8 @@ spring:
     out-of-order: true
   kafka:
     bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS}
+    admin:
+      modify-topic-configs: true # also for a topic that exists already
     consumer:
       auto-offset-reset: earliest
       value-deserializer: org.apache.kafka.common.serialization.ByteArrayDeserializer

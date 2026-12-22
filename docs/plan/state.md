@@ -9,10 +9,12 @@ Updated: 2026-12-22
 
 ## Step in progress
 
-Step 3.4, the data loader. Next: step 3.5, the diary.
+Step 3.5, the diary. Next: step 3.6, targets and recipes.
 
 ## Done
 
+- Step 3.5: `nutrition` with the diary, daily totals (checked against an independent
+  calculation) and the consent for health data.
 - Step 3.4: `data-loader` for USDA and Open Food Facts. BEDCA and AESAN wait until
   their reuse is settled (see the brief).
 - Step 3.3: `food-catalog` takes foods for everybody from `vivara.data-loader.foods.v1`.

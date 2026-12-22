@@ -1,0 +1,14 @@
+name: identity
+description: Identity service, the people who use the app and what they agreed to
+group: services
+layer: optional
+namespace: vivara-identity
+needs: [envoy-gateway, keycloak, postgres, kafka, debezium-connect, argo-rollouts]
+memoryMi: 640
+prepare: prepare.sh
+manifests: manifests
+ready:
+  - resource: rollout.argoproj.io/identity
+    condition: Healthy
+after: after.sh
+cleanup: cleanup.sh

@@ -16,7 +16,7 @@ Briefs: [`briefs/phase-2.md`](briefs/phase-2.md). Design:
 - [x] Step 2.4: tenant service: tenants, plans and the operator API
 - [x] Step 2.5: tenant service: members, roles and invitations
 - [x] Step 2.6: tenant service: active tenant and token claims
-- [ ] Step 2.7: identity service: people and consents
+- [x] Step 2.7: identity service: people and consents
 - [x] Step 2.8: Keycloak on PostgreSQL, operator realm, gateway rules
 - [ ] Step 2.9: web app: tenant switcher, invitations, members, operator console
 - [ ] Step 2.10: end-to-end invitation journey and exit gate

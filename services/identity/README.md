@@ -1,0 +1,19 @@
+# identity
+
+The people who use the app and what they agreed to. Names and addresses stay in
+Keycloak; this service knows ids only.
+
+| Module | Holds |
+| --- | --- |
+| `domain` | `Purpose`, `Decision` and `Consent`, pure Kotlin |
+| `application` | `ManagePeople` and ports |
+| `adapters-in` | HTTP controller |
+| `adapters-out` | PostgreSQL, outbox and migrations |
+| `bootstrap` | Spring wiring, configuration and the runnable application |
+
+- API: [`contracts/openapi/identity/v1.yaml`](../../contracts/openapi/identity/v1.yaml)
+- [Architecture note](docs/architecture.md), [event catalog](docs/events.md), [runbook](docs/runbook.md)
+- Tests: `./mvnw verify -pl services/identity/bootstrap -am` (needs Docker)
+
+To put a new text in force, raise its version in `Purpose`: everybody is asked
+again, and earlier answers stay on record.

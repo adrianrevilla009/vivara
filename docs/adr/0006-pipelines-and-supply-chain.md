@@ -27,6 +27,7 @@ tools on a public repository, with every check available locally.
 - **Kyverno** checks that exact identity, not just "some signature".
 - **Renovate** proposes updates, waits seven days after a release (most
   malicious releases are found within days) and never merges by itself.
+  Security updates skip the wait.
 - **SonarQube Cloud** is optional at run time: without its token the job is
   skipped with a notice.
 - **Terraform** has no credentials anywhere; tests use mock providers.
@@ -45,3 +46,9 @@ tools on a public repository, with every check available locally.
   passing without a scan.
 - Signature checks need a reachable registry and Sigstore; the local stack
   keeps `failurePolicy: Ignore`, a production cluster would use `Fail`.
+- Known limits: checksums come from the same release as the archive, so they
+  catch corruption and proxies, not a compromised release (the update wait
+  covers that). The source scan reads compile and runtime dependencies from
+  the POMs; test dependencies and Maven plugins are not scanned, and a version
+  Trivy cannot resolve is not reported. The image scan reads the real jars, so
+  it closes that gap for everything that is deployed.

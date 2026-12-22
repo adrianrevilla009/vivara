@@ -22,3 +22,7 @@ pre-push:
   commands:
     gate:
       run: task gate
+    # The iac-check workflow also runs only when infra/ changes.
+    terraform:
+      glob: "infra/**"
+      run: task iac:check

@@ -21,6 +21,10 @@ tasks:
     desc: Install the cluster tools (k3d, kubectl, helm, kubeconform, yq) at the pinned versions
     cmds: [tools/scripts/install-tools.sh cluster]
 
+  tools:install:iac:
+    desc: Install the infrastructure tools (terraform, tflint) at the pinned versions
+    cmds: [tools/scripts/install-tools.sh iac]
+
   doctor:
     desc: 'Check local tools against tools/versions.env, e.g. task doctor -- --profile repo,build'
     cmds: ['tools/scripts/doctor.sh {{.CLI_ARGS}}']
@@ -105,6 +109,10 @@ tasks:
       - tools/scripts/stack.sh check
       - for: [min, dev, full]
         cmd: tools/scripts/stack.sh render {{.ITEM}} .cache/stack/{{.ITEM}}
+
+  iac:check:
+    desc: Check the Terraform code (format, validate, lint, security, mock tests); never plans or applies
+    cmds: [tools/scripts/iac-check.sh]
 
   gate:
     desc: Run every check of the pull-request pipeline

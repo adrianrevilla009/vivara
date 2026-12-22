@@ -44,7 +44,8 @@ checks=(
   "cluster|major|mkcert|$MKCERT_VERSION|mkcert -version|https://github.com/FiloSottile/mkcert#installation"
   "cluster|major|kubeconform|$KUBECONFORM_VERSION|kubeconform -v|tools/scripts/install-tools.sh cluster"
   "cluster|major|yq|$YQ_VERSION|yq --version|tools/scripts/install-tools.sh cluster"
-  "iac|major|terraform|$TERRAFORM_VERSION|terraform version|https://developer.hashicorp.com/terraform/install"
+  "iac|major|terraform|$TERRAFORM_VERSION|terraform version|tools/scripts/install-tools.sh iac"
+  "iac|major|tflint|$TFLINT_VERSION|tflint --version|tools/scripts/install-tools.sh iac"
 )
 
 # First x.y or x.y.z in the text, at most three components.

@@ -1,6 +1,6 @@
 import type { Page } from '@playwright/test'
 
-const issuer = 'https://auth.vivara.localhost/realms/vivara'
+const realms = 'https://auth.vivara.localhost/realms'
 const cors = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': '*' }
 const encode = (value: object) => Buffer.from(JSON.stringify(value)).toString('base64url')
 
@@ -10,8 +10,18 @@ export interface Sent {
   spans: { authorization: string | undefined; body: string }[]
 }
 
+export const NORTH = '0193e0a0-0000-7000-8000-000000000001'
+export const SOUTH = '0193e0a0-0000-7000-8000-000000000002'
+
+/** What the services know about the person; Keycloak puts the active tenant in new tokens. */
+export interface Tenancy {
+  active: string | undefined
+  agreed: boolean
+}
+
 /** Plays Keycloak: a login page with one button, a session, codes and tokens. */
-export async function fakeKeycloak(page: Page, sent: Sent) {
+export async function fakeKeycloak(page: Page, sent: Sent, tenancy: Tenancy, realm = 'vivara') {
+  const issuer = `${realms}/${realm}`
   let session = false
   await page.route(`${issuer}/**`, async (route) => {
     const url = new URL(route.request().url())
@@ -49,13 +59,18 @@ export async function fakeKeycloak(page: Page, sent: Sent) {
       const now = Math.floor(Date.now() / 1000)
       const claims = {
         iss: issuer,
-        aud: 'vivara-web',
+        aud: `${realm}-web`,
         sub: '0194d3f0-0000-7000-8000-00000000000a',
         iat: now,
         exp: now + 300,
         name: 'Demo Owner',
         given_name: 'Demo',
         email: 'demo@vivara.example',
+        ...(tenancy.active && {
+          tid: tenancy.active,
+          perms:
+            tenancy.active === NORTH ? ['members:read', 'members:invite', 'members:manage'] : [],
+        }),
       }
       await route.fulfill({
         headers: cors,
@@ -102,5 +117,81 @@ export async function fakeApi(page: Page, sent: Sent, names: string[] = []) {
       body: route.request().postData() ?? '',
     })
     await route.fulfill({ json: {} })
+  })
+}
+
+/** Plays the identity and the tenant service. */
+export async function fakeTenancy(page: Page, tenancy: Tenancy) {
+  await page.route('**/api/identity/v1/me**', async (route) => {
+    if (route.request().url().includes('/consents/')) {
+      tenancy.agreed = true
+      await route.fulfill({ status: 204 })
+      return
+    }
+    const consents = ['TERMS', 'PRIVACY_POLICY', 'HEALTH_DATA', 'MARKETING'].map((purpose, i) => ({
+      purpose,
+      required: i < 2,
+      currentVersion: 1,
+      inForce: i < 2 && tenancy.agreed,
+      decidedAt: null,
+    }))
+    await route.fulfill({ json: { id: '0194d3f0-0000-7000-8000-00000000000a', consents } })
+  })
+
+  const joinedAt = '2026-12-01T10:30:00Z'
+  const tenant = { type: 'GYM', plan: 'STARTER', timeZone: 'Europe/Madrid', locale: 'es' }
+  const usage = { used: 2, limit: 5 }
+  const answers: Record<string, unknown> = {
+    'GET /me/tenants': {
+      items: [
+        { id: NORTH, name: 'Gimnasio Norte', type: 'GYM', role: 'ADMIN' },
+        { id: SOUTH, name: 'Clínica Sur', type: 'CLINIC', role: 'CLIENT' },
+      ],
+    },
+    'GET /tenant': {
+      ...tenant,
+      id: NORTH,
+      name: 'Gimnasio Norte',
+      me: { memberId: 'm1', role: 'ADMIN', permissions: [] },
+      staff: usage,
+      clients: usage,
+    },
+    'GET /members': {
+      items: [
+        { id: 'm1', name: 'Demo Owner', email: 'demo@vivara.example', role: 'ADMIN', joinedAt },
+        {
+          id: 'm2',
+          name: 'Evangelina Fernández de la Vega',
+          email: 'evangelina.fernandez.de.la.vega@example.com',
+          role: 'NUTRITIONIST',
+          joinedAt,
+        },
+      ],
+      next: null,
+    },
+    'GET /invitations': {
+      items: [
+        { id: 'i1', email: 'leo@example.com', role: 'COACH', expiresAt: '2026-12-29T10:00:00Z' },
+      ],
+      next: null,
+    },
+    'POST /invitations/accept': { tenantId: SOUTH, tenantName: 'Clínica Sur', role: 'CLIENT' },
+    'GET /root/tenants': {
+      items: [
+        { ...tenant, id: NORTH, name: 'Gimnasio Norte', status: 'ACTIVE', createdAt: joinedAt },
+      ],
+      next: null,
+    },
+  }
+  await page.route('**/api/tenant/v1/**', async (route) => {
+    const request = route.request()
+    const path = new URL(request.url()).pathname.replace('/api/tenant/v1', '')
+    if (path === '/me/active-tenant') {
+      tenancy.active = (request.postDataJSON() as { tenantId: string }).tenantId
+      await route.fulfill({ status: 204 })
+      return
+    }
+    const answer = answers[`${request.method()} ${path}`]
+    await route.fulfill(answer ? { json: answer } : { status: 404 })
   })
 }

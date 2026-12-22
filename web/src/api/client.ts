@@ -1,18 +1,38 @@
 import createClient, { type Client } from 'openapi-fetch'
 import type { UserManager } from 'oidc-client-ts'
 import { tracingMiddleware } from '@/telemetry/telemetry'
+import type { paths as IdentityPaths, components as Identity } from './identity.gen'
 import type { paths as ReferencePaths, components } from './reference.gen'
+import type { paths as TenantPaths, components as Tenancy } from './tenant.gen'
 
-export type ReferenceApi = Client<ReferencePaths>
+export interface Apis {
+  reference: Client<ReferencePaths>
+  tenant: Client<TenantPaths>
+  identity: Client<IdentityPaths>
+}
 export type Problem = components['schemas']['Problem']
 export type Item = components['schemas']['Item']
 export type ItemPage = components['schemas']['ItemPage']
+export type Role = Tenancy['schemas']['Role']
+export type Plan = Tenancy['schemas']['Plan']
+export type Tenant = Tenancy['schemas']['Tenant']
+export type CreateTenant = Tenancy['schemas']['CreateTenant']
+export type Purpose = Identity['schemas']['Purpose']
+export type Consent = Identity['schemas']['Consent']
 
 type Session = Pick<UserManager, 'getUser' | 'removeUser'>
 
-export function createReferenceApi(session: Session): ReferenceApi {
-  const client = createClient<ReferencePaths>({
-    baseUrl: `${window.location.origin}/api/reference`,
+export function createApis(session: Session): Apis {
+  return {
+    reference: createApi<ReferencePaths>(session, 'reference'),
+    tenant: createApi<TenantPaths>(session, 'tenant'),
+    identity: createApi<IdentityPaths>(session, 'identity'),
+  }
+}
+
+function createApi<Paths extends object>(session: Session, service: keyof Apis): Client<Paths> {
+  const client = createClient<Paths>({
+    baseUrl: `${window.location.origin}/api/${service}`,
     fetch: (request) => globalThis.fetch(request),
   })
   client.use(tracingMiddleware(), {
@@ -53,3 +73,11 @@ export function answer<T>(result: { data?: T; error?: unknown; response: Respons
   }
   return result.data
 }
+
+/** Like `answer`, for operations that return nothing. */
+export function accepted(result: { error?: unknown; response: Response }): void {
+  if (!result.response.ok) throw new ApiError(result.response.status, result.error)
+}
+
+/** A refusal stays a refusal; only lost connections are worth another try. */
+export const retryLost = (count: number, error: Error) => count < 2 && !(error instanceof ApiError)

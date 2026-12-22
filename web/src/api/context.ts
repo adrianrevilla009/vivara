@@ -1,10 +1,10 @@
 import { createContext, use } from 'react'
-import type { ReferenceApi } from './client'
+import type { Apis } from './client'
 
-export const ReferenceApiContext = createContext<ReferenceApi | null>(null)
+export const ApisContext = createContext<Apis | null>(null)
 
-export function useReferenceApi(): ReferenceApi {
-  const api = use(ReferenceApiContext)
-  if (!api) throw new Error('ReferenceApiContext is missing')
-  return api
+export function useApis(): Apis {
+  const apis = use(ApisContext)
+  if (!apis) throw new Error('ApisContext is missing')
+  return apis
 }

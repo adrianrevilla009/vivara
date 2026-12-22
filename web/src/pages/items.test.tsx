@@ -124,7 +124,7 @@ test('a name of exactly 120 characters is sent', async () => {
 })
 
 test.each([
-  ['platform.validation-failed', 422, /this one is not accepted/],
+  ['platform.validation-failed', 422, /this was not accepted/],
   ['platform.internal', 500, /wrong on our side/],
 ])('a refusal with %s is explained', async (code, status, message) => {
   stubApi((request) =>

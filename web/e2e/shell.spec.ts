@@ -1,23 +1,5 @@
-import AxeBuilder from '@axe-core/playwright'
-import { expect, test as base, type Page } from '@playwright/test'
-import { fakeApi, fakeKeycloak, type Sent } from './fakes'
-
-const test = base.extend<{ sent: Sent }>({
-  sent: async ({ page }, use) => {
-    const sent: Sent = { traceparents: [], tokenRequests: [], spans: [] }
-    await fakeKeycloak(page, sent)
-    await fakeApi(page, sent, ['Yoga mat', 'Foam roller', 'Kettlebell 12 kg'])
-    await use(sent)
-  },
-})
-
-const violations = async (page: Page, part = 'html') =>
-  (await new AxeBuilder({ page }).include(part).analyze()).violations
-
-async function signIn(page: Page) {
-  await page.getByRole('button', { name: 'Sign in' }).click()
-  await page.getByRole('link', { name: 'Log in as demo' }).click()
-}
+import { expect } from '@playwright/test'
+import { overflow, signIn, test, violations } from './test'
 
 test('signs in with PKCE, returns to the page and keeps the token out of storage', async ({
   page,
@@ -172,10 +154,7 @@ test('fits the screen and offers the menu', async ({ page, sent, isMobile }) => 
   await page.getByRole('link', { name: 'Items', exact: true }).click()
   await page.getByRole('cell', { name: 'Yoga mat' }).waitFor()
   await expect(page.getByRole('dialog')).toHaveCount(0)
-  const overflow = await page.evaluate(
-    () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
-  )
-  expect(overflow).toBe(0)
+  expect(await overflow(page)).toBe(0)
   expect(sent.traceparents.every((value) => /^00-[0-9a-f]{32}-[0-9a-f]{16}-01$/.test(value))).toBe(
     true,
   )

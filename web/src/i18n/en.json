@@ -1,5 +1,10 @@
 {
-  "common": { "loading": "Loading…", "retry": "Try again" },
+  "common": {
+    "loading": "Loading…",
+    "retry": "Try again",
+    "cancel": "Cancel",
+    "more": "Show more"
+  },
   "nav": {
     "label": "Main",
     "open": "Open menu",
@@ -7,7 +12,8 @@
     "menu": "Menu",
     "skip": "Skip to content",
     "home": "Home",
-    "items": "Items"
+    "items": "Items",
+    "members": "People"
   },
   "signIn": {
     "title": "Welcome to Vivara",
@@ -15,9 +21,22 @@
     "action": "Sign in",
     "failed": "Signing in did not work. Please try again."
   },
-  "account": { "open": "Account of {{name}}", "signOut": "Sign out" },
-  "language": { "label": "Language", "en": "English", "es": "Español" },
-  "theme": { "label": "Theme", "light": "Light", "dark": "Dark", "system": "System" },
+  "account": {
+    "open": "Account of {{name}}",
+    "signOut": "Sign out",
+    "consents": "Privacy and consents"
+  },
+  "language": {
+    "label": "Language",
+    "en": "English",
+    "es": "Español"
+  },
+  "theme": {
+    "label": "Theme",
+    "light": "Light",
+    "dark": "Dark",
+    "system": "System"
+  },
   "home": {
     "title": "Hello, {{name}}",
     "text": "This is your workspace.",
@@ -43,9 +62,20 @@
     "nameTooLong": "Use at most 120 characters."
   },
   "problem": {
-    "platform": { "validation-failed": "Check the name: this one is not accepted." },
     "unknown": "Something went wrong on our side. Please try again.",
-    "offline": "No connection. Check your network and try again."
+    "offline": "No connection. Check your network and try again.",
+    "validation": "Check your input: this was not accepted.",
+    "forbidden": "You may not do this in this centre.",
+    "gone": "This does not exist any more.",
+    "unavailable": "This does not work at the moment. Please try again in a minute.",
+    "alreadyMember": "This person is a member already.",
+    "limitReached": "The centre's plan has no room for more people.",
+    "lastAdmin": "A centre needs at least one administrator.",
+    "hasAdmin": "This centre has an administrator, who can invite others.",
+    "tooManyInvitations": "Too many invitations are open. Revoke some first.",
+    "invitationInvalid": "This invitation has expired, was used or was replaced. Ask your centre for a new one.",
+    "emailMismatch": "This invitation is for another email address. Sign in with that address.",
+    "outdatedText": "The text has changed. Reload the page and read it again."
   },
   "notFound": {
     "title": "Page not found",
@@ -56,5 +86,116 @@
     "title": "Something went wrong",
     "text": "Reload the page. If it happens again, tell your centre.",
     "reload": "Reload"
+  },
+  "role": {
+    "ADMIN": "Administrator",
+    "COACH": "Coach",
+    "NUTRITIONIST": "Nutritionist",
+    "INSTRUCTOR": "Instructor",
+    "FRONT_DESK": "Front desk",
+    "CLIENT": "Client"
+  },
+  "tenants": {
+    "current": "Current centre:",
+    "unknown": "Choose a centre",
+    "choose": "Where do you want to work?",
+    "none": "You are not in a centre yet",
+    "noneText": "Ask your centre to invite you, then open the link in the email. If you were invited to another address, sign in with that one."
+  },
+  "join": {
+    "title": "You are invited",
+    "text": "Accept to join the centre that invited you.",
+    "action": "Accept invitation",
+    "noToken": "This link is incomplete. Open the one in your email again."
+  },
+  "consents": {
+    "title": "Privacy and consents",
+    "text": "What you have agreed to. You can change the optional ones at any time.",
+    "askTitle": "Before you start",
+    "askText": "Please read and decide. Only the first ones are needed to use Vivara.",
+    "required": "(required)",
+    "optional": "(optional)",
+    "incomplete": "Vivara cannot be used without the required ones.",
+    "continue": "Continue",
+    "saved": "Saved.",
+    "TERMS": {
+      "title": "Terms of use",
+      "text": "I agree to use Vivara under its terms of use."
+    },
+    "PRIVACY_POLICY": {
+      "title": "Privacy policy",
+      "text": "I have read how Vivara handles my personal data."
+    },
+    "HEALTH_DATA": {
+      "title": "Health data",
+      "text": "My centre may store and use health data I enter, such as measurements and allergies, to look after me."
+    },
+    "MARKETING": {
+      "title": "News and offers",
+      "text": "Vivara and my centre may send me news and offers."
+    }
+  },
+  "members": {
+    "title": "People",
+    "text": "Who belongs to your centre and what they do there.",
+    "staff": "Team",
+    "clients": "Clients",
+    "usedOf": "{{used}} of {{limit}}",
+    "invite": "Invite someone",
+    "email": "Email address",
+    "emailInvalid": "Enter a valid email address.",
+    "role": "Role",
+    "send": "Send invitation",
+    "sent": "An invitation is on its way to {{email}}.",
+    "list": "Members",
+    "roleOf": "Role of {{name}}",
+    "remove": "Remove",
+    "removeName": "Remove {{name}}",
+    "removeQuestion": "Remove {{name}} from your centre?",
+    "invitations": "Open invitations",
+    "noInvitations": "No open invitations.",
+    "expires": "valid until {{date}}",
+    "revoke": "Revoke",
+    "revokeName": "Revoke the invitation of {{email}}"
+  },
+  "root": {
+    "brand": "Vivara operators",
+    "signIn": "Sign in as an operator",
+    "signInText": "This area is for the people who run Vivara.",
+    "title": "Tenants",
+    "text": "Every centre on the platform, newest first.",
+    "new": "New tenant",
+    "name": "Name",
+    "nameInvalid": "Enter a name of at most 120 characters.",
+    "adminEmail": "Email of the first administrator",
+    "type": "Type",
+    "plan": "Plan",
+    "timeZone": "Time zone",
+    "create": "Create tenant",
+    "created": "“{{name}}” is created. Its administrator gets an invitation.",
+    "list": "All tenants",
+    "empty": "No tenants yet.",
+    "planOf": "Plan of {{name}}",
+    "suspend": "Suspend",
+    "suspendName": "Suspend {{name}}",
+    "suspendQuestion": "Suspend {{name}}? Nobody can work in it until it is reactivated.",
+    "reactivate": "Reactivate",
+    "reactivateName": "Reactivate {{name}}",
+    "reactivateQuestion": "Reactivate {{name}}?",
+    "inviteAgain": "Invite the first administrator again",
+    "types": {
+      "GYM": "Gym",
+      "CLINIC": "Clinic",
+      "SOLO": "Independent professional"
+    },
+    "plans": {
+      "STARTER": "Starter",
+      "GROWTH": "Growth",
+      "UNLIMITED": "Unlimited"
+    },
+    "statuses": {
+      "ACTIVE": "Active",
+      "SUSPENDED": "Suspended"
+    }
   }
 }

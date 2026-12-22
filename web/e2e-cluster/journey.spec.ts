@@ -1,5 +1,6 @@
 import { writeFileSync } from 'node:fs'
 import { expect, test } from '@playwright/test'
+import { agree } from './people'
 
 const { DEMO_PASSWORD = '', TRACE_FILE = '' } = process.env
 
@@ -13,6 +14,7 @@ test('a person signs in through Keycloak and registers an item', async ({ page }
   await page.getByRole('textbox', { name: 'Email' }).fill('demo')
   await page.getByRole('textbox', { name: 'Password' }).fill(DEMO_PASSWORD)
   await page.getByRole('button', { name: 'Sign In' }).click()
+  await agree(page)
   await expect(page.getByRole('heading', { name: 'Items', level: 1 })).toBeVisible()
 
   const name = `Browser ${crypto.randomUUID()}`

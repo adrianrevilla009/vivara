@@ -1,5 +1,10 @@
 {
-  "common": { "loading": "Cargando…", "retry": "Reintentar" },
+  "common": {
+    "loading": "Cargando…",
+    "retry": "Reintentar",
+    "cancel": "Cancelar",
+    "more": "Mostrar más"
+  },
   "nav": {
     "label": "Principal",
     "open": "Abrir menú",
@@ -7,7 +12,8 @@
     "menu": "Menú",
     "skip": "Saltar al contenido",
     "home": "Inicio",
-    "items": "Artículos"
+    "items": "Artículos",
+    "members": "Personas"
   },
   "signIn": {
     "title": "Te damos la bienvenida a Vivara",
@@ -15,9 +21,22 @@
     "action": "Iniciar sesión",
     "failed": "No se pudo iniciar sesión. Inténtalo de nuevo."
   },
-  "account": { "open": "Cuenta de {{name}}", "signOut": "Cerrar sesión" },
-  "language": { "label": "Idioma", "en": "English", "es": "Español" },
-  "theme": { "label": "Tema", "light": "Claro", "dark": "Oscuro", "system": "Sistema" },
+  "account": {
+    "open": "Cuenta de {{name}}",
+    "signOut": "Cerrar sesión",
+    "consents": "Privacidad y consentimientos"
+  },
+  "language": {
+    "label": "Idioma",
+    "en": "English",
+    "es": "Español"
+  },
+  "theme": {
+    "label": "Tema",
+    "light": "Claro",
+    "dark": "Oscuro",
+    "system": "Sistema"
+  },
   "home": {
     "title": "Hola, {{name}}",
     "text": "Este es tu espacio de trabajo.",
@@ -43,9 +62,20 @@
     "nameTooLong": "Usa 120 caracteres como máximo."
   },
   "problem": {
-    "platform": { "validation-failed": "Revisa el nombre: este no se admite." },
     "unknown": "Algo ha fallado por nuestra parte. Inténtalo de nuevo.",
-    "offline": "Sin conexión. Comprueba tu red e inténtalo de nuevo."
+    "offline": "Sin conexión. Comprueba tu red e inténtalo de nuevo.",
+    "validation": "Revisa los datos: no se admiten.",
+    "forbidden": "No puedes hacer esto en este centro.",
+    "gone": "Esto ya no existe.",
+    "unavailable": "Ahora mismo no funciona. Inténtalo de nuevo en un minuto.",
+    "alreadyMember": "Esta persona ya es miembro.",
+    "limitReached": "El plan del centro no admite más personas.",
+    "lastAdmin": "Un centro necesita al menos una persona administradora.",
+    "hasAdmin": "Este centro ya tiene administración, que puede invitar a otras personas.",
+    "tooManyInvitations": "Hay demasiadas invitaciones abiertas. Anula alguna primero.",
+    "invitationInvalid": "Esta invitación ha caducado, ya se usó o fue sustituida. Pide otra a tu centro.",
+    "emailMismatch": "Esta invitación es para otra dirección de correo. Inicia sesión con esa dirección.",
+    "outdatedText": "El texto ha cambiado. Recarga la página y vuelve a leerlo."
   },
   "notFound": {
     "title": "Página no encontrada",
@@ -56,5 +86,116 @@
     "title": "Algo ha fallado",
     "text": "Recarga la página. Si vuelve a ocurrir, avisa a tu centro.",
     "reload": "Recargar"
+  },
+  "role": {
+    "ADMIN": "Administración",
+    "COACH": "Entrenamiento",
+    "NUTRITIONIST": "Nutrición",
+    "INSTRUCTOR": "Clases",
+    "FRONT_DESK": "Recepción",
+    "CLIENT": "Cliente"
+  },
+  "tenants": {
+    "current": "Centro actual:",
+    "unknown": "Elige un centro",
+    "choose": "¿Dónde quieres trabajar?",
+    "none": "Aún no estás en ningún centro",
+    "noneText": "Pide a tu centro que te invite y abre el enlace del correo. Si te invitaron en otra dirección, inicia sesión con esa."
+  },
+  "join": {
+    "title": "Tienes una invitación",
+    "text": "Acéptala para unirte al centro que te ha invitado.",
+    "action": "Aceptar invitación",
+    "noToken": "El enlace está incompleto. Vuelve a abrir el del correo."
+  },
+  "consents": {
+    "title": "Privacidad y consentimientos",
+    "text": "Lo que has aceptado. Puedes cambiar los opcionales cuando quieras.",
+    "askTitle": "Antes de empezar",
+    "askText": "Léelo y decide. Solo los primeros son necesarios para usar Vivara.",
+    "required": "(obligatorio)",
+    "optional": "(opcional)",
+    "incomplete": "No se puede usar Vivara sin los obligatorios.",
+    "continue": "Continuar",
+    "saved": "Guardado.",
+    "TERMS": {
+      "title": "Condiciones de uso",
+      "text": "Acepto usar Vivara según sus condiciones de uso."
+    },
+    "PRIVACY_POLICY": {
+      "title": "Política de privacidad",
+      "text": "He leído cómo trata Vivara mis datos personales."
+    },
+    "HEALTH_DATA": {
+      "title": "Datos de salud",
+      "text": "Mi centro puede guardar y usar los datos de salud que introduzca, como medidas y alergias, para atenderme."
+    },
+    "MARKETING": {
+      "title": "Novedades y ofertas",
+      "text": "Vivara y mi centro pueden enviarme novedades y ofertas."
+    }
+  },
+  "members": {
+    "title": "Personas",
+    "text": "Quién forma parte de tu centro y qué hace en él.",
+    "staff": "Equipo",
+    "clients": "Clientes",
+    "usedOf": "{{used}} de {{limit}}",
+    "invite": "Invitar a alguien",
+    "email": "Correo electrónico",
+    "emailInvalid": "Escribe un correo electrónico válido.",
+    "role": "Función",
+    "send": "Enviar invitación",
+    "sent": "La invitación va de camino a {{email}}.",
+    "list": "Miembros",
+    "roleOf": "Función de {{name}}",
+    "remove": "Quitar",
+    "removeName": "Quitar a {{name}}",
+    "removeQuestion": "¿Quitar a {{name}} de tu centro?",
+    "invitations": "Invitaciones abiertas",
+    "noInvitations": "No hay invitaciones abiertas.",
+    "expires": "válida hasta el {{date}}",
+    "revoke": "Anular",
+    "revokeName": "Anular la invitación de {{email}}"
+  },
+  "root": {
+    "brand": "Operadores de Vivara",
+    "signIn": "Iniciar sesión como operador",
+    "signInText": "Esta zona es para quienes gestionan Vivara.",
+    "title": "Centros",
+    "text": "Todos los centros de la plataforma, los más recientes primero.",
+    "new": "Nuevo centro",
+    "name": "Nombre",
+    "nameInvalid": "Escribe un nombre de 120 caracteres como máximo.",
+    "adminEmail": "Correo de la primera persona administradora",
+    "type": "Tipo",
+    "plan": "Plan",
+    "timeZone": "Zona horaria",
+    "create": "Crear centro",
+    "created": "«{{name}}» se ha creado. Su administración recibirá una invitación.",
+    "list": "Todos los centros",
+    "empty": "Aún no hay centros.",
+    "planOf": "Plan de {{name}}",
+    "suspend": "Suspender",
+    "suspendName": "Suspender {{name}}",
+    "suspendQuestion": "¿Suspender {{name}}? Nadie podrá trabajar en él hasta que se reactive.",
+    "reactivate": "Reactivar",
+    "reactivateName": "Reactivar {{name}}",
+    "reactivateQuestion": "¿Reactivar {{name}}?",
+    "inviteAgain": "Volver a invitar a la primera persona administradora",
+    "types": {
+      "GYM": "Gimnasio",
+      "CLINIC": "Clínica",
+      "SOLO": "Profesional independiente"
+    },
+    "plans": {
+      "STARTER": "Inicial",
+      "GROWTH": "Crecimiento",
+      "UNLIMITED": "Ilimitado"
+    },
+    "statuses": {
+      "ACTIVE": "Activo",
+      "SUSPENDED": "Suspendido"
+    }
   }
 }

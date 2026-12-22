@@ -3,7 +3,7 @@ description: Web app (static files behind nginx)
 group: services
 layer: optional
 namespace: vivara-web
-needs: [envoy-gateway, keycloak]
+needs: [envoy-gateway, keycloak, identity, tenant]
 memoryMi: 32
 prepare: prepare.sh
 manifests: manifests

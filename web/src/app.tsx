@@ -1,63 +1,46 @@
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import type { UserManager } from 'oidc-client-ts'
-import { useEffect, useState } from 'react'
-import { AuthProvider } from 'react-oidc-context'
-import { createBrowserRouter, RouterProvider } from 'react-router'
-import { ApiError, createReferenceApi } from '@/api/client'
-import { ReferenceApiContext } from '@/api/context'
-import { RequireLogin } from '@/auth/require-login'
-import { returnPath } from '@/auth/session'
+import { useState } from 'react'
+import { createBrowserRouter } from 'react-router'
 import { AppLayout } from '@/components/layout/app-layout'
+import { ConsentsPage } from '@/pages/consents'
 import { CrashPage } from '@/pages/crash'
 import { HomePage } from '@/pages/home'
 import { ItemsPage } from '@/pages/items'
+import { JoinPage } from '@/pages/join'
+import { MembersPage } from '@/pages/members'
 import { NotFoundPage } from '@/pages/not-found'
+import { SignInPage } from '@/pages/sign-in'
+import { SignedInApp } from '@/signed-in-app'
+import { ConsentGate } from '@/tenancy/consent-gate'
+import { TenantGate } from '@/tenancy/tenant-gate'
 
 const createRouter = () =>
   createBrowserRouter([
     {
-      element: <AppLayout />,
+      element: (
+        <ConsentGate>
+          <AppLayout />
+        </ConsentGate>
+      ),
       errorElement: <CrashPage />,
       children: [
-        { index: true, element: <HomePage /> },
-        { path: 'items', element: <ItemsPage /> },
+        {
+          element: <TenantGate />,
+          children: [
+            { index: true, element: <HomePage /> },
+            { path: 'items', element: <ItemsPage /> },
+            { path: 'members', element: <MembersPage /> },
+          ],
+        },
+        { path: 'join', element: <JoinPage /> },
+        { path: 'consents', element: <ConsentsPage /> },
         { path: '*', element: <NotFoundPage /> },
       ],
     },
   ])
 
+/** For everybody but operators. */
 export function App({ userManager }: { userManager: UserManager }) {
   const [router] = useState(createRouter)
-  const [api] = useState(() => createReferenceApi(userManager))
-  const [queries] = useState(
-    () =>
-      new QueryClient({
-        defaultOptions: {
-          // A refusal stays a refusal; only lost connections are worth another try.
-          queries: { retry: (count, error) => count < 2 && !(error instanceof ApiError) },
-        },
-      }),
-  )
-  // However a session ends, its data goes with it.
-  useEffect(
-    () =>
-      userManager.events.addUserUnloaded(() => {
-        queries.clear()
-      }),
-    [userManager, queries],
-  )
-  return (
-    <AuthProvider
-      userManager={userManager}
-      onSigninCallback={(user) => void router.navigate(returnPath(user?.state), { replace: true })}
-    >
-      <RequireLogin>
-        <ReferenceApiContext value={api}>
-          <QueryClientProvider client={queries}>
-            <RouterProvider router={router} />
-          </QueryClientProvider>
-        </ReferenceApiContext>
-      </RequireLogin>
-    </AuthProvider>
-  )
+  return <SignedInApp userManager={userManager} router={router} home="/" signIn={<SignInPage />} />
 }

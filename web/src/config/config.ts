@@ -1,11 +1,15 @@
 import { z } from 'zod'
 
-const schema = z.object({
+const realm = z.object({
   /** Address of the Keycloak realm. */
   issuer: z.url(),
   clientId: z.string().min(1),
 })
 
+/** Operators sign in to a realm of their own. */
+const schema = realm.extend({ root: realm })
+
+export type Realm = z.infer<typeof realm>
 export type Config = z.infer<typeof schema>
 
 /** Settings come from the server at start, so one image serves every environment. */

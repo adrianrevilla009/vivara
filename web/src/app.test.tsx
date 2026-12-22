@@ -1,52 +1,27 @@
 import { act, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { User, type UserManager } from 'oidc-client-ts'
+import type { UserManager } from 'oidc-client-ts'
 import { beforeEach, expect, test, vi } from 'vitest'
 import { App } from './app'
-import { createUserManager } from './auth/session'
-import { item, json, stubApi } from './test/fakes'
-
-const user = () =>
-  new User({
-    access_token: 'token-1',
-    token_type: 'Bearer',
-    expires_at: Date.now() / 1000 + 300,
-    profile: {
-      iss: 'x',
-      aud: 'x',
-      exp: 0,
-      iat: 0,
-      sub: '1',
-      name: 'Demo Owner',
-      given_name: 'Demo',
-      email: 'demo@vivara.example',
-    },
-  })
+import { noSession, open, resumed, user } from './test/app'
+import { item, json, me, stubApi } from './test/fakes'
 
 let manager: UserManager
 beforeEach(() => {
-  manager = createUserManager({ issuer: 'https://id.example', clientId: 'web' })
-  window.history.replaceState(null, '', '/')
-  stubApi(() => json({ items: [], next: null }))
+  manager = open('/')
+  stubApi((request) =>
+    request.url.includes('/identity/') ? json(me()) : json({ items: [], next: null }),
+  )
 })
 
-const resumed = () =>
-  vi.spyOn(manager, 'signinSilent').mockImplementation(async () => {
-    await manager.storeUser(user())
-    await manager.events.load(user())
-    return user()
-  })
-const noSession = () =>
-  vi.spyOn(manager, 'signinSilent').mockRejectedValue(new Error('login_required'))
-
 test('an existing Keycloak session is resumed without a click', async () => {
-  resumed()
+  resumed(manager)
   render(<App userManager={manager} />)
   expect(await screen.findByRole('heading', { name: 'Hello, Demo' })).toBeVisible()
 })
 
 test('without a session the sign-in page leads to Keycloak and back to the same page', async () => {
-  const silent = noSession()
+  const silent = noSession(manager)
   const redirect = vi.spyOn(manager, 'signinRedirect').mockResolvedValue(undefined)
   window.history.replaceState(null, '', '/items?q=1')
   render(<App userManager={manager} />)
@@ -58,7 +33,7 @@ test('without a session the sign-in page leads to Keycloak and back to the same 
 })
 
 test('a failed sign-in is reported', async () => {
-  noSession()
+  noSession(manager)
   vi.spyOn(manager, 'signinRedirect').mockRejectedValue(new Error('unreachable'))
   render(<App userManager={manager} />)
   await userEvent.click(await screen.findByRole('button', { name: 'Sign in' }))
@@ -66,7 +41,7 @@ test('a failed sign-in is reported', async () => {
 })
 
 test('navigation, language, theme and sign-out work from the layout', async () => {
-  resumed()
+  resumed(manager)
   const signOut = vi.spyOn(manager, 'signoutRedirect').mockResolvedValue(undefined)
   render(<App userManager={manager} />)
 
@@ -89,11 +64,13 @@ test('navigation, language, theme and sign-out work from the layout', async () =
 })
 
 test('an ended session leads back to the sign-in page and takes its data along', async () => {
-  resumed()
+  resumed(manager)
   let answers = 0
   let release = () => {}
   const held = new Promise<void>((resolve) => (release = resolve))
-  stubApi(async () => {
+  stubApi(async (request) => {
+    if (request.url.includes('/identity/')) return json(me())
+    if (request.url.includes('/tenant/')) return json({ items: [] })
     answers++
     if (answers === 1) return json({ items: [item('Private mat')], next: null })
     if (answers === 2) return json({}, 401)
@@ -104,7 +81,7 @@ test('an ended session leads back to the sign-in page and takes its data along',
   render(<App userManager={manager} />)
   expect(await screen.findByText('Private mat')).toBeVisible()
 
-  noSession()
+  noSession(manager)
   await userEvent.click(screen.getByRole('link', { name: 'Home' }))
   await userEvent.click(screen.getByRole('link', { name: 'Items' }))
   expect(await screen.findByRole('button', { name: 'Sign in' })).toBeVisible()
@@ -118,7 +95,7 @@ test('an ended session leads back to the sign-in page and takes its data along',
 })
 
 test('an unknown address says so and leads home', async () => {
-  resumed()
+  resumed(manager)
   window.history.replaceState(null, '', '/nowhere')
   render(<App userManager={manager} />)
   await userEvent.click(await screen.findByRole('link', { name: 'Back to home' }))

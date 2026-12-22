@@ -1,7 +1,6 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
-import { App } from '@/app'
-import { createUserManager } from '@/auth/session'
+import { createUserManager, ROOT } from '@/auth/session'
 import { loadConfig } from '@/config/config'
 import { startI18n } from '@/i18n/i18n'
 import { startTheme } from '@/lib/theme'
@@ -16,13 +15,26 @@ const root = createRoot(container)
 startTheme()
 await startI18n()
 try {
-  const userManager = createUserManager(await loadConfig())
-  startTelemetry(otlpExporter(async () => (await userManager.getUser())?.access_token))
-  root.render(
-    <StrictMode>
-      <App userManager={userManager} />
-    </StrictMode>,
-  )
+  const config = await loadConfig()
+  if (`${window.location.pathname}/`.startsWith(ROOT)) {
+    const { RootApp } = await import('@/root-app')
+    // The gateway takes traces from customers only.
+    const userManager = createUserManager(config.root, ROOT)
+    root.render(
+      <StrictMode>
+        <RootApp userManager={userManager} />
+      </StrictMode>,
+    )
+  } else {
+    const { App } = await import('@/app')
+    const userManager = createUserManager(config)
+    startTelemetry(otlpExporter(async () => (await userManager.getUser())?.access_token))
+    root.render(
+      <StrictMode>
+        <App userManager={userManager} />
+      </StrictMode>,
+    )
+  }
 } catch (error) {
   console.error(error)
   root.render(<CrashPage />)

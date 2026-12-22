@@ -1,6 +1,7 @@
-import { IconLogout } from '@tabler/icons-react'
+import { IconLogout, IconShieldCheck } from '@tabler/icons-react'
 import { useTranslation } from 'react-i18next'
 import { useAuth } from 'react-oidc-context'
+import { Link } from 'react-router'
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -10,7 +11,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
 
-export function AccountMenu() {
+export function AccountMenu({ consents = true }: { consents?: boolean }) {
   const { t } = useTranslation()
   const auth = useAuth()
   const user = auth.user
@@ -32,6 +33,14 @@ export function AccountMenu() {
           <span className="text-muted-foreground block truncate">{user?.profile.email}</span>
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
+        {consents && (
+          <DropdownMenuItem asChild>
+            <Link to="/consents">
+              <IconShieldCheck aria-hidden />
+              {t('account.consents')}
+            </Link>
+          </DropdownMenuItem>
+        )}
         <DropdownMenuItem onSelect={() => void auth.signoutRedirect()}>
           <IconLogout aria-hidden />
           {t('account.signOut')}

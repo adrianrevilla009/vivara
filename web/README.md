@@ -6,6 +6,7 @@ TanStack Query, i18next (English and Spanish). Decisions: [ADR 0009](../docs/adr
 | Folder                               | Holds                                                                               |
 | ------------------------------------ | ----------------------------------------------------------------------------------- |
 | `src/api`                            | Client of the APIs; its types are generated from `contracts/openapi` on every build |
+| `src/tenancy`                        | The active tenant, required consents; both stand before the pages                   |
 | `src/auth`                           | Login with Keycloak (PKCE), tokens in memory only                                   |
 | `src/telemetry`                      | One span per API call, sent through the gateway                                     |
 | `src/i18n`                           | Texts; the compiler checks the keys, a test that both languages have them           |
@@ -24,5 +25,8 @@ TanStack Query, i18next (English and Spanish). Decisions: [ADR 0009](../docs/adr
 - On the cluster: `task stack:up -- web`, then <https://app.vivara.localhost>.
   The user is `demo`; its password is in the secret `keycloak-demo`
   (namespace `vivara-keycloak`).
+- `/root/` is the operator console: its own bundle, layout and login (realm
+  `vivara-root`, user `operator`, password in the secret `keycloak-operator`).
+- What a page shows by permission is for convenience; the services decide.
 - `config.json` and `nginx.conf` come from [`deploy/components/web`](../deploy/components/web),
   so one image serves every environment.

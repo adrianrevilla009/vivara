@@ -16,6 +16,10 @@ open how tokens, tracing and settings work in the browser.
   (`oidc-client-ts`). A reload asks Keycloak again through a hidden frame.
   A lint rule keeps `localStorage` and `sessionStorage` out of the code; only
   display preferences and the one-time login state may use them.
+  Since phase 2 that state is in `localStorage`, so that a login goes on in the
+  tab a "verify your email" link opens. It holds the PKCE verifier and the
+  address to return to, which can include the secret of an invitation: that one
+  works once and only for the invited address.
 - **One origin.** The app, its APIs (`/api/<service>`) and the trace endpoint
   share `app.vivara.localhost`, so there is no CORS, and the content security
   policy allows scripts from that origin only.

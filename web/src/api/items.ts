@@ -1,13 +1,13 @@
 import { useInfiniteQuery, useMutation, useQueryClient } from '@tanstack/react-query'
-import { useRef } from 'react'
-import { ApiError, answer } from './client'
-import { useReferenceApi } from './context'
+import { useAttempt } from './attempt'
+import { answer, retryLost } from './client'
+import { useApis } from './context'
 
 const PAGE_SIZE = 20
 const LIST = ['items']
 
 export function useItems() {
-  const api = useReferenceApi()
+  const api = useApis().reference
   return useInfiniteQuery({
     queryKey: LIST,
     initialPageParam: null as string | null,
@@ -26,24 +26,22 @@ export function useItems() {
 const LOOKS = 10
 
 export function useRegisterItem(pause = 500) {
-  const api = useReferenceApi()
+  const api = useApis().reference
   const queries = useQueryClient()
-  // One key per item to register: sending the form again after a lost answer must not add a second one.
-  const attempt = useRef<{ name: string; key: string }>(null)
+  const attempt = useAttempt()
 
   return useMutation({
     mutationFn: async (name: string) => {
-      if (attempt.current?.name !== name) attempt.current = { name, key: crypto.randomUUID() }
       const registered = answer(
         await api.POST('/v1/items', {
-          params: { header: { 'Idempotency-Key': attempt.current.key } },
+          params: { header: { 'Idempotency-Key': attempt.keyFor(name) } },
           body: { name },
         }),
       )
-      attempt.current = null
+      attempt.done()
       return registered
     },
-    retry: (count, error) => count < 2 && !(error instanceof ApiError),
+    retry: retryLost,
     onSuccess: ({ id }) => {
       void (async () => {
         for (let look = 0; look < LOOKS; look++) {

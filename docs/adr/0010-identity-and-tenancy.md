@@ -59,5 +59,8 @@ The tenant service holds a Keycloak client that can edit users of the customer
 realm, which would be enough to take over an account. Its secret stays in its
 namespace, the service uses it for these attributes only, and the operator realm
 is out of its reach. A plugin that offers just this one operation would narrow
-it; reconsider before real users arrive. The active tenant belongs to the person, not the browser: switching on
+it; reconsider before real users arrive. If a write to Keycloak
+times out and still lands seconds later, after the same person was removed, the
+old claims stay until their next change; the tenant service refuses them, others
+do not. Reconcile accounts with memberships before real users arrive. The active tenant belongs to the person, not the browser: switching on
 one device switches the others at their next token.

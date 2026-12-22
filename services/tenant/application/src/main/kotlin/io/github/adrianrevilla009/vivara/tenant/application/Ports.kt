@@ -14,6 +14,7 @@ import io.github.adrianrevilla009.vivara.tenant.domain.InvitationToken
 import io.github.adrianrevilla009.vivara.tenant.domain.Member
 import io.github.adrianrevilla009.vivara.tenant.domain.MemberId
 import io.github.adrianrevilla009.vivara.tenant.domain.Refusal
+import io.github.adrianrevilla009.vivara.tenant.domain.Role
 import io.github.adrianrevilla009.vivara.tenant.domain.Tenant
 import java.time.Instant
 
@@ -30,11 +31,38 @@ interface Work {
         work: () -> T,
     ): T
 
+    /** Like [asPerson], and makes other such work for the same person wait until this is done. */
+    fun <T : Any> asPersonAlone(
+        person: ActorId,
+        work: () -> T,
+    ): T
+
     /** Sees every tenant, but none of their people. */
     fun <T : Any> asOperator(
         operator: Actor.Operator,
         work: () -> T,
     ): T
+}
+
+/**
+ * The accounts people sign in with. The active tenant is stored there, because
+ * their tokens are made of it. Throws when the identity provider is down.
+ */
+interface Accounts {
+    fun activeTenant(person: ActorId): TenantId?
+
+    /** Tokens issued from now on name [tenant] and what [role] may do. */
+    fun activate(
+        person: ActorId,
+        tenant: Tenant,
+        role: Role,
+    )
+
+    /** Tokens issued from now on name no tenant. */
+    fun deactivate(person: ActorId)
+
+    /** Some of the people whose active tenant is [tenant]; empty when there are none. */
+    fun activeIn(tenant: TenantId): List<ActorId>
 }
 
 /** Runs a command once per key and forgets refusals; call it inside [Work]. */

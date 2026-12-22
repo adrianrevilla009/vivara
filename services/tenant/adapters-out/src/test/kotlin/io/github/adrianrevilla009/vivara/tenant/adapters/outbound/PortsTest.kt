@@ -43,6 +43,10 @@ import java.time.ZoneId
         "spring.flyway.locations=classpath:db/platform,classpath:db/migration",
         "spring.mail.host=localhost",
         "vivara.invitations.from=a@b.test",
+        "vivara.accounts.url=http://localhost:1",
+        "vivara.accounts.realm=vivara",
+        "vivara.accounts.client-id=x",
+        "vivara.accounts.client-secret=x",
         "vivara.invitations.accept-url=https://app.test/join",
     ],
 )

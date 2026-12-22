@@ -1,14 +1,20 @@
 package io.github.adrianrevilla009.vivara.tenant.bootstrap
 
+import io.github.adrianrevilla009.vivara.platform.kernel.id.ActorId
+import io.github.adrianrevilla009.vivara.platform.kernel.id.TenantId
 import io.github.adrianrevilla009.vivara.platform.testing.containers.OutboxRelay
 import io.github.adrianrevilla009.vivara.platform.testing.containers.TestKafka
 import io.github.adrianrevilla009.vivara.platform.testing.containers.TestPostgres
 import io.github.adrianrevilla009.vivara.platform.testing.security.TestTokenIssuer
+import io.github.adrianrevilla009.vivara.tenant.application.Accounts
 import io.github.adrianrevilla009.vivara.tenant.application.InvitationMail
+import io.github.adrianrevilla009.vivara.tenant.domain.Role
+import io.github.adrianrevilla009.vivara.tenant.domain.Tenant
 import io.kotest.matchers.collections.shouldContainExactly
 import io.kotest.matchers.collections.shouldContainExactlyInAnyOrder
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldContain
+import org.awaitility.Awaitility.await
 import org.junit.jupiter.api.AfterAll
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
@@ -31,6 +37,7 @@ import tools.jackson.databind.JsonNode
 import tools.jackson.databind.json.JsonMapper
 import java.io.File
 import java.util.UUID
+import java.util.concurrent.ConcurrentHashMap
 
 /** The whole service on real PostgreSQL and Kafka. Mails end in [Mailbox] instead of a mail server. */
 @SpringBootTest(useMainMethod = SpringBootTest.UseMainMethod.ALWAYS)
@@ -40,6 +47,7 @@ class TenantServiceTest
     constructor(
         private val mvc: MockMvc,
         private val mailbox: Mailbox,
+        private val accounts: InMemoryAccounts,
         @Qualifier("requestMappingHandlerMapping") private val mappings: RequestMappingHandlerMapping,
     ) {
         class Mailbox {
@@ -54,6 +62,30 @@ class TenantServiceTest
             @Bean
             @Primary
             fun mail(mailbox: Mailbox) = InvitationMail { _, _, token -> mailbox.tokens += token.reveal() }
+
+            @Bean
+            @Primary
+            fun accounts() = InMemoryAccounts()
+        }
+
+        class InMemoryAccounts : Accounts {
+            val active = ConcurrentHashMap<ActorId, Pair<TenantId, Role>>()
+
+            override fun activeTenant(person: ActorId) = active[person]?.first
+
+            override fun activate(
+                person: ActorId,
+                tenant: Tenant,
+                role: Role,
+            ) {
+                active[person] = tenant.id to role
+            }
+
+            override fun deactivate(person: ActorId) {
+                active.remove(person)
+            }
+
+            override fun activeIn(tenant: TenantId) = active.filterValues { it.first == tenant }.keys.toList()
         }
 
         private val operator = root.token(null, UUID.randomUUID().toString())
@@ -155,6 +187,27 @@ class TenantServiceTest
         }
 
         @Test
+        fun `what tokens say follows a switch at once and a change by others soon after`() {
+            val admin = newTenant("admin@example.com")
+            invite(admin, "ana@example.com", "COACH")
+            val ana = accept(Person("ana@example.com"))
+            val said = { accounts.active[ActorId.parse(ana.id)]?.second }
+
+            call(ana.token, "GET", "/v1/me/tenants").json()["items"][0]["id"].asString() shouldBe ana.tenant
+            call(ana.token, "PUT", "/v1/me/active-tenant", """{"tenantId":"${ana.tenant}"}""").status shouldBe 204
+            said() shouldBe Role.COACH
+
+            val member = call(ana.token, "GET", "/v1/tenant").json()["me"]["memberId"].asString()
+            call(admin.token, "PUT", "/v1/members/$member/role", """{"role":"CLIENT"}""").status shouldBe 204
+            relay.forward()
+            await().untilAsserted { said() shouldBe Role.CLIENT }
+
+            call(operator, "PUT", "/v1/root/tenants/${admin.tenant}/status", """{"status":"SUSPENDED"}""")
+            relay.forward()
+            await().untilAsserted { said() shouldBe null }
+        }
+
+        @Test
         fun `the service offers exactly the operations of its contract`() {
             val document = File("../../../contracts/openapi/tenant/v1.yaml").readText()
             val documented =
@@ -190,8 +243,13 @@ class TenantServiceTest
             fun properties(registry: DynamicPropertyRegistry) {
                 listOf(TestPostgres::register, TestKafka::register, issuer::register, root::registerRoot)
                     .forEach { register -> register { name, value -> registry.add(name, value) } }
-                mapOf("SMTP_HOST" to "localhost", "SMTP_PORT" to "25", "APP_URL" to "https://app.test")
-                    .forEach { (name, value) -> registry.add(name) { value } }
+                mapOf(
+                    "SMTP_HOST" to "localhost",
+                    "SMTP_PORT" to "25",
+                    "APP_URL" to "https://app.test",
+                    "KEYCLOAK_URL" to "http://localhost:1",
+                    "KEYCLOAK_CLIENT_SECRET" to "x",
+                ).forEach { (name, value) -> registry.add(name) { value } }
             }
 
             @JvmStatic

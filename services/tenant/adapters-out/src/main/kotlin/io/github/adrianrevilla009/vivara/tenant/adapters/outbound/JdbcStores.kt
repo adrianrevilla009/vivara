@@ -1,7 +1,5 @@
 package io.github.adrianrevilla009.vivara.tenant.adapters.outbound
 
-import io.github.adrianrevilla009.vivara.platform.errors.PlatformErrors
-import io.github.adrianrevilla009.vivara.platform.errors.PlatformException
 import io.github.adrianrevilla009.vivara.platform.kernel.id.ActorId
 import io.github.adrianrevilla009.vivara.platform.kernel.id.TenantId
 import io.github.adrianrevilla009.vivara.platform.kernel.paging.PageSize
@@ -25,7 +23,6 @@ import io.github.adrianrevilla009.vivara.tenant.domain.TenantType
 import org.springframework.data.annotation.Id
 import org.springframework.data.jdbc.core.JdbcAggregateOperations
 import org.springframework.data.relational.core.mapping.Table
-import org.springframework.jdbc.UncategorizedSQLException
 import org.springframework.jdbc.core.simple.JdbcClient
 import org.springframework.stereotype.Repository
 import java.sql.Timestamp
@@ -65,6 +62,7 @@ private fun TenantRow.toTenant() =
 class JdbcTenants(
     private val rows: JdbcAggregateOperations,
     private val jdbc: JdbcClient,
+    private val locks: TransactionLocks,
 ) : Tenants {
     override fun add(tenant: Tenant) {
         rows.insert(tenant.toRow())
@@ -77,19 +75,7 @@ class JdbcTenants(
     override fun find(id: TenantId): Tenant? = rows.findById(id.value, TenantRow::class.java)?.toTenant()
 
     override fun lock(id: TenantId): Tenant? {
-        // Unlike a row lock this also works before the row exists. Whoever waits
-        // holds a connection, so the wait is short and the client tries again.
-        jdbc.sql("SET LOCAL lock_timeout = '3s'").update()
-        try {
-            jdbc
-                .sql("SELECT pg_advisory_xact_lock(hashtextextended('tenant:' || ?, 0))")
-                .param("$id")
-                .query()
-                .listOfRows()
-        } catch (failure: UncategorizedSQLException) {
-            if (failure.sqlException?.sqlState != LOCK_NOT_AVAILABLE) throw failure
-            throw PlatformException(PlatformErrors.UNAVAILABLE, "The tenant is busy. Try again later.", cause = failure)
-        }
+        locks.take("tenant:$id", "The tenant is busy. Try again later.")
         return find(id)
     }
 
@@ -109,10 +95,6 @@ class JdbcTenants(
             .query(TenantRow::class.java)
             .list()
             .mapNotNull { it?.toTenant() }
-
-    private companion object {
-        const val LOCK_NOT_AVAILABLE = "55P03"
-    }
 }
 
 @Table("member")

@@ -7,6 +7,9 @@ flowchart LR
   invited[invited person] -->|/v1/invitations/accept| join[JoinTenant]
   operate & manage & join -->|one transaction| db[(tenant, member, invitation, outbox)]
   operate & manage --> mail[mail server]
+  person[signed-in person] -->|/v1/me| active[ActiveTenant]
+  active -->|tid, role, perms, tz, locale| keycloak[Keycloak]
+  topics2[[the first two topics]] --> active
   db --> topics[[vivara.tenant.tenant.v1, vivara.tenant.membership.v1, vivara.audit.entry.v1]]
 ```
 
@@ -18,6 +21,10 @@ flowchart LR
   creates it in a second transaction, so a retry finishes what a crash left.
 - **Invitations**: the link holds a random secret, only its hash is stored. The
   mail is sent inside the transaction; without a mail server nothing changes.
+- **The active tenant** is stored in Keycloak, which puts it in tokens. A switch
+  writes it at once; changes made by others arrive through the service's own
+  events. Work on one person's account happens one after another (a lock on the
+  person), so a removal during a switch is never lost.
 - **Row-level security** has a policy per reader: the tenant, the person (own
   memberships) and the operator (tenants, never people). See ADR 0010.
 
@@ -29,5 +36,6 @@ flowchart LR
 | Giving oneself rights | Roles are changed, and staff is invited, only with `members:manage` |
 | Stolen or guessed link | 256 random bits, seven days, one use, and the invited address must be verified |
 | Link in logs | It travels after the `#` and in a request body, never in a URL the server sees |
+| Stolen Keycloak client secret | It can edit every customer account; it lives in one namespace, and operators have another realm |
 | Finding out who has an account | Refusals do not say whether an invitation is unknown, used or expired |
 | A customer posing as operator | Operators have their own issuer, checked at the gateway and in the service |

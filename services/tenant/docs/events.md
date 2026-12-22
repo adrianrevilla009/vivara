@@ -8,6 +8,9 @@
 | `MembershipChanged` | `vivara.tenant.membership.v1` | person id | [`membership-changed/v1`](../../../contracts/events/tenant/membership-changed/v1/) |
 | `AuditRecorded` | `vivara.audit.entry.v1` | target id | [`audit-recorded/v1`](../../../contracts/events/audit/audit-recorded/v1/) |
 
+The service also consumes `MembershipChanged` and `TenantStatusChanged` itself
+(group `tenant-token-claims`) to bring tokens in step.
+
 Headers: `id` (event id), `tenant_id`, `type`, `traceparent`. The payload is Avro in
 single-object encoding. Delivery is at least once and ordered per key. Events
 carry ids only, never a person's name or address.

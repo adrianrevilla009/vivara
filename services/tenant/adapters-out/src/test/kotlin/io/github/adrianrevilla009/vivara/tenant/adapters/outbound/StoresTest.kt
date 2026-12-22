@@ -46,6 +46,7 @@ import java.time.Instant
 import java.time.ZoneId
 import java.util.concurrent.CompletableFuture.supplyAsync
 import java.util.concurrent.CompletionException
+import java.util.concurrent.atomic.AtomicInteger
 
 @SpringBootTest(
     classes = [StoresTest.App::class],
@@ -53,6 +54,10 @@ import java.util.concurrent.CompletionException
         "spring.flyway.locations=classpath:db/platform,classpath:db/migration",
         "spring.mail.host=localhost",
         "vivara.invitations.from=a@b.test",
+        "vivara.accounts.url=http://localhost:1",
+        "vivara.accounts.realm=vivara",
+        "vivara.accounts.client-id=x",
+        "vivara.accounts.client-secret=x",
         "vivara.invitations.accept-url=https://app.test/join",
     ],
 )
@@ -262,6 +267,21 @@ class StoresTest
                 val failure = shouldThrow<CompletionException> { other.join() }.cause
                 (failure as PlatformException).code shouldBe PlatformErrors.UNAVAILABLE
             }
+        }
+
+        @Test
+        fun `work for one person alone happens one after another`() {
+            val inside = AtomicInteger()
+
+            fun visit() =
+                work.asPersonAlone(ana) {
+                    val alone = inside.incrementAndGet() == 1
+                    Thread.sleep(20)
+                    inside.decrementAndGet()
+                    alone
+                }
+
+            List(4) { supplyAsync(::visit) }.all { it.join() } shouldBe true
         }
 
         @Test

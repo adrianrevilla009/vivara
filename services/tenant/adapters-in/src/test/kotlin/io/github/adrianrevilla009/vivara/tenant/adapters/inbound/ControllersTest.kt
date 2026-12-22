@@ -10,10 +10,12 @@ import io.github.adrianrevilla009.vivara.platform.kernel.paging.Cursor
 import io.github.adrianrevilla009.vivara.platform.kernel.paging.Page
 import io.github.adrianrevilla009.vivara.platform.kernel.paging.PageSize
 import io.github.adrianrevilla009.vivara.platform.testing.security.TestTokenIssuer
+import io.github.adrianrevilla009.vivara.tenant.application.ActiveTenant
 import io.github.adrianrevilla009.vivara.tenant.application.JoinTenant
 import io.github.adrianrevilla009.vivara.tenant.application.Joined
 import io.github.adrianrevilla009.vivara.tenant.application.ManageInvitations
 import io.github.adrianrevilla009.vivara.tenant.application.ManageMembers
+import io.github.adrianrevilla009.vivara.tenant.application.Membership
 import io.github.adrianrevilla009.vivara.tenant.application.OperateTenants
 import io.github.adrianrevilla009.vivara.tenant.application.Overview
 import io.github.adrianrevilla009.vivara.tenant.application.Person
@@ -73,12 +75,18 @@ class ControllersTest
         private val manage: ManageMembers,
         private val invite: ManageInvitations,
         private val join: JoinTenant,
+        private val active: ActiveTenant,
     ) {
         @EnableAutoConfiguration(
             exclude = [KafkaAutoConfiguration::class],
             excludeName = ["io.github.adrianrevilla009.vivara.platform.messaging.MessagingAutoConfiguration"],
         )
-        @Import(TenantController::class, InvitationController::class, RootTenantController::class)
+        @Import(
+            TenantController::class,
+            InvitationController::class,
+            RootTenantController::class,
+            PersonController::class,
+        )
         class App {
             @Bean
             fun operate() = mockk<OperateTenants>()
@@ -91,6 +99,9 @@ class ControllersTest
 
             @Bean
             fun join() = mockk<JoinTenant>()
+
+            @Bean
+            fun active() = mockk<ActiveTenant>()
         }
 
         private val user = ActorId.new()
@@ -207,6 +218,21 @@ class ControllersTest
                 join.accept(Person(user, null, "Ana"), any())
             }
             call("POST", "/v1/invitations/accept", """{"token":"x"}""").status shouldBe 404
+        }
+
+        @Test
+        fun `a person without a tenant sees their choices and switches`() {
+            val nowhere = issuer.token(null, "$user")
+            every { active.choices(user) } returns listOf(Membership(tenant, Role.COACH))
+            every { active.switch(user, tenant.id) } returns Outcome.success(Unit)
+
+            call("GET", "/v1/me/tenants", token = nowhere).contentAsString shouldBe
+                """{"items":[{"id":"${tenant.id}","name":"Gym","type":"GYM","role":"COACH"}]}"""
+
+            fun switch(to: String) = call("PUT", "/v1/me/active-tenant", """{"tenantId":"$to"}""", nowhere).status
+            switch("${tenant.id}") shouldBe 204
+            switch("home") shouldBe 422
+            call("PUT", "/v1/me/active-tenant", "{}", nowhere).status shouldBe 422
         }
 
         @Test

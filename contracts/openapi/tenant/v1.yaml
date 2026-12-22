@@ -10,11 +10,42 @@ servers:
 security:
   - bearer: []
 tags:
+  - { name: me, description: "The signed-in person, with or without an active tenant." }
   - { name: tenant, description: The active tenant of the access token. }
   - { name: members, description: People in the active tenant. }
   - { name: invitations, description: How people join. }
   - { name: operators, description: "For platform operators, who sign in to a realm of their own." }
 paths:
+  /v1/me/tenants:
+    get:
+      operationId: listMyTenants
+      summary: List the tenants I can work in
+      description: Suspended tenants are left out.
+      tags: [me]
+      responses:
+        "200":
+          description: All of them; nobody belongs to many.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/MyTenants" }
+        default: { $ref: "#/components/responses/Problem" }
+  /v1/me/active-tenant:
+    put:
+      operationId: switchTenant
+      summary: Switch to another of my tenants
+      description: Access tokens issued from now on name it, so renew the token afterwards.
+      tags: [me]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/SwitchTenant" }
+      responses:
+        "204": { description: Switched. }
+        "403": { $ref: "#/components/responses/Problem" }
+        "422": { $ref: "#/components/responses/Problem" }
+        "503": { $ref: "#/components/responses/Problem" }
+        default: { $ref: "#/components/responses/Problem" }
   /v1/tenant:
     get:
       operationId: getTenant
@@ -295,6 +326,24 @@ components:
         application/problem+json:
           schema: { $ref: "#/components/schemas/Problem" }
   schemas:
+    MyTenants:
+      type: object
+      required: [items]
+      properties:
+        items: { type: array, items: { $ref: "#/components/schemas/MyTenant" } }
+    MyTenant:
+      type: object
+      required: [id, name, type, role]
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string }
+        type: { $ref: "#/components/schemas/TenantType" }
+        role: { $ref: "#/components/schemas/Role" }
+    SwitchTenant:
+      type: object
+      required: [tenantId]
+      properties:
+        tenantId: { type: string, format: uuid }
     Overview:
       type: object
       required: [id, name, type, plan, timeZone, locale, me, staff, clients]

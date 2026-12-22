@@ -10,7 +10,7 @@ test('a person signs in through Keycloak and registers an item', async ({ page }
   })
   await page.goto('/items')
   await page.getByRole('button', { name: 'Sign in' }).click()
-  await page.getByLabel('Username or email').fill('demo')
+  await page.getByRole('textbox', { name: 'Email' }).fill('demo')
   await page.getByRole('textbox', { name: 'Password' }).fill(DEMO_PASSWORD)
   await page.getByRole('button', { name: 'Sign In' }).click()
   await expect(page.getByRole('heading', { name: 'Items', level: 1 })).toBeVisible()

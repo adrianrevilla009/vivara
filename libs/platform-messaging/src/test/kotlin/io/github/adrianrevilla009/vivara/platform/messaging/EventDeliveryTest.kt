@@ -17,6 +17,7 @@ import org.springframework.kafka.annotation.KafkaListener
 import org.springframework.kafka.core.KafkaTemplate
 import org.springframework.test.context.DynamicPropertyRegistry
 import org.springframework.test.context.DynamicPropertySource
+import org.springframework.transaction.CannotCreateTransactionException
 import java.util.concurrent.CopyOnWriteArrayList
 import java.util.concurrent.LinkedBlockingQueue
 import java.util.concurrent.TimeUnit
@@ -42,6 +43,9 @@ class EventDeliveryTest
                 val event = record.toEnvelope()
                 attempts += event.payload.decodeToString()
                 check(event.payload.decodeToString() != "poison")
+                if (event.payload.decodeToString() == "outage" && attempts.count { it == "outage" } <= OUTAGE) {
+                    throw IllegalStateException(CannotCreateTransactionException("database down"))
+                }
                 handled += event
             }
 
@@ -85,6 +89,15 @@ class EventDeliveryTest
         }
 
         @Test
+        fun `an outage is waited out, however often it takes`() {
+            send("outage")
+
+            val event = generateSequence { app.handled.poll(30, TimeUnit.SECONDS) }.first()
+            event.payload.decodeToString() shouldBe "outage"
+            app.attempts.count { it == "outage" } shouldBe OUTAGE + 1
+        }
+
+        @Test
         fun `an event without a header or payload is malformed`() {
             val record = ConsumerRecord<String, ByteArray?>("orders", 0, 0, "k", null)
             shouldThrow<MalformedEventException> { record.toEnvelope() }
@@ -93,6 +106,8 @@ class EventDeliveryTest
         }
 
         companion object {
+            private const val OUTAGE = 5 // more than max-retries
+
             @JvmStatic
             @DynamicPropertySource
             fun properties(registry: DynamicPropertyRegistry) =

@@ -14,7 +14,16 @@ CREATE POLICY tenant ON outbox
   USING (tenant_id = nullif(current_setting('app.tenant_id', true), '')::uuid);
 
 -- Rows are deleted in the transaction that inserts them; only inserts are events.
-CREATE PUBLICATION outbox FOR TABLE outbox WITH (publish = 'insert');
+DO $$
+BEGIN
+  -- Deployed databases have it already: the replication slot is older than this
+  -- table and can only be read if the publication is older still.
+  IF NOT EXISTS (SELECT FROM pg_publication WHERE pubname = 'outbox') THEN
+    CREATE PUBLICATION outbox WITH (publish = 'insert');
+  END IF;
+END
+$$;
+ALTER PUBLICATION outbox ADD TABLE outbox;
 
 -- The change-data-capture role exists where Debezium runs, not in unit tests.
 DO $$

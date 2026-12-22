@@ -48,6 +48,13 @@ tasks:
         {{else}}./mvnw -B -ntp verify
         {{- if ne (.MODULES | default "all") "all"}} -pl {{.MODULES}} -am{{end}} {{.CLI_ARGS}}{{end}}
 
+  service:new:
+    desc: 'Create a service from the reference service, e.g. task service:new -- food-catalog'
+    cmds:
+      - tools/scripts/new-service.sh {{.CLI_ARGS}}
+      # The length and order of names decide line breaks and import order.
+      - ./mvnw -B -ntp -q com.github.gantsign.maven:ktlint-maven-plugin:format -pl services/{{.CLI_ARGS}}/domain,services/{{.CLI_ARGS}}/application,services/{{.CLI_ARGS}}/adapters-in,services/{{.CLI_ARGS}}/adapters-out,services/{{.CLI_ARGS}}/bootstrap
+
   sonar:
     desc: Analyse with SonarQube Cloud and wait for its quality gate (needs SONAR_TOKEN; run after the gate)
     # Packages without tests: the JaCoCo reports come from the gate's build.

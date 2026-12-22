@@ -49,6 +49,7 @@ You do not remember earlier sessions: **this repository is your memory.**
 | `task stack:check` | Validates component manifests and renders every profile |
 | `task scan` | Fails on fixable high or critical vulnerabilities in dependencies |
 | `task iac:check` | Checks the Terraform code; runs on push when `infra/` changed (tools: `task tools:install:iac`) |
+| `task service:new -- food-catalog` | Creates a service from the reference service |
 | `task mutation` | Mutation tests (PIT); `nightly` runs them |
 | `task build` | Builds and checks every Maven module (`./mvnw verify`) |
 | `task web:check` | Lints, tests and builds the web app, and runs it in a browser |

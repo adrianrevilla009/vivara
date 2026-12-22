@@ -1,0 +1,68 @@
+name: generator
+
+# A generated service must pass every gate with no manual edits (phase 1 exit
+# gate). Runs when the reference service or anything the generator uses changes.
+on:
+  pull_request:
+    paths:
+      - contracts/**
+      - deploy/components/reference/**
+      - libs/**
+      - parent/**
+      - services/reference/**
+      - tools/scripts/**
+      - tools/tests/**
+      - .github/workflows/generator.yml
+  schedule:
+    - cron: "11 4 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: generator-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  generate:
+    name: a generated service passes the gate
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - name: Read pinned versions
+        run: grep -E '^[A-Z0-9_]+=' tools/versions.env >>"$GITHUB_ENV"
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: ${{ env.JAVA_VERSION }}
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.m2/repository
+            ~/.m2/wrapper
+          key: maven-${{ github.workflow }}-${{ hashFiles('**/pom.xml', '.mvn/wrapper/maven-wrapper.properties') }}
+          restore-keys: |
+            maven-${{ github.workflow }}-
+            maven-
+      - name: Install tooling
+        run: |
+          tools/scripts/install-tools.sh
+          tools/scripts/install-tools.sh cluster
+      - name: Generate a service
+        run: |
+          task service:new -- sample-orders
+          git add -A
+          git status --short | head -n 50
+      # Every module, so the generated one is built next to the service it came from.
+      - name: Run the whole gate on it
+        run: task gate

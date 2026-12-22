@@ -1,0 +1,24 @@
+controller:
+  resources:
+    requests: {cpu: 20m, memory: 48Mi}
+    limits: {memory: 128Mi}
+  # The plugin binary is copied from its release image into a shared volume.
+  initContainers:
+    - name: copy-gateway-api-plugin
+      image: ghcr.io/argoproj-labs/rollouts-plugin-trafficrouter-gatewayapi:v0.18.0
+      command: [cp, /bin/rollouts-plugin-trafficrouter-gatewayapi, /plugins/rollouts-plugin-trafficrouter-gatewayapi]
+      resources:
+        requests: {cpu: 10m, memory: 16Mi}
+        limits: {memory: 64Mi}
+      volumeMounts:
+        - {name: plugins, mountPath: /plugins}
+  volumes:
+    - name: plugins
+      emptyDir: {}
+  volumeMounts:
+    - {name: plugins, mountPath: /plugins}
+  trafficRouterPlugins:
+    - name: argoproj-labs/gatewayAPI
+      location: file:///plugins/rollouts-plugin-trafficrouter-gatewayapi
+dashboard:
+  enabled: false

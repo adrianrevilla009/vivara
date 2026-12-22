@@ -1,0 +1,48 @@
+apiVersion: policies.kyverno.io/v1
+kind: ValidatingPolicy
+metadata:
+  name: vivara-disallow-latest-tag
+  annotations:
+    policies.kyverno.io/title: Disallow the latest tag (enforced)
+    policies.kyverno.io/category: Vivara
+spec:
+  validationActions: [Deny]
+  # A local stack must not block pods while Kyverno is down.
+  failurePolicy: Ignore
+  matchConstraints:
+    namespaceSelector:
+      matchLabels:
+        vivara.io/policy: enforce
+    resourceRules:
+      - apiGroups: [""]
+        apiVersions: [v1]
+        operations: [CREATE, UPDATE]
+        resources: [pods]
+  validations:
+    - expression: "object.spec.containers.all(c, c.image.matches('^.*(@sha256:[a-f0-9]{64}|:[^/:@]+)$') && !c.image.endsWith(':latest'))"
+      message: Images need an explicit tag or digest, and the latest tag is not allowed.
+---
+apiVersion: policies.kyverno.io/v1
+kind: ValidatingPolicy
+metadata:
+  name: vivara-disallow-latest-tag-warn
+  annotations:
+    policies.kyverno.io/title: Disallow the latest tag (warns)
+    policies.kyverno.io/category: Vivara
+spec:
+  validationActions: [Warn]
+  # A local stack must not block pods while Kyverno is down.
+  failurePolicy: Ignore
+  matchConstraints:
+    namespaceSelector:
+      matchExpressions:
+        - {key: vivara.io/policy, operator: NotIn, values: [enforce]}
+        - {key: kubernetes.io/metadata.name, operator: NotIn, values: [kube-system, vivara-kyverno]}
+    resourceRules:
+      - apiGroups: [""]
+        apiVersions: [v1]
+        operations: [CREATE, UPDATE]
+        resources: [pods]
+  validations:
+    - expression: "object.spec.containers.all(c, c.image.matches('^.*(@sha256:[a-f0-9]{64}|:[^/:@]+)$') && !c.image.endsWith(':latest'))"
+      message: Images need an explicit tag or digest, and the latest tag is not allowed.

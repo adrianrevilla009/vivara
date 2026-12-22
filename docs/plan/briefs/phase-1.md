@@ -195,3 +195,8 @@ Acceptance criteria:
    and required labels: enforced in Vivara namespaces, audit elsewhere.
 4. A test proves Kyverno rejects a pod without limits in a Vivara namespace.
 5. The smoke test switches the group on and off.
+
+Delivery: two PRs. First Kyverno, the policies and Argo Rollouts; then Argo CD
+with the generated applications. "Vivara namespace" for policy purposes means a
+namespace labelled `vivara.io/policy=enforce`. The component namespaces of
+third-party charts are not labelled, so they get warnings, not blocks.

@@ -1,0 +1,14 @@
+name: kyverno
+description: Kyverno admission policy engine (admission controller only)
+group: gitops
+layer: optional
+namespace: vivara-kyverno
+needs: []
+memoryMi: 256
+helm:
+  chart: oci://ghcr.io/kyverno/charts/kyverno
+  version: 3.10.0
+  release: kyverno
+  values: values.yaml
+ready:
+  - rollout: deployment/kyverno-admission-controller

@@ -10,6 +10,7 @@ class RequestContextTest {
     private fun describe(actor: Actor): String =
         when (actor) {
             is Actor.User -> "user"
+            is Actor.Operator -> "operator"
             is Actor.Service -> "service ${actor.name}"
             Actor.System -> "system"
         }

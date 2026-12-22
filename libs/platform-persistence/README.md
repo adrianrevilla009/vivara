@@ -13,3 +13,16 @@ CREATE POLICY tenant ON thing
 
 Outside it no row is visible. The service's role must not be a superuser,
 because superusers bypass row-level security.
+
+Two more bindings exist for data that is not read through a tenant:
+`executeAs(person)` sets `app.person_id` and `executeAcrossTenants()` sets
+`app.all_tenants` to `on`. Both write as `TenantId.PLATFORM`. A table opens
+itself to them with a `FOR SELECT` policy; audit every use of the second one.
+
+A table of personal data needs a policy on the person instead of the one on the
+tenant, because all of its rows belong to the platform tenant:
+
+```sql
+CREATE POLICY person ON consent
+  USING (person_id = nullif(current_setting('app.person_id', true), '')::uuid);
+```

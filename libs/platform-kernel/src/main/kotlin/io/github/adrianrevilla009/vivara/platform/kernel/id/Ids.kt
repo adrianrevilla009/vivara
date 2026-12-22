@@ -10,6 +10,9 @@ value class TenantId(
     override fun toString(): String = value.toString()
 
     companion object {
+        /** Owns what belongs to no tenant, such as facts about a person or the platform itself. */
+        val PLATFORM = TenantId(UUID(0, 0))
+
         fun new(ids: UuidV7): TenantId = TenantId(ids.next())
 
         /** Uses the system clock; inject a [UuidV7] where tests need determinism. */

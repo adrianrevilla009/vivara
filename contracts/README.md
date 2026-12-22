@@ -9,3 +9,6 @@ API or event starts here.
   Avro schema. Never edit a published revision: add the next number. A revision
   must be able to read its predecessor (checked when the service starts and in
   its tests); a breaking change is a new `v<n>` and a new topic.
+
+`events/audit/` is written by every service through `platform-audit` and read by
+the audit service only.

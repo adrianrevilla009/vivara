@@ -39,6 +39,12 @@ class TestTokenIssuer(
         add("$jwt.audiences") { AUDIENCE }
     }
 
+    /** Points the operator endpoints (`/v1/root/`) at this issuer. */
+    fun registerRoot(add: PropertySink) {
+        add("vivara.security.root.issuer-uri") { issuer }
+        add("vivara.security.root.jwk-set-uri") { "http://127.0.0.1:${server.address.port}/jwks" }
+    }
+
     /** A signed token; the defaults are valid, each argument can break one thing. */
     fun token(
         tenant: String?,
@@ -46,7 +52,26 @@ class TestTokenIssuer(
         validFor: Duration = DEFAULT_VALIDITY,
         audience: String = AUDIENCE,
         issuer: String = this.issuer,
+    ): String = sign(claims(tenant, subject, validFor, audience, issuer))
+
+    /** A valid token with more claims, such as `email` or `perms`. */
+    fun token(
+        tenant: String?,
+        subject: String,
+        extra: Map<String, Any>,
     ): String {
+        val claims = claims(tenant, subject, DEFAULT_VALIDITY, AUDIENCE, issuer)
+        extra.forEach { (name, value) -> claims.claim(name, value) }
+        return sign(claims)
+    }
+
+    private fun claims(
+        tenant: String?,
+        subject: String,
+        validFor: Duration,
+        audience: String,
+        issuer: String,
+    ): JwtClaimsSet.Builder {
         val expires = Instant.now().plus(validFor)
         val claims =
             JwtClaimsSet
@@ -57,8 +82,11 @@ class TestTokenIssuer(
                 .issuedAt(expires.minus(Duration.ofHours(1)))
                 .expiresAt(expires)
         tenant?.let { claims.claim("tid", it) }
-        return encoder.encode(JwtEncoderParameters.from(claims.build())).tokenValue
+        return claims
     }
+
+    private fun sign(claims: JwtClaimsSet.Builder): String =
+        encoder.encode(JwtEncoderParameters.from(claims.build())).tokenValue
 
     override fun close() = server.stop(0)
 

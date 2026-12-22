@@ -27,6 +27,7 @@
     <module>libs/platform-persistence</module>
     <module>libs/platform-idempotency</module>
     <module>libs/platform-outbox</module>
+    <module>libs/platform-audit</module>
     <module>libs/platform-messaging</module>
     <module>services/reference/domain</module>
     <module>services/reference/application</module>

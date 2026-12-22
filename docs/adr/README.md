@@ -15,3 +15,4 @@ change its decision: a new ADR supersedes it.
 | [0007](0007-service-conventions.md) | Conventions of a Vivara service | Accepted |
 | [0008](0008-canary-releases-and-image-updates.md) | Canary releases and image updates | Accepted |
 | [0009](0009-web-app.md) | Web app shell | Accepted |
+| [0010](0010-identity-and-tenancy.md) | Identity and tenancy | Accepted |

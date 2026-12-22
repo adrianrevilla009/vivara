@@ -11,47 +11,54 @@ setup() {
   echo '<jib-maven-plugin.version>9.9</jib-maven-plugin.version>' >"$repo/parent/platform-parent/pom.xml"
   echo '<project/>' >"$repo/libs/kernel/pom.xml"
   echo '<image.name>food</image.name>' >"$repo/services/food/pom.xml"
-  # The fake Maven writes the digest Jib would: PUSHED for a push, else sha256:a.
   cat >"$repo/mvnw" <<'M'
 #!/usr/bin/env bash
 echo "mvnw $*" >>"$CALLS"
-if [[ $* == *:9.9:build\ * ]]; then echo "${PUSHED:-sha256:a}"; else echo sha256:a; fi >services/food/target/jib-image.digest
+echo tarball >services/food/target/jib-image.tar
 M
-  for tool in trivy syft cosign; do
+  for tool in trivy syft cosign crane; do
     printf '#!/usr/bin/env bash\necho "%s $*" >>"$CALLS"\nexit "${%s_EXIT:-0}"\n' "$tool" "${tool^^}" >"$BATS_TEST_TMPDIR/bin/$tool"
   done
+  # Like the real one, crane prints the reference it pushed.
+  echo 'echo "$3@sha256:a"' | sed -i '/^exit/{
+r /dev/stdin
+d
+}' "$BATS_TEST_TMPDIR/bin/crane"
   chmod +x "$repo/mvnw" "$BATS_TEST_TMPDIR"/bin/*
   PATH="$BATS_TEST_TMPDIR/bin:$PATH"
+  image="$repo/tools/scripts/image.sh"
 }
 
 @test "only modules with an image name are images" {
-  run "$repo/tools/scripts/image.sh" list
+  run "$image" list
   [ "$output" = "services/food food" ]
 }
 
-@test "publish scans before it pushes and records the pushed digest" {
-  run "$repo/tools/scripts/image.sh" publish ghcr.io/x sha-1
+@test "build scans the tarball it hands over and never touches a registry" {
+  run "$image" build
   [ "$status" -eq 0 ]
-  [ "$(cut -d' ' -f1 "$CALLS" | xargs)" = "mvnw trivy syft mvnw" ]
-  grep -q ':9.9:build .*-Djib.to.image=ghcr.io/x/food:sha-1' "$CALLS"
+  [ "$(cut -d' ' -f1 "$CALLS" | xargs)" = "mvnw trivy syft" ]
+  grep -q 'jib-maven-plugin:9.9:buildTar -pl services/food -am' "$CALLS"
+  grep -q 'trivy .*--input .cache/images/food/image.tar .*--exit-code 1' "$CALLS"
+  [ -f "$repo/.cache/images/food/image.tar" ]
+}
+
+@test "build fails on a vulnerable image" {
+  TRIVY_EXIT=1 run "$image" build
+  [ "$status" -ne 0 ]
+}
+
+@test "push sends the scanned tarball without Maven and records the digest" {
+  "$image" build && : >"$CALLS"
+  run "$image" push ghcr.io/x sha-1
+  [ "$status" -eq 0 ]
+  [ "$(cat "$CALLS")" = "crane push .cache/images/food//image.tar ghcr.io/x/food:sha-1" ]
   [ "$(cat "$repo/.cache/images/food/digest")" = "sha256:a" ]
 }
 
-@test "a vulnerable image is not pushed" {
-  TRIVY_EXIT=1 run "$repo/tools/scripts/image.sh" publish ghcr.io/x sha-1
-  [ "$status" -ne 0 ]
-  ! grep -q ':9.9:build ' "$CALLS"
-}
-
-@test "publish fails when the pushed image is not the scanned one" {
-  PUSHED=sha256:b run "$repo/tools/scripts/image.sh" publish ghcr.io/x sha-1
-  [ "$status" -ne 0 ]
-  [ ! -e "$repo/.cache/images/food/digest" ]
-}
-
 @test "sign signs and attests by digest, never by tag" {
-  "$repo/tools/scripts/image.sh" publish ghcr.io/x sha-1
-  run "$repo/tools/scripts/image.sh" sign ghcr.io/x
+  "$image" build && "$image" push ghcr.io/x sha-1
+  run "$image" sign ghcr.io/x
   [ "$status" -eq 0 ]
   grep -q 'cosign sign --yes ghcr.io/x/food@sha256:a' "$CALLS"
   grep -q 'cosign attest .*ghcr.io/x/food@sha256:a' "$CALLS"

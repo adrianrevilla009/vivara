@@ -12,22 +12,25 @@ tools on a public repository, with every check available locally.
 ## Decision
 
 - **Pinned CLIs instead of third-party actions.** Only `actions/*` are used
-  from the marketplace, pinned by commit. Trivy, Syft, Cosign, Terraform and
+  from the marketplace, pinned by commit. Trivy, Syft, Cosign, crane, Terraform and
   tflint are installed by `install-tools.sh` at the pins in
   `tools/versions.env`, with checksums verified. A compromised action tag
   therefore cannot reach the pipelines, and laptop and CI run the same tool.
 - **Trivy** fails the gate on fixable high or critical vulnerabilities only.
   An unfixable finding is not something a pull request can act on; the
   nightly run rescans and picks it up when a fix appears.
-- **Images** are built by Jib without a Docker daemon. They are scanned before
-  they are pushed, then signed **by digest** with Cosign keyless signing: the
+- **Images** are built by Jib without a Docker daemon. The job that
+  runs Maven has a read-only token; it scans a tarball and hands it to a second
+  job that only pushes and signs, so a hostile build plugin cannot use the
+  signing identity. Images are signed **by digest** with Cosign keyless signing: the
   identity is the `main-build` workflow on `main`, so there is no key to leak
   or rotate. Signatures are recorded in the public Rekor log, which is
   acceptable because the repository is public.
 - **Kyverno** checks that exact identity, not just "some signature".
 - **Renovate** proposes updates, waits seven days after a release (most
   malicious releases are found within days) and never merges by itself.
-  Security updates skip the wait.
+  Security updates skip the wait, and so do images and charts from
+  registries that publish no release date.
 - **SonarQube Cloud** is optional at run time: without its token the job is
   skipped with a notice.
 - **Terraform** has no credentials anywhere; tests use mock providers.

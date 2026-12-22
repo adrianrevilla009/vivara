@@ -4,7 +4,7 @@
 #   VIVARA_TOOLS_DIR (default: ~/.local/share/vivara-tools)
 # Needs: python3 (with venv), npm, curl, tar, sha256sum or shasum.
 # `install-tools.sh cluster` installs k3d, kubectl, helm, kubeconform and yq.
-# `install-tools.sh image` installs cosign and syft.
+# `install-tools.sh image` installs cosign, syft and crane.
 # In GitHub Actions the bin directory is added to GITHUB_PATH automatically.
 set -euo pipefail
 
@@ -174,6 +174,15 @@ install_image_tools() {
     "$(curl -fsSL "$base/syft_${SYFT_VERSION}_checksums.txt" | grep "  $archive\$" | cut -d' ' -f1)"
   tar -xzf "$tmp/$archive" -C "$tmp" syft
   install -m 0755 "$tmp/syft" "$bin_dir/syft"
+
+  log "crane $CRANE_VERSION (GitHub release, checksum verified)"
+  base="https://github.com/google/go-containerregistry/releases/download/v$CRANE_VERSION"
+  archive="go-containerregistry_$(uname -s)_${arch/amd64/x86_64}.tar.gz"
+  curl -fsSL -o "$tmp/$archive" "$base/$archive"
+  verify "$tmp/$archive" \
+    "$(curl -fsSL "$base/checksums.txt" | grep "  $archive\$" | cut -d' ' -f1)"
+  tar -xzf "$tmp/$archive" -C "$tmp" crane
+  install -m 0755 "$tmp/crane" "$bin_dir/crane"
 }
 
 case $only in

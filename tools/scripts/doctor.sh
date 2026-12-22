@@ -34,6 +34,7 @@ checks=(
   "repo|major|shellcheck|$SHELLCHECK_PY_VERSION|shellcheck --version|tools/scripts/install-tools.sh"
   "repo|major|actionlint|$ACTIONLINT_PY_VERSION|actionlint --version|tools/scripts/install-tools.sh"
   "repo|major|gitleaks|$GITLEAKS_VERSION|gitleaks version|tools/scripts/install-tools.sh"
+  "repo|major|trivy|$TRIVY_VERSION|trivy --version|tools/scripts/install-tools.sh"
   "build|major|java|$JAVA_VERSION|java -version|sudo apt install openjdk-$JAVA_VERSION-jdk"
   "build|min|docker|$DOCKER_VERSION|docker version --format {{.Server.Version}}|https://docs.docker.com/engine/install/ubuntu/ (daemon must be running)"
   "cluster|major|k3d|$K3D_VERSION|k3d version|https://k3d.io"
@@ -44,7 +45,6 @@ checks=(
   "cluster|major|kubeconform|$KUBECONFORM_VERSION|kubeconform -v|tools/scripts/install-tools.sh cluster"
   "cluster|major|yq|$YQ_VERSION|yq --version|tools/scripts/install-tools.sh cluster"
   "iac|major|terraform|$TERRAFORM_VERSION|terraform version|https://developer.hashicorp.com/terraform/install"
-  "iac|major|trivy|$TRIVY_VERSION|trivy --version|https://trivy.dev/latest/getting-started/installation/"
 )
 
 # First x.y or x.y.z in the text, at most three components.

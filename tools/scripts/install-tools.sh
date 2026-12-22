@@ -13,7 +13,7 @@ source "$repo_root/tools/versions.env"
 
 tools_dir=${VIVARA_TOOLS_DIR:-$HOME/.local/share/vivara-tools}
 bin_dir="$tools_dir/bin"
-only=${1:-all}   # all | gitleaks | cluster
+only=${1:-all}   # all | gitleaks | trivy | cluster
 
 mkdir -p "$bin_dir"
 
@@ -135,11 +135,28 @@ install_cluster_tools() {
   install -m 0755 "$tmp/yq" "$bin_dir/yq"
 }
 
+install_trivy() {
+  local os arch tmp base archive
+  os=$(uname -s | sed 's/Darwin/macOS/')
+  arch=$([[ $(goarch) == arm64 ]] && echo ARM64 || echo 64bit)
+  log "trivy $TRIVY_VERSION (GitHub release, checksum verified)"
+  tmp=$(mktemp -d)
+  trap 'rm -rf "$tmp"' RETURN
+  base="https://github.com/aquasecurity/trivy/releases/download/v$TRIVY_VERSION"
+  archive="trivy_${TRIVY_VERSION}_$os-$arch.tar.gz"
+  curl -fsSL -o "$tmp/$archive" "$base/$archive"
+  verify "$tmp/$archive" \
+    "$(curl -fsSL "$base/trivy_${TRIVY_VERSION}_checksums.txt" | grep " $archive\$" | cut -d' ' -f1)"
+  tar -xzf "$tmp/$archive" -C "$tmp" trivy
+  install -m 0755 "$tmp/trivy" "$bin_dir/trivy"
+}
+
 case $only in
-  all) install_python_tools; install_node_tools; install_gitleaks ;;
+  all) install_python_tools; install_node_tools; install_gitleaks; install_trivy ;;
   gitleaks) install_gitleaks ;;
+  trivy) install_trivy ;;
   cluster) install_cluster_tools ;;
-  *) echo "usage: $0 [all|gitleaks|cluster]" >&2; exit 2 ;;
+  *) echo "usage: $0 [all|gitleaks|trivy|cluster]" >&2; exit 2 ;;
 esac
 
 if [[ -n ${GITHUB_PATH:-} ]]; then

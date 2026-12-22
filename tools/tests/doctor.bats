@@ -47,6 +47,7 @@ stub_repo_profile() {
   stub task "3.55.0"
   stub lefthook "2.3.3"
   stub bats "Bats 1.13.0"
+  stub trivy "Version: 0.77.0"
   stub shellcheck "ShellCheck - shell script analysis tool
 version: 0.12.0"
   stub actionlint "1.7.12"

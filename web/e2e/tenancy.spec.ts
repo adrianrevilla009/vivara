@@ -38,6 +38,8 @@ test('somebody in several tenants chooses one, and changes it in the header', as
   await page.getByRole('heading', { name: /Where do you want/ }).waitFor()
   expect(await violations(page)).toEqual([])
   await page.getByRole('button', { name: /Clínica Sur/ }).click()
+  // Until the page changes, the button of the choice has the same name as the menu.
+  await page.getByRole('heading', { name: 'Hello, Demo' }).waitFor()
 
   await page.getByRole('button', { name: /Clínica Sur/ }).press('Enter')
   await page.getByRole('menuitemradio', { name: /Gimnasio Norte/ }).waitFor()

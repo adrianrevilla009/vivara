@@ -2,7 +2,8 @@
 # Connects a service to PostgreSQL and Debezium. Called by the hooks of its
 # component, which pass STACK_CONTEXT and STACK_NAMESPACE.
 #   service-data.sh cdc-role              role and secret Debezium connects with
-#   service-data.sh database <service>    database, role, secret and replication slot of a service
+#   service-data.sh database <service> [--no-events]   database, role and secret of a service, and its
+#                                         replication slot unless it publishes no events
 #   service-data.sh connector <service>   outbox connector (create or update)
 #   service-data.sh disconnect <service>  remove the connector and its slot
 # Passwords are random, live in Kubernetes secrets only and never reach a
@@ -53,8 +54,10 @@ SQL
   psql postgres <<SQL
 ALTER DATABASE "$db" OWNER TO "$db";
 REVOKE CONNECT ON DATABASE "$db" FROM PUBLIC;
-GRANT CONNECT ON DATABASE "$db" TO vivara_cdc;
 SQL
+  # A slot that nobody reads would keep the write-ahead log growing.
+  [[ ${2:-} != --no-events ]] || return 0
+  psql postgres <<<"GRANT CONNECT ON DATABASE \"$db\" TO vivara_cdc"
   # Before the service takes its first request: events written while Debezium
   # is not connected yet wait in the slot instead of being lost. The publication
   # comes first (the outbox migration adds its table): Debezium fails on changes
@@ -106,15 +109,15 @@ disconnect() {
   return 1
 }
 
-command=${1:-} service=${2:-}
-if [[ $command != cdc-role && ! $service =~ ^[a-z][a-z0-9-]{1,38}[a-z0-9]$ ]]; then
-  sed -n '2,9p' "$0" >&2
+command=${1:-} service=${2:-} option=${3:-}
+if [[ $command != cdc-role && ! $service =~ ^[a-z][a-z0-9-]{1,38}[a-z0-9]$ || ! $option =~ ^(--no-events)?$ ]]; then
+  sed -n '2,10p' "$0" >&2
   exit 2
 fi
 case $command in
   cdc-role) cdc_role ;;
-  database) database "$service" ;;
+  database) database "$service" "$option" ;;
   connector) connector "$service" ;;
   disconnect) disconnect "$service" ;;
-  *) sed -n '2,9p' "$0" >&2; exit 2 ;;
+  *) sed -n '2,10p' "$0" >&2; exit 2 ;;
 esac

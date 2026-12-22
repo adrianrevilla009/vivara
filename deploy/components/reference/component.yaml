@@ -1,0 +1,14 @@
+name: reference
+description: Reference service (API, outbox, consumer and read model), released by canary
+group: services
+layer: optional
+namespace: vivara-reference
+needs: [envoy-gateway, keycloak, postgres, kafka, debezium-connect, argo-rollouts]
+memoryMi: 640
+prepare: prepare.sh
+manifests: manifests
+ready:
+  - resource: rollout.argoproj.io/reference
+    condition: Healthy
+after: after.sh
+cleanup: cleanup.sh

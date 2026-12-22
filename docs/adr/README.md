@@ -13,3 +13,4 @@ change its decision: a new ADR supersedes it.
 | [0005](0005-local-stack-and-component-manifests.md) | Local stack and component manifests | Accepted |
 | [0006](0006-pipelines-and-supply-chain.md) | Pipelines and supply-chain security | Accepted |
 | [0007](0007-service-conventions.md) | Conventions of a Vivara service | Accepted |
+| [0008](0008-canary-releases-and-image-updates.md) | Canary releases and image updates | Accepted |

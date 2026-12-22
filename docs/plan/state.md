@@ -9,10 +9,13 @@ Updated: 2026-12-22
 
 ## Step in progress
 
-Step 3.4, the data loader. Next: step 3.5, the diary.
+Step 3.6, targets and recipes. Next: step 3.7, the query service.
 
 ## Done
 
+- Step 3.6: targets (by hand or proposed) and recipes in `nutrition`.
+- Step 3.5: `nutrition` with the diary, daily totals (checked against an independent
+  calculation) and the consent for health data.
 - Step 3.4: `data-loader` for USDA and Open Food Facts. BEDCA and AESAN wait until
   their reuse is settled (see the brief).
 - Step 3.3: `food-catalog` takes foods for everybody from `vivara.data-loader.foods.v1`.
@@ -116,7 +119,7 @@ None. ADRs 0001 to 0011 are accepted.
 
 ## Next three steps
 
-1. Step 3.3: import of batches into the catalog (`contracts/events/data-loader`).
-2. Step 3.4: the data loader. Claude's sandbox cannot reach the sources
-   (fdc.nal.usda.gov, static.openfoodfacts.org, bedca.net); GitHub's runners can.
-3. Step 3.5: the diary.
+1. Step 3.7: `query-service`, days of a range with totals, target and averages.
+2. Step 3.8: the web screens.
+3. Step 3.9: exit gate. Claude's sandbox cannot reach the food sources
+   (fdc.nal.usda.gov, static.openfoodfacts.org); GitHub's runners can.

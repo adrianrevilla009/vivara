@@ -32,7 +32,9 @@ between them, who may see a diary, and what the sources allow.
 - **A diary is seen by its owner only**: row-level security binds tenant and person.
   Logging needs the consent `HEALTH_DATA`, which arrives as an event from the
   identity service; without it the answer is 403. After a withdrawal the owner can
-  still read and delete, not add.
+  still read and delete, not add. A yes counts for its version of the text only. The
+  topic `vivara.identity.user.v1` keeps its events for ever, because a service that
+  starts later has to know every consent; every read of a diary goes to the access log.
 - **A diary day travels as a whole**: `DiaryDayChanged` carries the day's totals and
   a revision, so the read model keeps the newest and needs no sums of its own.
 - **The query service uses PostgreSQL**, not MongoDB: the read model is a table of
@@ -57,6 +59,7 @@ between them, who may see a diary, and what the sources allow.
 ## Consequences
 
 Kafka holds day totals, which are health data, for as long as the topic keeps them;
-erasure in phase 9 has to cover topics. A consent takes a moment to arrive, so the
+erasure in phase 9 has to cover topics,
+among them the one of people and consents, which has no end of retention. A consent takes a moment to arrive, so the
 first entry right after it may be refused. If the catalog is down, foods cannot be
 logged, but the diary can be read and quick entries still work.

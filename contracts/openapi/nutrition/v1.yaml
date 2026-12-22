@@ -1,0 +1,473 @@
+openapi: 3.1.0
+info:
+  title: Vivara nutrition API
+  version: 1.0.0
+  description: >-
+    What people eat. Everything here is seen by its person only, in the tenant of the access token,
+    except recipes that staff share.
+    Behind the gateway it is served under `/api/nutrition`.
+  license: { name: MIT, identifier: MIT }
+servers:
+  - url: https://app.vivara.localhost/api/nutrition
+security:
+  - bearer: []
+tags:
+  - name: diary
+    description: The person's food diary.
+  - name: targets
+    description: What the person wants to eat each day.
+  - name: recipes
+    description: Foods that make portions.
+paths:
+  /v1/diary/{date}:
+    get:
+      operationId: getDay
+      summary: Read a day with its totals
+      tags: [diary]
+      parameters:
+        - { name: date, in: path, required: true, schema: { type: string, format: date }, description: "The person's local date, 2000 to 2199." }
+      responses:
+        "200":
+          description: The day; without entries it is empty.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Day" }
+        default: { $ref: "#/components/responses/Problem" }
+  /v1/diary/{date}/entries:
+    post:
+      operationId: logFood
+      summary: Log a food, or calories and macros by hand
+      description: The nutrients are copied; a later correction of the food changes no entry.
+      tags: [diary]
+      parameters:
+        - { name: date, in: path, required: true, schema: { type: string, format: date }, description: "The person's local date, 2000 to 2199." }
+        - name: Idempotency-Key
+          in: header
+          required: true
+          description: The client's name for this attempt; kept for seven days.
+          schema: { type: string, pattern: "^[A-Za-z0-9._:-]{8,128}$" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/LogFood" }
+      responses:
+        "201":
+          description: Logged.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Logged" }
+        "403":
+          description: "`nutrition.consent-needed`: the person has to agree to HEALTH_DATA first (identity service)."
+          content:
+            application/problem+json:
+              schema: { $ref: "#/components/schemas/Problem" }
+        "409": { $ref: "#/components/responses/Problem" }
+        "422": { $ref: "#/components/responses/Problem" }
+        "503": { $ref: "#/components/responses/Problem" }
+        default: { $ref: "#/components/responses/Problem" }
+  /v1/diary/{date}/copies:
+    post:
+      operationId: copyEntries
+      summary: Repeat another day, or one of its meals
+      tags: [diary]
+      parameters:
+        - { name: date, in: path, required: true, schema: { type: string, format: date }, description: "The person's local date, 2000 to 2199." }
+        - name: Idempotency-Key
+          in: header
+          required: true
+          description: The client's name for this attempt; kept for seven days.
+          schema: { type: string, pattern: "^[A-Za-z0-9._:-]{8,128}$" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CopyEntries" }
+      responses:
+        "201":
+          description: Copied.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Copied" }
+        "403":
+          description: "`nutrition.consent-needed`: the person has to agree to HEALTH_DATA first (identity service)."
+          content:
+            application/problem+json:
+              schema: { $ref: "#/components/schemas/Problem" }
+        "409": { $ref: "#/components/responses/Problem" }
+        "422": { $ref: "#/components/responses/Problem" }
+        default: { $ref: "#/components/responses/Problem" }
+  /v1/entries/{id}:
+    put:
+      operationId: changeEntry
+      summary: Change the meal or the amount of an entry
+      tags: [diary]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ChangeEntry" }
+      responses:
+        "204": { description: Changed. }
+        "403":
+          description: "`nutrition.consent-needed`: the person has to agree to HEALTH_DATA first (identity service)."
+          content:
+            application/problem+json:
+              schema: { $ref: "#/components/schemas/Problem" }
+        "404": { $ref: "#/components/responses/Problem" }
+        "422": { $ref: "#/components/responses/Problem" }
+        default: { $ref: "#/components/responses/Problem" }
+    delete:
+      operationId: removeEntry
+      summary: Remove an entry
+      description: Works without the consent too.
+      tags: [diary]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "204": { description: Removed. }
+        "404": { $ref: "#/components/responses/Problem" }
+        default: { $ref: "#/components/responses/Problem" }
+  /v1/targets/{from}:
+    put:
+      operationId: setTarget
+      summary: Set what to eat each day from a date on
+      description: It holds until the next target begins. Setting it again replaces it.
+      tags: [targets]
+      parameters:
+        - { name: from, in: path, required: true, schema: { type: string, format: date } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/Goal" }
+      responses:
+        "204": { description: Set. }
+        "403":
+          description: "`nutrition.consent-needed`: the person has to agree to HEALTH_DATA first (identity service)."
+          content:
+            application/problem+json:
+              schema: { $ref: "#/components/schemas/Problem" }
+        "422": { $ref: "#/components/responses/Problem" }
+        default: { $ref: "#/components/responses/Problem" }
+    delete:
+      operationId: removeTarget
+      summary: Remove the target that begins on a date
+      description: The one before holds again. Works without the consent too.
+      tags: [targets]
+      parameters:
+        - { name: from, in: path, required: true, schema: { type: string, format: date } }
+      responses:
+        "204": { description: Removed. }
+        "404": { $ref: "#/components/responses/Problem" }
+        default: { $ref: "#/components/responses/Problem" }
+  /v1/target-proposals:
+    post:
+      operationId: proposeTarget
+      summary: Calculate a goal from body measures
+      description: >-
+        Mifflin-St Jeor equation, times activity and aim, never under 1200 kcal. A starting point for adults, not
+        medical advice. The measures are not stored.
+      tags: [targets]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/Measures" }
+      responses:
+        "200":
+          description: The goal; it is not set yet.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Goal" }
+        "422": { $ref: "#/components/responses/Problem" }
+        default: { $ref: "#/components/responses/Problem" }
+  /v1/recipes:
+    get:
+      operationId: listRecipes
+      summary: The person's recipes and the shared ones, newest first
+      tags: [recipes]
+      parameters:
+        - { name: cursor, in: query, schema: { type: string }, description: The `nextCursor` of the page before. }
+      responses:
+        "200":
+          description: At most 50 recipes.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/RecipePage" }
+        default: { $ref: "#/components/responses/Problem" }
+    post:
+      operationId: addRecipe
+      summary: Write a recipe down
+      description: >-
+        The nutrients of its foods are copied. For oneself or, with `shared` and the permission `foods:manage`, for the
+        whole tenant. At most 200 per person.
+      tags: [recipes]
+      parameters:
+        - name: Idempotency-Key
+          in: header
+          required: true
+          description: The client's name for this attempt; kept for seven days.
+          schema: { type: string, pattern: "^[A-Za-z0-9._:-]{8,128}$" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/NewRecipe" }
+      responses:
+        "201":
+          description: Added.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Logged" }
+        "403": { $ref: "#/components/responses/Problem" }
+        "409": { $ref: "#/components/responses/Problem" }
+        "422": { $ref: "#/components/responses/Problem" }
+        "503": { $ref: "#/components/responses/Problem" }
+        default: { $ref: "#/components/responses/Problem" }
+  /v1/recipes/{id}:
+    get:
+      operationId: getRecipe
+      summary: Read a recipe, for any number of portions
+      tags: [recipes]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+        - { name: portions, in: query, schema: { $ref: "#/components/schemas/Amount" }, description: Scales the ingredients. }
+      responses:
+        "200":
+          description: The recipe.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Recipe" }
+        "404": { $ref: "#/components/responses/Problem" }
+        "422": { $ref: "#/components/responses/Problem" }
+        default: { $ref: "#/components/responses/Problem" }
+    delete:
+      operationId: removeRecipe
+      summary: Remove a recipe
+      description: Diaries keep what was logged with it. A shared one needs `foods:manage`.
+      tags: [recipes]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "204": { description: Removed. }
+        "403": { $ref: "#/components/responses/Problem" }
+        "404": { $ref: "#/components/responses/Problem" }
+        default: { $ref: "#/components/responses/Problem" }
+components:
+  securitySchemes:
+    bearer: { type: http, scheme: bearer, bearerFormat: JWT }
+  responses:
+    Problem:
+      description: The request failed.
+      content:
+        application/problem+json:
+          schema: { $ref: "#/components/schemas/Problem" }
+  schemas:
+    Meal:
+      type: string
+      enum: [BREAKFAST, LUNCH, DINNER, SNACK]
+    Amount:
+      type: number
+      exclusiveMinimum: 0
+      maximum: 10000
+      description: Rounded to three decimals.
+    Quick:
+      type: object
+      required: [energyKcal]
+      properties:
+        name: { type: string, maxLength: 200, examples: [Pizza at work] }
+        energyKcal: { type: number, minimum: 0, maximum: 20000 }
+        proteinG: { type: number, minimum: 0, maximum: 5000 }
+        carbohydrateG: { type: number, minimum: 0, maximum: 5000 }
+        fatG: { type: number, minimum: 0, maximum: 5000 }
+    FoodAmount:
+      type: object
+      description: Either `amount`, in the unit of the food's `basis`, or `servings`.
+      required: [id]
+      properties:
+        id: { type: string, format: uuid, description: Of the food catalog. }
+        amount: { $ref: "#/components/schemas/Amount" }
+        servings:
+          type: object
+          required: [label, count]
+          properties:
+            label: { type: string, description: One of the food's servings., examples: [slice] }
+            count: { $ref: "#/components/schemas/Amount" }
+    Goal:
+      type: object
+      required: [energyKcal, proteinG, carbohydrateG, fatG]
+      properties:
+        energyKcal: { type: number, minimum: 0, maximum: 20000 }
+        proteinG: { type: number, minimum: 0, maximum: 5000 }
+        carbohydrateG: { type: number, minimum: 0, maximum: 5000 }
+        fatG: { type: number, minimum: 0, maximum: 5000 }
+    Measures:
+      type: object
+      required: [sex, age, heightCm, weightKg, activity, aim]
+      properties:
+        sex: { type: string, enum: [FEMALE, MALE], description: The equation knows only these two. }
+        age: { type: integer, minimum: 18, maximum: 110 }
+        heightCm: { type: number, minimum: 100, maximum: 250 }
+        weightKg: { type: number, minimum: 30, maximum: 400 }
+        activity: { type: string, enum: [SEDENTARY, LIGHT, MODERATE, HIGH, VERY_HIGH] }
+        aim: { type: string, enum: [LOSE, KEEP, GAIN], description: "15 % less, the same, or 10 % more energy than spent." }
+        split:
+          type: object
+          description: Percent of the energy; together 100. Without it 20 protein, 50 carbohydrate, 30 fat.
+          properties:
+            proteinPercent: { type: integer, minimum: 0, maximum: 100 }
+            carbohydratePercent: { type: integer, minimum: 0, maximum: 100 }
+            fatPercent: { type: integer, minimum: 0, maximum: 100 }
+    NewRecipe:
+      type: object
+      required: [name, portions, ingredients]
+      properties:
+        name: { type: string, minLength: 1, maxLength: 200 }
+        portions: { $ref: "#/components/schemas/Amount" }
+        ingredients:
+          type: array
+          minItems: 1
+          maxItems: 30
+          items: { $ref: "#/components/schemas/FoodAmount" }
+        shared: { type: boolean, default: false }
+    RecipeSummary:
+      type: object
+      required: [id, name, portions, shared, mine, perPortion]
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string }
+        portions: { type: number }
+        shared: { type: boolean }
+        mine: { type: boolean, description: Whether the caller wrote it. }
+        perPortion: { $ref: "#/components/schemas/Nutrients", description: Without nutrients that some ingredient says nothing about. }
+    RecipePage:
+      type: object
+      required: [items, nextCursor]
+      properties:
+        items:
+          type: array
+          items: { $ref: "#/components/schemas/RecipeSummary" }
+        nextCursor: { type: [string, "null"] }
+    Recipe:
+      type: object
+      required: [recipe, ingredients]
+      properties:
+        recipe: { $ref: "#/components/schemas/RecipeSummary" }
+        ingredients:
+          type: array
+          items:
+            type: object
+            required: [foodId, name, brand, amount, measure, nutrients]
+            properties:
+              foodId: { type: string, format: uuid }
+              name: { type: string }
+              brand: { type: [string, "null"] }
+              amount: { type: number }
+              measure: { type: string, enum: [G, ML] }
+              nutrients: { $ref: "#/components/schemas/Nutrients" }
+    LogFood:
+      type: object
+      description: Exactly one of `food`, `recipe` and `quick`.
+      required: [meal]
+      properties:
+        meal: { $ref: "#/components/schemas/Meal" }
+        food: { $ref: "#/components/schemas/FoodAmount" }
+        recipe:
+          type: object
+          required: [id, portions]
+          properties:
+            id: { type: string, format: uuid }
+            portions: { $ref: "#/components/schemas/Amount" }
+        quick: { $ref: "#/components/schemas/Quick" }
+    ChangeEntry:
+      type: object
+      required: [meal]
+      properties:
+        meal: { $ref: "#/components/schemas/Meal" }
+        amount: { $ref: "#/components/schemas/Amount", description: "Of a FOOD entry, or the portions of a RECIPE entry; it stays the same when absent." }
+        quick: { $ref: "#/components/schemas/Quick", description: Of a QUICK entry; it stays the same when absent. }
+    CopyEntries:
+      type: object
+      required: [from]
+      properties:
+        from: { type: string, format: date }
+        meal: { $ref: "#/components/schemas/Meal", description: Only this meal. }
+        asMeal: { $ref: "#/components/schemas/Meal", description: The meal it becomes; needs `meal`. }
+    Logged:
+      type: object
+      required: [id]
+      properties:
+        id: { type: string, format: uuid }
+    Copied:
+      type: object
+      required: [entries]
+      properties:
+        entries: { type: integer, description: How many entries were added. }
+    Nutrients:
+      type: object
+      description: Amounts by the keys of the food catalog, such as `energyKcal`. A nutrient nobody measured is absent.
+      additionalProperties: { type: number, minimum: 0 }
+    Entry:
+      type: object
+      required: [id, meal, kind, name, brand, foodId, recipeId, amount, measure, nutrients, loggedAt]
+      properties:
+        id: { type: string, format: uuid }
+        meal: { $ref: "#/components/schemas/Meal" }
+        kind: { type: string, enum: [FOOD, RECIPE, QUICK] }
+        name: { type: [string, "null"] }
+        brand: { type: [string, "null"] }
+        foodId: { type: [string, "null"], format: uuid }
+        recipeId: { type: [string, "null"], format: uuid, description: It may be gone by now. }
+        amount: { type: [number, "null"], description: Portions of a RECIPE. }
+        measure: { type: [string, "null"], enum: [G, ML, null] }
+        nutrients: { $ref: "#/components/schemas/Nutrients" }
+        loggedAt: { type: string, format: date-time }
+    Day:
+      type: object
+      required: [date, canLog, target, entries, totals, incomplete]
+      properties:
+        date: { type: string, format: date }
+        canLog: { type: boolean, description: False without the consent; the day can still be read and emptied. }
+        target:
+          description: The one that held on this day.
+          oneOf:
+            - type: "null"
+            - type: object
+              required: [from, goal]
+              properties:
+                from: { type: string, format: date }
+                goal: { $ref: "#/components/schemas/Goal" }
+        entries:
+          type: array
+          description: In the order they were logged, at most 100.
+          items: { $ref: "#/components/schemas/Entry" }
+        totals: { $ref: "#/components/schemas/Nutrients" }
+        incomplete:
+          type: array
+          description: Keys of `totals` that some entries say nothing about, so the real sum may be higher.
+          items: { type: string }
+    Problem:
+      type: object
+      description: RFC 9457 problem details.
+      required: [type, title, status, code]
+      properties:
+        type: { type: string, format: uri }
+        title: { type: string }
+        status: { type: integer }
+        detail: { type: string }
+        instance: { type: string }
+        code:
+          type: string
+          description: Stable identifier to branch on.
+          examples: [platform.validation-failed]
+        errors:
+          type: array
+          items:
+            type: object
+            required: [pointer, message]
+            properties:
+              pointer: { type: string, description: JSON Pointer to the field. }
+              message: { type: string }

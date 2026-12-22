@@ -34,7 +34,12 @@ class Wiring {
 
     /** Created at start-up when the broker does not have it. */
     @Bean
-    fun userTopic(): NewTopic = TopicBuilder.name("vivara.identity.user.v1").partitions(PARTITIONS).build()
+    fun userTopic(): NewTopic =
+        TopicBuilder
+            .name("vivara.identity.user.v1")
+            .partitions(PARTITIONS)
+            .config("retention.ms", "-1") // a service that starts later needs to know every consent
+            .build()
 
     private companion object {
         const val PARTITIONS = 3

@@ -18,4 +18,4 @@ resources:
 images:
   - name: food-catalog
     newName: ghcr.io/adrianrevilla009/vivara/food-catalog
-    newTag: main
+    digest: sha256:167a1870434374434ec5b30d0da48a80c6bbd6f8c9ab9dfd6106836409e0b367

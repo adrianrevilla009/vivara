@@ -2,6 +2,7 @@
 # Builds and publishes the container images of the repository (ADR 0006).
 #   image.sh list                   modules that set <image.name>: "<module> <name>"
 #   image.sh build                  build, scan and describe (SBOM) every image
+#   image.sh tar <name> <ref> <file>  build one image, named <ref>, without scanning it (local clusters)
 #   image.sh push <registry> <tag>  push the built images, record their digests
 #   image.sh sign <registry>        sign and attest the pushed images, by digest
 #   image.sh rescan <registry>      scan the published `main` tag of every image
@@ -28,19 +29,35 @@ scan() {
     --ignore-unfixed --skip-version-check --exit-code 1 "$@"
 }
 
-build() {
-  local version module name dir
+# tarball <module> <image reference> <file>
+tarball() {
+  local version
   # Full coordinates: the goal also visits modules that do not inherit platform-parent.
   version=$(sed -n 's#.*<jib-maven-plugin.version>\(.*\)</jib.*#\1#p' parent/platform-parent/pom.xml)
+  # Tests ran in the gate; here they would only repeat.
+  ./mvnw -B -ntp -q package "com.google.cloud.tools:jib-maven-plugin:$version:buildTar" \
+    -pl "$1" -am -DskipTests "-Djib.containerize=:$(artifact "$1")" "-Djib.to.image=$2" </dev/null
+  mv "$1/target/jib-image.tar" "$3"
+}
+
+# The module's own artifact id; its directory name is not unique (every service has a bootstrap).
+artifact() { sed '/<parent>/,/<\/parent>/d' "$1/pom.xml" | sed -n 's#.*<artifactId>\(.*\)</artifactId>.*#\1#p' | head -n 1; }
+
+tar_one() {
+  local module
+  module=$(list | awk -v name="$1" '$2 == name { print $1 }')
+  [[ -n $module ]] || { echo "no module builds the image $1" >&2; exit 1; }
+  tarball "$module" "$2" "$3"
+}
+
+build() {
+  local module name dir
   rm -rf "$out"
   while read -r module name; do
     dir="$out/$name"
     mkdir -p "$dir"
     echo "==> $name: build"
-    # Tests ran in the gate; here they would only repeat.
-    ./mvnw -B -ntp -q package "com.google.cloud.tools:jib-maven-plugin:$version:buildTar" \
-      -pl "$module" -am -DskipTests "-Djib.containerize=:$(basename "$module")" "-Djib.to.image=$name" </dev/null
-    mv "$module/target/jib-image.tar" "$dir/image.tar"
+    tarball "$module" "$name" "$dir/image.tar"
     echo "==> $name: scan and SBOM"
     scan --input "$dir/image.tar"
     syft scan --quiet "docker-archive:$dir/image.tar" -o "cyclonedx-json=$dir/sbom.cdx.json"
@@ -82,8 +99,9 @@ rescan() {
 case ${1:-} in
   list) list ;;
   build) build ;;
+  tar) tar_one "${2:?name}" "${3:?reference}" "${4:?file}" ;;
   push) push "${2:?registry}" "${3:?tag}" ;;
   sign) sign "${2:?registry}" ;;
   rescan) rescan "${2:?registry}" ;;
-  *) sed -n '2,8p' "$0" >&2; exit 2 ;;
+  *) sed -n '2,9p' "$0" >&2; exit 2 ;;
 esac

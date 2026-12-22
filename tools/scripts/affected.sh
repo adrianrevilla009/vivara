@@ -41,7 +41,7 @@ while IFS= read -r path; do
   [[ -n $path ]] || continue
   case $path in
     # Checked by other parts of the gate, or never reaching a build.
-    *.md | docs/* | deploy/* | infra/* | .claude/* | .gitignore | .gitattributes | \
+    *.md | docs/* | deploy/* | tests/* | infra/* | .claude/* | .gitignore | .gitattributes | \
       LICENSE | lefthook.yml | renovate.json | tools/tests/* | .github/CODEOWNERS) continue ;;
     .github/workflows/pr-check.yml | tools/scripts/affected.sh) echo all; exit 0 ;;
     .github/* | tools/scripts/*) continue ;;

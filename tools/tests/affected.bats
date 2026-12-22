@@ -66,7 +66,7 @@ affected() { printf '%s\n' "$@" | "$root/tools/scripts/affected.sh" --stdin; }
 }
 
 @test "documentation and deployment files select nothing" {
-  run affected docs/plan/state.md libs/kernel/README.md deploy/components/kafka/component.yaml
+  run affected docs/plan/state.md libs/kernel/README.md deploy/components/kafka/component.yaml tests/e2e/journey.sh
   [ "$output" = none ]
 }
 

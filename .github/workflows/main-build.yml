@@ -9,6 +9,7 @@ on:
     paths: &paths
       - libs/**
       - services/**
+      - contracts/**
       - parent/**
       - pom.xml
       - .mvn/**

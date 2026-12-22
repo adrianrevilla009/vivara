@@ -1,0 +1,147 @@
+openapi: 3.1.0
+info:
+  title: Vivara reference API
+  version: 1.0.0
+  description: >-
+    Registers and lists items. Behind the gateway it is served under `/api/reference`.
+  license: { name: MIT, identifier: MIT }
+servers:
+  - url: https://app.vivara.localhost/api/reference
+security:
+  - bearer: []
+tags:
+  - name: items
+    description: Items of the tenant in the access token.
+paths:
+  /v1/items:
+    post:
+      operationId: registerItem
+      summary: Register an item
+      description: Repeating the request with the same key returns the first result.
+      tags: [items]
+      parameters:
+        - name: Idempotency-Key
+          in: header
+          required: true
+          description: The client's name for this attempt; kept for seven days.
+          schema: { type: string, pattern: "^[A-Za-z0-9._:-]{8,128}$" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/RegisterItem" }
+      responses:
+        "201":
+          description: Registered. The item appears in the list a moment later.
+          headers:
+            Location:
+              description: Path of the item below the API's address.
+              schema: { type: string }
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Registered" }
+        "409": { $ref: "#/components/responses/Problem" }
+        "422": { $ref: "#/components/responses/Problem" }
+        default: { $ref: "#/components/responses/Problem" }
+    get:
+      operationId: listItems
+      summary: List items, newest first
+      description: Reads a projection that follows registrations with a short delay.
+      tags: [items]
+      parameters:
+        - name: cursor
+          in: query
+          description: The `next` value of the previous page.
+          schema: { type: string, format: uuid }
+        - name: limit
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 200, default: 50 }
+      responses:
+        "200":
+          description: One page.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ItemPage" }
+        default: { $ref: "#/components/responses/Problem" }
+  /v1/items/{id}:
+    get:
+      operationId: getItem
+      summary: Get an item
+      tags: [items]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "200":
+          description: The item.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Item" }
+        "404": { $ref: "#/components/responses/Problem" }
+        default: { $ref: "#/components/responses/Problem" }
+components:
+  securitySchemes:
+    bearer: { type: http, scheme: bearer, bearerFormat: JWT }
+  responses:
+    Problem:
+      description: The request failed.
+      content:
+        application/problem+json:
+          schema: { $ref: "#/components/schemas/Problem" }
+  schemas:
+    RegisterItem:
+      type: object
+      required: [name]
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 120
+          description: Surrounding spaces are removed; control characters are refused.
+          examples: [Yoga mat]
+    Registered:
+      type: object
+      required: [id]
+      properties:
+        id: { type: string, format: uuid }
+    Item:
+      type: object
+      required: [id, name, registeredAt]
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string }
+        registeredAt: { type: string, format: date-time }
+    ItemPage:
+      type: object
+      required: [items, next]
+      properties:
+        items:
+          type: array
+          items: { $ref: "#/components/schemas/Item" }
+        next:
+          type: [string, "null"]
+          description: Cursor of the next page, null on the last one.
+    Problem:
+      type: object
+      description: RFC 9457 problem details.
+      required: [type, title, status, code]
+      properties:
+        type: { type: string, format: uri }
+        title: { type: string }
+        status: { type: integer }
+        detail: { type: string }
+        instance: { type: string }
+        code:
+          type: string
+          description: Stable identifier to branch on.
+          examples: [platform.validation-failed]
+        errors:
+          type: array
+          items:
+            type: object
+            required: [pointer, message]
+            properties:
+              pointer: { type: string, description: JSON Pointer to the field. }
+              message: { type: string }

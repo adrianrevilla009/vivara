@@ -33,6 +33,7 @@
     <kotest.version>6.3.0</kotest.version>
     <archunit.version>1.5.1</archunit.version>
     <testcontainers.version>2.0.5</testcontainers.version>
+    <opentelemetry-javaagent.version>2.34.0</opentelemetry-javaagent.version>
     <avro.version>1.12.2</avro.version>
   </properties>
 

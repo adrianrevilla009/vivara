@@ -22,7 +22,8 @@ spec:
       - apiGroups: [""]
         apiVersions: [v1]
         operations: [CREATE, UPDATE]
-        resources: [pods]
+        # The subresource is how `kubectl debug` adds a container.
+        resources: [pods, pods/ephemeralcontainers]
   matchImageReferences:
     - glob: ghcr.io/adrianrevilla009/vivara/*
   attestors:

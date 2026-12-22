@@ -141,12 +141,18 @@ jobs:
               --overrides='{"spec":{"containers":[{"name":"'"$1"'","image":"ghcr.io/'"$GITHUB_REPOSITORY"'/image-probe:'"$2"'","resources":{"requests":{"cpu":"10m","memory":"32Mi"},"limits":{"memory":"128Mi"}}}]}}'
           }
           retry vivara_pod signed main
-          if out=$(vivara_pod unsigned unsigned 2>&1); then
-            echo "an unsigned image was admitted" >&2
-            exit 1
-          fi
-          echo "$out"
-          grep 'vivara-require-signed-images' <<<"$out"
+          # It must exist, or the rejection would prove nothing.
+          docker buildx imagetools inspect "ghcr.io/$GITHUB_REPOSITORY/image-probe:unsigned" >/dev/null
+          unsigned_rejected() {
+            if out=$("$@" 2>&1); then
+              echo "an unsigned image was admitted: $*" >&2
+              exit 1
+            fi
+            echo "$out"
+            grep 'must be signed by the main-build workflow' <<<"$out"
+          }
+          unsigned_rejected vivara_pod unsigned unsigned
+          unsigned_rejected k -n policy-test debug good --image="ghcr.io/$GITHUB_REPOSITORY/image-probe:unsigned" --attach=false
           k delete namespace policy-test policy-audit --wait=false
           # Rollouts loaded the Gateway API plugin.
           plugin() { k -n vivara-rollouts logs deploy/argo-rollouts | grep -i 'gatewayAPI'; }

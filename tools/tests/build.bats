@@ -36,7 +36,17 @@ setup() {
       { echo "does not inherit platform-parent: $rel"; return 1; }
     grep -q "<module>$rel</module>" "$root/pom.xml" ||
       { echo "missing from the root pom.xml modules: $rel"; return 1; }
-  done < <(find "$root/libs" "$root/services" -mindepth 2 -maxdepth 2 -name pom.xml 2>/dev/null)
+  done < <(find "$root/libs" "$root/services" -name pom.xml -not -path '*/target/*' 2>/dev/null)
+}
+
+@test "every service has its five modules, contracts and documents" {
+  for dir in "$root"/services/*/; do
+    name=$(basename "$dir")
+    for path in "$dir"/{domain,application,adapters-in,adapters-out,bootstrap}/pom.xml \
+      "$dir"/README.md "$dir"/docs/{architecture,events,runbook}.md "$root/contracts/openapi/$name/v1.yaml"; do
+      [ -f "$path" ] || { echo "missing: ${path#"$root"/}"; return 1; }
+    done
+  done
 }
 
 @test "jar modules fail when they have no tests, so the coverage check cannot be skipped" {

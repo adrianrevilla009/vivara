@@ -44,6 +44,7 @@
     <maven-install-plugin.version>3.2.0</maven-install-plugin.version>
     <maven-deploy-plugin.version>3.2.0</maven-deploy-plugin.version>
     <maven-clean-plugin.version>3.5.0</maven-clean-plugin.version>
+    <maven-dependency-plugin.version>3.11.0</maven-dependency-plugin.version>
     <maven-site-plugin.version>3.22.0</maven-site-plugin.version>
     <jacoco-maven-plugin.version>0.8.16</jacoco-maven-plugin.version>
     <ktlint-maven-plugin.version>3.7.1</ktlint-maven-plugin.version>
@@ -183,6 +184,32 @@
             <mutationThreshold>${mutation.score.minimum}</mutationThreshold>
             <timestampedReports>false</timestampedReports>
           </configuration>
+        </plugin>
+        <!-- Service modules activate it to put the OpenTelemetry agent into their image (ADR 0007). -->
+        <plugin>
+          <groupId>org.apache.maven.plugins</groupId>
+          <artifactId>maven-dependency-plugin</artifactId>
+          <version>${maven-dependency-plugin.version}</version>
+          <executions>
+            <execution>
+              <id>telemetry-agent</id>
+              <phase>prepare-package</phase>
+              <goals>
+                <goal>copy</goal>
+              </goals>
+              <configuration>
+                <artifactItems>
+                  <artifactItem>
+                    <groupId>io.opentelemetry.javaagent</groupId>
+                    <artifactId>opentelemetry-javaagent</artifactId>
+                    <version>${opentelemetry-javaagent.version}</version>
+                  </artifactItem>
+                </artifactItems>
+                <outputDirectory>${project.build.directory}/image/otel</outputDirectory>
+                <stripVersion>true</stripVersion>
+              </configuration>
+            </execution>
+          </executions>
         </plugin>
         <!-- Bound to no phase: tools/scripts/image.sh calls it for image modules. -->
         <plugin>

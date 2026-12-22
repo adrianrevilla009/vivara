@@ -1,0 +1,11 @@
+{
+  "type": "record",
+  "name": "ItemRegistered",
+  "namespace": "io.github.adrianrevilla009.vivara.reference.v1",
+  "doc": "An item was registered. Topic vivara.reference.item.v1, key itemId; tenant and event id are headers.",
+  "fields": [
+    { "name": "itemId", "type": { "type": "string", "logicalType": "uuid" } },
+    { "name": "name", "type": "string" },
+    { "name": "registeredAt", "type": { "type": "long", "logicalType": "timestamp-millis" } }
+  ]
+}

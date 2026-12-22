@@ -28,6 +28,11 @@
     <module>libs/platform-idempotency</module>
     <module>libs/platform-outbox</module>
     <module>libs/platform-messaging</module>
+    <module>services/reference/domain</module>
+    <module>services/reference/application</module>
+    <module>services/reference/adapters-in</module>
+    <module>services/reference/adapters-out</module>
+    <module>services/reference/bootstrap</module>
     <module>tools/image-probe</module>
   </modules>
 

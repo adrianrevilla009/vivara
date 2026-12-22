@@ -29,7 +29,11 @@ Briefs: [`briefs/phase-3.md`](briefs/phase-3.md). Design:
 | A person logs a day and sees it in the trends | [`e2e` run](https://github.com/adrianrevilla009/vivara/actions/runs/51153198371/job/157978856585), job "nutrition end to end" |
 
 The first load test failed with a p95 of 268 ms; the
-[learning note](../learning/phase-3.md) says what changed.
+[learning note](../learning/phase-3.md) says what changed. After that the test ran
+three times: p95 110 ms, 377 ms (failed) and [61 ms](https://github.com/adrianrevilla009/vivara/actions/runs/51165795213/job/158038507448).
+The last two ran the same commit. The machine of the failed run also took twice as long
+to load the foods, so the CI machine is the likely reason, but nothing had recorded how
+busy it was. The test now prints that.
 
 ## Left out on purpose
 

@@ -12,6 +12,16 @@ loads="$app/api/data-loader/v1/root/loads"
 
 sql() { k -n vivara-postgres exec -i vivara-1 -c postgres -- psql -U postgres -d food-catalog -v ON_ERROR_STOP=1 -At; }
 
+# What else the machine and the database do meanwhile, to tell a slow search from a busy machine.
+busy() {
+  while sleep 30; do
+    echo "machine: load $(cut -d' ' -f1-3 /proc/loadavg), $(vmstat 5 2 | awk 'END { print "user " $13 "% system " $14 "% idle " $15 "% disk " $16 "% stolen " $17 "%" }')"
+    echo "SELECT 'database: ' || left(regexp_replace(query, '\s+', ' ', 'g'), 80) FROM pg_stat_activity
+      WHERE backend_type = 'autovacuum worker' OR (state = 'active' AND pid <> pg_backend_pid()
+        AND now() - query_start > interval '1 second' AND backend_type = 'client backend')" | sql || true
+  done
+}
+
 create_test_client vivara-root vivara-root-web
 create_test_client
 
@@ -62,4 +72,9 @@ echo "SELECT jsonb_build_object(
 jq -e '(.names | length) > 100 and (.barcodes | length) > 100' "$work/sample.json" >/dev/null ||
   fail "the sample of foods is too small"
 sign_in
-SAMPLE="$work/sample.json" AUTH="$work/auth" k6 run "$here/food-search.js"
+busy &
+watching=$!
+code=0
+SAMPLE="$work/sample.json" AUTH="$work/auth" k6 run "$here/food-search.js" || code=$?
+kill "$watching"
+((code == 0)) || fail "the search under load missed its limits"

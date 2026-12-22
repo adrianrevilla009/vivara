@@ -1,0 +1,14 @@
+name: query-service
+description: Read models built from events, such as days with targets and averages, released by canary
+group: services
+layer: optional
+namespace: vivara-query-service
+needs: [envoy-gateway, keycloak, postgres, kafka, debezium-connect, argo-rollouts, nutrition]
+memoryMi: 640
+prepare: prepare.sh
+manifests: manifests
+ready:
+  - resource: rollout.argoproj.io/query-service
+    condition: Healthy
+after: after.sh
+cleanup: cleanup.sh

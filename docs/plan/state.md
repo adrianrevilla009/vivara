@@ -9,10 +9,11 @@ Updated: 2026-12-22
 
 ## Step in progress
 
-Step 3.6, targets and recipes. Next: step 3.7, the query service.
+Step 3.7, the query service. Next: step 3.8, the web screens.
 
 ## Done
 
+- Step 3.7: `query-service` with the days of a period, goals and averages.
 - Step 3.6: targets (by hand or proposed) and recipes in `nutrition`.
 - Step 3.5: `nutrition` with the diary, daily totals (checked against an independent
   calculation) and the consent for health data.
@@ -77,6 +78,9 @@ None. ADRs 0001 to 0011 are accepted.
 
 ## Known problems
 
+- `query-service` cannot rebuild days older than seven days from the topics, which do
+  not keep health data for ever. Before real users: a way to publish them again from
+  `nutrition`.
 - When branch protection is on, `main-build` needs a bypass for the
   `github-actions` app to commit image digests (ADR 0008).
 - Not built yet, by design: a dashboard per service, a span of the gateway
@@ -119,7 +123,7 @@ None. ADRs 0001 to 0011 are accepted.
 
 ## Next three steps
 
-1. Step 3.7: `query-service`, days of a range with totals, target and averages.
-2. Step 3.8: the web screens.
-3. Step 3.9: exit gate. Claude's sandbox cannot reach the food sources
+1. Step 3.8: the web screens.
+2. Step 3.9: exit gate. Claude's sandbox cannot reach the food sources
    (fdc.nal.usda.gov, static.openfoodfacts.org); GitHub's runners can.
+3. Phase 4, when the owner asks for it.

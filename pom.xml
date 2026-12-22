@@ -64,6 +64,11 @@
     <module>services/nutrition/adapters-in</module>
     <module>services/nutrition/adapters-out</module>
     <module>services/nutrition/bootstrap</module>
+    <module>services/query-service/domain</module>
+    <module>services/query-service/application</module>
+    <module>services/query-service/adapters-in</module>
+    <module>services/query-service/adapters-out</module>
+    <module>services/query-service/bootstrap</module>
     <module>tools/image-probe</module>
   </modules>
 

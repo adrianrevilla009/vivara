@@ -1,0 +1,90 @@
+openapi: 3.1.0
+info:
+  title: Vivara query API
+  version: 1.0.0
+  description: >-
+    Views built from the events of other services, a moment behind them. Everything here is seen by its person only, in
+    the tenant of the access token. Behind the gateway it is served under `/api/query-service`.
+  license: { name: MIT, identifier: MIT }
+servers:
+  - url: https://app.vivara.localhost/api/query-service
+security:
+  - bearer: []
+tags:
+  - name: nutrition
+    description: The food diary over time.
+paths:
+  /v1/nutrition/days:
+    get:
+      operationId: listNutritionDays
+      summary: Days of a period with totals, goals and averages
+      tags: [nutrition]
+      parameters:
+        - { name: from, in: query, required: true, schema: { type: string, format: date }, description: "First day, 2000 to 2199." }
+        - { name: to, in: query, required: true, schema: { type: string, format: date }, description: "Last day; the period has at most 366 days." }
+      responses:
+        "200":
+          description: The days that have entries, oldest first.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Overview" }
+        "400": { $ref: "#/components/responses/Problem" }
+        default: { $ref: "#/components/responses/Problem" }
+components:
+  securitySchemes:
+    bearer: { type: http, scheme: bearer, bearerFormat: JWT }
+  responses:
+    Problem:
+      description: The request failed.
+      content:
+        application/problem+json:
+          schema: { $ref: "#/components/schemas/Problem" }
+  schemas:
+    Nutrients:
+      type: object
+      description: Amounts by the keys of the food catalog, such as `energyKcal`. A nutrient nobody measured is absent.
+      additionalProperties: { type: number, minimum: 0 }
+    Day:
+      type: object
+      required: [date, entries, totals, incomplete, goal]
+      properties:
+        date: { type: string, format: date }
+        entries: { type: integer, minimum: 1 }
+        totals: { $ref: "#/components/schemas/Nutrients" }
+        incomplete:
+          type: array
+          description: Keys of `totals` that some entries say nothing about, so the real sum may be higher.
+          items: { type: string }
+        goal:
+          description: Energy and macros of the target that held on this day.
+          oneOf:
+            - type: "null"
+            - $ref: "#/components/schemas/Nutrients"
+    Overview:
+      type: object
+      required: [days, average, incomplete]
+      properties:
+        days:
+          type: array
+          items: { $ref: "#/components/schemas/Day" }
+        average:
+          $ref: "#/components/schemas/Nutrients"
+          description: For each nutrient, over the days that know it.
+        incomplete:
+          type: array
+          description: Keys of `average` that some of the days know only in part, or not at all.
+          items: { type: string }
+    Problem:
+      type: object
+      description: RFC 9457 problem details.
+      required: [type, title, status, code]
+      properties:
+        type: { type: string, format: uri }
+        title: { type: string }
+        status: { type: integer }
+        detail: { type: string }
+        instance: { type: string }
+        code:
+          type: string
+          description: Stable identifier to branch on.
+          examples: [platform.invalid-request]

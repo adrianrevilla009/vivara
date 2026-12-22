@@ -15,7 +15,7 @@ Briefs: [`briefs/phase-3.md`](briefs/phase-3.md). Design:
 - [x] Step 3.4: data loader: USDA and Open Food Facts, staging, quarantine, schedule
 - [x] Step 3.5: nutrition: diary, daily totals, consent
 - [x] Step 3.6: nutrition: targets and recipes
-- [ ] Step 3.7: query service: trends for the dashboard
+- [x] Step 3.7: query service: trends for the dashboard
 - [ ] Step 3.8: web app: diary, food search, barcode, recipes, targets, trends
 - [ ] Step 3.9: end-to-end journey, search load test and exit gate
 

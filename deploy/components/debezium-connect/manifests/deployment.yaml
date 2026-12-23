@@ -61,9 +61,10 @@ spec:
           resources:
             requests:
               cpu: 100m
-              memory: 512Mi
-            limits:
               memory: 640Mi
+            # Threads and buffers of each connector come on top of the heap.
+            limits:
+              memory: 1Gi
           securityContext:
             allowPrivilegeEscalation: false
             capabilities:

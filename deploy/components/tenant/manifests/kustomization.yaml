@@ -18,4 +18,4 @@ resources:
 images:
   - name: tenant
     newName: ghcr.io/adrianrevilla009/vivara/tenant
-    digest: sha256:28b2162c0582cf654e8540e1900bd1e98683abbf068d223bec1bce5a9035e1f1
+    digest: sha256:cf027a8aa1ebdb2da8296bb025ae7b0f9611c71dd72ea69629b3e1132946799e

@@ -4,6 +4,8 @@ import type { GymClass } from '@/api/client'
 import { open, resumed, TENANT } from './app'
 import { json, me, noContent, stubRoutes } from './fakes'
 
+/** Whom the token names. */
+export const PERSON = '1'
 export const uuid = (n: number) => `0195d3a0-0000-7000-8000-${String(n).padStart(12, '0')}`
 const HOUR = 3_600_000
 export const inHours = (hours: number) => new Date(Date.now() + hours * HOUR).toISOString()
@@ -58,6 +60,9 @@ export function start(path: string, routes: Routes, perms: string[] = []) {
   render(<App userManager={manager} />)
   return {
     manager,
+    /** The queries of what was read. */
+    asked: (to: string) =>
+      sent.filter((one) => one.to === to).map(({ query }) => new URLSearchParams(query)),
     introduced: () => sent.filter(({ to }) => to.endsWith('/me/contact')),
     sent: () => sent.filter(({ to }) => !to.startsWith('GET') && !/\/v1\/me(\/contact)?$/.test(to)),
   }

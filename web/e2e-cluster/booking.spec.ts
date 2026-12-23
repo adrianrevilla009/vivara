@@ -48,8 +48,8 @@ test('the only seat goes to one person and then to the one who waited', async ({
   await client.getByRole('button', { name: 'Save' }).click()
   await expect(client.getByText('Saved.')).toBeVisible()
 
-  // In a day and seven minutes, so that the reminder of the day before is due during this test.
-  const start = new Date(Date.now() + 24 * 3_600_000 + 7 * 60_000)
+  // In a day and ten minutes, so that the reminder of the day before is due during this test.
+  const start = new Date(Date.now() + 24 * 3_600_000 + 10 * 60_000)
   const date = inZone(start, { dateStyle: 'short' })
   await admin.getByRole('link', { name: 'Back to the planning' }).click()
   await admin.getByLabel('Repeat').selectOption('once')
@@ -81,5 +81,8 @@ test('the only seat goes to one person and then to the one who waited', async ({
   await client.getByRole('button', { name: 'Download for my calendar' }).click()
   expect((await file).suggestedFilename()).toBe('vivara.ics')
 
-  writeFileSync(BOOKING_FILE, JSON.stringify({ email: leo.email, subject: `Reminder: ${yoga}` }))
+  writeFileSync(
+    BOOKING_FILE,
+    JSON.stringify({ email: leo.email, subject: `Reminder: ${yoga}`, class: yoga }),
+  )
 })

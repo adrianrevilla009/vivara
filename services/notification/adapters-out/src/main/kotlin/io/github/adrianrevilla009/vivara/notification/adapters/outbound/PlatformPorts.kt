@@ -72,8 +72,10 @@ class PlatformPorts {
             channel: Channel,
             outcome: String,
         ) = Attributes.of(channelKey, channel.name.lowercase(), outcomeKey, outcome)
-        // Starts at zero, or an alert on the increase would miss the very first failure.
-        Channel.entries.forEach { messages.add(0, labels(it, "failed")) }
+        // They start at zero, or an alert on the increase would miss the very first one.
+        Channel.entries.forEach { channel ->
+            listOf("failed", "retried").forEach { messages.add(0, labels(channel, it)) }
+        }
         return Tally { channel, outcome -> messages.add(1, labels(channel, outcome)) }
     }
 }

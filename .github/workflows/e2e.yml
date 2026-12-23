@@ -142,6 +142,8 @@ jobs:
         run: tests/e2e/nutrition.sh
       - name: A class is booked, somebody moves up, and a reminder survives a broken mail server
         if: matrix.suite == 'booking'
+        # As a step that fails, so that the diagnostics still run.
+        timeout-minutes: 32
         run: tests/e2e/booking.sh
       - name: Foods of the open databases are searched under load (k6)
         if: matrix.suite == 'load'

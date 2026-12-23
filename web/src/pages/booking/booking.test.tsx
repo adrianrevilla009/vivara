@@ -62,6 +62,21 @@ test('each state of a class says what it is and offers only what is possible', a
   ])
 })
 
+test.each([
+  ['2026-12-24', 24],
+  // The clocks change here: these days have 23 and 25 hours.
+  ['2027-03-28', 23],
+  ['2026-10-25', 25],
+])('the timetable of %s goes from midnight to midnight here', async (day, hours) => {
+  const { asked } = start(`/timetable/${day}`, { [LIST]: () => json({ items: [] }) })
+  await vi.waitFor(() => {
+    expect(asked(LIST).length).toBeGreaterThan(0)
+  })
+  const [from, to] = ['from', 'to'].map((name) => new Date(asked(LIST)[0]?.get(name) ?? ''))
+  expect(from).toEqual(new Date(`${day}T00:00:00`))
+  expect((Number(to) - Number(from)) / 3_600_000).toBe(hours)
+})
+
 test('a refused booking says why', async () => {
   start('/timetable', {
     [LIST]: () => json({ items: [gymClass()] }),
@@ -144,7 +159,7 @@ const row = (n: number, status: string) => ({
 test('staff check people in by code and by name, and add somebody', async () => {
   let list = [row(1, 'BOOKED'), row(2, 'WAITING'), row(3, 'ATTENDED')]
   const people = [member(1, 'Eva'), member(2, null)]
-  const { sent } = start(
+  const { sent, asked } = start(
     `/classes/${uuid(1)}`,
     {
       [`GET ${CLASS}`]: () => json(gymClass()),
@@ -166,6 +181,9 @@ test('staff check people in by code and by name, and add somebody', async () => 
   expect(await screen.findByText('Eva')).toBeVisible()
   expect(screen.getByText('person2@vivara.example')).toBeVisible()
   expect(screen.getByText('Somebody who left')).toBeVisible()
+  expect(asked('GET /tenant/v1/members')[0]?.getAll('person').sort()).toEqual(
+    [201, 202, 203].map(uuid),
+  )
   await click('Check in')
   expect(await screen.findByText('Fill this in.')).toBeVisible()
   await userEvent.type(screen.getByLabelText('Code of the person'), 'k7mp2xqt')

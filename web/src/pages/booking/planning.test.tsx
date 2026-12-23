@@ -41,7 +41,7 @@ const TYPES = 'GET /booking/v1/class-types'
 const WEEKLY = 'GET /booking/v1/weekly-classes'
 
 test('a class is planned for every week, and once', async () => {
-  const { sent } = start(
+  const { sent, asked } = start(
     '/planning',
     {
       [PLACES]: () => items(place),
@@ -64,6 +64,7 @@ test('a class is planned for every week, and once', async () => {
   await fill('Last day (optional)', '2027-06-30')
   await userEvent.type(screen.getByLabelText(/^Instructor/), 'person1')
   await click(/^person1@/)
+  expect(asked('GET /tenant/v1/members').at(-1)?.get('q')).toBe('person1')
   await click('Plan')
   expect(await screen.findByText('Saved.')).toBeVisible()
 

@@ -37,6 +37,15 @@ spec:
           annotations:
             summary: '{{ $labels.consumergroup }} is {{ $value }} messages behind on {{ $labels.topic }}'
             description: The service is down, slow or stuck on a message.
+        - alert: EventsNotWatched
+          # Without these series the alerts above stay silent whatever happens.
+          expr: >-
+            absent(kafka_topic_partition_current_offset) or absent(cnpg_pg_replication_slots_active)
+          for: 15m
+          labels: {severity: warning}
+          annotations:
+            summary: Prometheus reads nothing from Kafka or from PostgreSQL
+            description: Look at the targets of their PodMonitors. Silence it where a profile runs without them.
     - name: messages
       rules:
         - alert: MessagesFailed
@@ -46,8 +55,8 @@ spec:
             summary: 'Messages by {{ $labels.channel }} did not arrive after every attempt'
             description: See the runbook of the notification service, which can send them again.
         - alert: MessagesRetried
-          expr: sum by (channel) (rate(vivara_notification_messages_total{outcome="retried"}[5m])) > 0
-          for: 15m
+          # Two, because one that goes out with the next attempt is nothing to look at.
+          expr: sum by (channel) (increase(vivara_notification_messages_total{outcome="retried"}[30m])) >= 2
           labels: {severity: warning}
           annotations:
             summary: 'Messages by {{ $labels.channel }} fail at the moment'

@@ -1,6 +1,12 @@
 import { skipToken, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
-import { currentSubscription, pushSupported, subscribeBrowser } from '@/lib/push'
+import {
+  currentSubscription,
+  isOwner,
+  ownSubscription,
+  pushSupported,
+  subscribeBrowser,
+} from '@/lib/push'
 import { useActive } from '@/tenancy/active'
 import { accepted, answer, retryLost, type Apis, type Preferences } from './client'
 import { useApis } from './context'
@@ -22,25 +28,31 @@ async function register(
 }
 
 /**
- * Tells the tenant's messages which language and clock the person has. A browser that already
- * shows messages goes on doing so for whoever is signed in now, in this tenant too.
+ * Tells the tenant's messages which language and clock the person has. A browser on which they
+ * turned messages on shows those of this tenant too.
  */
 export function useIntroduction(tenantId: string | undefined) {
   const apis = useApis()
+  const { person } = useActive()
   const { i18n } = useTranslation()
   const language = i18n.language === 'es' ? 'es' : 'en'
+  const queries = useQueryClient()
   useQuery({
-    queryKey: ['notifications', 'introduction', tenantId, language],
+    queryKey: ['notifications', 'introduction', tenantId, person, language],
     staleTime: Infinity,
-    queryFn: !tenantId
-      ? skipToken
-      : async () => {
-          const { timeZone } = Intl.DateTimeFormat().resolvedOptions()
-          accepted(await apis.notification.PUT('/v1/me/contact', { body: { language, timeZone } }))
-          const subscription = await currentSubscription()
-          if (subscription) await register(apis, subscription)
-          return true
-        },
+    queryFn:
+      !tenantId || !person
+        ? skipToken
+        : async () => {
+            const { timeZone } = Intl.DateTimeFormat().resolvedOptions()
+            const subscription = await ownSubscription(person)
+            await queries.invalidateQueries({ queryKey: BROWSER })
+            accepted(
+              await apis.notification.PUT('/v1/me/contact', { body: { language, timeZone } }),
+            )
+            if (subscription) await register(apis, subscription)
+            return true
+          },
   })
 }
 
@@ -80,11 +92,12 @@ export function useBrowser() {
 
 export function useStartPush() {
   const apis = useApis()
+  const { person = '' } = useActive()
   const queries = useQueryClient()
   return useMutation({
     mutationFn: async () => {
       const { publicKey } = answer(await apis.notification.GET('/v1/push-key'))
-      const subscription = await subscribeBrowser(publicKey)
+      const subscription = await subscribeBrowser(publicKey, person)
       if (!subscription) return
       try {
         await register(apis, subscription)
@@ -97,6 +110,15 @@ export function useStartPush() {
   })
 }
 
+async function forget(apis: Apis, subscription: PushSubscription) {
+  const signal = AbortSignal.timeout(3000)
+  const id = await register(apis, subscription, signal)
+  await apis.notification.DELETE('/v1/me/push-subscriptions/{id}', {
+    params: { path: { id } },
+    signal,
+  })
+}
+
 /**
  * Takes this browser off. What counts is that the browser itself lets go, which works offline
  * too: the service forgets a browser that its push service no longer knows.
@@ -104,22 +126,14 @@ export function useStartPush() {
 export function useStopPush() {
   const apis = useApis()
   const queries = useQueryClient()
-  const { tenantId } = useActive()
+  const { person, tenantId } = useActive()
   return async () => {
-    // The operator console has no messages, and shares the browser with the app.
-    if (!tenantId) return
+    // The operator console shares the browser with the app, and its people have no messages.
+    if (!isOwner(person)) return
     try {
       const subscription = await currentSubscription()
       if (!subscription) return
-      const signal = AbortSignal.timeout(3000)
-      await register(apis, subscription, signal)
-        .then((id) =>
-          apis.notification.DELETE('/v1/me/push-subscriptions/{id}', {
-            params: { path: { id } },
-            signal,
-          }),
-        )
-        .catch(() => undefined)
+      if (tenantId) await forget(apis, subscription).catch(() => undefined)
       await subscription.unsubscribe()
     } catch (failure) {
       console.warn('This browser could not be taken off the messages', failure)

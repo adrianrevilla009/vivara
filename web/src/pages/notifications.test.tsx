@@ -1,8 +1,9 @@
 import { screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, expect, test, vi } from 'vitest'
+import { savePreference } from '@/lib/preferences'
 import { json, noContent, problem } from '@/test/fakes'
-import { start, uuid } from '@/test/booking'
+import { PERSON, start, uuid } from '@/test/booking'
 
 const PREFERENCES = 'GET /notification/v1/me/preferences'
 const wanted = { email: true, push: true, quietHours: null, remindHoursBefore: 24 }
@@ -50,6 +51,7 @@ function browser(answer: NotificationPermission = 'granted', subscribed = false)
 }
 
 afterEach(() => {
+  savePreference('push-owner', '')
   Reflect.deleteProperty(navigator, 'serviceWorker')
 })
 
@@ -130,6 +132,7 @@ test('who says no to the browser gets no messages and no error', async () => {
 })
 
 test('signing out takes the browser off, even when the service does not answer', async () => {
+  savePreference('push-owner', PERSON)
   const state = browser('granted', true)
   const { sent, manager } = start('/notifications', {
     [PREFERENCES]: () => json(wanted),
@@ -139,7 +142,7 @@ test('signing out takes the browser off, even when the service does not answer',
     expect(state.current).toBeNull()
     return Promise.resolve()
   })
-  // A subscribed browser is handed to whoever is signed in now.
+  // Their own browser shows the messages of this tenant too.
   await vi.waitFor(() => {
     expect(sent().length).toBeGreaterThan(0)
   })
@@ -148,4 +151,16 @@ test('signing out takes the browser off, even when the service does not answer',
   await vi.waitFor(() => {
     expect(signOut).toHaveBeenCalled()
   })
+})
+
+test('a browser that somebody else left subscribed shows nothing to who comes next', async () => {
+  savePreference('push-owner', 'somebody-else')
+  const state = browser('granted', true)
+  const { sent, introduced } = start('/notifications', { [PREFERENCES]: () => json(wanted) })
+  expect(await screen.findByText('Does not show notifications.')).toBeVisible()
+  await vi.waitFor(() => {
+    expect(introduced()).toHaveLength(1)
+  })
+  expect(state.current).toBeNull()
+  expect(sent()).toEqual([])
 })

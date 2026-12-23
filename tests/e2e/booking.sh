@@ -12,8 +12,10 @@ kafka() { k -n vivara-kafka exec -i vivara-combined-0 -c kafka -- "bin/$1.sh" --
 sql() { k -n vivara-postgres exec -i vivara-1 -c postgres -- psql -U postgres -d notification -v ON_ERROR_STOP=1 -At; }
 
 say "an event that nobody can read goes to the dead letters, and the exporter shows it"
+dead_letters() { kafka kafka-get-offsets --topic "$topic-dlt" 2>/dev/null | awk -F: '{n += $3} END {print n + 0}'; }
+before=$(dead_letters || echo 0)
 echo 'not an event' | kafka kafka-console-producer --topic "$topic"
-dead() { kafka kafka-get-offsets --topic "$topic-dlt" 2>/dev/null | awk -F: '{n += $3} END {exit !(n > 0)}'; }
+dead() { (($(dead_letters) > before)); }
 eventually 120 dead || fail "no dead letter"
 # metric <namespace> <label> <port> <text>: whether the pods that Prometheus reads show it.
 metric() {
@@ -25,7 +27,7 @@ metric() {
 eventually 90 metric vivara-kafka strimzi.io/name=vivara-kafka-exporter 9404 \
   "^kafka_topic_partition_current_offset{.*topic=\"$topic-dlt\"} [1-9]" || fail "the alert for dead letters would stay silent"
 eventually 90 metric vivara-postgres cnpg.io/cluster=vivara 9187 \
-  '^cnpg_pg_replication_slots_active{.*} 1' || fail "the alert for unread events would stay silent"
+  '^cnpg_pg_replication_slots_active{.*slot_name="booking_outbox".*} 1' || fail "the alert for unread events would stay silent"
 
 say "one seat, two people, in browsers"
 head -c 24 /dev/urandom | base64 | tr -d '/+=\n' >"$work/password"
@@ -35,13 +37,18 @@ head -c 24 /dev/urandom | base64 | tr -d '/+=\n' >"$work/password"
     npx playwright test booking --config playwright.cluster.config.ts --trace off)
 
 say "the mail server is away when the reminder is due"
-k -n vivara-mailpit scale deployment/mailpit --replicas=0
-reminder() { [[ $(sql <<<"SELECT $1 FROM message WHERE kind = 'REMINDER' AND channel = 'EMAIL' AND state <> 'CANCELLED'") == "$2" ]]; }
-eventually 600 reminder "state, attempts > 0, reason IS NOT NULL" "PENDING|t|t" || {
+mail_server() { k -n vivara-mailpit scale deployment/mailpit --replicas="$1"; }
+trap 'mail_server 1 || true; cleanup' EXIT
+class=$(jq -r .class "$work/booking.json")
+[[ $class =~ ^Yoga\ [0-9a-f]{8}$ ]] || fail "no class from the browser"
+mail_server 0
+reminder() { [[ $(sql <<<"SELECT $1 FROM message WHERE kind = 'REMINDER' AND channel = 'EMAIL' AND state <> 'CANCELLED' AND class_name = '$class'") == "$2" ]]; }
+reminder "state" "PENDING" || fail "the reminder does not wait: the browser part took too long"
+eventually 900 reminder "state, attempts > 0, reason IS NOT NULL" "PENDING|t|t" || {
   sql <<<"SELECT kind, channel, state, due_at, next_at, attempts, reason FROM message"
   fail "no failed attempt"
 }
-k -n vivara-mailpit scale deployment/mailpit --replicas=1
+mail_server 1
 k -n vivara-mailpit rollout status deployment/mailpit --timeout=120s
 
 say "it arrives with a later attempt, once"
@@ -49,6 +56,8 @@ eventually 900 reminder "state" "SENT" || fail "the reminder was not sent"
 query=$(jq -r '"to:\"\(.email)\" subject:\"\(.subject)\"" | @uri' "$work/booking.json")
 arrived() { [[ $(http "https://mail.vivara.localhost/api/v1/search?query=$query" | jq .messages_count) == 1 ]]; }
 eventually 60 arrived || fail "the reminder is not in the mailbox"
+sleep 20 # a second one would leave with the next rounds of the sender
+arrived || fail "the reminder came more than once"
 
 say "without a token nobody sees classes or messages"
 for path in "booking/v1/bookings" "notification/v1/me/preferences" "notification/v1/root/failed-messages"; do

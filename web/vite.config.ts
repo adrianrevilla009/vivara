@@ -26,6 +26,8 @@ export default defineConfig({
   preview: { proxy: {} },
   test: {
     environment: 'jsdom',
+    // A zone whose clocks change, wherever this runs.
+    env: { TZ: 'Europe/Madrid' },
     setupFiles: ['./src/test/setup.ts'],
     include: ['src/**/*.test.{ts,tsx}'],
     coverage: {

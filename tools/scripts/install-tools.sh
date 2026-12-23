@@ -3,7 +3,7 @@
 # Everything goes under one directory (no sudo, no global installs):
 #   VIVARA_TOOLS_DIR (default: ~/.local/share/vivara-tools)
 # Needs: python3 (with venv), npm, curl, tar, sha256sum or shasum.
-# `install-tools.sh cluster` installs k3d, kubectl, helm, kubeconform and yq.
+# `install-tools.sh cluster` installs k3d, kubectl, helm, kubeconform, yq and promtool.
 # `install-tools.sh image` installs cosign, syft and crane.
 # `install-tools.sh iac` installs terraform and tflint (needs unzip).
 # In GitHub Actions the bin directory is added to GITHUB_PATH automatically.
@@ -135,6 +135,15 @@ install_cluster_tools() {
   verify "$tmp/yq" \
     "$(curl -fsSL "$yq/checksums-bsd" | grep "^SHA256 (yq_${os}_$arch) = " | cut -d' ' -f4)"
   install -m 0755 "$tmp/yq" "$bin_dir/yq"
+
+  log "promtool $PROMETHEUS_VERSION (GitHub release, checksum verified)"
+  local prom="https://github.com/prometheus/prometheus/releases/download/v$PROMETHEUS_VERSION"
+  local archive="prometheus-$PROMETHEUS_VERSION.$os-$arch"
+  curl -fsSL -o "$tmp/prometheus.tgz" "$prom/$archive.tar.gz"
+  verify "$tmp/prometheus.tgz" \
+    "$(curl -fsSL "$prom/sha256sums.txt" | grep "  $archive.tar.gz\$" | cut -d' ' -f1)"
+  tar -xzf "$tmp/prometheus.tgz" -C "$tmp" "$archive/promtool"
+  install -m 0755 "$tmp/$archive/promtool" "$bin_dir/promtool"
 }
 
 install_trivy() {

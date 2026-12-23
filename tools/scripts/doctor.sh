@@ -44,6 +44,7 @@ checks=(
   "cluster|major|mkcert|$MKCERT_VERSION|mkcert -version|https://github.com/FiloSottile/mkcert#installation"
   "cluster|major|kubeconform|$KUBECONFORM_VERSION|kubeconform -v|tools/scripts/install-tools.sh cluster"
   "cluster|major|yq|$YQ_VERSION|yq --version|tools/scripts/install-tools.sh cluster"
+  "cluster|major|promtool|$PROMETHEUS_VERSION|promtool --version|tools/scripts/install-tools.sh cluster"
   "iac|major|terraform|$TERRAFORM_VERSION|terraform version|tools/scripts/install-tools.sh iac"
   "iac|major|tflint|$TFLINT_VERSION|tflint --version|tools/scripts/install-tools.sh iac"
 )

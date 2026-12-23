@@ -18,7 +18,7 @@ tasks:
     cmds: [tools/scripts/install-tools.sh]
 
   tools:install:cluster:
-    desc: Install the cluster tools (k3d, kubectl, helm, kubeconform, yq) at the pinned versions
+    desc: Install the cluster tools (k3d, kubectl, helm, kubeconform, yq, promtool) at the pinned versions
     cmds: [tools/scripts/install-tools.sh cluster]
 
   tools:install:iac:

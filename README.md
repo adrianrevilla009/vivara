@@ -15,7 +15,7 @@ Requirements and their pinned versions are listed in
 ```bash
 tools/scripts/install-tools.sh    # pinned repository tools, including task (no sudo)
 export PATH="$HOME/.local/share/vivara-tools/bin:$PATH"
-task tools:install:cluster        # k3d, kubectl, helm, kubeconform, yq
+task tools:install:cluster        # k3d, kubectl, helm, kubeconform, yq, promtool
 task doctor                       # check local tools against the pinned versions
 task hooks                        # install the git hooks (lefthook)
 (cd web && npm ci && npx playwright install chromium)   # browser of the web tests

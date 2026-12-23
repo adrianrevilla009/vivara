@@ -18,4 +18,4 @@ resources:
 images:
   - name: booking
     newName: ghcr.io/adrianrevilla009/vivara/booking
-    newTag: main
+    digest: sha256:a8490b1b89e2934cd0a0fef8eba0286c5e4298c54658ce6cdffc65864c3972eb

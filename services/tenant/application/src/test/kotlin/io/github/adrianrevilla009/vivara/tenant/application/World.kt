@@ -279,7 +279,6 @@ class World {
             time,
         )
     val operate = OperateTenants(work, log, stores, inviter, announce, time)
-    val billing = FollowBilling(work, stores.tenants, announce)
     val manage = ManageMembers(access, stores, inviter, announce)
     val invite = ManageInvitations(access, stores, log, inviter, time)
     val join = JoinTenant(work, stores, announce, time)

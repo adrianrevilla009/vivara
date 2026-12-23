@@ -9,6 +9,7 @@ import io.github.adrianrevilla009.vivara.notification.application.Contacts
 import io.github.adrianrevilla009.vivara.notification.application.Desk
 import io.github.adrianrevilla009.vivara.notification.application.KeepContacts
 import io.github.adrianrevilla009.vivara.notification.application.Mail
+import io.github.adrianrevilla009.vivara.notification.application.Members
 import io.github.adrianrevilla009.vivara.notification.application.Messages
 import io.github.adrianrevilla009.vivara.notification.application.OperateMessages
 import io.github.adrianrevilla009.vivara.notification.application.PlanMessages
@@ -53,8 +54,9 @@ class UseCases {
     fun keepContacts(
         work: Work,
         desk: Desk,
+        members: Members,
         messages: Messages,
-    ) = KeepContacts(work, desk.contacts, desk.subscriptions, messages, TimeSource.system())
+    ) = KeepContacts(work, desk.contacts, members, desk.subscriptions, messages, TimeSource.system())
 
     @Bean
     fun planMessages(

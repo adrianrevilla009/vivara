@@ -29,7 +29,9 @@ flowchart LR
 | A browser address that points into the cluster | Only the push services of known browsers, HTTPS, no redirects; checked when stored and when used |
 | Push services read what people do | Every message is encrypted for the browser (RFC 8291) |
 | Staff or operators read addresses | No endpoint returns one; operators see tenant, kind and reason only |
-| Addresses in logs | `EmailAddress` and `Subscription` never print themselves; errors keep their kind only |
+| Two people share a computer | A browser belongs to the last who subscribed in the tenant; the web app unsubscribes at sign-out |
+| Somebody who left is known again through a token that still works | The newest word of the tenant service about a person is kept and asked |
+| Addresses in logs | `EmailAddress` and `Subscription` never print themselves; errors keep their kind only; calls to push services are not traced |
 | Header injection through names of classes | The mail library encodes headers; addresses with line breaks are refused |
 | Old messages tell where somebody was | Deleted 30 days after the class; contacts go when the person leaves the tenant |
 | Contacts of another tenant | Row-level security; the policy across tenants covers messages only, for reading |

@@ -111,7 +111,7 @@ class MessagesTest {
         office.operate.retry(operator, failed.message.id) shouldBe Outcome.success(Unit)
         send() shouldBe 1
         office.sent shouldHaveSize 1
-        office.trail shouldContainExactly listOf("message.retried")
+        office.trail shouldContainExactly listOf("listed", "retried")
         office.operate.retry(operator, failed.message.id) shouldBe Outcome.failure(Refusal.NOT_FOUND)
         office.operate.retry(operator, MessageId(UuidV7.generate())) shouldBe Outcome.failure(Refusal.NOT_FOUND)
     }
@@ -195,7 +195,7 @@ class MessagesTest {
     }
 
     @Test
-    fun `one failing browser has the push tried again`() {
+    fun `a push is tried again only while no browser has it`() {
         office.introduce()
         val (phone, laptop) = listOf("phone", "laptop").map(office::browser)
         listOf(phone, laptop).forEach { office.keep.subscribe(office.ana, it) }
@@ -204,8 +204,49 @@ class MessagesTest {
 
         office.send.sendDue(Channel.PUSH)
 
-        office.states(Channel.PUSH).first().second shouldBe MessageState.PENDING
-        office.tally shouldContainExactly listOf("PUSH retried")
+        office.states(Channel.PUSH).first().second shouldBe MessageState.SENT
+        office.answers[phone] = Delivery.Failed("busy")
+        office.plan.hear(office.news(BookingChange.CLASS_CANCELLED, revision = 2))
+        office.send.sendDue(Channel.PUSH)
+
+        office.tally shouldContainExactly listOf("PUSH sent", "PUSH retried")
+        office.sent shouldContainExactly listOf("/phone: Booking confirmed: Yoga")
+    }
+
+    @Test
+    fun `a push speaks the language of the person`() {
+        office.keep.introduce(office.ana, null, Language.SPANISH, Office.MADRID)
+        office.keep.subscribe(office.ana, office.browser("phone"))
+        office.plan.hear(office.news(BookingChange.PROMOTED))
+
+        office.send.sendDue(Channel.PUSH)
+
+        office.sent shouldContainExactly listOf("/phone: Tienes plaza: Yoga")
+    }
+
+    @Test
+    fun `a failed message about a cancelled booking cannot be sent again`() {
+        office.introduce()
+        office.plan.hear(office.news(BookingChange.BOOKED))
+        office.answer = Delivery.Failed("no answer")
+        repeat(240) { office.time.advance(Duration.ofMinutes(1)).also { send() } }
+        val failed = office.operate.failed(operator, null, 10).single()
+
+        office.plan.hear(office.news(BookingChange.CANCELLED, revision = 2))
+
+        office.operate.retry(operator, failed.message.id) shouldBe Outcome.failure(Refusal.NOT_FOUND)
+    }
+
+    @Test
+    fun `old news about somebody who came back changes nothing`() {
+        val left = office.time.now()
+        office.time.advance(Duration.ofMinutes(1))
+        office.keep.follow(office.ana, here = true, office.time.now())
+        office.introduce()
+
+        office.keep.follow(office.ana, here = false, left)
+
+        office.keep.prefer(office.ana, Preferences()) shouldBe Outcome.success(Unit)
     }
 
     @Test
@@ -223,9 +264,11 @@ class MessagesTest {
         office.introduce()
         office.plan.hear(office.news(BookingChange.BOOKED))
 
-        office.keep.forget(office.ana)
+        office.keep.follow(office.ana, here = false, office.time.now())
 
         office.states().map { it.second }.toSet() shouldBe setOf(MessageState.CANCELLED)
+        // The token still works for some minutes.
+        office.introduce()
         office.keep.prefer(office.ana, Preferences()) shouldBe Outcome.failure(Refusal.UNKNOWN_PERSON)
         office.time.advance(Duration.ofDays(33))
         office.send.forgetOld()

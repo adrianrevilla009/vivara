@@ -15,6 +15,20 @@ enum class Kind {
     PROMOTED,
     CLASS_CANCELLED,
     REMINDER,
+    ;
+
+    fun expiry(about: ClassFacts): Instant =
+        if (this ==
+            CLASS_CANCELLED
+        ) {
+            about.startsAt + WORTH_KNOWING
+        } else {
+            about.startsAt
+        }
+
+    private companion object {
+        val WORTH_KNOWING: Duration = Duration.ofDays(1)
+    }
 }
 
 enum class MessageState {
@@ -67,7 +81,7 @@ data class Message(
 ) {
     /** Later it is of no use. A cancelled class is worth knowing for another day. */
     val expiresAt: Instant
-        get() = if (kind == Kind.CLASS_CANCELLED) about.startsAt + Duration.ofDays(1) else about.startsAt
+        get() = kind.expiry(about)
 
     /** What to do with it at [now], for somebody who is reached through [contact]. */
     fun departure(

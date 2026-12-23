@@ -130,14 +130,15 @@ class JdbcMessages(
 
     override fun cancel(booking: BookingId) {
         jdbc
-            .sql("UPDATE message SET state = 'CANCELLED' WHERE booking_id = :booking AND state = 'PENDING'")
-            .param("booking", booking.value)
+            .sql(
+                "UPDATE message SET state = 'CANCELLED' WHERE booking_id = :booking AND state IN ('PENDING', 'FAILED')",
+            ).param("booking", booking.value)
             .update()
     }
 
     override fun cancelAll(reader: Reader) {
         jdbc
-            .sql("UPDATE message SET state = 'CANCELLED' WHERE person_id = :person AND state = 'PENDING'")
+            .sql("UPDATE message SET state = 'CANCELLED' WHERE person_id = :person AND state IN ('PENDING', 'FAILED')")
             .param("person", reader.person.value)
             .update()
     }

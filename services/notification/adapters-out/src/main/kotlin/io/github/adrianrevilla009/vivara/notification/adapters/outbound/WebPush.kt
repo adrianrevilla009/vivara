@@ -47,11 +47,7 @@ class WebPush(
     constructor(properties: PushProperties) : this(
         properties,
         // Redirects are not followed: they could lead to an address that was never checked.
-        HttpClient
-            .newBuilder()
-            .connectTimeout(TIMEOUT)
-            .followRedirects(HttpClient.Redirect.NEVER)
-            .build(),
+        client(),
         TimeSource.system(),
     )
 
@@ -121,11 +117,18 @@ class WebPush(
             else -> Delivery.Failed("push service: HTTP $status")
         }
 
-    private companion object {
-        val LOG = LoggerFactory.getLogger(WebPush::class.java)
-        val TIMEOUT: Duration = Duration.ofSeconds(5)
-        val SUCCESS = 200..299
-        const val NOT_FOUND = 404
-        const val GONE = 410
+    internal companion object {
+        fun client(): HttpClient =
+            HttpClient
+                .newBuilder()
+                .connectTimeout(TIMEOUT)
+                .followRedirects(HttpClient.Redirect.NEVER)
+                .build()
+
+        private val LOG = LoggerFactory.getLogger(WebPush::class.java)
+        private val TIMEOUT: Duration = Duration.ofSeconds(5)
+        private val SUCCESS = 200..299
+        private const val NOT_FOUND = 404
+        private const val GONE = 410
     }
 }

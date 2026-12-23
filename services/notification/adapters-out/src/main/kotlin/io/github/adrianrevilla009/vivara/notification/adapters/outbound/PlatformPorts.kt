@@ -4,8 +4,11 @@ import io.github.adrianrevilla009.vivara.notification.application.Tally
 import io.github.adrianrevilla009.vivara.notification.application.Trail
 import io.github.adrianrevilla009.vivara.notification.application.Work
 import io.github.adrianrevilla009.vivara.notification.domain.Channel
+import io.github.adrianrevilla009.vivara.notification.domain.MessageId
+import io.github.adrianrevilla009.vivara.platform.audit.AuditCategory
 import io.github.adrianrevilla009.vivara.platform.audit.AuditRecord
 import io.github.adrianrevilla009.vivara.platform.audit.AuditTrail
+import io.github.adrianrevilla009.vivara.platform.kernel.context.Actor
 import io.github.adrianrevilla009.vivara.platform.kernel.id.TenantId
 import io.github.adrianrevilla009.vivara.platform.kernel.time.TimeSource
 import io.github.adrianrevilla009.vivara.platform.outbox.Outbox
@@ -37,8 +40,24 @@ class PlatformPorts {
             AuditTrail(TimeSource.system()) {
                 outbox.append(OutboxEvent(it.id, it.tenantId, it.stream, it.key, it.type, it.payload))
             }
-        return Trail { tenant, operator, action, message ->
-            trail.record(AuditRecord(tenant, operator, action, "message", "$message", emptyMap()))
+        return object : Trail {
+            override fun retried(
+                tenant: TenantId,
+                operator: Actor.Operator,
+                message: MessageId,
+            ) = trail.record(AuditRecord(tenant, operator, "message.retried", "message", "$message"))
+
+            override fun listed(operator: Actor.Operator) =
+                trail.record(
+                    AuditRecord(
+                        TenantId.PLATFORM,
+                        operator,
+                        "message.failed-listed",
+                        "platform",
+                        "messages",
+                        category = AuditCategory.ACCESS,
+                    ),
+                )
         }
     }
 

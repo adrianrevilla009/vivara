@@ -31,7 +31,7 @@ data class BookingNews(
                 it > now && (change == BookingChange.BOOKED || change == BookingChange.PROMOTED)
             }
         return listOfNotNull(
-            atOnce?.takeIf { now < about.startsAt }?.let { it to now },
+            atOnce?.takeIf { now < it.expiry(about) }?.let { it to now },
             reminder?.let { Kind.REMINDER to it },
         )
     }

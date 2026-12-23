@@ -19,11 +19,14 @@ import io.kotest.matchers.string.shouldNotContain
 import io.mockk.every
 import io.mockk.mockk
 import org.junit.jupiter.api.Test
+import tools.jackson.databind.json.JsonMapper
+import java.io.ByteArrayOutputStream
 import java.io.IOException
 import java.math.BigInteger
 import java.net.http.HttpClient
 import java.net.http.HttpRequest
 import java.net.http.HttpResponse
+import java.nio.ByteBuffer
 import java.security.KeyFactory
 import java.security.KeyPair
 import java.security.Signature
@@ -33,6 +36,12 @@ import java.time.Duration
 import java.time.Instant
 import java.time.ZoneOffset
 import java.util.Base64
+import java.util.concurrent.Flow
+import javax.crypto.Cipher
+import javax.crypto.KeyAgreement
+import javax.crypto.Mac
+import javax.crypto.spec.GCMParameterSpec
+import javax.crypto.spec.SecretKeySpec
 
 class PushTest {
     private val start = Instant.parse("2026-06-10T16:00:00Z")
@@ -114,6 +123,71 @@ class PushTest {
         bytes(body).decodeToString() shouldBe
             """{"aud":"https://push.example.com","exp":$expires,"sub":"https://app.test"}"""
         PushKeys.properties.toString() shouldNotContain PushKeys.properties.privateKey
+    }
+
+    @Test
+    fun `the browser can read what it is about, and where to go`() {
+        answering(201)
+
+        val body = BodySink().read(requests.single())
+        JsonMapper().readTree(opened(body)) shouldBe
+            JsonMapper().readTree(
+                """{"title":"Reminder","body":"Yoga","tag":"${message.booking}","url":"/bookings"}""",
+            )
+    }
+
+    /** What a browser does: the way back of RFC 8291, with the private key of the subscription. */
+    private fun opened(body: ByteArray): ByteArray {
+        val (salt, rest) = body.copyOf(16) to body.copyOfRange(21, body.size)
+        val (public, sealed) = rest.copyOf(65) to rest.copyOfRange(65, rest.size)
+        val shared =
+            KeyAgreement.getInstance("ECDH").run {
+                init(PushKeys.pair.private)
+                doPhase(Curve.point(public), true)
+                generateSecret()
+            }
+
+        fun hmac(
+            key: ByteArray,
+            data: ByteArray,
+        ) = Mac.getInstance("HmacSHA256").apply { init(SecretKeySpec(key, "HmacSHA256")) }.doFinal(data)
+        val info = "WebPush: info\u0000".toByteArray() + subscription.key + public + 1
+        val base = hmac(salt, hmac(hmac(subscription.secret, shared), info))
+        val key = hmac(base, "Content-Encoding: aes128gcm\u0000\u0001".toByteArray()).copyOf(16)
+        val nonce = hmac(base, "Content-Encoding: nonce\u0000\u0001".toByteArray()).copyOf(12)
+        return Cipher
+            .getInstance("AES/GCM/NoPadding")
+            .run {
+                init(Cipher.DECRYPT_MODE, SecretKeySpec(key, "AES"), GCMParameterSpec(128, nonce))
+                doFinal(sealed)
+            }.dropLast(1)
+            .toByteArray()
+    }
+
+    private class BodySink : Flow.Subscriber<ByteBuffer> {
+        private val bytes = ByteArrayOutputStream()
+
+        fun read(request: HttpRequest): ByteArray {
+            request.bodyPublisher().get().subscribe(this)
+            return bytes.toByteArray()
+        }
+
+        override fun onSubscribe(subscription: Flow.Subscription) = subscription.request(Long.MAX_VALUE)
+
+        override fun onNext(item: ByteBuffer) {
+            val chunk = ByteArray(item.remaining())
+            item.get(chunk)
+            bytes.writeBytes(chunk)
+        }
+
+        override fun onError(throwable: Throwable) = throw throwable
+
+        override fun onComplete() = Unit
+    }
+
+    @Test
+    fun `redirects are not followed`() {
+        WebPush.client().followRedirects() shouldBe HttpClient.Redirect.NEVER
     }
 
     @Test

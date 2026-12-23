@@ -95,13 +95,14 @@ class ListenersTest {
     }
 
     @Test
-    fun `only those who leave are forgotten`() {
-        members.on(member("JOINED"))
+    fun `the service hears who comes and who leaves`() {
         members.on(member("REMOVED", type = "SomethingElse"))
         confirmVerified(keep)
 
+        members.on(member("JOINED"))
+        verify { keep.follow(reader, true, Instant.ofEpochMilli(1)) }
         members.on(member("REMOVED"))
-        verify { keep.forget(reader) }
+        verify { keep.follow(reader, false, Instant.ofEpochMilli(1)) }
     }
 
     @Test

@@ -1,7 +1,7 @@
 # Event catalog: notification
 
 It publishes nothing but audit records: `message.retried`, when an operator sends a
-failed message again.
+failed message again, and `message.failed-listed` (access), when one looks at the list.
 
 | Listens to | Group | Why |
 | --- | --- | --- |

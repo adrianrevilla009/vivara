@@ -143,7 +143,7 @@ class NotificationServiceTest
         @Test
         fun `a reminder comes on time`() {
             introduce()
-            announce("BOOKED", 1, startsIn = Duration.ofHours(1) + Duration.ofSeconds(3))
+            announce("BOOKED", 1, startsIn = Duration.ofHours(1) + Duration.ofSeconds(12))
 
             eventually {
                 mails() shouldContainExactly
@@ -168,8 +168,8 @@ class NotificationServiceTest
             failed.count { it == id } shouldBe 1
 
             call("POST", "/v1/root/failed-messages/$id/retry").status shouldBe 204
-            // The record of what the operator did leaves for the audit service.
-            relay.forward() shouldBe 1
+            // The records of what the operator saw and did leave for the audit service.
+            relay.forward() shouldBe 2
 
             eventually { mails() shouldContainExactly listOf("Subject: Booking confirmed: Yoga") }
         }
@@ -180,8 +180,11 @@ class NotificationServiceTest
             announce("BOOKED", 1)
             announce("CLASS_CANCELLED", 2)
             announce("BOOKED", 1)
+            // Same topic and key, so what comes before it has been heard when this one is.
+            announce("CLASS_CANCELLED", 3)
 
-            eventually { mail("CLASS_CANCELLED").single()["state"] shouldBe "SENT" }
+            eventually { mail("CLASS_CANCELLED").size shouldBe 2 }
+            eventually { mail("CLASS_CANCELLED").last()["state"] shouldBe "SENT" }
             mail("REMINDER").map { it["state"] } shouldContainExactly listOf("CANCELLED")
         }
 

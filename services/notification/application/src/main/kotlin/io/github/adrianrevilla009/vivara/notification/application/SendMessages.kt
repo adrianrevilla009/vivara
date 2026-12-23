@@ -76,7 +76,10 @@ class SendMessages(
             mail.send(leaving.contact, leaving.text())
         }
 
-    /** To every browser of the person. One that is gone is forgotten; one that fails has all tried again. */
+    /**
+     * To every browser of the person; one that is gone is forgotten. Once one has the message it
+     * counts as sent: trying again would repeat it there.
+     */
     private fun byPush(leaving: Leaving): Delivery {
         val results = leaving.browsers.associateWith { push.send(it, leaving.message, leaving.text()) }
         val gone = results.filterValues { it is Delivery.Gone }.keys
@@ -84,8 +87,9 @@ class SendMessages(
             val reader = leaving.message.reader
             work.run(reader.tenant) { gone.forEach { desk.subscriptions.remove(reader, it.id) } }
         }
-        return results.values.firstOrNull { it is Delivery.Failed }
-            ?: if (results.values.any { it is Delivery.Done }) Delivery.Done else Delivery.Gone
+        return results.values.firstOrNull { it is Delivery.Done }
+            ?: results.values.firstOrNull { it is Delivery.Failed }
+            ?: Delivery.Gone
     }
 
     private fun Leaving.text() = Wording.of(message.kind, message.about, contact.language)

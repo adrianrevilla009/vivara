@@ -62,7 +62,7 @@ class Office {
     private val store = MemoryMessages()
     private val desk = Desk(MemoryContacts(), MemorySubscriptions(), store)
     private val queue = MemoryQueue()
-    val keep = KeepContacts(work, desk.contacts, desk.subscriptions, store, time)
+    val keep = KeepContacts(work, desk.contacts, MemoryMembers(), desk.subscriptions, store, time)
     val plan = PlanMessages(work, desk.contacts, store, time)
     val send =
         SendMessages(
@@ -70,12 +70,18 @@ class Office {
             queue,
             desk,
             mail = { contact, text -> deliver("${contact.email?.value}: ${text.subject}", answer) },
-            push = { browser, _, text -> deliver("browser: ${text.subject}", answers[browser] ?: answer) },
+            push = {
+                browser,
+                _,
+                text,
+                ->
+                deliver("${browser.endpoint.path}: ${text.subject}", answers[browser] ?: answer)
+            },
             tally = { channel, outcome -> tally += "$channel $outcome" },
             time,
         )
     val operate =
-        OperateMessages(work, queue, store, { _, _, action, _ -> trail += action.also { check(inWork) } }, time)
+        OperateMessages(work, queue, store, Recorder(), time)
 
     private fun deliver(
         what: String,
@@ -106,8 +112,26 @@ class Office {
         return checkNotNull(Subscription.of("https://push.example.com/$name", key, secret, setOf("push.example.com")))
     }
 
+    private inner class Recorder : Trail {
+        override fun retried(
+            tenant: TenantId,
+            operator: Actor.Operator,
+            message: MessageId,
+        ) {
+            check(inWork)
+            trail += "retried"
+        }
+
+        override fun listed(operator: Actor.Operator) {
+            check(inWork)
+            trail += "listed"
+        }
+    }
+
     private inner class MemoryContacts : Contacts {
         override fun find(reader: Reader) = people[reader].also { check(inWork) }
+
+        override fun findToChange(reader: Reader) = find(reader)
 
         override fun save(
             reader: Reader,
@@ -120,6 +144,23 @@ class Office {
             people.remove(reader)
             browsers.removeIf { it.first == reader }
         }
+    }
+
+    private inner class MemoryMembers : Members {
+        private val news = mutableMapOf<Reader, Pair<Boolean, Instant>>()
+
+        override fun note(
+            reader: Reader,
+            here: Boolean,
+            at: Instant,
+        ): Boolean {
+            check(inWork)
+            val fresh = news[reader]?.let { at >= it.second } ?: true
+            if (fresh) news[reader] = here to at
+            return fresh
+        }
+
+        override fun hasLeft(reader: Reader) = news[reader]?.first == false
     }
 
     private inner class MemorySubscriptions : Subscriptions {
@@ -165,7 +206,9 @@ class Office {
         override fun cancelAll(reader: Reader) = cancelWhere { it.reader == reader }
 
         private fun cancelWhere(fits: (Message) -> Boolean) =
-            messages.values.filter { fits(it) }.forEach { move(it.id, MessageState.CANCELLED) }
+            messages.values
+                .filter { fits(it) && it.state in setOf(MessageState.PENDING, MessageState.FAILED) }
+                .forEach { messages[it.id] = it.copy(state = MessageState.CANCELLED) }
 
         private fun move(
             id: MessageId,

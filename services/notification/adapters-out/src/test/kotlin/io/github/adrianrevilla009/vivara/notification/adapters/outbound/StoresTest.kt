@@ -2,6 +2,7 @@ package io.github.adrianrevilla009.vivara.notification.adapters.outbound
 
 import io.github.adrianrevilla009.vivara.notification.application.Attempts
 import io.github.adrianrevilla009.vivara.notification.application.Contacts
+import io.github.adrianrevilla009.vivara.notification.application.Members
 import io.github.adrianrevilla009.vivara.notification.application.Messages
 import io.github.adrianrevilla009.vivara.notification.application.Queue
 import io.github.adrianrevilla009.vivara.notification.application.Subscriptions
@@ -61,6 +62,7 @@ class StoresTest
         private val work: Work,
         private val contacts: Contacts,
         private val subscriptions: Subscriptions,
+        private val members: Members,
         private val messages: Messages,
         private val attempts: Attempts,
         private val queue: Queue,
@@ -81,6 +83,16 @@ class StoresTest
         private val operator = Actor.Operator(ActorId.new())
         private val booking = BookingId(UuidV7.generate())
         private val contact = Contact(EmailAddress("ana@example.com"), Language.SPANISH, ZoneId.of("Europe/Madrid"))
+
+        private val browser =
+            checkNotNull(
+                Subscription.of(
+                    "https://push.example.com/a",
+                    PushKeys.properties.publicKey,
+                    "AAAAAAAAAAAAAAAAAAAAAA",
+                    PushKeys.properties.hosts,
+                ),
+            )
 
         private fun <T : Any> run(work: () -> T) = this.work.run(ana.tenant, work)
 
@@ -125,22 +137,55 @@ class StoresTest
                 run { listOfNotNull(contacts.find(ana)) } shouldContainExactly listOf(it)
             }
 
-            val browser =
-                checkNotNull(
-                    Subscription.of(
-                        "https://push.example.com/a",
-                        PushKeys.properties.publicKey,
-                        "AAAAAAAAAAAAAAAAAAAAAA",
-                        PushKeys.properties.hosts,
-                    ),
-                )
             repeat(2) { run { subscriptions.save(ana, browser) } }
             run { subscriptions.of(ana) }.map { it.endpoint } shouldContainExactly listOf(browser.endpoint)
             run { subscriptions.of(ben) }.shouldBeEmpty()
             run { subscriptions.remove(ben, browser.id) }
-            run { subscriptions.of(ana) }.size shouldBe 1
             run { contacts.forget(ana) }
             run { subscriptions.of(ana) }.shouldBeEmpty()
+        }
+
+        @Test
+        fun `a browser belongs to the last who subscribed`() {
+            listOf(ana, ben).forEach { run { contacts.save(it, contact) } }
+            run { subscriptions.save(ana, browser) }
+            run { subscriptions.save(ben, browser) }
+
+            run { subscriptions.of(ana) }.shouldBeEmpty()
+            run { subscriptions.of(ben) }.size shouldBe 1
+        }
+
+        @Test
+        fun `a stored address that is no known push service is left out`() {
+            run { contacts.save(ana, contact) }
+            run {
+                jdbc
+                    .sql(
+                        """
+                        INSERT INTO subscription (id, tenant_id, person_id, endpoint, key, secret)
+                        VALUES (?, ?, ?, 'https://vivara-rw.vivara-postgres.svc/a', ?, ?)
+                        """.trimIndent(),
+                    ).params(
+                        UuidV7.generate(),
+                        ana.tenant.value,
+                        ana.person.value,
+                        Curve.bytes(PushKeys.pair.public),
+                        ByteArray(16),
+                    ).update()
+            }
+
+            run { subscriptions.of(ana) }.shouldBeEmpty()
+        }
+
+        @Test
+        fun `only the newest word about a member counts`() {
+            run { members.hasLeft(ana) } shouldBe false
+
+            run { members.note(ana, true, now) } shouldBe true
+            run { members.note(ana, false, now - Duration.ofSeconds(1)) } shouldBe false
+            run { members.hasLeft(ana) } shouldBe false
+            run { members.note(ana, false, now + Duration.ofSeconds(1)) } shouldBe true
+            run { members.hasLeft(ana) } shouldBe true
         }
 
         @Test
@@ -198,6 +243,7 @@ class StoresTest
         fun `what is cancelled during an attempt stays cancelled`() {
             val (first, second) = List(2) { message() }
             claim(first)
+            run { attempts.failed(second.id, "busy", null) }
             val other = message(reader = ben)
 
             run { messages.cancelAll(ana) }
@@ -218,7 +264,10 @@ class StoresTest
 
             run { messages.moveReminders(ana, Duration.ofHours(3), before) }
 
-            due() shouldNotContain reminder.id
+            fun due(at: Instant) = queue.due(Channel.EMAIL, at, 1000).map { it.second }
+            val moved = reminder.about.startsAt - Duration.ofHours(3)
+            due(moved - Duration.ofSeconds(1)) shouldNotContain reminder.id
+            due(moved) shouldContain reminder.id
             listOf(confirmed, his).forEach { due() shouldContain it.id }
         }
 
@@ -238,7 +287,8 @@ class StoresTest
 
         @Test
         fun `what operators do is recorded inside the work`() {
-            run { trail.record(ana.tenant, operator, "message.retried", MessageId(UuidV7.generate())) }
+            run { trail.retried(ana.tenant, operator, MessageId(UuidV7.generate())) }
+            work.run(TenantId.PLATFORM) { trail.listed(operator) }
             tally.count(Channel.EMAIL, "sent")
         }
 

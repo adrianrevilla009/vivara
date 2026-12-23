@@ -127,6 +127,8 @@ class MessageTest {
 
         news.calls(Duration.ofHours(24), dayBefore).map { it.first } shouldContainExactly listOf(Kind.CONFIRMED)
         news.calls(Duration.ofHours(24), start).shouldBeEmpty()
+        val calledOff = news.copy(change = BookingChange.CLASS_CANCELLED)
+        calledOff.calls(HOUR, start).map { it.first } shouldContainExactly listOf(Kind.CLASS_CANCELLED)
     }
 
     @Test

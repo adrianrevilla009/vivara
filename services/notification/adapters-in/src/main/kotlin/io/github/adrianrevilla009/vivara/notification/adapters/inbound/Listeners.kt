@@ -56,7 +56,7 @@ class BookingListener(
     }
 }
 
-/** Forgets the address of people who leave a tenant. */
+/** Follows who comes and goes. Only the newest event about a person counts, so repeats do no harm. */
 @Component
 class MembershipListener(
     private val keep: KeepContacts,
@@ -68,9 +68,9 @@ class MembershipListener(
         val envelope = record.toEnvelope()
         if (envelope.type != "MembershipChanged") return
         val event = codec.decode(envelope.payload)
-        if (event.text("change") == "REMOVED") {
-            keep.forget(read { Reader(envelope.tenantId, ActorId.parse(event.text("personId"))) })
-        }
+        val reader = read { Reader(envelope.tenantId, ActorId.parse(event.text("personId"))) }
+        val at = Instant.ofEpochMilli(event["occurredAt"] as Long)
+        keep.follow(reader, here = event.text("change") != "REMOVED", at)
     }
 
     companion object {

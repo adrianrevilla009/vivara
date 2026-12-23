@@ -78,6 +78,8 @@ spec:
             - {name: OTEL_EXPORTER_OTLP_ENDPOINT, value: "http://otel-collector.vivara-otel.svc:4318"}
             - {name: OTEL_METRIC_EXPORT_INTERVAL, value: "10000"}
             - {name: OTEL_SERVICE_NAME, value: notification}
+            # The address of a browser is a secret, and traces would hold it.
+            - {name: OTEL_INSTRUMENTATION_JAVA_HTTP_CLIENT_ENABLED, value: "false"}
             # Lets the analysis tell the canary's metrics from the stable version's.
             - name: REVISION
               valueFrom:

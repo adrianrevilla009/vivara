@@ -1,6 +1,7 @@
 package io.github.adrianrevilla009.vivara.notification.adapters.outbound
 
 import io.github.adrianrevilla009.vivara.notification.application.Contacts
+import io.github.adrianrevilla009.vivara.notification.application.Members
 import io.github.adrianrevilla009.vivara.notification.application.Subscriptions
 import io.github.adrianrevilla009.vivara.notification.domain.Contact
 import io.github.adrianrevilla009.vivara.notification.domain.EmailAddress
@@ -13,6 +14,7 @@ import org.springframework.jdbc.core.simple.JdbcClient
 import org.springframework.stereotype.Repository
 import java.sql.ResultSet
 import java.time.Duration
+import java.time.Instant
 import java.time.LocalTime
 import java.time.ZoneId
 import java.util.Base64
@@ -22,9 +24,16 @@ import java.util.UUID
 class JdbcContacts(
     private val jdbc: JdbcClient,
 ) : Contacts {
-    override fun find(reader: Reader): Contact? =
+    override fun find(reader: Reader): Contact? = one(reader, "")
+
+    override fun findToChange(reader: Reader): Contact? = one(reader, "FOR UPDATE")
+
+    private fun one(
+        reader: Reader,
+        lock: String,
+    ): Contact? =
         jdbc
-            .sql("SELECT * FROM contact WHERE person_id = :person")
+            .sql("SELECT * FROM contact WHERE person_id = :person $lock")
             .param("person", reader.person.value)
             .query { row, _ -> row.toContact() }
             .optional()
@@ -81,6 +90,35 @@ class JdbcContacts(
 }
 
 @Repository
+class JdbcMembers(
+    private val jdbc: JdbcClient,
+) : Members {
+    override fun note(
+        reader: Reader,
+        here: Boolean,
+        at: Instant,
+    ): Boolean =
+        jdbc
+            .sql(
+                """
+                INSERT INTO member (tenant_id, person_id, here, noted_at) VALUES ($TENANT, :person, :here, :at)
+                ON CONFLICT (tenant_id, person_id) DO UPDATE SET here = excluded.here, noted_at = excluded.noted_at
+                WHERE excluded.noted_at >= member.noted_at
+                """.trimIndent(),
+            ).param("person", reader.person.value)
+            .param("here", here)
+            .param("at", at.sql())
+            .update() == 1
+
+    override fun hasLeft(reader: Reader): Boolean =
+        jdbc
+            .sql("SELECT EXISTS (SELECT FROM member WHERE person_id = :person AND NOT here)")
+            .param("person", reader.person.value)
+            .query(Boolean::class.java)
+            .single()
+}
+
+@Repository
 class JdbcSubscriptions(
     private val jdbc: JdbcClient,
     private val push: PushProperties,
@@ -108,6 +146,11 @@ class JdbcSubscriptions(
         reader: Reader,
         subscription: Subscription,
     ) {
+        jdbc
+            .sql("DELETE FROM subscription WHERE id = :id AND person_id <> :person")
+            .param("id", subscription.id)
+            .param("person", reader.person.value)
+            .update()
         jdbc
             .sql(
                 """

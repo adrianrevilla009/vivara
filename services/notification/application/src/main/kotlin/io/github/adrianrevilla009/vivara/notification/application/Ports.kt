@@ -55,6 +55,9 @@ data class Failure(
 interface Contacts {
     fun find(reader: Reader): Contact?
 
+    /** The same, and nobody else changes it until the transaction ends. */
+    fun findToChange(reader: Reader): Contact?
+
     fun save(
         reader: Reader,
         contact: Contact,
@@ -64,9 +67,25 @@ interface Contacts {
     fun forget(reader: Reader)
 }
 
+/**
+ * What the tenant service said about who is here. A token outlives a membership by some
+ * minutes, so its word is not enough.
+ */
+interface Members {
+    /** Keeps the newest word about a person; false when a newer one is known already. */
+    fun note(
+        reader: Reader,
+        here: Boolean,
+        at: Instant,
+    ): Boolean
+
+    fun hasLeft(reader: Reader): Boolean
+}
+
 interface Subscriptions {
     fun of(reader: Reader): List<Subscription>
 
+    /** The browser belongs to this reader now, and to nobody else in the tenant. */
     fun save(
         reader: Reader,
         subscription: Subscription,
@@ -89,7 +108,7 @@ interface Messages {
 
     fun add(message: Message)
 
-    /** Cancels what is not sent yet about [booking]. */
+    /** Cancels what is not sent about [booking], failed messages too: nobody shall send them again. */
     fun cancel(booking: BookingId)
 
     fun cancelAll(reader: Reader)
@@ -179,12 +198,14 @@ fun interface Tally {
     )
 }
 
-/** Records what operators do. */
-fun interface Trail {
-    fun record(
+/** Records what operators do and look at. */
+interface Trail {
+    fun retried(
         tenant: TenantId,
         operator: Actor.Operator,
-        action: String,
         message: MessageId,
     )
+
+    /** For the platform: the list spans all tenants. */
+    fun listed(operator: Actor.Operator)
 }

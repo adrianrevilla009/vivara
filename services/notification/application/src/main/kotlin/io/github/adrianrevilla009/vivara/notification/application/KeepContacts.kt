@@ -8,6 +8,7 @@ import io.github.adrianrevilla009.vivara.notification.domain.Reader
 import io.github.adrianrevilla009.vivara.notification.domain.Subscription
 import io.github.adrianrevilla009.vivara.platform.kernel.Outcome
 import io.github.adrianrevilla009.vivara.platform.kernel.time.TimeSource
+import java.time.Instant
 import java.time.ZoneId
 import java.util.UUID
 
@@ -21,14 +22,16 @@ enum class Refusal {
 }
 
 /** What people decide about their messages. */
+@Suppress("LongParameterList") // the ports of the use case
 class KeepContacts(
     private val work: Work,
     private val contacts: Contacts,
+    private val members: Members,
     private val subscriptions: Subscriptions,
     private val messages: Messages,
     private val time: TimeSource,
 ) {
-    /** The person's own sign-in tells how to reach them. Their preferences stay. */
+    /** The person's own sign-in tells how to reach them. Their preferences stay. Who has left is not kept. */
     fun introduce(
         reader: Reader,
         email: EmailAddress?,
@@ -36,10 +39,10 @@ class KeepContacts(
         zone: ZoneId,
     ) {
         work.run(reader.tenant) {
-            val known = contacts.find(reader)
+            val known = contacts.findToChange(reader)
             val contact =
                 known?.copy(email = email, language = language, zone = zone) ?: Contact(email, language, zone)
-            if (contact != known) contacts.save(reader, contact)
+            if (contact != known && !members.hasLeft(reader)) contacts.save(reader, contact)
         }
     }
 
@@ -77,11 +80,20 @@ class KeepContacts(
         work.run(reader.tenant) { subscriptions.remove(reader, id) }
     }
 
-    /** Somebody left the tenant. If they come back, their next sign-in introduces them again. */
-    fun forget(reader: Reader) {
+    /**
+     * Somebody came to the tenant or left it; then they are forgotten. Older news than what is
+     * known changes nothing. Whoever comes back is introduced again by their next sign-in.
+     */
+    fun follow(
+        reader: Reader,
+        here: Boolean,
+        at: Instant,
+    ) {
         work.run(reader.tenant) {
-            messages.cancelAll(reader)
-            contacts.forget(reader)
+            if (members.note(reader, here, at) && !here) {
+                messages.cancelAll(reader)
+                contacts.forget(reader)
+            }
         }
     }
 
@@ -89,7 +101,9 @@ class KeepContacts(
         reader: Reader,
         change: (Contact) -> Outcome<Refusal, T>,
     ): Outcome<Refusal, T> =
-        work.run(reader.tenant) { contacts.find(reader)?.let(change) ?: Outcome.failure(Refusal.UNKNOWN_PERSON) }
+        work.run(
+            reader.tenant,
+        ) { contacts.findToChange(reader)?.let(change) ?: Outcome.failure(Refusal.UNKNOWN_PERSON) }
 
     companion object {
         const val MOST_BROWSERS = 10

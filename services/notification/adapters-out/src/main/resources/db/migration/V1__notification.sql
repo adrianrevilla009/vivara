@@ -34,6 +34,15 @@ CREATE TABLE booking (
   PRIMARY KEY (tenant_id, booking_id)
 );
 
+-- The newest word of the tenant service about a person.
+CREATE TABLE member (
+  tenant_id uuid        NOT NULL,
+  person_id uuid        NOT NULL,
+  here      boolean     NOT NULL,
+  noted_at  timestamptz NOT NULL,
+  PRIMARY KEY (tenant_id, person_id)
+);
+
 CREATE TABLE message (
   id         uuid        PRIMARY KEY,
   tenant_id  uuid        NOT NULL,
@@ -62,7 +71,7 @@ DO $$
 DECLARE
   name text;
 BEGIN
-  FOREACH name IN ARRAY ARRAY['contact', 'subscription', 'booking', 'message']
+  FOREACH name IN ARRAY ARRAY['contact', 'subscription', 'booking', 'member', 'message']
   LOOP
     EXECUTE format('ALTER TABLE %I ENABLE ROW LEVEL SECURITY', name);
     EXECUTE format('ALTER TABLE %I FORCE ROW LEVEL SECURITY', name);

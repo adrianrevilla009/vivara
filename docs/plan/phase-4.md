@@ -12,5 +12,5 @@ Briefs: [`briefs/phase-4.md`](briefs/phase-4.md). Design:
 - [x] Step 4.2: booking: places, class types, weekly classes, sessions, bookings, waitlist, check-in, calendar file
 - [x] Step 4.3: notification: contacts, preferences, email, web push, reminders, retries
 - [x] Step 4.4: alerts for dead letters, stuck outboxes and failed messages
-- [ ] Step 4.5: web app: timetable, my bookings, class list for staff, planning, notifications
+- [x] Step 4.5: web app: timetable, my bookings, class list for staff, planning, notifications
 - [ ] Step 4.6: end-to-end journey and exit gate

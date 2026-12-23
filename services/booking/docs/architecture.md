@@ -25,6 +25,7 @@ flowchart LR
 | Threat | Answer |
 | --- | --- |
 | Members see who else comes | Members get counts and their own booking only; names need `bookings:manage` |
+| Somebody who left books with a token that still works | The newest word of the tenant service about a person is kept and asked |
 | Classes of another tenant | Row-level security on every table; a foreign id is a 404 |
 | Somebody else's booking cancelled | A booking of another person is a 404 without `bookings:manage` |
 | Check-in codes guessed | A code is random, works for one class, and only staff can enter it |

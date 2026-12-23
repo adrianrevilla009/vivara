@@ -24,7 +24,8 @@ reader, and what happens when it cannot be delivered.
   instant and the zone. A time that a clock change skips moves on by the length of the gap.
 - **The waitlist moves by itself**: whoever cancels makes room for the first in line, in the same
   transaction. A person who moves up can cancel for an hour without a penalty, even
-  after the class's own deadline.
+  after the class's own deadline. Moving up less than an hour before the class and not coming
+  is no strike.
 - **Penalties are strikes**, not money: late cancellations and missed classes count for
   30 days, and at the tenant's limit new bookings are refused. Money comes in phase 5.
 - **One event, `BookingChanged`**, carries the whole booking with a revision and what

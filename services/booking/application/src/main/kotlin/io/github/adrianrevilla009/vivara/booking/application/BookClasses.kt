@@ -25,6 +25,7 @@ class BookClasses(
     private val lists: ClassLists,
     private val bookings: Bookings,
     private val policies: Policies,
+    private val members: Members,
     private val timetable: Timetable,
     private val codes: Codes,
     private val time: TimeSource,
@@ -81,6 +82,7 @@ class BookClasses(
     ): Refusal? {
         val policy = policies.current()
         return when {
+            members.hasLeft(person) -> Refusal.NOT_ALLOWED
             policy.isBarred(bookings.strikes(person, now - Policy.STRIKES_COUNT_FOR)) -> Refusal.BARRED
             bookings.upcoming(person, now).size >= policy.mostUpcoming -> Refusal.TOO_MANY_BOOKINGS
             else -> null
@@ -100,16 +102,23 @@ class BookClasses(
             }
         }
 
-    /** Somebody left the tenant: their seats go to others. Harmless when it is repeated. */
-    fun leave(
+    /**
+     * Somebody came to the tenant or left it; then their seats go to others. Older news than
+     * what is known changes nothing: the person may have come back since.
+     */
+    fun follow(
         tenant: TenantId,
         person: ActorId,
+        here: Boolean,
+        at: Instant,
     ) {
         work.run(tenant) {
             bookings.lockPerson(tenant, person)
-            // In one order, so that two who leave at once never wait for each other.
-            bookings.upcoming(person, time.now()).sortedBy { it.session.value }.forEach { booking ->
-                lists.change(tenant, booking.session) { it.cancel(booking.id, time.now()) }
+            if (members.note(person, here, at) && !here) {
+                // In one order, so that two who leave at once never wait for each other.
+                bookings.upcoming(person, time.now()).sortedBy { it.session.value }.forEach { booking ->
+                    lists.change(tenant, booking.session) { it.cancel(booking.id, time.now()) }
+                }
             }
         }
     }

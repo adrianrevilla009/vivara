@@ -23,6 +23,7 @@ private val PROBLEMS: Map<Refusal, Pair<ErrorCode, String>> =
                     "This Idempotency-Key was already used for a different request."
             ),
         Refusal.CLASH to (conflict("clash") to "The room or the instructor has another class then."),
+        Refusal.DAY_CLOSED to (conflict("day-closed") to "The location is closed that day."),
         Refusal.LIMIT_REACHED to (conflict("limit-reached") to "A tenant cannot have more of these."),
         Refusal.NOT_OPEN_YET to (conflict("not-open-yet") to "Booking has not opened yet."),
         Refusal.STARTED to (conflict("started") to "The class has begun or is over."),
@@ -32,7 +33,8 @@ private val PROBLEMS: Map<Refusal, Pair<ErrorCode, String>> =
         Refusal.TOO_MANY_BOOKINGS to (conflict("too-many-bookings") to "Too many classes are booked ahead."),
         Refusal.BARRED to
             (conflict("barred") to "Too many classes were missed or cancelled late in the last 30 days."),
-        Refusal.TOO_EARLY to (conflict("too-early") to "It is too early for this."),
+        Refusal.TOO_EARLY to (conflict("too-early") to "People are checked in from two hours before the class."),
+        Refusal.ALREADY_THERE to (conflict("already-checked-in") to "This person is checked in already."),
         Refusal.WRONG_STATE to (conflict("wrong-state") to "This is not possible any more, or not yet."),
     )
 
@@ -50,6 +52,10 @@ private fun problem(refusal: Refusal): Exception =
 
         Refusal.NO_SUCH_TYPE -> {
             violation("/typeId", "is no type of class of this tenant")
+        }
+
+        Refusal.NOT_A_MEMBER -> {
+            violation("/personId", "has left this tenant")
         }
 
         else -> {

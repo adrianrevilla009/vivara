@@ -171,6 +171,8 @@ class ControllersTest
                 Refusal.FULL to "booking.full",
                 Refusal.BARRED to "booking.barred",
                 Refusal.NOT_OPEN_YET to "booking.not-open-yet",
+                Refusal.DAY_CLOSED to "booking.day-closed",
+                Refusal.ALREADY_THERE to "booking.already-checked-in",
                 Refusal.KEY_REUSED to "platform.idempotency-key-reused",
             ).forEach { (refusal, code) ->
                 every { book.book(any(), any(), session.id) } returns Outcome.failure(refusal)
@@ -183,7 +185,8 @@ class ControllersTest
 
         @Test
         fun `a person reads, cancels and exports their classes`() {
-            every { book.mine(any()) } returns listOf(TimetableEntry(session, 1, 0, booking))
+            every { book.mine(any()) } returns
+                BookingStatus.entries.map { TimetableEntry(session, 1, 0, booking.copy(status = it)) }
             every { book.session(any(), session.id) } returns Outcome.failure(Refusal.NOT_FOUND)
             every { book.cancel(any(), booking.id) } returns Outcome.success(Unit)
 
@@ -194,6 +197,19 @@ class ControllersTest
             file.contentType shouldContain "text/calendar"
             file.contentAsString shouldContain "DTSTART:20260610T160000Z\r\n"
             file.contentAsString shouldContain "SUMMARY:Yoga\\, suave\r\n"
+            // Only the class somebody has a seat in.
+            file.contentAsString.lines().count { it == "BEGIN:VEVENT" } shouldBe 1
+        }
+
+        @Test
+        fun `long names are folded without splitting a character`() {
+            val name = "ñandú ".repeat(13).trim()
+            val long = session.copy(name = checkNotNull(Label.of(name)))
+
+            val file = calendarOf(listOf(TimetableEntry(long, 1, 0, booking)), Instant.EPOCH)
+
+            file.split("\r\n").all { it.toByteArray().size <= 75 } shouldBe true
+            file.replace("\r\n ", "") shouldContain "SUMMARY:$name\r\n"
         }
 
         @Test
@@ -210,6 +226,8 @@ class ControllersTest
                 """{"items":[{"id":"$id","personId":"$person","status":"BOOKED","bookedAt":"2026-06-09T10:00:00Z"}]}"""
             call("POST", "/v1/classes/$id/list", """{"personId":"$person"}""").status shouldBe 201
             call("POST", "/v1/classes/$id/list", """{"personId":"me"}""").status shouldBe 422
+            every { run.add(any(), any(), session.id, person) } returns Outcome.failure(Refusal.NOT_A_MEMBER)
+            call("POST", "/v1/classes/$id/list", """{"personId":"$person"}""").contentAsString shouldContain "has left"
             call("POST", "/v1/check-ins", """{"code":"k7mp-2xqt"}""").contentAsString shouldContain "$person"
             call("POST", "/v1/check-ins", """{"code":"nope"}""").contentAsString shouldContain "/code"
             call("DELETE", "/v1/list-entries/$id").status shouldBe 204

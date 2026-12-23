@@ -17,7 +17,6 @@ import io.github.adrianrevilla009.vivara.platform.kernel.id.ActorId
 import io.github.adrianrevilla009.vivara.platform.kernel.id.UuidV7
 import io.github.adrianrevilla009.vivara.platform.kernel.map
 import io.github.adrianrevilla009.vivara.platform.kernel.time.TimeSource
-import java.time.Duration
 
 data class ClassList(
     val session: ClassSession,
@@ -31,6 +30,7 @@ class RunClasses(
     private val log: CommandLog,
     private val lists: ClassLists,
     private val bookings: Bookings,
+    private val members: Members,
     private val timetable: Timetable,
     private val trail: Trail,
     private val codes: Codes,
@@ -64,11 +64,16 @@ class RunClasses(
                         key,
                         Fingerprint.of(context.actor, "add-person", "$session", "$person"),
                     ) {
-                        val request = Request(BookingId(ids.next()), person, codes.next())
-                        lists
-                            .change(context.tenantId, session) { it.addByStaff(request, time.now()).map(::listOf) }
-                            .map { "${request.id}" }
-                            .recorded(context, "booking.added", session, mapOf("personId" to "$person"))
+                        bookings.lockPerson(context.tenantId, person)
+                        if (members.hasLeft(person)) {
+                            refused(Refusal.NOT_A_MEMBER)
+                        } else {
+                            val request = Request(BookingId(ids.next()), person, codes.next())
+                            lists
+                                .change(context.tenantId, session) { it.addByStaff(request, time.now()).map(::listOf) }
+                                .map { "${request.id}" }
+                                .recorded(context, "booking.added", session, mapOf("personId" to "$person"))
+                        }
                     }
                 }
             }.map(BookingId::parse)
@@ -78,14 +83,17 @@ class RunClasses(
         context: RequestContext,
         id: BookingId,
     ): Outcome<Refusal, Unit> =
-        onBooking(context, { bookings.find(id) }) { roster, booking -> roster.cancel(booking.id, time.now()) }
-            .map { }
+        onBooking(context, { bookings.find(id) }, "booking.removed") { roster, booking ->
+            roster.cancel(booking.id, time.now())
+        }.map { }
 
     fun attend(
         context: RequestContext,
         id: BookingId,
     ): Outcome<Refusal, Unit> =
-        onBooking(context, { bookings.find(id) }) { roster, booking -> roster.attend(booking.id).map(::listOf) }.map { }
+        onBooking(context, { bookings.find(id) }, "booking.attended") { roster, booking ->
+            roster.attend(booking.id, time.now()).map(::listOf)
+        }.map { }
 
     /** The person says their code. Returns the booking, which was not checked in before. */
     fun checkIn(
@@ -94,17 +102,17 @@ class RunClasses(
     ): Outcome<Refusal, Booking> =
         onBooking(context, { bookings.find(code) }) { roster, booking ->
             val now = time.now()
-            val session = roster.session
-            when {
-                now < session.startsAt - DOORS_OPEN -> Outcome.failure(RosterRefusal.NOT_OPEN_YET)
-                now >= session.endsAt -> Outcome.failure(RosterRefusal.STARTED)
-                else -> roster.attend(booking.id).map(::listOf)
+            if (now >= roster.session.endsAt) {
+                Outcome.failure(RosterRefusal.STARTED)
+            } else {
+                roster.attend(booking.id, now).map(::listOf)
             }
         }
 
     private fun onBooking(
         context: RequestContext,
         find: () -> Booking?,
+        action: String? = null,
         change: (
             Roster,
             Booking,
@@ -119,6 +127,7 @@ class RunClasses(
                     lists
                         .change(context.tenantId, booking.session) { change(it, booking) }
                         .map { it.first().booking }
+                        .recorded(context, action, booking.session, mapOf("personId" to "${booking.person}"))
                 }
             }
         }
@@ -146,13 +155,11 @@ class RunClasses(
 
     private fun <T> Outcome<Refusal, T>.recorded(
         context: RequestContext,
-        action: String,
+        action: String?,
         session: SessionId,
         details: Map<String, String> = emptyMap(),
-    ) = map { it.also { trail.record(context.tenantId, context.actor, action, "class" to "$session", details) } }
-
-    companion object {
-        /** People check in from so long before the class. */
-        val DOORS_OPEN: Duration = Duration.ofHours(2)
+    ) = map {
+        action?.let { trail.record(context.tenantId, context.actor, it, "class" to "$session", details) }
+        it
     }
 }

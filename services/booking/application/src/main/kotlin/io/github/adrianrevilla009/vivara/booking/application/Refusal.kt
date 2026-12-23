@@ -24,8 +24,12 @@ enum class Refusal {
     NO_SUCH_ROOM,
     NO_SUCH_TYPE,
 
+    /** Staff name somebody who left the tenant. */
+    NOT_A_MEMBER,
+
     /** The room or the instructor has another class then. */
     CLASH,
+    DAY_CLOSED,
     LIMIT_REACHED,
     NOT_OPEN_YET,
     STARTED,
@@ -37,6 +41,7 @@ enum class Refusal {
     /** Too many strikes. */
     BARRED,
     TOO_EARLY,
+    ALREADY_THERE,
     WRONG_STATE,
 }
 
@@ -52,6 +57,8 @@ internal fun <T> Outcome<RosterRefusal, T>.asRefusal(): Outcome<Refusal, T> =
             RosterRefusal.FULL -> Refusal.FULL
             RosterRefusal.NO_SUCH_BOOKING -> Refusal.NOT_FOUND
             RosterRefusal.WRONG_STATE -> Refusal.WRONG_STATE
+            RosterRefusal.TOO_EARLY -> Refusal.TOO_EARLY
+            RosterRefusal.ALREADY_THERE -> Refusal.ALREADY_THERE
         }
     }
 

@@ -8,8 +8,9 @@ import io.github.adrianrevilla009.vivara.platform.messaging.toEnvelope
 import org.apache.kafka.clients.consumer.ConsumerRecord
 import org.springframework.kafka.annotation.KafkaListener
 import org.springframework.stereotype.Component
+import java.time.Instant
 
-/** Gives back the seats of people who leave a tenant. Doing it twice changes nothing, so events are not counted. */
+/** Follows who comes and goes. Only the newest event about a person counts, so repeats do no harm and need no inbox. */
 @Component
 class MembershipListener(
     private val book: BookClasses,
@@ -21,12 +22,11 @@ class MembershipListener(
         val envelope = record.toEnvelope()
         if (envelope.type != "MembershipChanged") return
         val event = codec.decode(envelope.payload)
-        if (event["change"].toString() == "REMOVED") {
-            val person =
-                runCatching { ActorId.parse(event["personId"].toString()) }
-                    .getOrElse { throw MalformedEventException("The event names no person", it) }
-            book.leave(envelope.tenantId, person)
-        }
+        val person =
+            runCatching { ActorId.parse(event["personId"].toString()) }
+                .getOrElse { throw MalformedEventException("The event names no person", it) }
+        val at = Instant.ofEpochMilli(event["occurredAt"] as Long)
+        book.follow(envelope.tenantId, person, here = event["change"].toString() != "REMOVED", at)
     }
 
     companion object {

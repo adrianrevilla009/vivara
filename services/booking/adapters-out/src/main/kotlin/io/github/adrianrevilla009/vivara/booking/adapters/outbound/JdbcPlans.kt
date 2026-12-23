@@ -1,6 +1,7 @@
 package io.github.adrianrevilla009.vivara.booking.adapters.outbound
 
 import io.github.adrianrevilla009.vivara.booking.application.ClassTypes
+import io.github.adrianrevilla009.vivara.booking.application.Members
 import io.github.adrianrevilla009.vivara.booking.application.Places
 import io.github.adrianrevilla009.vivara.booking.application.Policies
 import io.github.adrianrevilla009.vivara.booking.application.WeeklyClasses
@@ -14,12 +15,14 @@ import io.github.adrianrevilla009.vivara.booking.domain.RoomId
 import io.github.adrianrevilla009.vivara.booking.domain.Slot
 import io.github.adrianrevilla009.vivara.booking.domain.WeeklyClass
 import io.github.adrianrevilla009.vivara.booking.domain.WeeklyClassId
+import io.github.adrianrevilla009.vivara.platform.kernel.id.ActorId
 import io.github.adrianrevilla009.vivara.platform.kernel.id.TenantId
 import org.springframework.jdbc.core.simple.JdbcClient
 import org.springframework.stereotype.Repository
 import java.sql.ResultSet
 import java.time.DayOfWeek
 import java.time.Duration
+import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalTime
 import java.time.ZoneId
@@ -245,4 +248,33 @@ class JdbcPolicies(
             .param("strikes", policy.strikes)
             .update()
     }
+}
+
+@Repository
+class JdbcMembers(
+    private val jdbc: JdbcClient,
+) : Members {
+    override fun note(
+        person: ActorId,
+        here: Boolean,
+        at: Instant,
+    ): Boolean =
+        jdbc
+            .sql(
+                """
+                INSERT INTO member (tenant_id, person_id, here, noted_at) VALUES ($TENANT, :person, :here, :at)
+                ON CONFLICT (tenant_id, person_id) DO UPDATE SET here = excluded.here, noted_at = excluded.noted_at
+                WHERE excluded.noted_at >= member.noted_at
+                """.trimIndent(),
+            ).param("person", person.value)
+            .param("here", here)
+            .param("at", at.sql())
+            .update() == 1
+
+    override fun hasLeft(person: ActorId): Boolean =
+        jdbc
+            .sql("SELECT EXISTS (SELECT FROM member WHERE person_id = :person AND NOT here)")
+            .param("person", person.value)
+            .query(Boolean::class.java)
+            .single()
 }

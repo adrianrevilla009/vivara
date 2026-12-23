@@ -105,11 +105,20 @@ CREATE TABLE policy (
   strikes       int  NOT NULL
 );
 
+-- The newest word of the tenant service about a person.
+CREATE TABLE member (
+  tenant_id uuid        NOT NULL,
+  person_id uuid        NOT NULL,
+  here      boolean     NOT NULL,
+  noted_at  timestamptz NOT NULL,
+  PRIMARY KEY (tenant_id, person_id)
+);
+
 DO $$
 DECLARE
   name text;
 BEGIN
-  FOREACH name IN ARRAY ARRAY['location', 'closed_day', 'room', 'class_type', 'weekly_class', 'session', 'booking', 'policy']
+  FOREACH name IN ARRAY ARRAY['location', 'closed_day', 'room', 'class_type', 'weekly_class', 'session', 'booking', 'policy', 'member']
   LOOP
     EXECUTE format('ALTER TABLE %I ENABLE ROW LEVEL SECURITY', name);
     EXECUTE format('ALTER TABLE %I FORCE ROW LEVEL SECURITY', name);

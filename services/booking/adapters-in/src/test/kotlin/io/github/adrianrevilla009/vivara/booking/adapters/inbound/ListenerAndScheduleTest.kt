@@ -16,6 +16,7 @@ import io.mockk.verify
 import org.apache.avro.generic.GenericRecordBuilder
 import org.apache.kafka.clients.consumer.ConsumerRecord
 import org.junit.jupiter.api.Test
+import java.time.Instant
 
 class ListenerAndScheduleTest {
     private val book = mockk<BookClasses>(relaxed = true)
@@ -44,13 +45,15 @@ class ListenerAndScheduleTest {
     }
 
     @Test
-    fun `only those who leave lose their classes`() {
-        listener.on(record("JOINED"))
+    fun `the service hears who comes and who leaves`() {
+        val at = Instant.ofEpochMilli(1)
         listener.on(record("REMOVED", type = "SomethingElse"))
         confirmVerified(book)
 
+        listener.on(record("JOINED"))
+        verify { book.follow(tenant, person, true, at) }
         listener.on(record("REMOVED"))
-        verify { book.leave(tenant, person) }
+        verify { book.follow(tenant, person, false, at) }
         shouldThrow<MalformedEventException> { listener.on(record("REMOVED", person = "7")) }
     }
 

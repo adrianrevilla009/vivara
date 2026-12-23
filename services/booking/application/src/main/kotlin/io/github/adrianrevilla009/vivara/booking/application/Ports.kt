@@ -209,3 +209,18 @@ fun interface Codes {
 /** Finds a room with its location. */
 internal fun Places.site(room: RoomId): Pair<Location, Room>? =
     rooms().find { it.id == room }?.let { found -> locations().first { it.id == found.location } to found }
+
+/**
+ * What the tenant service said about who is here. A token outlives a membership by some
+ * minutes, so its word is not enough.
+ */
+interface Members {
+    /** Keeps the newest word about a person; false when a newer one is known already. */
+    fun note(
+        person: ActorId,
+        here: Boolean,
+        at: Instant,
+    ): Boolean
+
+    fun hasLeft(person: ActorId): Boolean
+}

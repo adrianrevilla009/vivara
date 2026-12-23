@@ -100,6 +100,38 @@ class PlanClassesTest {
     }
 
     @Test
+    fun `closed days are left out, now and by later planning`() {
+        val (ninth, july) = LocalDate.of(2026, 6, 9) to LocalDate.of(2026, 7, 7)
+        listOf(ninth, july).forEach { gym.plan.close(gym.staff, location, it) }
+
+        plan(tuesdays())
+        gym.time.advance(Duration.ofDays(14))
+        gym.plan.planAhead(gym.tenant)
+
+        dates() shouldContainExactly june(2, 16, 23, 30) + LocalDate.of(2026, 7, 14)
+        val single = NewSession(Placement(type, room, null), july, Gym.SIX)
+        gym.plan.addSession(gym.staff, gym.key(), single) shouldBe refused(Refusal.DAY_CLOSED)
+    }
+
+    @Test
+    fun `a weekly class keeps its local time when the clocks change`() {
+        // Clocks go back on Sunday, 25 October 2026.
+        plan(tuesdays().copy(from = LocalDate.of(2026, 10, 20), until = LocalDate.of(2026, 10, 27)))
+        gym.time.advance(Duration.ofDays(130))
+        gym.plan.planAhead(gym.tenant)
+
+        gym.sessions.values.map { "${it.startsAt}" } shouldContainExactly
+            listOf("2026-10-20T16:00:00Z", "2026-10-27T17:00:00Z")
+    }
+
+    @Test
+    fun `a weekly class that would clash later is refused now`() {
+        plan(tuesdays())
+
+        plan(tuesdays().copy(from = LocalDate.of(2026, 9, 1))) shouldBe refused(Refusal.CLASH)
+    }
+
+    @Test
     fun `ending a weekly class calls off what was planned`() {
         val id = with(gym) { plan(tuesdays()).got() }
         val hers = gym.somebody()

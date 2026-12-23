@@ -86,6 +86,9 @@ None. ADRs 0001 to 0012 are accepted.
 
 ## Known problems
 
+- New permissions of a role (phase 4: `classes:manage`, `bookings:manage`) reach people who are
+  members already when they next choose their tenant. Before real users: write them to
+  Keycloak for everybody when a release changes a role.
 - `food-load` depends on the machine CI gives it: p95 between 61 and 377 ms for the same
   code. When it fails, read the lines that begin with `machine:` and `database:` in its
   log before changing the search. Keep the budget at 200 ms.

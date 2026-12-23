@@ -5,6 +5,7 @@ import io.github.adrianrevilla009.vivara.booking.application.Bookings
 import io.github.adrianrevilla009.vivara.booking.application.ClassTypes
 import io.github.adrianrevilla009.vivara.booking.application.Codes
 import io.github.adrianrevilla009.vivara.booking.application.CommandLog
+import io.github.adrianrevilla009.vivara.booking.application.Members
 import io.github.adrianrevilla009.vivara.booking.application.Places
 import io.github.adrianrevilla009.vivara.booking.application.Policies
 import io.github.adrianrevilla009.vivara.booking.application.Refusal
@@ -79,6 +80,7 @@ class StoresTest
         private val policies: Policies,
         private val sessions: Sessions,
         private val bookings: Bookings,
+        private val members: Members,
         private val timetable: Timetable,
         private val events: BookingEvents,
         private val log: CommandLog,
@@ -215,6 +217,8 @@ class StoresTest
             }
             val late = first.copy(status = BookingStatus.LATE_CANCELLED, revision = 2)
 
+            // A changed row moves in the table; the order must not follow it.
+            run { bookings.save(first) }
             run { bookings.of(session.id) } shouldContainExactly listOf(first, second)
             run { listOfNotNull(bookings.find(first.id), bookings.find(second.code)) } shouldContainExactly
                 listOf(first, second)
@@ -225,6 +229,26 @@ class StoresTest
             run { bookings.save(late) }
             run { bookings.strikes(ana, before) } shouldBe 1
             run { bookings.strikes(ana, session.startsAt) } shouldBe 0
+
+            val other = slot().at()
+            run {
+                sessions.add(other)
+                bookings.save(booking(other.id, BookingStatus.MISSED, ana))
+                bookings.save(booking(other.id, BookingStatus.MISSED))
+            }
+            run { bookings.strikes(ana, before) } shouldBe 2
+        }
+
+        @Test
+        fun `only the newest word about a member counts`() {
+            val ana = ActorId.new()
+            run { members.hasLeft(ana) } shouldBe false
+
+            run { members.note(ana, true, before.plusSeconds(1)) } shouldBe true
+            run { members.note(ana, false, before) } shouldBe false
+            run { members.hasLeft(ana) } shouldBe false
+            run { members.note(ana, false, before.plusSeconds(2)) } shouldBe true
+            run { members.hasLeft(ana) } shouldBe true
         }
 
         @Test

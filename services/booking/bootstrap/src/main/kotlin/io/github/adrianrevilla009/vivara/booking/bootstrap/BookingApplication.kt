@@ -9,6 +9,7 @@ import io.github.adrianrevilla009.vivara.booking.application.ClassTypes
 import io.github.adrianrevilla009.vivara.booking.application.Codes
 import io.github.adrianrevilla009.vivara.booking.application.CommandLog
 import io.github.adrianrevilla009.vivara.booking.application.KeepPlaces
+import io.github.adrianrevilla009.vivara.booking.application.Members
 import io.github.adrianrevilla009.vivara.booking.application.Places
 import io.github.adrianrevilla009.vivara.booking.application.PlanClasses
 import io.github.adrianrevilla009.vivara.booking.application.Planning
@@ -87,9 +88,10 @@ class UseCases {
         lists: ClassLists,
         bookings: Bookings,
         policies: Policies,
+        members: Members,
         timetable: Timetable,
         codes: Codes,
-    ) = BookClasses(work, log, lists, bookings, policies, timetable, codes, TimeSource.system())
+    ) = BookClasses(work, log, lists, bookings, policies, members, timetable, codes, TimeSource.system())
 
     @Bean
     fun runClasses(
@@ -97,10 +99,11 @@ class UseCases {
         log: CommandLog,
         lists: ClassLists,
         bookings: Bookings,
+        members: Members,
         timetable: Timetable,
         trail: Trail,
         codes: Codes,
-    ) = RunClasses(work, log, lists, bookings, timetable, trail, codes, TimeSource.system())
+    ) = RunClasses(work, log, lists, bookings, members, timetable, trail, codes, TimeSource.system())
 }
 
 /** What this service writes and listens to, created at start-up when the broker does not have it. */

@@ -70,6 +70,7 @@ class PlanClasses(
                     val session = slot.session(SessionId(ids.next()), new.date, new.time)
                     when {
                         session.hasStarted(time.now()) -> refused(Refusal.STARTED)
+                        new.date in plans.places.closedDays(session.location) -> refused(Refusal.DAY_CLOSED)
                         plans.sessions.clashes(session) || !plans.sessions.add(session) -> refused(Refusal.CLASH)
                         else -> Outcome.success("${session.id}")
                     }
@@ -87,12 +88,13 @@ class PlanClasses(
                 slot(new.placement).flatMap { slot ->
                     val weekly = WeeklyClass(WeeklyClassId(ids.next()), slot, new.day, new.time, new.from, new.until)
                     val next = next(weekly)
+                    val others = plans.weekly.all()
                     when {
-                        plans.weekly.all().size >= MOST_WEEKLY -> {
+                        others.size >= MOST_WEEKLY -> {
                             refused(Refusal.LIMIT_REACHED)
                         }
 
-                        next.any(plans.sessions::clashes) -> {
+                        others.any(weekly::clashes) || next.any(plans.sessions::clashes) -> {
                             refused(Refusal.CLASH)
                         }
 

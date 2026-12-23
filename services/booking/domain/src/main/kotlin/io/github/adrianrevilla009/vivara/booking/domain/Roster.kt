@@ -69,7 +69,17 @@ data class Booking(
     internal fun become(status: BookingStatus) = copy(status = status, revision = revision + 1)
 }
 
-enum class RosterRefusal { NOT_OPEN_YET, STARTED, CANCELLED, ALREADY_BOOKED, FULL, NO_SUCH_BOOKING, WRONG_STATE }
+enum class RosterRefusal {
+    NOT_OPEN_YET,
+    STARTED,
+    CANCELLED,
+    ALREADY_BOOKED,
+    FULL,
+    NO_SUCH_BOOKING,
+    WRONG_STATE,
+    TOO_EARLY,
+    ALREADY_THERE,
+}
 
 /** A booking after a change, and what happened to it. */
 data class Changed(
@@ -175,13 +185,28 @@ class Roster(
         }
     }
 
-    /** The person is there. */
-    fun attend(id: BookingId): Outcome<RosterRefusal, Changed> =
-        if (session.status == SessionStatus.CANCELLED) {
-            refuse(RosterRefusal.CANCELLED)
-        } else {
-            find(id) { it.status == BookingStatus.BOOKED || it.status == BookingStatus.MISSED }
-                .flatMap { Outcome.success(Changed(it.become(BookingStatus.ATTENDED), BookingChange.ATTENDED)) }
+    /** The person is there. Nobody is long before the class, and a mark set by mistake would take away the way out. */
+    fun attend(
+        id: BookingId,
+        now: Instant,
+    ): Outcome<RosterRefusal, Changed> =
+        when {
+            session.status == SessionStatus.CANCELLED -> {
+                refuse(RosterRefusal.CANCELLED)
+            }
+
+            now < session.startsAt - DOORS_OPEN -> {
+                refuse(RosterRefusal.TOO_EARLY)
+            }
+
+            bookings.any { it.id == id && it.status == BookingStatus.ATTENDED } -> {
+                refuse(RosterRefusal.ALREADY_THERE)
+            }
+
+            else -> {
+                find(id) { it.status == BookingStatus.BOOKED || it.status == BookingStatus.MISSED }
+                    .flatMap { Outcome.success(Changed(it.become(BookingStatus.ATTENDED), BookingChange.ATTENDED)) }
+            }
         }
 
     /** Closes the class list: whoever has a seat and was not there missed the class. */
@@ -192,18 +217,23 @@ class Roster(
             }
 
             else -> {
-                val missed = bookings.filter { it.status == BookingStatus.BOOKED }
-                val left = waiting.map { Changed(it.become(BookingStatus.CANCELLED), BookingChange.CANCELLED) }
+                // Whoever moved up shortly before the class had no time to say no: that is no strike.
+                val (excused, missed) =
+                    bookings
+                        .filter { it.status == BookingStatus.BOOKED }
+                        .partition { it.freeUntil > session.startsAt }
+                val left =
+                    (excused + waiting).map { Changed(it.become(BookingStatus.CANCELLED), BookingChange.CANCELLED) }
                 Outcome.success(missed.map { Changed(it.become(BookingStatus.MISSED), BookingChange.MISSED) } + left)
             }
         }
 
-    /** The class does not take place. */
+    /** The class does not take place; people who are there already have to hear it too. */
     fun callOff(): Outcome<RosterRefusal, List<Changed>> =
         if (session.status != SessionStatus.SCHEDULED) {
             refuse(RosterRefusal.WRONG_STATE)
         } else {
-            val open = bookings.filter { it.status.isOpen }
+            val open = bookings.filter { it.status.isOpen || it.status == BookingStatus.ATTENDED }
             Outcome.success(open.map { Changed(it.become(BookingStatus.CANCELLED), BookingChange.CLASS_CANCELLED) })
         }
 
@@ -222,6 +252,9 @@ class Roster(
     companion object {
         /** Whoever moves up can say no for so long without a strike. */
         val TIME_TO_DECIDE: Duration = Duration.ofHours(1)
+
+        /** People are checked in from so long before the class. */
+        val DOORS_OPEN: Duration = Duration.ofHours(2)
     }
 }
 

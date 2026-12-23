@@ -1,7 +1,9 @@
 package io.github.adrianrevilla009.vivara.booking.bootstrap
 
+import io.github.adrianrevilla009.vivara.booking.application.BookClasses
 import io.github.adrianrevilla009.vivara.booking.application.PlanClasses
 import io.github.adrianrevilla009.vivara.booking.application.Work
+import io.github.adrianrevilla009.vivara.platform.kernel.id.ActorId
 import io.github.adrianrevilla009.vivara.platform.kernel.id.TenantId
 import io.github.adrianrevilla009.vivara.platform.messaging.AvroEventCodec
 import io.github.adrianrevilla009.vivara.platform.persistence.TenantTransaction
@@ -49,6 +51,7 @@ import java.util.concurrent.Callable
 import java.util.concurrent.Executors
 
 /** The whole service on real PostgreSQL and Kafka; [OutboxRelay] stands in for Debezium. */
+@Suppress("LongParameterList") // what the test looks at
 @SpringBootTest(useMainMethod = SpringBootTest.UseMainMethod.ALWAYS)
 @AutoConfigureMockMvc
 class BookingServiceTest
@@ -59,6 +62,7 @@ class BookingServiceTest
         private val plan: PlanClasses,
         private val transaction: TenantTransaction,
         private val jdbc: JdbcOperations,
+        private val book: BookClasses,
         @Qualifier("requestMappingHandlerMapping") private val mappings: RequestMappingHandlerMapping,
     ) {
         private val tenant = UUID.randomUUID().toString()
@@ -111,9 +115,10 @@ class BookingServiceTest
         private fun yoga(
             capacity: Int,
             waitlist: Int = 5,
+            hour: Int = 23,
         ) = created(
             "/v1/classes",
-            """{"typeId":"${type(capacity, waitlist)}","roomId":"${room()}","date":"$tomorrow","time":"23:00",
+            """{"typeId":"${type(capacity, waitlist)}","roomId":"${room()}","date":"$tomorrow","time":"$hour:00",
                 "instructor":{"personId":"$staff","name":"Eva"}}""",
         )
 
@@ -159,11 +164,28 @@ class BookingServiceTest
         }
 
         @Test
+        fun `one person who books many classes at once keeps to the limit`() {
+            val classes = List(8) { yoga(capacity = 5, hour = 15 + it) }
+            call("PUT", "/v1/policy", """{"mostUpcoming":2,"strikes":0}""").status shouldBe 204
+            val ana = somebody()
+
+            val answers =
+                Executors.newFixedThreadPool(8).use { pool ->
+                    pool
+                        .invokeAll(classes.map { Callable { call("POST", "/v1/classes/$it/bookings", null, ana) } })
+                        .map { it.get().status }
+                }
+
+            answers.groupingBy { it }.eachCount() shouldBe mapOf(201 to 2, 409 to 6)
+        }
+
+        @Test
         fun `a booking is announced and the next in line moves up`() {
             val session = yoga(capacity = 1)
-            val (ana, ben) = List(2) { somebody() }
+            val (ana, ben, cleo) = List(3) { somebody() }
             val hers = created("/v1/classes/$session/bookings", person = ana)
             created("/v1/classes/$session/bookings", person = ben)
+            created("/v1/classes/$session/bookings", person = cleo)
             relay.forward()
 
             call("DELETE", "/v1/bookings/$hers", null, ana).status shouldBe 204
@@ -201,6 +223,8 @@ class BookingServiceTest
                 .single()["id"]
                 .asString()
 
+        private fun secondRoom() = created("/v1/locations/${location()}/rooms", """{"name":"Patio","capacity":9}""")
+
         private fun coming(): List<JsonNode> {
             val from = Instant.now()
             val to = from + Duration.ofDays(31)
@@ -215,13 +239,22 @@ class BookingServiceTest
             val session = yoga(capacity = 1)
             created("/v1/classes/$session/bookings", person = somebody())
             val stranger = somebody()
+            call("PUT", "/v1/policy", """{"mostUpcoming":1,"strikes":0}""").status shouldBe 204
+            call("PUT", "/v1/locations/${location()}/closed-days/2099-01-01").status shouldBe 204
+            created(
+                "/v1/weekly-classes",
+                """{"typeId":"${type(5, 0)}","roomId":"${secondRoom()}","day":"MONDAY","time":"10:00",
+                    "from":"$tomorrow"}""",
+            )
+            book.follow(TenantId.parse(tenant), ActorId.new(), here = true, Instant.now())
 
             call("GET", "/v1/classes/$session", tenant = stranger).status shouldBe 404
             call("POST", "/v1/classes/$session/bookings", tenant = stranger).status shouldBe 404
             call("GET", "/v1/classes/$session/list", tenant = stranger).status shouldBe 404
             call("GET", "/v1/locations", tenant = stranger).json()["items"].values().shouldBeEmpty()
-            val rows =
-                transaction.execute(TenantId.parse(stranger)) {
+
+            fun rows(tenant: String) =
+                transaction.execute(TenantId.parse(tenant)) {
                     listOf(
                         "location",
                         "room",
@@ -231,9 +264,11 @@ class BookingServiceTest
                         "policy",
                         "closed_day",
                         "weekly_class",
-                    ).sumOf { checkNotNull(jdbc.queryForObject("SELECT count(*) FROM $it", Int::class.java)) }
+                        "member",
+                    ).map { checkNotNull(jdbc.queryForObject("SELECT count(*) FROM $it", Int::class.java)) }
                 }
-            rows shouldBe 0
+            rows(tenant).none { it == 0 } shouldBe true
+            rows(stranger).all { it == 0 } shouldBe true
         }
 
         @Test
@@ -245,7 +280,7 @@ class BookingServiceTest
 
             // The class is tomorrow.
             call("POST", "/v1/check-ins", """{"code":"$code"}""").json()["code"].asString() shouldBe
-                "booking.not-open-yet"
+                "booking.too-early"
             call("POST", "/v1/classes/$session/completion").status shouldBe 409
             call("PUT", "/v1/policy", """{"mostUpcoming":1,"strikes":0}""").status shouldBe 204
             call("GET", "/v1/policy").contentAsString shouldBe """{"mostUpcoming":1,"strikes":0}"""
@@ -265,7 +300,7 @@ class BookingServiceTest
                     .set("personId", ana)
                     .set("change", "REMOVED")
                     .set("role", "CLIENT")
-                    .set("occurredAt", 1L)
+                    .set("occurredAt", System.currentTimeMillis())
                     .build()
             val record = ProducerRecord("vivara.tenant.membership.v1", ana, codec.encode(left))
             mapOf("id" to somebody(), "tenant_id" to tenant, "type" to "MembershipChanged")

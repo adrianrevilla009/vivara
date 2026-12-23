@@ -170,7 +170,7 @@ paths:
     post:
       operationId: markAttended
       summary: The person is there
-      description: Also corrects a class that was marked as missed.
+      description: From two hours before the class on. Also corrects a class that was marked as missed.
       tags: [list]
       parameters: [{ $ref: "#/components/parameters/Id" }]
       responses:
@@ -183,7 +183,7 @@ paths:
     post:
       operationId: checkIn
       summary: Check a person in by their code
-      description: From two hours before the class until its end.
+      description: From two hours before the class until its end. A repeated code gets `booking.already-checked-in`.
       tags: [list]
       requestBody:
         required: true

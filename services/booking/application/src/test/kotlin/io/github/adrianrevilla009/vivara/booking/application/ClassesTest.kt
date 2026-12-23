@@ -116,11 +116,41 @@ class ClassesTest {
         val hers = ana.booked(yoga)
         val his = ben.booked(yoga)
 
-        repeat(2) { gym.book.leave(gym.tenant, ana.id()) }
+        val left = gym.time.now()
+        repeat(2) { gym.book.follow(gym.tenant, ana.id(), here = false, left) }
 
         hers.status() shouldBe BookingStatus.CANCELLED
         his.status() shouldBe BookingStatus.BOOKED
         gym.events shouldHaveSize 4
+        // The token still works for some minutes.
+        ana.book(yoga) shouldBe refused(Refusal.NOT_ALLOWED)
+        gym.run.add(gym.staff, gym.key(), yoga, ana.id()) shouldBe refused(Refusal.NOT_A_MEMBER)
+    }
+
+    @Test
+    fun `old news about somebody who came back changes nothing`() {
+        val left = gym.time.now()
+        gym.book.follow(gym.tenant, ana.id(), here = false, left)
+        gym.time.advance(Duration.ofMinutes(1))
+        gym.book.follow(gym.tenant, ana.id(), here = true, gym.time.now())
+        val booking = ana.booked(gym.tomorrow())
+
+        gym.book.follow(gym.tenant, ana.id(), here = false, left)
+
+        booking.status() shouldBe BookingStatus.BOOKED
+    }
+
+    @Test
+    fun `a missed class is a strike too`() {
+        gym.keep.setPolicy(gym.staff, Policy(mostUpcoming = 5, strikes = 1))
+        val room = gym.room()
+        val yoga = gym.tomorrow(room = room)
+        val late = gym.tomorrow(room = room, time = LocalTime.of(22, 0))
+        ana.booked(yoga)
+        gym.time.advance(Duration.ofHours(31))
+        gym.run.complete(gym.staff, yoga)
+
+        ana.book(late) shouldBe refused(Refusal.BARRED)
     }
 
     @Test
@@ -129,11 +159,12 @@ class ClassesTest {
         val hers = ana.booked(yoga)
         val his = ben.booked(yoga)
         val code = gym.bookings.getValue(hers).code
-        gym.run.checkIn(gym.staff, code) shouldBe refused(Refusal.NOT_OPEN_YET)
+        gym.run.checkIn(gym.staff, code) shouldBe refused(Refusal.TOO_EARLY)
+        gym.run.attend(gym.staff, hers) shouldBe refused(Refusal.TOO_EARLY)
         gym.time.advance(Duration.ofHours(29))
 
         with(gym) { run.checkIn(gym.staff, code).got() }.id shouldBe hers
-        gym.run.checkIn(gym.staff, code) shouldBe refused(Refusal.WRONG_STATE)
+        gym.run.checkIn(gym.staff, code) shouldBe refused(Refusal.ALREADY_THERE)
         gym.run.checkIn(gym.staff, CheckInCode("ZZZZZZZZ")) shouldBe refused(Refusal.NOT_FOUND)
         val walkIn = with(gym) { run.add(staff, key(), yoga, somebody().id()).got() }
         gym.run.attend(gym.staff, walkIn) shouldBe Outcome.success(Unit)
@@ -143,7 +174,7 @@ class ClassesTest {
 
         with(gym) { run.list(gym.staff, yoga).got() }.bookings.map { it.status } shouldContainExactly
             listOf(BookingStatus.ATTENDED, BookingStatus.MISSED, BookingStatus.ATTENDED)
-        gym.trail shouldContainExactly listOf("booking.added", "class.completed")
+        gym.trail shouldContainExactly listOf("booking.added", "booking.attended", "class.completed")
     }
 
     @Test
@@ -160,6 +191,7 @@ class ClassesTest {
             .booking.id shouldBe his
         gym.events.last().change shouldBe BookingChange.CLASS_CANCELLED
         gym.run.callOff(gym.staff, yoga) shouldBe refused(Refusal.WRONG_STATE)
+        gym.trail shouldContainExactly listOf("booking.removed", "class.cancelled")
         ana.book(yoga) shouldBe refused(Refusal.CLASS_CANCELLED)
     }
 

@@ -83,6 +83,7 @@ class Gym {
     private val sessionStore = MemorySessions()
     private val bookingStore = MemoryBookings()
     private val timetable = MemoryTimetable()
+    private val members = MemoryMembers()
     private val writer = Trail { _, _, action, _, _ -> trail += action.also { check(inWork) } }
     private val lists = ClassLists(sessionStore, bookingStore, { _, _, changed, _ -> events += changed }, time)
     private val nextCode =
@@ -91,8 +92,8 @@ class Gym {
     private val planning = Planning(work, log, places)
     val keep = KeepPlaces(work, planning, plans, writer, time)
     val plan = PlanClasses(work, planning, plans, lists, writer, time)
-    val book = BookClasses(work, log, lists, bookingStore, policies, timetable, nextCode, time)
-    val run = RunClasses(work, log, lists, bookingStore, timetable, writer, nextCode, time)
+    val book = BookClasses(work, log, lists, bookingStore, policies, members, timetable, nextCode, time)
+    val run = RunClasses(work, log, lists, bookingStore, members, timetable, writer, nextCode, time)
 
     val staff = somebody("$CLASSES_MANAGE", "$BOOKINGS_MANAGE")
 
@@ -198,6 +199,23 @@ class Gym {
         override fun remove(id: WeeklyClassId) {
             classes.removeIf { it.id == id }
         }
+    }
+
+    private inner class MemoryMembers : Members {
+        val news = mutableMapOf<ActorId, Pair<Boolean, Instant>>()
+
+        override fun note(
+            person: ActorId,
+            here: Boolean,
+            at: Instant,
+        ): Boolean {
+            check(inWork)
+            val fresh = news[person]?.let { at >= it.second } ?: true
+            if (fresh) news[person] = here to at
+            return fresh
+        }
+
+        override fun hasLeft(person: ActorId) = news[person]?.first == false
     }
 
     private inner class MemoryPolicies : Policies {

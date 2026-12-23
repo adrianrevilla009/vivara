@@ -113,7 +113,25 @@ data class WeeklyClass(
             .toList()
     }
 
+    /** Whether both need the same room or instructor at the same time of some week. */
+    fun clashes(other: WeeklyClass): Boolean {
+        val sameRoom = slot.room.id == other.slot.room.id
+        val sameInstructor = slot.instructor != null && slot.instructor.person == other.slot.instructor?.person
+        val sameWeeks = from <= (other.until ?: LocalDate.MAX) && other.from <= (until ?: LocalDate.MAX)
+        val after = Math.floorMod(minuteOfWeek - other.minuteOfWeek, MINUTES_A_WEEK)
+        val sameTime =
+            after <
+                other.slot.type.length
+                    .toMinutes() || MINUTES_A_WEEK - after < slot.type.length.toMinutes()
+        return (sameRoom || sameInstructor) && sameWeeks && sameTime
+    }
+
+    private val minuteOfWeek get() = day.ordinal * MINUTES_A_DAY + time.toSecondOfDay() / SECONDS_A_MINUTE
+
     private companion object {
         const val DAYS_A_WEEK = 7
+        const val SECONDS_A_MINUTE = 60
+        const val MINUTES_A_DAY = 1_440
+        const val MINUTES_A_WEEK = DAYS_A_WEEK * MINUTES_A_DAY
     }
 }

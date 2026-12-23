@@ -147,11 +147,14 @@ class RosterTest {
     fun `whoever has a seat attends, and a missed class can be corrected`() {
         val (roster, bookings) = roster(BOOKED, MISSED, WAITING)
 
-        roster.attend(bookings[0].id).status() shouldBe ATTENDED
-        roster.attend(bookings[1].id).status() shouldBe ATTENDED
-        roster.attend(bookings[2].id) shouldBe refused(RosterRefusal.WRONG_STATE)
+        roster.attend(bookings[0].id, hourBefore).status() shouldBe ATTENDED
+        roster.attend(bookings[1].id, start).status() shouldBe ATTENDED
+        roster.attend(bookings[2].id, start) shouldBe refused(RosterRefusal.WRONG_STATE)
+        roster.attend(bookings[0].id, start - Duration.ofMinutes(121)) shouldBe refused(RosterRefusal.TOO_EARLY)
+        val (there, checkedIn) = roster(ATTENDED)
+        there.attend(checkedIn[0].id, start) shouldBe refused(RosterRefusal.ALREADY_THERE)
         val (off, gone) = roster(BOOKED, session = session(2, SessionStatus.CANCELLED))
-        off.attend(gone[0].id) shouldBe refused(RosterRefusal.CANCELLED)
+        off.attend(gone[0].id, start) shouldBe refused(RosterRefusal.CANCELLED)
     }
 
     @Test
@@ -166,16 +169,26 @@ class RosterTest {
     }
 
     @Test
+    fun `moving up too late to say no is no strike`() {
+        val (roster, bookings) = roster(BOOKED, BOOKED, WAITING)
+        val promoted = roster.cancel(bookings[0].id, start - Duration.ofMinutes(5)).getOrNull().shouldNotBeNull()[1]
+
+        val closed = Roster(session, listOf(promoted.booking)).complete(start)
+
+        closed.getOrNull()?.map { it.booking.status } shouldBe listOf(CANCELLED)
+    }
+
+    @Test
     fun `calling a class off frees everybody`() {
         val changes =
-            roster(BOOKED, WAITING, CANCELLED)
+            roster(BOOKED, WAITING, CANCELLED, ATTENDED)
                 .first
                 .callOff()
                 .getOrNull()
                 .shouldNotBeNull()
 
         changes.map { it.booking.status to it.change } shouldContainExactly
-            List(2) { CANCELLED to BookingChange.CLASS_CANCELLED }
+            List(3) { CANCELLED to BookingChange.CLASS_CANCELLED }
         roster(session = session(2, SessionStatus.CANCELLED)).first.callOff() shouldBe
             refused(RosterRefusal.WRONG_STATE)
         roster()

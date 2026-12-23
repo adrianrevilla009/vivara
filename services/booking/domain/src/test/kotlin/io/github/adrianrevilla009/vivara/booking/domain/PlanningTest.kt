@@ -1,5 +1,6 @@
 package io.github.adrianrevilla009.vivara.booking.domain
 
+import io.github.adrianrevilla009.vivara.platform.kernel.id.ActorId
 import io.github.adrianrevilla009.vivara.platform.kernel.id.UuidV7
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.matchers.collections.shouldBeEmpty
@@ -108,5 +109,31 @@ class PlanningTest {
             "${SessionId.parse("$id")}",
             "${BookingId.parse("$id")}",
         ).toSet() shouldBe setOf("$id")
+    }
+
+    @Test
+    fun `weekly classes clash when they share a room or an instructor, a time and a week`() {
+        val slot = Plan.slot()
+        val monday = LocalDate.of(2026, 6, 1)
+
+        fun weekly(
+            slot: Slot,
+            day: DayOfWeek = DayOfWeek.MONDAY,
+            time: LocalTime = Plan.SIX,
+        ) = WeeklyClass(WeeklyClassId(UuidV7.generate()), slot, day, time, monday, null)
+        val eva = Instructor(ActorId.new(), Plan.label("Eva"))
+        val first = weekly(slot.copy(instructor = eva))
+
+        first.clashes(weekly(slot)) shouldBe true
+        first.clashes(weekly(Plan.slot().copy(instructor = eva))) shouldBe true
+        first.clashes(weekly(Plan.slot())) shouldBe false
+        first.clashes(weekly(slot, time = Plan.SIX.plusMinutes(59))) shouldBe true
+        first.clashes(weekly(slot, time = Plan.SIX.minusMinutes(59))) shouldBe true
+        first.clashes(weekly(slot, time = Plan.SIX.plusHours(1))) shouldBe false
+        first.clashes(weekly(slot, DayOfWeek.TUESDAY)) shouldBe false
+        first.copy(until = monday).clashes(weekly(slot).copy(from = monday.plusDays(1))) shouldBe false
+        val night = weekly(slot, DayOfWeek.SUNDAY, LocalTime.of(23, 30))
+        night.clashes(weekly(slot, time = LocalTime.MIDNIGHT)) shouldBe true
+        night.clashes(weekly(slot, time = LocalTime.of(0, 30))) shouldBe false
     }
 }

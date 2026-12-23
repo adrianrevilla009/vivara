@@ -47,6 +47,15 @@ class TenantTransaction(
         work: () -> T,
     ): T = run(Scope(TenantId.PLATFORM, allTenants = "on"), work)
 
+    /**
+     * The same for a scheduler that has to know which tenants have work. Read what is
+     * needed to find them, then change each one in its own [execute].
+     */
+    fun <T : Any> executeAcrossTenants(
+        @Suppress("UNUSED_PARAMETER", "UnusedParameter") system: Actor.System, // never a person's request
+        work: () -> T,
+    ): T = run(Scope(TenantId.PLATFORM, allTenants = "on"), work)
+
     private fun <T : Any> run(
         scope: Scope,
         work: () -> T,

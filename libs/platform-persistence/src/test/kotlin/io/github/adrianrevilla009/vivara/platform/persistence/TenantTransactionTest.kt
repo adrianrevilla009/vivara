@@ -134,6 +134,7 @@ class TenantTransactionTest
             transaction.execute(b) { insert(b, "of b") }
 
             transaction.executeAcrossTenants(operator) { names() } shouldContainExactly listOf("of a", "of b")
+            transaction.executeAcrossTenants(Actor.System) { names() } shouldContainExactly listOf("of a", "of b")
             transaction.executeAcrossTenants(operator) { jdbc.update("DELETE FROM thing") } shouldBe 0
             shouldThrow<IllegalStateException> {
                 transaction.execute(

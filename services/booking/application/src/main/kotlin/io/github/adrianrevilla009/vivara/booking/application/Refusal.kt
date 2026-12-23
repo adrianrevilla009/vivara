@@ -1,0 +1,65 @@
+package io.github.adrianrevilla009.vivara.booking.application
+
+import io.github.adrianrevilla009.vivara.booking.domain.RosterRefusal
+import io.github.adrianrevilla009.vivara.platform.kernel.Outcome
+import io.github.adrianrevilla009.vivara.platform.kernel.context.Actor
+import io.github.adrianrevilla009.vivara.platform.kernel.context.Permission
+import io.github.adrianrevilla009.vivara.platform.kernel.context.RequestContext
+import io.github.adrianrevilla009.vivara.platform.kernel.id.ActorId
+import io.github.adrianrevilla009.vivara.platform.kernel.mapError
+
+/** Plan places, types and classes. */
+val CLASSES_MANAGE = Permission("classes:manage")
+
+/** See class lists, add people and check them in. */
+val BOOKINGS_MANAGE = Permission("bookings:manage")
+
+/** Why a request was refused; expected outcomes, not errors. */
+enum class Refusal {
+    NOT_ALLOWED,
+    NOT_FOUND,
+    KEY_REUSED,
+
+    /** The request names a room that does not exist. */
+    NO_SUCH_ROOM,
+    NO_SUCH_TYPE,
+
+    /** The room or the instructor has another class then. */
+    CLASH,
+    LIMIT_REACHED,
+    NOT_OPEN_YET,
+    STARTED,
+    CLASS_CANCELLED,
+    ALREADY_BOOKED,
+    FULL,
+    TOO_MANY_BOOKINGS,
+
+    /** Too many strikes. */
+    BARRED,
+    TOO_EARLY,
+    WRONG_STATE,
+}
+
+internal fun refused(reason: Refusal): Outcome<Refusal, Nothing> = Outcome.failure(reason)
+
+internal fun <T> Outcome<RosterRefusal, T>.asRefusal(): Outcome<Refusal, T> =
+    mapError {
+        when (it) {
+            RosterRefusal.NOT_OPEN_YET -> Refusal.NOT_OPEN_YET
+            RosterRefusal.STARTED -> Refusal.STARTED
+            RosterRefusal.CANCELLED -> Refusal.CLASS_CANCELLED
+            RosterRefusal.ALREADY_BOOKED -> Refusal.ALREADY_BOOKED
+            RosterRefusal.FULL -> Refusal.FULL
+            RosterRefusal.NO_SUCH_BOOKING -> Refusal.NOT_FOUND
+            RosterRefusal.WRONG_STATE -> Refusal.WRONG_STATE
+        }
+    }
+
+/** Classes are for people; a token of a service never gets here. */
+internal val RequestContext.person: ActorId
+    get() = checkNotNull((actor as? Actor.User)?.id) { "Only people book" }
+
+internal fun <T> RequestContext.ifMay(
+    permission: Permission,
+    then: () -> Outcome<Refusal, T>,
+): Outcome<Refusal, T> = if (permission in permissions) then() else refused(Refusal.NOT_ALLOWED)

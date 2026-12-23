@@ -20,6 +20,12 @@ object Permissions {
 
     /** Add foods that everybody in the tenant sees. */
     val FOODS_MANAGE = Permission("foods:manage")
+
+    /** Plan classes and set their rules. */
+    val CLASSES_MANAGE = Permission("classes:manage")
+
+    /** See who comes to a class, check people in, add and remove them. */
+    val BOOKINGS_MANAGE = Permission("bookings:manage")
 }
 
 /** What a person is in one tenant. Everything but [CLIENT] is staff. */
@@ -34,12 +40,14 @@ enum class Role(
             Permissions.MEMBERS_MANAGE,
             Permissions.AUDIT_READ,
             Permissions.FOODS_MANAGE,
+            Permissions.CLASSES_MANAGE,
+            Permissions.BOOKINGS_MANAGE,
         ),
     ),
-    COACH(STAFF + Permissions.FOODS_MANAGE),
+    COACH(STAFF + Permissions.FOODS_MANAGE + Permissions.BOOKINGS_MANAGE),
     NUTRITIONIST(STAFF + Permissions.FOODS_MANAGE),
-    INSTRUCTOR(STAFF),
-    FRONT_DESK(STAFF),
+    INSTRUCTOR(STAFF + Permissions.BOOKINGS_MANAGE),
+    FRONT_DESK(STAFF + Permissions.CLASSES_MANAGE + Permissions.BOOKINGS_MANAGE),
     CLIENT(setOf(Permissions.TENANT_READ)),
     ;
 

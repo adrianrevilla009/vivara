@@ -1,0 +1,20 @@
+{
+  "type": "record",
+  "name": "BookingChanged",
+  "namespace": "io.github.adrianrevilla009.vivara.booking.v1",
+  "doc": "A booking of a class as it is after a change. Topic vivara.booking.booking.v1, key bookingId; tenant and event id are headers. For one booking the highest revision counts.",
+  "fields": [
+    { "name": "bookingId", "type": { "type": "string", "logicalType": "uuid" } },
+    { "name": "revision", "type": "long" },
+    { "name": "change", "type": "string", "doc": "What happened: BOOKED, WAITING, PROMOTED (from the waitlist), CANCELLED, LATE_CANCELLED, CLASS_CANCELLED, ATTENDED or MISSED." },
+    { "name": "status", "type": "string", "doc": "BOOKED, WAITING, CANCELLED, LATE_CANCELLED, ATTENDED or MISSED." },
+    { "name": "personId", "type": { "type": "string", "logicalType": "uuid" } },
+    { "name": "classId", "type": { "type": "string", "logicalType": "uuid" } },
+    { "name": "className", "type": "string" },
+    { "name": "place", "type": "string" },
+    { "name": "timeZone", "type": "string", "doc": "IANA name of the zone of the place." },
+    { "name": "startsAt", "type": { "type": "long", "logicalType": "timestamp-millis" } },
+    { "name": "endsAt", "type": { "type": "long", "logicalType": "timestamp-millis" } },
+    { "name": "occurredAt", "type": { "type": "long", "logicalType": "timestamp-millis" } }
+  ]
+}

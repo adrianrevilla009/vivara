@@ -1,0 +1,54 @@
+# What nobody would notice otherwise. Tested by tools/tests/alerts.bats.
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: vivara
+spec:
+  groups:
+    - name: events
+      rules:
+        - alert: DeadLetters
+          # Stays until the messages leave the topic after its retention: silence it once they are handled.
+          expr: >-
+            sum by (topic) (kafka_topic_partition_current_offset{topic=~".+-dlt"}
+            - kafka_topic_partition_oldest_offset{topic=~".+-dlt"}) > 0
+          labels: {severity: critical}
+          annotations:
+            summary: '{{ $value }} message(s) in {{ $labels.topic }}'
+            description: A consumer gave up on them. See the runbook of the services that listen to the topic.
+        - alert: EventsNotRead
+          expr: cnpg_pg_replication_slots_active == 0
+          for: 10m
+          labels: {severity: critical}
+          annotations:
+            summary: 'Nobody reads the slot {{ $labels.slot_name }}'
+            description: Events of the service wait and the write-ahead log grows. Look at its connector on Connect.
+        - alert: EventsPilingUp
+          expr: cnpg_pg_replication_slots_pg_wal_lsn_diff > 256 * 1024 * 1024
+          for: 10m
+          labels: {severity: warning}
+          annotations:
+            summary: 'The slot {{ $labels.slot_name }} holds back {{ $value | humanize1024 }}B'
+            description: Its connector runs but does not keep up, or PostgreSQL gets no confirmation from it.
+        - alert: ConsumerBehind
+          expr: sum by (consumergroup, topic) (kafka_consumergroup_lag{consumergroup!~"connect-.*"}) > 100
+          for: 10m
+          labels: {severity: warning}
+          annotations:
+            summary: '{{ $labels.consumergroup }} is {{ $value }} messages behind on {{ $labels.topic }}'
+            description: The service is down, slow or stuck on a message.
+    - name: messages
+      rules:
+        - alert: MessagesFailed
+          expr: sum by (channel) (increase(vivara_notification_messages_total{outcome="failed"}[1h])) > 0
+          labels: {severity: critical}
+          annotations:
+            summary: 'Messages by {{ $labels.channel }} did not arrive after every attempt'
+            description: See the runbook of the notification service, which can send them again.
+        - alert: MessagesRetried
+          expr: sum by (channel) (rate(vivara_notification_messages_total{outcome="retried"}[5m])) > 0
+          for: 15m
+          labels: {severity: warning}
+          annotations:
+            summary: 'Messages by {{ $labels.channel }} fail at the moment'
+            description: The mail server or a push service is in trouble. They are tried again for about three hours.

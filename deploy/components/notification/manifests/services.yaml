@@ -1,0 +1,28 @@
+# Argo Rollouts points each one at its version's pods.
+apiVersion: v1
+kind: Service
+metadata:
+  name: notification-stable
+  labels:
+    app.kubernetes.io/name: notification
+spec:
+  selector:
+    app.kubernetes.io/name: notification
+  ports:
+    - name: http
+      port: 8080
+      targetPort: http
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: notification-canary
+  labels:
+    app.kubernetes.io/name: notification
+spec:
+  selector:
+    app.kubernetes.io/name: notification
+  ports:
+    - name: http
+      port: 8080
+      targetPort: http

@@ -1,0 +1,11 @@
+# Event catalog: notification
+
+It publishes nothing but audit records: `message.retried`, when an operator sends a
+failed message again, and `message.failed-listed` (access), when one looks at the list.
+
+| Listens to | Group | Why |
+| --- | --- | --- |
+| `BookingChanged` on `vivara.booking.booking.v1` | `notification-bookings` | Confirmations, promotions, cancelled classes and reminders |
+| `MembershipChanged` on `vivara.tenant.membership.v1` | `notification-members` | Forgets the contact of who leaves |
+
+A change of a booking that this service does not know yet calls for no message.

@@ -11,10 +11,14 @@ stays under 80%.
 
 ## Step in progress
 
-Step 4.3: `notification`.
+Step 4.5: web app.
 
 ## Done
 
+- Step 4.4: alerts for dead letters, unread or growing replication slots, consumers that fall
+  behind and failed messages, tested with `promtool`.
+- Step 4.3: `notification` with email, web push, reminders, preferences, quiet hours, five attempts
+  and a list of failed messages for operators.
 - Step 4.2: `booking` with places, weekly and single classes, bookings, waitlist, strikes,
   check-in and calendar file. Two hundred requests at once for one class fill exactly its seats.
 - Step 4.1: phase plan and ADR 0012.
@@ -98,10 +102,8 @@ None. ADRs 0001 to 0012 are accepted.
 - When branch protection is on, `main-build` needs a bypass for the
   `github-actions` app to commit image digests (ADR 0008).
 - Not built yet, by design: a dashboard per service, a span of the gateway
-  itself, registration of event schemas in Apicurio, alerts (replication slot
-  size, dead-letter topics), log redaction. Without alerts nobody
-  notices a consent that ended in a dead-letter topic. Propose them as the first step
-  of phase 4.
+  itself, registration of event schemas in Apicurio, log redaction.
+- Alerts reach Alertmanager only; nobody is written to yet. That needs an address from the owner.
 - The `reference` topic list includes `reference.message`, which only holds
   Debezium heartbeats.
 - With no pod ready, the gateway's 503 has no body (see the service's runbook).

@@ -1,0 +1,80 @@
+# Tests of deploy/components/prometheus-stack/manifests/alerts.yaml, for promtool.
+rule_files: [alerts-rules.yaml]
+evaluation_interval: 1m
+tests:
+  - name: one message in a dead-letter topic
+    interval: 1m
+    input_series:
+      - {series: 'kafka_topic_partition_current_offset{topic="vivara.x.v1-dlt", partition="0"}', values: "0 0 1x10"}
+      - {series: 'kafka_topic_partition_oldest_offset{topic="vivara.x.v1-dlt", partition="0"}', values: "0x12"}
+      - {series: 'kafka_topic_partition_current_offset{topic="vivara.x.v1", partition="0"}', values: "50x12"}
+      - {series: 'kafka_topic_partition_oldest_offset{topic="vivara.x.v1", partition="0"}', values: "0x12"}
+    alert_rule_test:
+      - {alertname: DeadLetters, eval_time: 1m, exp_alerts: []}
+      - alertname: DeadLetters
+        eval_time: 2m
+        exp_alerts:
+          - exp_labels: {topic: vivara.x.v1-dlt, severity: critical}
+            exp_annotations:
+              summary: 1 message(s) in vivara.x.v1-dlt
+              description: A consumer gave up on them. See the runbook of the services that listen to the topic.
+  - name: a slot that nobody reads
+    interval: 1m
+    input_series:
+      - {series: 'cnpg_pg_replication_slots_active{slot_name="booking_outbox"}', values: "1 0x20"}
+      - {series: 'cnpg_pg_replication_slots_active{slot_name="tenant_outbox"}', values: "0 0 0 1x20"}
+      - {series: 'cnpg_pg_replication_slots_pg_wal_lsn_diff{slot_name="booking_outbox"}', values: "1000 300000000x20"}
+    alert_rule_test:
+      - {alertname: EventsNotRead, eval_time: 10m, exp_alerts: []}
+      - alertname: EventsNotRead
+        eval_time: 11m
+        exp_alerts:
+          - exp_labels: {slot_name: booking_outbox, severity: critical}
+            exp_annotations:
+              summary: Nobody reads the slot booking_outbox
+              description: Events of the service wait and the write-ahead log grows. Look at its connector on Connect.
+      - alertname: EventsPilingUp
+        eval_time: 11m
+        exp_alerts:
+          - exp_labels: {slot_name: booking_outbox, severity: warning}
+            exp_annotations:
+              summary: The slot booking_outbox holds back 286.1MiB
+              description: Its connector runs but does not keep up, or PostgreSQL gets no confirmation from it.
+  - name: a consumer that falls behind
+    interval: 1m
+    input_series:
+      - {series: 'kafka_consumergroup_lag{consumergroup="audit", topic="t", partition="0"}', values: "60x20"}
+      - {series: 'kafka_consumergroup_lag{consumergroup="audit", topic="t", partition="1"}', values: "60x20"}
+      - {series: 'kafka_consumergroup_lag{consumergroup="other", topic="t", partition="1"}', values: "60x20"}
+    alert_rule_test:
+      - alertname: ConsumerBehind
+        eval_time: 10m
+        exp_alerts:
+          - exp_labels: {consumergroup: audit, topic: t, severity: warning}
+            exp_annotations:
+              summary: audit is 120 messages behind on t
+              description: The service is down, slow or stuck on a message.
+  - name: the first message that fails for good, and messages that are tried again
+    interval: 1m
+    input_series:
+      - {series: 'vivara_notification_messages_total{channel="email", outcome="failed"}', values: "0x5 1x100"}
+      - {series: 'vivara_notification_messages_total{channel="push", outcome="failed"}', values: "0x105"}
+      - {series: 'vivara_notification_messages_total{channel="push", outcome="retried"}', values: "0+1x105"}
+    alert_rule_test:
+      - {alertname: MessagesFailed, eval_time: 5m, exp_alerts: []}
+      - alertname: MessagesFailed
+        eval_time: 7m
+        exp_alerts:
+          - exp_labels: {channel: email, severity: critical}
+            exp_annotations:
+              summary: Messages by email did not arrive after every attempt
+              description: See the runbook of the notification service, which can send them again.
+      - {alertname: MessagesFailed, eval_time: 90m, exp_alerts: []}
+      - {alertname: MessagesRetried, eval_time: 10m, exp_alerts: []}
+      - alertname: MessagesRetried
+        eval_time: 20m
+        exp_alerts:
+          - exp_labels: {channel: push, severity: warning}
+            exp_annotations:
+              summary: Messages by push fail at the moment
+              description: The mail server or a push service is in trouble. They are tried again for about three hours.

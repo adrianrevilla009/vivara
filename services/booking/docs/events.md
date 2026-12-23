@@ -2,7 +2,7 @@
 
 | Event | Topic | Key | Schema | Consumers |
 | --- | --- | --- | --- | --- |
-| `BookingChanged` | `vivara.booking.booking.v1` | booking id | [`booking-changed/v1`](../../../contracts/events/booking/booking-changed/v1/) | `notification` (step 4.3) |
+| `BookingChanged` | `vivara.booking.booking.v1` | booking id | [`booking-changed/v1`](../../../contracts/events/booking/booking-changed/v1/) | `notification` |
 
 It carries the whole booking and names the person by id only. The highest `revision`
 of a booking counts.

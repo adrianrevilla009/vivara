@@ -1,0 +1,69 @@
+# Addresses and credentials come from the environment (see deploy/components/notification).
+spring:
+  application:
+    name: notification
+  threads:
+    virtual:
+      enabled: true
+  datasource:
+    url: ${DB_URL}
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+    hikari:
+      maximum-pool-size: 10
+  flyway:
+    locations: classpath:db/platform,classpath:db/migration
+    # Platform tables (0.x) may gain a migration after the service has its own (1 and up).
+    out-of-order: true
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS}
+    consumer:
+      auto-offset-reset: earliest
+      value-deserializer: org.apache.kafka.common.serialization.ByteArrayDeserializer
+    producer:
+      acks: all
+  mail:
+    host: ${SMTP_HOST}
+    port: ${SMTP_PORT}
+    properties:
+      mail.smtp.connectiontimeout: 3000
+      mail.smtp.timeout: 5000
+      mail.smtp.writetimeout: 5000
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          # The issuer is the public address; the keys are fetched inside the cluster.
+          issuer-uri: ${OIDC_ISSUER}
+          jwk-set-uri: ${OIDC_JWKS_URI}
+          audiences: vivara-api
+
+vivara:
+  mail:
+    from: Vivara <no-reply@vivara.localhost>
+    app-url: ${APP_URL}
+  push:
+    public-key: ${PUSH_PUBLIC_KEY}
+    private-key: ${PUSH_PRIVATE_KEY}
+    contact: ${APP_URL}
+    # The push services of Chrome and Edge on Android, Firefox, Edge on Windows, and Safari.
+    hosts: [fcm.googleapis.com, updates.push.services.mozilla.com, "*.notify.windows.com", web.push.apple.com]
+  sending:
+    every: PT5S
+  security:
+    root:
+      issuer-uri: ${OIDC_ROOT_ISSUER}
+      jwk-set-uri: ${OIDC_ROOT_JWKS_URI}
+
+server:
+  forward-headers-strategy: framework
+
+management:
+  endpoint:
+    health:
+      probes:
+        enabled: true
+  endpoints:
+    web:
+      exposure:
+        include: health

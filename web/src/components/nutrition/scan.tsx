@@ -16,7 +16,17 @@ import { CheckGuesses } from './check-guesses'
 import { Words } from './words'
 
 /** A photo or a sentence becomes foods that the person checks, corrects and logs. */
-export function Scan({ date, meal, onDone }: { date: string; meal: Meal; onDone: () => void }) {
+export function Scan({
+  date,
+  meal,
+  onLogging,
+  onDone,
+}: {
+  date: string
+  meal: Meal
+  /** From now on the meal must stay the same. */ onLogging: () => void
+  onDone: () => void
+}) {
   const { t } = useTranslation()
   const [id, setId] = useState<string>()
   const ask = useAsk()
@@ -30,7 +40,7 @@ export function Scan({ date, meal, onDone }: { date: string; meal: Meal; onDone:
   }
   const found = analysis.data
 
-  if (id && analysis.isError) {
+  if (id && analysis.isError && !found) {
     return <LoadError error={analysis.error} retry={() => void analysis.refetch()} />
   }
   if (id && found?.state === 'READ' && found.candidates.length > 0) {
@@ -45,6 +55,7 @@ export function Scan({ date, meal, onDone }: { date: string; meal: Meal; onDone:
         onCorrect={(text) => {
           send({ text, after: id })
         }}
+        onLogging={onLogging}
         onDone={onDone}
         onRestart={restart}
       />

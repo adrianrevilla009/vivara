@@ -12,6 +12,7 @@ import io.github.adrianrevilla009.vivara.photoanalysis.domain.Language
 import io.github.adrianrevilla009.vivara.photoanalysis.domain.Reading
 import io.github.adrianrevilla009.vivara.photoanalysis.domain.Sentence
 import io.github.adrianrevilla009.vivara.photoanalysis.domain.State
+import io.github.adrianrevilla009.vivara.photoanalysis.domain.Verdict
 import io.github.adrianrevilla009.vivara.platform.kernel.context.Actor
 import io.github.adrianrevilla009.vivara.platform.kernel.id.ActorId
 import io.github.adrianrevilla009.vivara.platform.kernel.id.TenantId
@@ -34,17 +35,16 @@ class JdbcAnalyses(
             .optional()
             .orElse(null)
 
-    override fun answered(fingerprint: String): Reading? =
+    override fun answered(fingerprint: String): Analysis? =
         jdbc
             .sql(
                 """
-                SELECT reading FROM analysis WHERE fingerprint = :fingerprint AND state = 'READ'
+                SELECT * FROM analysis WHERE fingerprint = :fingerprint AND state = 'READ'
                 ORDER BY read_at DESC LIMIT 1
                 """.trimIndent(),
             ).param("fingerprint", fingerprint)
-            .query(String::class.java)
+            .query { row, _ -> row.analysis() }
             .optional()
-            .map { JSON.readValue<StoredReading>(it).toReading() }
             .orElse(null)
 
     override fun add(analysis: Analysis) {
@@ -74,21 +74,35 @@ class JdbcAnalyses(
         jdbc
             .sql(
                 """
-                UPDATE analysis SET state = :state, why = :why, read_at = :read, reading = :reading::jsonb,
-                  verdict = :verdict::jsonb WHERE id = :id
+                UPDATE analysis SET state = :state, why = :why, read_at = :read, reading = :reading::jsonb
+                WHERE id = :id
                 """.trimIndent(),
             ).params(analysis.state.columns())
             .param("id", analysis.id.value)
-            .param("verdict", analysis.verdict?.let { JSON.writeValueAsString(it.toStored()) })
             .update()
     }
+
+    override fun judge(
+        id: AnalysisId,
+        verdict: Verdict,
+    ): Boolean =
+        jdbc
+            .sql("UPDATE analysis SET verdict = :verdict::jsonb WHERE id = :id AND verdict IS NULL")
+            .param("id", id.value)
+            .param("verdict", JSON.writeValueAsString(verdict.toStored()))
+            .update() == 1
 
     override fun remove(id: AnalysisId) {
         jdbc.sql("DELETE FROM analysis WHERE id = :id").param("id", id.value).update()
     }
 
     /** The policy `farewell` says whose. A condition here would need the right to read them. */
-    override fun removeAll() {
+    override fun removeAll(until: Instant?) {
+        jdbc
+            .sql("SELECT set_config('app.remove_until', :until, true)")
+            .param("until", until?.toString() ?: "infinity")
+            .query(String::class.java)
+            .single()
         jdbc.sql("DELETE FROM analysis").update()
     }
 

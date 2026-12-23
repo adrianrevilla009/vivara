@@ -15,7 +15,7 @@
   {"language": "en", "words": "250 grams of Greek yogurt with 50 g of blueberries", "eaten": [{"names": ["yogurt"], "grams": 250}, {"names": ["blueberry"], "grams": 50}]},
   {"language": "en", "words": "a can of tuna", "eaten": [{"names": ["tuna"], "grams": 120}]},
   {"language": "en", "words": "I went for a run and only had water", "eaten": [{"names": ["water"], "grams": 250}]},
-  {"language": "es", "words": "Era arroz integral, y sin pan", "before": [{"name": "Arroz blanco", "grams": 150}, {"name": "Pollo a la plancha", "grams": 120}, {"name": "Pan", "grams": 40}], "eaten": [{"names": ["arroz"], "grams": 150}, {"names": ["pollo"], "grams": 120}]},
+  {"language": "es", "words": "Era arroz integral, y sin pan", "says": "integral", "before": [{"name": "Arroz blanco", "grams": 150}, {"name": "Pollo a la plancha", "grams": 120}, {"name": "Pan", "grams": 40}], "eaten": [{"names": ["arroz"], "grams": 150}, {"names": ["pollo"], "grams": 120}]},
   {"language": "es", "words": "el pollo pesaba 200 gramos", "before": [{"name": "Arroz blanco", "grams": 150}, {"name": "Pollo a la plancha", "grams": 120}], "eaten": [{"names": ["arroz"], "grams": 150}, {"names": ["pollo"], "grams": 200}]},
   {"language": "en", "words": "that was turkey, not chicken", "before": [{"name": "Grilled chicken", "grams": 150}, {"name": "Mashed potatoes", "grams": 180}], "eaten": [{"names": ["turkey"], "grams": 150}, {"names": ["potato"], "grams": 180}]},
   {"language": "en", "words": "add a slice of cheese", "before": [{"name": "Bread", "grams": 60}, {"name": "Ham", "grams": 40}], "eaten": [{"names": ["bread"], "grams": 60}, {"names": ["ham"], "grams": 40}, {"names": ["cheese"], "grams": 25}]}

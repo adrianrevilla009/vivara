@@ -4,6 +4,7 @@ import io.github.adrianrevilla009.vivara.photoanalysis.application.AskAboutFood
 import io.github.adrianrevilla009.vivara.photoanalysis.domain.Analysis
 import io.github.adrianrevilla009.vivara.photoanalysis.domain.AnalysisId
 import io.github.adrianrevilla009.vivara.photoanalysis.domain.Eaten
+import io.github.adrianrevilla009.vivara.photoanalysis.domain.FoodId
 import io.github.adrianrevilla009.vivara.photoanalysis.domain.FoodName
 import io.github.adrianrevilla009.vivara.photoanalysis.domain.Grams
 import io.github.adrianrevilla009.vivara.photoanalysis.domain.Language
@@ -134,7 +135,7 @@ class AnalysisController(
     private fun languageOf(code: String) = parsed("language") { Language.of(code) }
 
     private companion object {
-        const val MOST_BYTES = 5 * 1024 * 1024
+        const val MOST_BYTES = 2 * 1024 * 1024
     }
 }
 
@@ -148,7 +149,7 @@ private fun VerdictRequest.toVerdict(at: Instant): Verdict {
                 food.candidate,
                 food.name?.let(FoodName::of).orWrong("/eaten/$index/name"),
                 Grams.of(food.grams).orWrong("/eaten/$index/grams"),
-                food.foodId,
+                food.foodId?.let(::FoodId),
             )
         },
         at,

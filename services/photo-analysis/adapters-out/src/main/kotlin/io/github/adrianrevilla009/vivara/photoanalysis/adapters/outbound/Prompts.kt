@@ -8,6 +8,7 @@ import io.github.adrianrevilla009.vivara.photoanalysis.domain.FoodName
 import io.github.adrianrevilla009.vivara.photoanalysis.domain.Grams
 import io.github.adrianrevilla009.vivara.photoanalysis.domain.Kind
 import io.github.adrianrevilla009.vivara.photoanalysis.domain.Language
+import io.github.adrianrevilla009.vivara.photoanalysis.domain.Micros
 import io.github.adrianrevilla009.vivara.photoanalysis.domain.Reading
 import tools.jackson.core.JacksonException
 import tools.jackson.module.kotlin.readValue
@@ -56,16 +57,24 @@ class Prompts(
 
     /** Models round, repeat and overdo. What does not fit is dropped; without the agreed shape nothing is known. */
     @Suppress("SwallowedException") // its message may repeat what somebody eats
-    fun candidatesIn(answer: String): List<Candidate> {
+    fun candidatesIn(
+        answer: String,
+        cost: Micros = Micros.NOTHING,
+    ): List<Candidate> {
         val foods =
             try {
                 JSON.readValue<Answer>(answer).foods
             } catch (failure: JacksonException) {
-                throw ModelFailure("The answer is not what was agreed: ${failure.javaClass.simpleName}")
-            } ?: throw ModelFailure("The answer has no foods")
+                throw ModelFailure(
+                    "The answer is not what was agreed: ${failure.javaClass.simpleName}",
+                    wasAnswered = true,
+                    cost = cost,
+                )
+            } ?: throw ModelFailure("The answer has no foods", wasAnswered = true, cost = cost)
         return foods
             .mapNotNull { it.toCandidate() }
             .distinctBy { it.name.value.lowercase() }
+            .sortedByDescending { it.grams.value }
             .take(Reading.MOST)
     }
 

@@ -4,7 +4,7 @@
 | --- | --- | --- |
 | Pod does not start: "Claude needs an API key" | Secret `model` | [Choose a model](../../../docs/runbooks/food-model.md) |
 | Pod does not start | Pod log: Flyway, `issuer-uri` or `audiences` message | Fix the environment in `deploy/components/photo-analysis` |
-| Every question ends with `NO_ANSWER` | Pod log: `did not answer: …`; then the pod of `ollama` or `model-fake` | 404 means that the model was not fetched: `task stack:up -- ollama` again |
+| Every question ends with `NO_ANSWER` | Pod log: `did not answer: …`; then the pod of `ollama` or `model-fake` | 404 means that the model was not fetched: `kubectl --context k3d-vivara -n vivara-ollama exec statefulset/ollama -- ollama pull <MODEL_NAME>` |
 | Questions wait for minutes | `SELECT count(*), min(next_at) FROM job` as an administrator | One question at a time is normal on a processor. Lasting queues need a graphics card or another model |
 | Every question ends with `BUDGET` | `dollars-per-month` in the secret `model`; `SELECT sum(spent) FROM usage_month` (millionths of a dollar) | Raise the budget or wait for the next month (UTC) |
 | `photo-analysis.consent-needed` although somebody agreed | Consumer group `photo-analysis-consents` | Restart what stands still |

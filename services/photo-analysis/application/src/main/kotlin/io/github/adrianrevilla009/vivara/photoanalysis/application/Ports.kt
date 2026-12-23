@@ -11,6 +11,7 @@ import io.github.adrianrevilla009.vivara.photoanalysis.domain.Plan
 import io.github.adrianrevilla009.vivara.photoanalysis.domain.Reading
 import io.github.adrianrevilla009.vivara.photoanalysis.domain.Sentence
 import io.github.adrianrevilla009.vivara.photoanalysis.domain.Usage
+import io.github.adrianrevilla009.vivara.photoanalysis.domain.Verdict
 import io.github.adrianrevilla009.vivara.platform.idempotency.Fingerprint
 import io.github.adrianrevilla009.vivara.platform.idempotency.IdempotencyKey
 import io.github.adrianrevilla009.vivara.platform.kernel.Outcome
@@ -84,6 +85,10 @@ class ModelFailure(
     cause: Throwable? = null,
     /** Whether the same question may be answered later. */
     val isTemporary: Boolean = true,
+    /** The model did answer, only not in a way we can use. Then the question counts. */
+    val wasAnswered: Boolean = false,
+    /** What the attempt cost all the same; the highest price when nobody knows. */
+    val cost: Micros = Micros.NOTHING,
 ) : RuntimeException(message, cause)
 
 interface FoodModel {
@@ -103,17 +108,24 @@ interface FoodModel {
 interface Analyses {
     fun find(id: AnalysisId): Analysis?
 
-    /** The newest answer to the same question. */
-    fun answered(fingerprint: String): Reading?
+    /** The newest one with an answer to the same question. */
+    fun answered(fingerprint: String): Analysis?
 
     fun add(analysis: Analysis)
 
+    /** Keeps the new state. */
     fun save(analysis: Analysis)
+
+    /** Returns false when there is a verdict already. */
+    fun judge(
+        id: AnalysisId,
+        verdict: Verdict,
+    ): Boolean
 
     fun remove(id: AnalysisId)
 
-    /** Everything of the person in [Work.asPerson], in every tenant. */
-    fun removeAll()
+    /** What the person in [Work.asPerson] asked up to [until], or ever, in every tenant. */
+    fun removeAll(until: Instant? = null)
 }
 
 /** Whose question waits. */
@@ -166,6 +178,12 @@ interface UsageBook {
         day: LocalDate,
     ): Usage
 
+    /** Like [open], for reading only: it holds nothing back. */
+    fun look(
+        person: ActorId,
+        day: LocalDate,
+    ): Usage
+
     fun count(
         person: ActorId,
         day: LocalDate,
@@ -193,6 +211,7 @@ interface Plans {
 
 /** Whether people agreed that we keep data about their health. */
 interface Consents {
+    /** Until the transaction ends the answer does not change, so nothing can be kept beside a withdrawal. */
     fun agreedTo(): Int?
 
     /** Takes null for a no. Returns false when something newer is known. */

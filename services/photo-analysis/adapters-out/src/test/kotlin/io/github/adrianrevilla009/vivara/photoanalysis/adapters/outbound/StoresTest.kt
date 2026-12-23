@@ -19,6 +19,7 @@ import io.github.adrianrevilla009.vivara.photoanalysis.domain.Correction
 import io.github.adrianrevilla009.vivara.photoanalysis.domain.Eaten
 import io.github.adrianrevilla009.vivara.photoanalysis.domain.Effort
 import io.github.adrianrevilla009.vivara.photoanalysis.domain.Failure
+import io.github.adrianrevilla009.vivara.photoanalysis.domain.FoodId
 import io.github.adrianrevilla009.vivara.photoanalysis.domain.FoodName
 import io.github.adrianrevilla009.vivara.photoanalysis.domain.Grams
 import io.github.adrianrevilla009.vivara.photoanalysis.domain.Kind
@@ -59,6 +60,7 @@ import java.time.temporal.ChronoUnit
 import java.util.Optional
 import java.util.UUID
 import java.util.concurrent.Callable
+import java.util.concurrent.CountDownLatch
 import java.util.concurrent.Executors
 
 @SpringBootTest(
@@ -146,14 +148,18 @@ class StoresTest
             val failed = asked.copy(state = State.Failed(Failure.BUDGET, now))
             val eaten =
                 listOf(
-                    Eaten(0, FoodName.of("Pavo")!!, Grams(5), UUID.randomUUID()),
+                    Eaten(0, FoodName.of("Pavo")!!, Grams(5), FoodId(UUID.randomUUID())),
                     Eaten(null, egg.name, egg.grams, null),
                 )
             val read = asked.copy(state = State.Read(reading, now))
-            listOf(failed, read, read.copy(verdict = Verdict(eaten, now))).forEach {
+            listOf(failed, read).forEach {
                 mine { analyses.save(it) }
                 find(asked.id) shouldBe it
             }
+            val verdict = Verdict(eaten, now)
+            mine { analyses.judge(asked.id, verdict) } shouldBe true
+            mine { analyses.judge(asked.id, Verdict(emptyList(), now)) } shouldBe false
+            find(asked.id) shouldBe read.copy(verdict = verdict)
             mine { analyses.remove(asked.id) }
             find(asked.id) shouldBe null
         }
@@ -176,7 +182,7 @@ class StoresTest
             add(analysis().copy(state = State.Read(reading, now)))
             add(analysis().copy(state = State.Read(reading.copy(model = "older"), now.minusSeconds(5))))
 
-            answered() shouldBe reading
+            answered()?.state shouldBe State.Read(reading, now)
             mine(person = ActorId.new()) { Optional.ofNullable(analyses.answered("f")) }.isEmpty shouldBe true
         }
 
@@ -220,6 +226,42 @@ class StoresTest
         }
 
         @Test
+        fun `an old no takes only what was asked before it`() {
+            val old = add(analysis(at = now.minusSeconds(60)))
+            val young = add(analysis())
+
+            work.asPerson(ana) { analyses.removeAll(now.minusSeconds(30)) }
+
+            find(old.id) shouldBe null
+            find(young.id) shouldBe young
+        }
+
+        @Test
+        fun `nothing is kept beside a withdrawal`() {
+            work.asPerson(ana) { consents.record(ana, 1, now) }
+            Executors.newFixedThreadPool(2).use { pool ->
+                val hasRead = CountDownLatch(1)
+                val asked = analysis()
+                val asking =
+                    pool.submit {
+                        mine {
+                            consents.agreedTo() shouldBe 1
+                            hasRead.countDown()
+                            Thread.sleep(HESITATION)
+                            analyses.add(asked)
+                        }
+                    }
+                hasRead.await()
+                work.asPerson(ana) {
+                    consents.record(ana, null, now.plusSeconds(1))
+                    analyses.removeAll()
+                }
+                asking.get()
+                find(asked.id) shouldBe null
+            }
+        }
+
+        @Test
         fun `after ninety days analyses go`() {
             val old = add(analysis(at = now.minus(Duration.ofDays(91))))
             val young = add(analysis(at = now.minus(Duration.ofDays(89))))
@@ -247,6 +289,8 @@ class StoresTest
             mine { usage.count(ana, day, 2) }
             mine { usage.count(ana, day, -1) }
             mine { usage.open(ana, day) } shouldBe Usage(1, 4)
+            mine { usage.look(ana, day) } shouldBe Usage(1, 4)
+            mine { usage.look(ana, day.plusMonths(1)) } shouldBe Usage(0, 0)
         }
 
         @Test
@@ -326,6 +370,8 @@ class StoresTest
         }
 
         companion object {
+            private const val HESITATION = 300L
+
             @JvmStatic
             @DynamicPropertySource
             fun properties(registry: DynamicPropertyRegistry) =

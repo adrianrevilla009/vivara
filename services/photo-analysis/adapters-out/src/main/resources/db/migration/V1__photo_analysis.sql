@@ -99,6 +99,7 @@ CREATE POLICY old ON analysis FOR DELETE
 -- Who takes the consent back takes everything along, in every tenant.
 CREATE POLICY farewell ON analysis FOR DELETE
   USING (person_id = nullif(current_setting('app.person_id', true), '')::uuid
+    AND asked_at <= nullif(current_setting('app.remove_until', true), '')::timestamptz
     AND current_setting('app.tenant_id', true) = '00000000-0000-0000-0000-000000000000');
 
 CREATE POLICY person ON health_consent FOR SELECT

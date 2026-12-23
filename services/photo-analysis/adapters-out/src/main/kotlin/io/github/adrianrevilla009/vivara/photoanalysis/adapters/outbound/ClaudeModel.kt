@@ -48,19 +48,19 @@ class ClaudeModel(
         val begin = System.nanoTime()
         val answer = ask(question)
         val stop = answer.stopReason().orElse(null)
-        // A refusal stays one; anything else that is no whole answer may go better the next time.
+        val used = answer.usage()
+        val cost = costOf(used.inputTokens(), used.outputTokens())
         if (stop != StopReason.END_TURN) {
-            throw ModelFailure("Claude stopped with $stop", isTemporary = stop != StopReason.REFUSAL)
+            throw ModelFailure("Claude stopped with $stop", isTemporary = false, wasAnswered = true, cost = cost)
         }
         val text = answer.content().mapNotNull { it.text().orElse(null)?.text() }.lastOrNull()
-        val candidates = prompts.candidatesIn(text.orEmpty())
-        val used = answer.usage()
+        val candidates = prompts.candidatesIn(text.orEmpty(), cost)
         val effort =
             Effort(
                 Duration.ofNanos(System.nanoTime() - begin).toMillis(),
                 used.inputTokens().toInt(),
                 used.outputTokens().toInt(),
-                costOf(used.inputTokens(), used.outputTokens()),
+                cost,
             )
         return Reading(name, prompts.nameOf(question.kind), candidates, effort)
     }
@@ -78,7 +78,8 @@ class ClaudeModel(
             val status = failure.statusCode()
             throw ModelFailure("Claude answered $status", isTemporary = status >= SERVER_ERROR || status == TOO_MANY)
         } catch (failure: AnthropicIoException) {
-            throw ModelFailure("Claude does not answer: ${failure.javaClass.simpleName}")
+            // Perhaps it did, and only the answer was lost.
+            throw ModelFailure("Claude does not answer: ${failure.javaClass.simpleName}", cost = price)
         } catch (failure: AnthropicException) {
             throw ModelFailure("Claude could not be asked: ${failure.javaClass.simpleName}")
         }

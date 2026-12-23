@@ -41,7 +41,7 @@ class PhotoFilesTest {
         sizeOf(file(1536, 1024, "jpg")) shouldBe (768 to 512)
         sizeOf(file(1024, 1536, "png")) shouldBe (512 to 768)
         sizeOf(file(100, 64, "png")) shouldBe (100 to 64)
-        sizeOf(file(5000, 2500, "jpg")) shouldBe (768 to 384)
+        sizeOf(file(2800, 1400, "jpg")) shouldBe (768 to 384)
     }
 
     @Test
@@ -72,6 +72,7 @@ class PhotoFilesTest {
                 "no picture".toByteArray(),
                 file(200, 200, "gif"),
                 file(63, 200, "png"),
+                file(2100, 2100, "png"),
                 png.copyOf(60),
                 claiming(png, 60_000),
             )

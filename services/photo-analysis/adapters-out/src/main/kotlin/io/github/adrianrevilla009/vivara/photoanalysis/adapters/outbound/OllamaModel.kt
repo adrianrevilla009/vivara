@@ -12,6 +12,7 @@ import org.springframework.http.client.JdkClientHttpRequestFactory
 import org.springframework.web.client.RestClient
 import org.springframework.web.client.RestClientException
 import org.springframework.web.client.RestClientResponseException
+import tools.jackson.core.JacksonException
 import tools.jackson.databind.JsonNode
 import java.net.http.HttpClient
 import java.time.Duration
@@ -41,7 +42,9 @@ class OllamaModel(
         val begin = System.nanoTime()
         val answer = ask(question)
         // Cut off, so the end of the list is missing.
-        if (answer.path("done_reason").asString("") == "length") throw ModelFailure("The answer is too long")
+        if (answer.path("done_reason").asString("") == "length") {
+            throw ModelFailure("The answer is too long", isTemporary = false, wasAnswered = true)
+        }
         val candidates = prompts.candidatesIn(answer.path("message").path("content").asString(""))
         val effort =
             Effort(
@@ -65,6 +68,8 @@ class OllamaModel(
                     .retrieve()
                     .body(String::class.java)
             JSON.readTree(text.orEmpty())
+        } catch (failure: JacksonException) {
+            throw ModelFailure("That is no server for models: ${failure.javaClass.simpleName}")
         } catch (failure: RestClientResponseException) {
             throw ModelFailure(
                 "The model answered ${failure.statusCode}",

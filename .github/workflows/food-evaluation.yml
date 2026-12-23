@@ -29,7 +29,7 @@ jobs:
   measure:
     name: accuracy of the food model
     runs-on: ubuntu-24.04
-    timeout-minutes: 90
+    timeout-minutes: 170
     env:
       KUBECONFIG: ${{ github.workspace }}/.cache/kubeconfig
       MODEL: qwen3-vl:2b-instruct-q4_K_M
@@ -62,8 +62,8 @@ jobs:
       - name: Ask it about the evaluation set
         run: |
           kubectl --context k3d-vivara -n vivara-ollama port-forward service/ollama 11434:11434 >/dev/null &
+          trap '{ echo "Machine: $(nproc) cores, $(sed -n "s/^model name.*: //p" /proc/cpuinfo | head -n 1)"; echo; cat .cache/report.md; } >>"$GITHUB_STEP_SUMMARY"' EXIT
           tests/evaluation/food.sh http://127.0.0.1:11434 "$MODEL" .cache/report.md | tee .cache/answers.txt
-          { echo "Machine: $(nproc) cores, $(sed -n 's/^model name.*: //p' /proc/cpuinfo | head -n 1)"; echo; cat .cache/report.md; } >>"$GITHUB_STEP_SUMMARY"
           echo "machine: $(nproc) cores, $(sed -n 's/^model name.*: //p' /proc/cpuinfo | head -n 1)"
           kubectl --context k3d-vivara -n vivara-ollama exec statefulset/ollama -- cat /sys/fs/cgroup/memory.peak
       - name: Diagnostics on failure

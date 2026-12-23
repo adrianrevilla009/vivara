@@ -4,6 +4,7 @@ import { useAttempt } from './attempt'
 import {
   accepted,
   answer,
+  ApiError,
   retryLost,
   type Eaten,
   type Food,
@@ -58,6 +59,8 @@ export function useAnalysis(id: string | undefined) {
       ? async ({ signal }) =>
           answer(await photos.GET('/v1/analyses/{id}', { params: { path: { id } }, signal }))
       : skipToken,
+    // An answer never changes.
+    staleTime: ({ state }) => (state.data && state.data.state !== 'WAITING' ? Infinity : 0),
     refetchInterval: ({ state }) => (state.data?.state === 'WAITING' ? 1000 : false),
   })
 }
@@ -90,19 +93,44 @@ export interface Confirmed {
   name: string
   food: Food
   grams: number
+  /** It is in the diary already. */
+  isLogged: boolean
 }
 
-/** Logs every food, then says what became of the guesses. Sending the same again after a failure is safe. */
-export function useConfirm(date: string, meal: Meal, onLogged: (key: string) => void) {
-  const { nutrition, photos } = useApis()
+/** What is known about a helping that is sent to the diary. */
+export type Fate = 'sent' | 'logged' | 'refused'
+
+/** Says what became of the guesses; that nobody hears how good they were is no reason to fail. */
+export function useJudge() {
+  const { photos } = useApis()
+  return (id: string, eaten: Eaten[]) =>
+    photos
+      .PUT('/v1/analyses/{id}/verdict', { params: { path: { id } }, body: { eaten } })
+      .catch(() => undefined)
+}
+
+/**
+ * Logs every food, then judges the guesses. When a connection is lost a helping stays "sent": it may
+ * be in the diary, so only the very same may be sent again.
+ */
+export function useConfirm(date: string, meal: Meal, onFate: (key: string, fate: Fate) => void) {
+  const { nutrition } = useApis()
+  const judge = useJudge()
   const queries = useQueryClient()
   return useMutation({
     mutationFn: async ({ id, foods }: { id: string; foods: Confirmed[] }) => {
-      for (const { key, food, grams } of foods) {
+      for (const { key, food, grams, isLogged } of foods) {
+        if (isLogged) continue
+        onFate(key, 'sent')
         const params = { path: { date }, header: { 'Idempotency-Key': key } }
         const body: LogFood = { meal, food: { id: food.id, amount: grams } }
-        answer(await nutrition.POST('/v1/diary/{date}/entries', { params, body }))
-        onLogged(key)
+        try {
+          answer(await nutrition.POST('/v1/diary/{date}/entries', { params, body }))
+          onFate(key, 'logged')
+        } catch (error) {
+          if (error instanceof ApiError && error.status < 500) onFate(key, 'refused')
+          throw error
+        }
       }
       const eaten = foods.map(({ candidate, name, food, grams }): Eaten => ({
         candidate,
@@ -110,10 +138,7 @@ export function useConfirm(date: string, meal: Meal, onLogged: (key: string) => 
         grams,
         foodId: food.id,
       }))
-      // The meal is in the diary; that nobody hears how good the guess was is no reason to fail.
-      await photos
-        .PUT('/v1/analyses/{id}/verdict', { params: { path: { id } }, body: { eaten } })
-        .catch(() => undefined)
+      await judge(id, eaten)
     },
     retry: retryLost,
     onSettled: () => queries.invalidateQueries({ queryKey: [DIARY] }),

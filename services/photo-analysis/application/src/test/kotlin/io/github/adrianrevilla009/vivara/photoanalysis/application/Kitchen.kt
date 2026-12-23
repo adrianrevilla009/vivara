@@ -14,6 +14,7 @@ import io.github.adrianrevilla009.vivara.photoanalysis.domain.Plan
 import io.github.adrianrevilla009.vivara.photoanalysis.domain.Reading
 import io.github.adrianrevilla009.vivara.photoanalysis.domain.State
 import io.github.adrianrevilla009.vivara.photoanalysis.domain.Usage
+import io.github.adrianrevilla009.vivara.photoanalysis.domain.Verdict
 import io.github.adrianrevilla009.vivara.platform.idempotency.IdempotencyKey
 import io.github.adrianrevilla009.vivara.platform.kernel.Outcome
 import io.github.adrianrevilla009.vivara.platform.kernel.context.Actor
@@ -100,9 +101,7 @@ class Kitchen {
 
             override fun answered(fingerprint: String) =
                 rows.values
-                    .filter { it.fingerprint == fingerprint }
-                    .firstNotNullOfOrNull { it.state as? State.Read }
-                    ?.reading
+                    .firstOrNull { it.fingerprint == fingerprint && it.state is State.Read }
 
             override fun add(analysis: Analysis) {
                 check(analysis.id !in rows)
@@ -113,13 +112,22 @@ class Kitchen {
                 rows[analysis.id] = analysis
             }
 
+            override fun judge(
+                id: AnalysisId,
+                verdict: Verdict,
+            ): Boolean {
+                val row = rows.getValue(id)
+                if (row.verdict == null) rows[id] = row.copy(verdict = verdict)
+                return row.verdict == null
+            }
+
             override fun remove(id: AnalysisId) {
                 rows -= id
             }
 
-            override fun removeAll() {
-                rows.clear()
-                waiting.clear()
+            override fun removeAll(until: Instant?) {
+                rows.values.removeIf { until == null || it.askedAt <= until }
+                waiting.keys.retainAll(rows.keys)
             }
         }
 
@@ -173,6 +181,11 @@ class Kitchen {
                 person: ActorId,
                 day: LocalDate,
             ) = Usage(used[day] ?: 0, used.values.sum() + usedByOthers)
+
+            override fun look(
+                person: ActorId,
+                day: LocalDate,
+            ) = open(person, day)
 
             override fun count(
                 person: ActorId,
@@ -245,8 +258,16 @@ class Kitchen {
             }
         }
 
+    /** How many files were read. */
+    var opened = 0
+        private set
+
     /** Any file but an empty one is a photo. */
-    private val photos = Photos { file -> file.takeIf { it.isNotEmpty() }?.let(::Photo) }
+    private val photos =
+        Photos { file ->
+            opened++
+            file.takeIf { it.isNotEmpty() }?.let(::Photo)
+        }
 
     private val desk = Desk(analyses, jobs, usage, plans, consents)
     val ask = AskAboutFood(work, log, desk, photos, model, published, time)

@@ -11,7 +11,10 @@ Needs about 5 GB of memory and, without a graphics card, up to a minute or two f
 ```bash
 task stack:up -- ollama
 kubectl --context k3d-vivara -n vivara-photo-analysis delete secret model --ignore-not-found
-task stack:up -- photo-analysis
+kubectl --context k3d-vivara -n vivara-photo-analysis create secret generic model \
+  --from-literal=provider=ollama --from-literal=url=http://ollama.vivara-ollama.svc:11434 \
+  --from-literal=name=qwen3-vl:2b-instruct-q4_K_M \
+  --from-literal=dollars-per-month=0 --from-literal=claude-api-key=
 kubectl --context k3d-vivara -n vivara-photo-analysis delete pod -l app.kubernetes.io/name=photo-analysis
 ```
 

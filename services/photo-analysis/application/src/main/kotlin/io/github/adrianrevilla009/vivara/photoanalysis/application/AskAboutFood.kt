@@ -9,6 +9,7 @@ import io.github.adrianrevilla009.vivara.photoanalysis.domain.Language
 import io.github.adrianrevilla009.vivara.photoanalysis.domain.Plan
 import io.github.adrianrevilla009.vivara.photoanalysis.domain.Sentence
 import io.github.adrianrevilla009.vivara.photoanalysis.domain.State
+import io.github.adrianrevilla009.vivara.photoanalysis.domain.Usage
 import io.github.adrianrevilla009.vivara.photoanalysis.domain.Verdict
 import io.github.adrianrevilla009.vivara.platform.idempotency.Fingerprint
 import io.github.adrianrevilla009.vivara.platform.idempotency.IdempotencyKey
@@ -49,12 +50,16 @@ class AskAboutFood(
 ) {
     private val ids = UuidV7(time)
 
+    @Suppress("ReturnCount") // two refusals before the work
     fun photo(
         context: RequestContext,
         key: IdempotencyKey,
         file: ByteArray,
         language: Language,
     ): Outcome<Refusal, AnalysisId> {
+        // Reading a photo takes memory, so it is not done for somebody who may not ask.
+        val mayAsk = work.run(context.tenantId, context.person) { desk.consents.allowKeeping() }
+        if (!mayAsk) return Outcome.failure(Refusal.NO_CONSENT)
         val photo = photos.prepare(file) ?: return Outcome.failure(Refusal.NO_PHOTO)
         val content = "${language.code} ${digest(photo.jpeg)}"
         return ask(context, key, Kind.PHOTO, content) { id, fingerprint ->
@@ -94,7 +99,8 @@ class AskAboutFood(
         val fingerprint = digest("${model.name} ${model.promptOf(kind)} $content".toByteArray())
         return work
             .run(context.tenantId, context.person) {
-                log.once(context.tenantId, key, Fingerprint.of(context.actor, "ask", fingerprint)) {
+                // Without the model: a client may repeat its request while a new one is rolled out.
+                log.once(context.tenantId, key, Fingerprint.of(context.actor, "ask", kind.name, content)) {
                     if (desk.consents.allowKeeping()) {
                         analysis(AnalysisId(ids.next()), fingerprint).flatMap { (new, photo) -> enqueue(new, photo) }
                     } else {
@@ -110,11 +116,8 @@ class AskAboutFood(
         photo: Photo?,
     ): Outcome<Refusal, String> {
         val known = desk.analyses.answered(new.fingerprint)
-        if (known != null) {
-            desk.analyses.add(new.copy(state = State.Read(known, new.askedAt)))
-            return Outcome.success("${new.id}")
-        }
-        val allowance = allowance(new.person, new.askedAt)
+        if (known != null) return Outcome.success("${known.id}")
+        val allowance = allowanceWith(desk.usage.open(new.person, new.askedAt.day()))
         return when {
             allowance.leftToday == 0 -> {
                 Outcome.failure(Refusal.SPENT_TODAY)
@@ -133,13 +136,12 @@ class AskAboutFood(
         }
     }
 
-    private fun allowance(
-        person: ActorId,
-        now: Instant,
-    ) = Allowance(desk.plans.current() ?: Plan.STARTER, desk.usage.open(person, now.day()))
+    private fun allowanceWith(usage: Usage) = Allowance(desk.plans.current() ?: Plan.STARTER, usage)
 
     fun allowance(context: RequestContext): Allowance =
-        work.run(context.tenantId, context.person) { allowance(context.person, time.now()) }
+        work.run(context.tenantId, context.person) {
+            allowanceWith(desk.usage.look(context.person, time.now().day()))
+        }
 
     fun find(
         context: RequestContext,
@@ -173,8 +175,7 @@ class AskAboutFood(
                 }
 
                 else -> {
-                    if (analysis.verdict == null) {
-                        desk.analyses.save(analysis.copy(verdict = verdict))
+                    if (desk.analyses.judge(id, verdict)) {
                         events.corrected(context.tenantId, id, reading, correction, verdict.at)
                     }
                     Outcome.success(Unit)
@@ -222,7 +223,9 @@ class FollowOthers(
         at: Instant,
     ) {
         work.asPerson(person) {
-            if (desk.consents.record(person, version, at) && version == null) desk.analyses.removeAll()
+            val isNewest = desk.consents.record(person, version, at)
+            // An old no that arrives late still holds for what was asked before it.
+            if (version == null) desk.analyses.removeAll(at.takeUnless { isNewest })
         }
     }
 

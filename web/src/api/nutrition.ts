@@ -213,7 +213,7 @@ export function useFoodsNamed(names: string[]) {
         answer(await foods.GET('/v1/foods', { params: { query: { q: name } }, signal })).items,
     })),
     combine: (results) =>
-      results.map(({ data, isError }) => (isError ? null : data && (data[0] ?? null))),
+      results.map(({ data, isError }) => (data ? (data[0] ?? null) : isError ? null : undefined)),
   })
 }
 

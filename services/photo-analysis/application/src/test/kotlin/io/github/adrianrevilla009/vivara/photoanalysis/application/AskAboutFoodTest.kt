@@ -88,12 +88,16 @@ class AskAboutFoodTest {
         }
         kitchen.rows.keys.shouldBeEmpty()
         kitchen.used shouldBe emptyMap()
+        // Only the one with a consent.
+        kitchen.opened shouldBe 1
     }
 
     @Test
     fun `an attempt that is repeated is one question`() {
         val id = photo(key = "attempt-x").value()
 
+        photo(key = "attempt-x").value() shouldBe id
+        model.name = "a model that came in between"
         photo(key = "attempt-x").value() shouldBe id
         photo("another", key = "attempt-x") shouldBe Outcome.failure(Refusal.KEY_REUSED)
         kitchen.used shouldBe mapOf(today to 1)
@@ -104,9 +108,8 @@ class AskAboutFoodTest {
         photo().value()
         kitchen.read.readDue()
 
-        val again = photo().value()
+        photo().value() shouldBe kitchen.rows.keys.single()
 
-        ask.find(kitchen.ana, again).value().candidates shouldContainExactly listOf(Kitchen.EGG)
         kitchen.waiting.keys.shouldBeEmpty()
         kitchen.used shouldBe mapOf(today to 1)
         stateOf(photo(language = Language.SPANISH).value()) shouldBe State.Waiting
@@ -184,6 +187,22 @@ class AskAboutFoodTest {
         model.asked.size shouldBe 3
         kitchen.used shouldBe mapOf(today to 0)
         kitchen.waiting.keys.shouldBeEmpty()
+    }
+
+    @Test
+    fun `an answer that is no use is paid and counts, or it could be asked for without end`() {
+        model.price = Micros(10)
+        model.script = listOf({ throw ModelFailure("no list", wasAnswered = true, cost = Micros(4)) })
+        val id = photo().value()
+
+        repeat(ReadFood.ATTEMPTS) {
+            kitchen.read.readDue()
+            wait(ReadFood.PAUSE.multipliedBy(3))
+        }
+
+        stateOf(id).shouldBeInstanceOf<State.Failed>().why shouldBe Failure.NO_ANSWER
+        kitchen.spent shouldBe Micros(12)
+        kitchen.used shouldBe mapOf(today to 1)
     }
 
     @Test
@@ -275,8 +294,13 @@ class AskAboutFoodTest {
         val id = photo().value()
         kitchen.follow.consent(person, null, Instant.ofEpochMilli(5))
         kitchen.rows[id] shouldNotBe null
-        kitchen.follow.consent(person, 1, Instant.ofEpochMilli(7))
+        kitchen.follow.consent(person, 1, kitchen.now + Duration.ofHours(2))
         kitchen.rows[id] shouldNotBe null
+
+        // An old no that arrives after a newer yes.
+        kitchen.follow.consent(person, null, kitchen.now + Duration.ofHours(1))
+        kitchen.rows.keys.shouldBeEmpty()
+        kitchen.consent shouldBe 1
     }
 
     @Test

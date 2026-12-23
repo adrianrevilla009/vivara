@@ -153,8 +153,58 @@ test('what was logged before something failed is not logged twice', async () => 
 
   expect(await screen.findByRole('heading', { name: 'Diary' })).toBeVisible()
   const keys = sent().flatMap(({ to, key }) => (to === ENTRIES ? [key] : []))
-  expect(keys).toHaveLength(4)
-  expect(new Set(keys).size).toBe(2)
+  // The first is not sent again, the second with the same key.
+  expect(keys).toHaveLength(3)
+  expect(keys[2]).toBe(keys[1])
+  expect(sent().at(-1)?.body).toMatchObject({ eaten: [{ candidate: 0 }, { candidate: 1 }] })
+})
+
+test('what may be in the diary stays as it was sent, what was refused can be changed', async () => {
+  let status = 503
+  await open({ [ENTRIES]: () => problem(status, 'platform.unavailable') })
+  await upload()
+  await click('Add 2 foods to diary')
+  await screen.findByRole('alert')
+  expect(await field('Weight of Milk (g)')).toBeDisabled()
+  expect(await field('Weight of Moon cheese (g)')).toBeEnabled()
+  expect(screen.getByLabelText('Meal')).toBeDisabled()
+
+  status = 422
+  await click('Add 2 foods to diary')
+  await waitFor(async () => {
+    expect(await field('Weight of Milk (g)')).toBeEnabled()
+  })
+})
+
+test('nothing is logged before every food was looked up', async () => {
+  let isReady = false
+  await open({
+    'GET /food-catalog/v1/foods': async () => {
+      await waitFor(() => {
+        expect(isReady).toBe(true)
+      })
+      return json({ items: [milk] })
+    },
+  })
+  await upload()
+  expect(await button('Add 2 foods to diary')).toBeDisabled()
+  isReady = true
+  await waitFor(async () => {
+    expect(await button('Add 2 foods to diary')).toBeEnabled()
+  })
+})
+
+test('when every guess was wrong, that is told', async () => {
+  const sent = await open({})
+  await upload()
+  await click('Leave out Milk')
+  await click('Leave out Moon cheese')
+  expect(await button(/^Add 0/)).toBeDisabled()
+  await click('Start again')
+
+  await waitFor(() => {
+    expect(sent().at(-1)).toMatchObject({ to: VERDICT, body: { eaten: [] } })
+  })
 })
 
 test.each([

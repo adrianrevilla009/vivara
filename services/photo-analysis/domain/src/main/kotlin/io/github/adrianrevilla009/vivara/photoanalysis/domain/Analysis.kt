@@ -167,6 +167,18 @@ data class Analysis(
     val verdict: Verdict? = null,
 ) {
     val candidates: List<Candidate> get() = (state as? State.Read)?.reading?.candidates.orEmpty()
+
+    /** Null when nobody waits for an answer any more. */
+    fun read(
+        reading: Reading,
+        at: Instant,
+    ): Analysis? = takeIf { state == State.Waiting }?.copy(state = State.Read(reading, at))
+
+    /** Null when nobody waits for an answer any more. */
+    fun fail(
+        why: Failure,
+        at: Instant,
+    ): Analysis? = takeIf { state == State.Waiting }?.copy(state = State.Failed(why, at))
 }
 
 /** What somebody ate, or what is wrong with the answer before, in their own words. */

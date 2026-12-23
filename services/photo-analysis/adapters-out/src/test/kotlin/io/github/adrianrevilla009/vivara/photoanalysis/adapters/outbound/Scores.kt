@@ -12,21 +12,25 @@ data class Truth(
 
 /** How an answer compares with what is on the plate. */
 data class Score(
-    /** For each candidate the food it fits, if any. */
-    val fits: List<Pair<Candidate, Truth?>>,
+    /** For each candidate the foods it fits; "salad" is lettuce and arugula. */
+    val fits: List<Pair<Candidate, List<Truth>>>,
     val missed: List<Truth>,
 ) {
-    val named get() = fits.count { it.second != null }
-    val gramsSeen get() = fits.mapNotNull { it.second }.distinct().sumOf { it.grams }
-    val gramsMissed get() = missed.sumOf { it.grams }
+    val named get() = fits.count { it.second.isNotEmpty() }
+    val seen get() = fits.flatMap { it.second }.distinct()
     val gramsGuessed get() = fits.sumOf { it.first.grams.value }
 
     /** Every food once, and nothing else. */
-    val isComplete get() = missed.isEmpty() && named == fits.size && fits.distinctBy { it.second }.size == fits.size
+    val isComplete get() = missed.isEmpty() && named == fits.size && seen.size == fits.size
 
-    /** How many weights are off by at most [share]. */
-    fun weighedWithin(share: Double) =
-        fits.count { (guess, truth) -> truth != null && abs(guess.grams.value - truth.grams) <= share * truth.grams }
+    /** The foods whose weight is off by at most [share]. */
+    fun weighedWithin(share: Double): List<Truth> =
+        fits
+            .filter { (guess, truths) ->
+                val grams = truths.sumOf { it.grams }
+                abs(guess.grams.value - grams) <= share * grams
+            }.flatMap { it.second }
+            .distinct()
 }
 
 /**
@@ -75,7 +79,16 @@ object Scores {
             "al",
             "el",
         )
-    private val SAME = mapOf("greens" to "salad", "lettuce" to "salad", "arugula" to "salad", "berries" to "berry")
+    private val SAME = mapOf("greens" to "salad", "lettuce" to "salad", "arugula" to "salad")
+
+    /** One way only: who sees salmon may say fish, but tuna is no salmon. */
+    private val ALSO =
+        mapOf(
+            "berry" to listOf("strawberry", "blueberry", "raspberry", "blackberry"),
+            "fish" to listOf("salmon", "cod", "tuna", "tilapia"),
+            "salmon" to listOf("fish"),
+            "pilaf" to listOf("rice"),
+        )
 
     fun compare(
         candidates: List<Candidate>,
@@ -84,14 +97,13 @@ object Scores {
         val fits =
             candidates.map { candidate ->
                 val words = wordsOf(candidate.name.value)
-                candidate to
-                    plate
-                        .filter { truth ->
-                            truth.names.any { wordsOf(it).any(words::contains) }
-                        }.maxByOrNull { it.grams }
+                candidate to plate.filter { truth -> truth.names.any { accepted(it).any(words::contains) } }
             }
-        return Score(fits, plate - fits.mapNotNull { it.second }.toSet())
+        return Score(fits, plate - fits.flatMap { it.second }.toSet())
     }
+
+    /** The words that name this food, and those that are as good for it. */
+    private fun accepted(name: String) = wordsOf(name).flatMap { ALSO[it].orEmpty() + it }
 
     private fun wordsOf(name: String): Set<String> =
         Normalizer
@@ -105,6 +117,7 @@ object Scores {
     private fun singular(word: String): String =
         when {
             word.endsWith("ies") -> word.dropLast(3) + "y"
+            word.endsWith("ie") -> word.dropLast(2) + "y"
             word.endsWith("oes") -> word.dropLast(2)
             word.endsWith("s") && !word.endsWith("ss") -> word.dropLast(1)
             else -> word

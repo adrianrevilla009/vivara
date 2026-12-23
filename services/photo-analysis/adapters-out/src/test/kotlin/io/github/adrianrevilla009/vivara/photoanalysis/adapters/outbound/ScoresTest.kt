@@ -29,10 +29,10 @@ class ScoresTest {
             )
 
         score.named shouldBe 2
-        score.gramsSeen shouldBe 250.0
-        score.gramsMissed shouldBe 5.0
+        score.seen shouldBe plate.take(2)
+        score.missed shouldBe plate.takeLast(1)
         score.gramsGuessed shouldBe 270
-        score.weighedWithin(0.2) shouldBe 1
+        score.weighedWithin(0.2) shouldBe plate.take(1)
         score.isComplete shouldBe false
     }
 
@@ -48,8 +48,23 @@ class ScoresTest {
         fits("Café con leche", "cafe") shouldBe true
         fits("Berries", "berry") shouldBe true
         fits("Mixed greens", "lettuce") shouldBe true
+        fits("Cookie", "cookies") shouldBe true
+        fits("Blueberries", "berries") shouldBe true
+        fits("Fish", "salmon") shouldBe true
+        fits("Tuna", "salmon") shouldBe false
         fits("White rice", "egg whites") shouldBe false
         fits("Grilled vegetables", "grilled chicken") shouldBe false
+    }
+
+    @Test
+    fun `one name for several foods is right for all of them`() {
+        val plate = listOf(truth("arugula", 20.0), truth("lettuce", 30.0))
+
+        Scores.compare(listOf(guess("Salad", 50)), plate).run {
+            missed shouldBe emptyList()
+            weighedWithin(0.1) shouldBe plate
+            isComplete shouldBe false
+        }
     }
 
     @Test
@@ -58,7 +73,7 @@ class ScoresTest {
 
         Scores.compare(listOf(guess("Rice", 50), guess("White rice", 50)), plate).run {
             isComplete shouldBe false
-            gramsSeen shouldBe 100.0
+            weighedWithin(0.6) shouldBe plate
         }
         Scores.compare(emptyList(), emptyList()).isComplete shouldBe true
     }

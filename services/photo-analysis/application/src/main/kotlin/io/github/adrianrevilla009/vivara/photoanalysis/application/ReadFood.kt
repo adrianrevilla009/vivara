@@ -5,7 +5,6 @@ import io.github.adrianrevilla009.vivara.photoanalysis.domain.Failure
 import io.github.adrianrevilla009.vivara.photoanalysis.domain.Kind
 import io.github.adrianrevilla009.vivara.photoanalysis.domain.Micros
 import io.github.adrianrevilla009.vivara.photoanalysis.domain.Reading
-import io.github.adrianrevilla009.vivara.photoanalysis.domain.State
 import io.github.adrianrevilla009.vivara.platform.kernel.time.TimeSource
 import java.time.Duration
 import java.time.Instant
@@ -47,7 +46,7 @@ class ReadFood(
     ) {
         val hopeless = Failure.NO_ANSWER.takeIf { job.attempt > ATTEMPTS } ?: Failure.BUDGET.takeUnless { isPayable() }
         if (hopeless != null) {
-            fail(waiting, hopeless)
+            fail(waiting, hopeless, counts = false)
             return
         }
         try {
@@ -57,11 +56,14 @@ class ReadFood(
             when {
                 failure.isTemporary && job.attempt < ATTEMPTS -> {
                     val pause = PAUSE.multipliedBy(job.attempt.toLong())
-                    within(waiting) { desk.jobs.postpone(waiting.id, time.now() + pause) }
+                    within(waiting) {
+                        desk.usage.spend(time.now().month(), failure.cost)
+                        desk.jobs.postpone(waiting.id, time.now() + pause)
+                    }
                 }
 
                 else -> {
-                    fail(waiting, Failure.NO_ANSWER)
+                    fail(waiting, Failure.NO_ANSWER, failure.wasAnswered, failure.cost)
                 }
             }
         }
@@ -101,23 +103,27 @@ class ReadFood(
             val now = time.now()
             // It was paid for, also when nobody wants it any more.
             desk.usage.spend(now.month(), reading.effort.cost)
-            desk.analyses.find(waiting.id)?.takeIf { it.state == State.Waiting }?.let {
-                desk.analyses.save(it.copy(state = State.Read(reading, now)))
+            desk.analyses.find(waiting.id)?.read(reading, now)?.let {
+                desk.analyses.save(it)
                 desk.jobs.remove(it.id)
                 events.analyzed(waiting.tenant, it.id, it.kind, reading, now)
             }
         }
     }
 
-    /** It was not the person's fault, so it does not count. */
+    /** An outage is not the person's fault, so the question does not count. */
     private fun fail(
         waiting: Waiting,
         why: Failure,
+        counts: Boolean,
+        cost: Micros = Micros.NOTHING,
     ) {
         within<Unit>(waiting) {
-            desk.analyses.find(waiting.id)?.takeIf { it.state == State.Waiting }?.let {
-                desk.analyses.save(it.copy(state = State.Failed(why, time.now())))
-                desk.usage.count(it.person, it.askedAt.day(), -1)
+            val now = time.now()
+            desk.usage.spend(now.month(), cost)
+            desk.analyses.find(waiting.id)?.fail(why, now)?.let {
+                desk.analyses.save(it)
+                if (!counts) desk.usage.count(it.person, it.askedAt.day(), -1)
                 desk.jobs.remove(it.id)
             }
         }

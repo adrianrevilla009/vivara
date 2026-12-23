@@ -33,6 +33,7 @@ export function AddEntryPage() {
   const asked = search.get('meal')
   const meal = isMeal(asked) ? asked : 'BREAKFAST'
   const [way, setWay] = useState<(typeof WAYS)[number]>('food')
+  const [isLogging, setIsLogging] = useState(false)
   const { day, canLog } = useMyDay(date)
   const log = useLogFood(date)
   const add: Log = (what) => {
@@ -52,6 +53,7 @@ export function AddEntryPage() {
               label={t('diary.meal')}
               className="sm:max-w-60"
               value={meal}
+              disabled={isLogging}
               onChange={(event) => {
                 setSearch({ meal: event.target.value }, { replace: true })
               }}
@@ -70,6 +72,7 @@ export function AddEntryPage() {
                   aria-pressed={way === option}
                   onClick={() => {
                     setWay(option)
+                    setIsLogging(false)
                   }}
                 >
                   {t(`add.${option}`)}
@@ -78,7 +81,14 @@ export function AddEntryPage() {
             </div>
             {way === 'food' && <AddFood busy={log.isPending} onLog={add} />}
             {way === 'scan' && (
-              <Scan date={date} meal={meal} onDone={() => void navigate(`/diary/${date}`)} />
+              <Scan
+                date={date}
+                meal={meal}
+                onLogging={() => {
+                  setIsLogging(true)
+                }}
+                onDone={() => void navigate(`/diary/${date}`)}
+              />
             )}
             {way === 'recipe' && <AddRecipe busy={log.isPending} onLog={add} />}
             {way === 'quick' && <AddQuick busy={log.isPending} onLog={add} />}

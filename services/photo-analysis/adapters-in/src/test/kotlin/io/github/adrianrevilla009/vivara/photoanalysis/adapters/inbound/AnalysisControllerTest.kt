@@ -10,6 +10,7 @@ import io.github.adrianrevilla009.vivara.photoanalysis.domain.Confidence
 import io.github.adrianrevilla009.vivara.photoanalysis.domain.Eaten
 import io.github.adrianrevilla009.vivara.photoanalysis.domain.Effort
 import io.github.adrianrevilla009.vivara.photoanalysis.domain.Failure
+import io.github.adrianrevilla009.vivara.photoanalysis.domain.FoodId
 import io.github.adrianrevilla009.vivara.photoanalysis.domain.FoodName
 import io.github.adrianrevilla009.vivara.photoanalysis.domain.Grams
 import io.github.adrianrevilla009.vivara.photoanalysis.domain.Kind
@@ -196,7 +197,7 @@ class AnalysisControllerTest
         fun `a verdict is handed on`() {
             val eaten =
                 listOf(
-                    Eaten(0, FoodName.of("Egg")!!, Grams(55), UUID.fromString(ID)),
+                    Eaten(0, FoodName.of("Egg")!!, Grams(55), FoodId(UUID.fromString(ID))),
                     Eaten(null, FoodName.of("Oil")!!, Grams(5), null),
                 )
             every { ask.judge(context, id, Verdict(eaten, NOW)) } returns Outcome.success(Unit)

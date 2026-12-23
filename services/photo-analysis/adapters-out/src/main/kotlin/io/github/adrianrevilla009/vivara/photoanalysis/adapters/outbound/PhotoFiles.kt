@@ -8,8 +8,8 @@ import java.awt.RenderingHints
 import java.awt.image.BufferedImage
 import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
+import java.util.concurrent.Semaphore
 import javax.imageio.ImageIO
-import javax.imageio.ImageReadParam
 import javax.imageio.ImageReader
 import javax.imageio.stream.ImageInputStream
 
@@ -19,8 +19,18 @@ import javax.imageio.stream.ImageInputStream
  */
 @Component
 class PhotoFiles : Photos {
-    override fun prepare(file: ByteArray): Photo? =
-        runCatching { decode(file) }.getOrNull()?.let { Photo(encode(smaller(it))) }
+    /** A small file can need a lot of memory while it is read, so one at a time. */
+    private val turn = Semaphore(1, true)
+
+    override fun prepare(file: ByteArray): Photo? {
+        turn.acquire()
+        try {
+            val picture = runCatching { decode(file) }.getOrElse { if (it is Error) throw it else null }
+            return picture?.let { Photo(encode(smaller(it))) }
+        } finally {
+            turn.release()
+        }
+    }
 
     /** Broken files surface in the decoders in many ways. */
     private fun decode(file: ByteArray): BufferedImage? =
@@ -39,16 +49,10 @@ class PhotoFiles : Photos {
         try {
             reader.input = input
             // A small file can claim a huge picture, so its size is read before its pixels.
-            if (reader.isReasonable()) reader.read(0, reader.thinnedOut()) else null
+            if (reader.isReasonable()) reader.read(0) else null
         } finally {
             reader.dispose()
         }
-
-    /** Reads every second or third pixel of a large photo, which would fill the memory otherwise. */
-    private fun ImageReader.thinnedOut(): ImageReadParam {
-        val step = (maxOf(getWidth(0), getHeight(0)) / (2 * LONGEST_SIDE)).coerceAtLeast(1)
-        return defaultReadParam.apply { setSourceSubsampling(step, step, 0, 0) }
-    }
 
     private fun ImageReader.isReasonable(): Boolean {
         val width = getWidth(0)
@@ -75,6 +79,6 @@ class PhotoFiles : Photos {
         val FORMATS = setOf("jpeg", "jpg", "png")
         const val SMALLEST_SIDE = 64
         const val LONGEST_SIDE = 768
-        const val MOST_PIXELS = 25_000_000L
+        const val MOST_PIXELS = 4_200_000L
     }
 }

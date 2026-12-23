@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { Analysis, Candidate, Food, Meal } from '@/api/client'
 import { useFoodsNamed } from '@/api/nutrition'
-import { useConfirm, type Confirmed } from '@/api/photo-analysis'
+import { useConfirm, useJudge, type Confirmed, type Fate } from '@/api/photo-analysis'
 import { Problem } from '@/components/load-error'
 import { Button } from '@/components/ui/button'
 import { parseAmount, useAmounts } from '@/lib/amounts'
@@ -23,9 +23,12 @@ interface Row {
   /** Instead of what the catalog finds under the name. */
   chosen?: Food
   isOut?: boolean
-  /** It is in the diary already, because only the rest failed. */
-  isLogged?: boolean
+  /** What became of it in the diary. */
+  fate?: Fate
 }
+
+/** It is in the diary, or may be. */
+const isFixed = ({ fate }: Row) => fate === 'sent' || fate === 'logged'
 
 /** Whole grams that the services accept, or nothing. */
 function gramsOf(text: string): number | undefined {
@@ -42,6 +45,7 @@ export function CheckGuesses(props: {
   asking: boolean
   problem: Error | null
   onCorrect: (text: string) => void
+  onLogging: () => void
   onDone: () => void
   onRestart: () => void
 }) {
@@ -56,9 +60,11 @@ export function CheckGuesses(props: {
   const change = (key: string, by: Partial<Row>) => {
     setRows((before) => before.map((row) => (row.key === key ? { ...row, ...by } : row)))
   }
-  const confirm = useConfirm(props.date, props.meal, (key) => {
-    change(key, { isLogged: true })
+  const confirm = useConfirm(props.date, props.meal, (key, fate) => {
+    change(key, { fate })
+    if (fate !== 'refused') props.onLogging()
   })
+  const judge = useJudge()
 
   if (picking !== undefined) {
     return (
@@ -89,8 +95,10 @@ export function CheckGuesses(props: {
   const foods = kept.flatMap(({ candidate, index, row, food }): Confirmed[] => {
     const grams = gramsOf(row.grams)
     const name = (row.chosen?.name ?? candidate.name).slice(0, LONGEST_NAME)
-    return food && grams ? [{ key: row.key, candidate: index, name, food, grams }] : []
+    const isLogged = row.fate === 'logged'
+    return food && grams ? [{ key: row.key, candidate: index, name, food, grams, isLogged }] : []
   })
+  const isBusy = props.asking || confirm.isPending
   return (
     <div className="grid gap-5">
       <form
@@ -115,7 +123,7 @@ export function CheckGuesses(props: {
               candidate={candidate}
               row={row}
               food={food}
-              isFixed={confirm.isPending || row.isLogged === true}
+              isFixed={confirm.isPending || isFixed(row)}
               onChange={(by) => {
                 change(row.key, by)
               }}
@@ -127,10 +135,21 @@ export function CheckGuesses(props: {
         </ul>
         <Problem error={confirm.error} />
         <div className="flex flex-wrap gap-3">
-          <Button type="submit" disabled={confirm.isPending || kept.length === 0}>
+          <Button
+            type="submit"
+            disabled={isBusy || kept.length === 0 || kept.some(({ food }) => food === undefined)}
+          >
             {confirm.isPending ? t('add.logging') : t('scan.log', { count: kept.length })}
           </Button>
-          <Button variant="ghost" onClick={props.onRestart}>
+          <Button
+            variant="ghost"
+            disabled={isBusy}
+            onClick={() => {
+              // Everything was wrong, and that is worth knowing too.
+              if (kept.length === 0) void judge(id, [])
+              props.onRestart()
+            }}
+          >
             {t('scan.again')}
           </Button>
         </div>
@@ -139,7 +158,7 @@ export function CheckGuesses(props: {
         label={t('scan.wrong')}
         example={t('scan.wrongExample')}
         action={t('scan.correct')}
-        busy={props.asking || confirm.isPending || rows.some(({ isLogged }) => isLogged)}
+        busy={isBusy || rows.some(isFixed)}
         text={text}
         onText={setText}
         onSend={() => {
@@ -196,7 +215,7 @@ function Guess(props: {
               .join(' · ')}
           </p>
         )}
-        {row.isLogged ? (
+        {row.fate === 'logged' ? (
           <p className="text-sm">{t('scan.logged')}</p>
         ) : (
           <Button

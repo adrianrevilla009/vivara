@@ -4,6 +4,12 @@ import java.time.Instant
 import java.util.UUID
 import kotlin.math.absoluteValue
 
+/** Of the food catalog. */
+@JvmInline
+value class FoodId(
+    val value: UUID,
+)
+
 /** A food as the person logged it. */
 data class Eaten(
     /** The place of the candidate it was made from; null for a food the model missed. */
@@ -11,7 +17,7 @@ data class Eaten(
     val name: FoodName,
     val grams: Grams,
     /** In the food catalog; null when it was logged by hand. */
-    val food: UUID?,
+    val food: FoodId?,
 )
 
 /** What the person made of the candidates: the feedback models are measured with. */

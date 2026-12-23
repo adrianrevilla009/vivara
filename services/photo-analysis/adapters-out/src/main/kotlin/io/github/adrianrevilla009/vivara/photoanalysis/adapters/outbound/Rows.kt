@@ -4,6 +4,7 @@ import io.github.adrianrevilla009.vivara.photoanalysis.domain.Candidate
 import io.github.adrianrevilla009.vivara.photoanalysis.domain.Confidence
 import io.github.adrianrevilla009.vivara.photoanalysis.domain.Eaten
 import io.github.adrianrevilla009.vivara.photoanalysis.domain.Effort
+import io.github.adrianrevilla009.vivara.photoanalysis.domain.FoodId
 import io.github.adrianrevilla009.vivara.photoanalysis.domain.FoodName
 import io.github.adrianrevilla009.vivara.photoanalysis.domain.Grams
 import io.github.adrianrevilla009.vivara.photoanalysis.domain.Micros
@@ -81,7 +82,10 @@ internal fun StoredReading.toReading() =
     )
 
 internal fun Verdict.toStored() =
-    StoredVerdict(eaten.map { StoredEaten(it.candidate, it.name.value, it.grams.value, it.food) }, "$at")
+    StoredVerdict(eaten.map { StoredEaten(it.candidate, it.name.value, it.grams.value, it.food?.value) }, "$at")
 
 internal fun StoredVerdict.toVerdict() =
-    Verdict(eaten.map { Eaten(it.candidate, stored(it.name), Grams(it.grams), it.food) }, Instant.parse(at))
+    Verdict(
+        eaten.map { Eaten(it.candidate, stored(it.name), Grams(it.grams), it.food?.let(::FoodId)) },
+        Instant.parse(at),
+    )

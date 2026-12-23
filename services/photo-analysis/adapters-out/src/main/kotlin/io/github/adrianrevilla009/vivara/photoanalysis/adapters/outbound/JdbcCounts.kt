@@ -27,12 +27,25 @@ class JdbcUsageBook(
     ): Usage {
         val month = YearMonth.from(day)
         add(month, used = 0, spent = 0)
+        jdbc
+            .sql("SELECT used FROM usage_month WHERE month = :month AND tenant_id = $TENANT FOR UPDATE")
+            .param("month", month.atDay(1))
+            .query(Int::class.java)
+            .single()
+        return look(person, day)
+    }
+
+    override fun look(
+        person: ActorId,
+        day: LocalDate,
+    ): Usage {
         val tenant =
             jdbc
-                .sql("SELECT used FROM usage_month WHERE month = :month AND tenant_id = $TENANT FOR UPDATE")
-                .param("month", month.atDay(1))
+                .sql("SELECT used FROM usage_month WHERE month = :month AND tenant_id = $TENANT")
+                .param("month", YearMonth.from(day).atDay(1))
                 .query(Int::class.java)
-                .single()
+                .optional()
+                .orElse(0)
         val mine =
             jdbc
                 .sql("SELECT used FROM usage_day WHERE person_id = :person AND day = :day")
@@ -49,6 +62,8 @@ class JdbcUsageBook(
         day: LocalDate,
         by: Int,
     ) {
+        // The month first, as in open: the other way round two at once would wait for each other.
+        add(YearMonth.from(day), by, 0)
         jdbc
             .sql(
                 """
@@ -59,7 +74,6 @@ class JdbcUsageBook(
             .param("day", day)
             .param("by", by)
             .update()
-        add(YearMonth.from(day), by, 0)
     }
 
     override fun spend(
@@ -130,19 +144,23 @@ class JdbcPlans(
 class JdbcConsents(
     private val jdbc: JdbcClient,
 ) : Consents {
-    override fun agreedTo(): Int? =
-        jdbc
+    override fun agreedTo(): Int? {
+        jdbc.sql("SELECT 1 FROM (SELECT pg_advisory_xact_lock_shared($LOCK)) held").query(Int::class.java).single()
+        return jdbc
             .sql("SELECT version FROM health_consent WHERE version IS NOT NULL AND person_id = $PERSON")
             .query(Int::class.java)
             .optional()
             .orElse(null)
+    }
 
     override fun record(
         person: ActorId,
         version: Int?,
         at: Instant,
-    ): Boolean =
-        jdbc
+    ): Boolean {
+        // Waits for whoever is keeping something on the strength of the answer before.
+        jdbc.sql("SELECT 1 FROM (SELECT pg_advisory_xact_lock($LOCK)) held").query(Int::class.java).single()
+        return jdbc
             .sql(
                 """
                 INSERT INTO health_consent AS known (person_id, tenant_id, version, decided_at)
@@ -155,4 +173,9 @@ class JdbcConsents(
             .param("version", version)
             .param("at", at.sql())
             .update() == 1
+    }
+
+    private companion object {
+        const val LOCK = "hashtextextended('consent:' || $PERSON, 0)"
+    }
 }

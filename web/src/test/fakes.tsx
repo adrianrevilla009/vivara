@@ -42,7 +42,9 @@ export const me = (inForce = true) => ({
  * Answers by `METHOD /path` without `/api` and query; the rest is not found.
  * Returns what was sent: `METHOD /path`, the query and the body.
  */
-export function stubRoutes(routes: Record<string, (body: unknown) => Response>) {
+export function stubRoutes(
+  routes: Record<string, (body: unknown) => Response | Promise<Response>>,
+) {
   const sent: { to: string; query?: string; body: unknown; key: string | null }[] = []
   stubApi(async (request) => {
     const { pathname, searchParams } = new URL(request.url)

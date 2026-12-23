@@ -22,15 +22,15 @@ paths:
       summary: Ask what is on a photo
       description: >-
         The answer takes seconds to minutes: read the analysis until it does not wait any more. The photo is drawn
-        anew without its metadata and is deleted once it was read. The same photo gets the same answer again at
-        once, which does not count.
+        anew without its metadata and is deleted once it was read. The same photo leads to the same analysis, which
+        does not count again.
       tags: [analyses]
       parameters:
         - { $ref: "#/components/parameters/Key" }
         - { $ref: "#/components/parameters/Language" }
       requestBody:
         required: true
-        description: At most 5 MB and 25 megapixels, upright.
+        description: At most 2 MB and 4 megapixels, upright.
         content:
           image/jpeg: { schema: { type: string, format: binary } }
           image/png: { schema: { type: string, format: binary } }

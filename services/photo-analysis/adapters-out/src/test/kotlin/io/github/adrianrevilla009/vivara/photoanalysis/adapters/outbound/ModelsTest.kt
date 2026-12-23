@@ -139,8 +139,8 @@ class ModelsTest {
         candidates.size shouldBe 12
         candidates.take(2) shouldContainExactly
             listOf(
-                egg.copy(grams = Grams(59), confidence = Confidence(100)),
                 Candidate(FoodName.of("Tea")!!, Grams(200), Confidence(0)),
+                egg.copy(grams = Grams(59), confidence = Confidence(100)),
             )
     }
 
@@ -148,11 +148,13 @@ class ModelsTest {
     fun `Ollama in trouble may answer later, a wrong question never`() {
         val model = model(Provider.OLLAMA)
         ollama("""{"foods":[{"na""", "length")
-        failureOf(model).isTemporary shouldBe true
+        failureOf(model).run { isTemporary to wasAnswered } shouldBe (false to true)
         listOf("no json", "{}", """{"foods":"none"}""").forEach {
             ollama(it)
-            failureOf(model).isTemporary shouldBe true
+            failureOf(model).run { isTemporary to wasAnswered } shouldBe (true to true)
         }
+        answer = "<html>no server for models</html>"
+        failureOf(model).run { isTemporary to wasAnswered } shouldBe (true to false)
         status = 503
         failureOf(model).isTemporary shouldBe true
         status = 404
@@ -183,15 +185,19 @@ class ModelsTest {
     @Test
     fun `Claude may refuse for good, or be busy`() {
         val model = model(Provider.CLAUDE)
-        claude("", "refusal")
-        failureOf(model).isTemporary shouldBe false
-        claude("""{"foods":[""", "max_tokens")
-        failureOf(model).isTemporary shouldBe true
+        val paid = Micros(1000L * 4 + 50 * 20)
+        listOf("refusal", "max_tokens").forEach {
+            claude("""{"foods":[""", it)
+            failureOf(model).run { Triple(isTemporary, wasAnswered, cost) } shouldBe Triple(false, true, paid)
+        }
+        claude("no json")
+        failureOf(model).run { Triple(isTemporary, wasAnswered, cost) } shouldBe Triple(true, true, paid)
         answer = """{"type":"error","error":{"type":"some_error","message":"Egg"}}"""
         listOf(429 to true, 529 to true, 500 to true, 400 to false, 401 to false).forEach { (code, isTemporary) ->
             status = code
             failureOf(model, sentence).run {
                 this.isTemporary shouldBe isTemporary
+                cost shouldBe Micros.NOTHING
                 // What ends in the log must not tell what somebody eats.
                 "$message" shouldNotContain "Egg"
             }
@@ -200,7 +206,8 @@ class ModelsTest {
         failureOf(model)
         asked.size shouldBe before + 1
         server.stop(0)
-        failureOf(model).isTemporary shouldBe true
+        // Nobody knows whether it was answered, so it counts as the dearest answer.
+        failureOf(model).run { isTemporary to cost } shouldBe (true to model.price)
     }
 
     @Test

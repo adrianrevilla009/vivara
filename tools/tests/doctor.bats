@@ -29,6 +29,7 @@ TILT_VERSION=0.38.0
 MKCERT_VERSION=1.4.4
 KUBECONFORM_VERSION=0.8.0
 YQ_VERSION=4.55.1
+PROMETHEUS_VERSION=3.17.0
 TERRAFORM_VERSION=1.17.3
 TFLINT_VERSION=0.66.0
 TRIVY_VERSION=0.77.0
@@ -134,9 +135,10 @@ openjdk version "21.0.5" 2024-10-15'
   stub mkcert "v1.4.4"
   stub kubeconform "v0.8.0"
   stub yq "yq (https://github.com/mikefarah/yq/) version v4.55.1"
+  stub promtool "promtool, version 3.17.0 (branch: HEAD, revision: 1234567)"
   doctor --profile cluster
   [ "$status" -eq 0 ]
-  [[ "$output" == *"kubeconform"*"ok"* && "$output" == *"yq"*"ok"* ]]
+  [[ "$output" == *"kubeconform"*"ok"* && "$output" == *"yq"*"ok"* && "$output" == *"promtool"*"ok"* ]]
 }
 
 @test "reports a missing yq with the cluster installer hint" {

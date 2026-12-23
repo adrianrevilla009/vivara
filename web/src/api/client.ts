@@ -7,6 +7,7 @@ import type { paths as FoodPaths, components as Foods } from './food-catalog.gen
 import type { paths as IdentityPaths, components as Identity } from './identity.gen'
 import type { paths as NotificationPaths, components as Notification } from './notification.gen'
 import type { paths as NutritionPaths, components as Nutrition } from './nutrition.gen'
+import type { paths as PhotoPaths, components as Photos } from './photo-analysis.gen'
 import type { paths as QueryPaths, components as Query } from './query-service.gen'
 import type { paths as ReferencePaths, components } from './reference.gen'
 import type { paths as TenantPaths, components as Tenancy } from './tenant.gen'
@@ -17,6 +18,7 @@ export interface Apis {
   identity: Client<IdentityPaths>
   foods: Client<FoodPaths>
   nutrition: Client<NutritionPaths>
+  photos: Client<PhotoPaths>
   query: Client<QueryPaths>
   billing: Client<BillingPaths>
   booking: Client<BookingPaths>
@@ -57,6 +59,9 @@ export type Product = Billing['schemas']['Product']
 export type NewProduct = Billing['schemas']['NewProduct']
 export type Credits = Billing['schemas']['Credits']
 export type Invoice = Billing['schemas']['Invoice']
+export type Analysis = Photos['schemas']['Analysis']
+export type Candidate = Photos['schemas']['Candidate']
+export type Eaten = Photos['schemas']['Eaten']
 export type Overview = Query['schemas']['Overview']
 
 type Session = Pick<UserManager, 'getUser' | 'removeUser'>
@@ -68,6 +73,7 @@ export function createApis(session: Session): Apis {
     identity: createApi<IdentityPaths>(session, 'identity'),
     foods: createApi<FoodPaths>(session, 'food-catalog'),
     nutrition: createApi<NutritionPaths>(session, 'nutrition'),
+    photos: createApi<PhotoPaths>(session, 'photo-analysis'),
     query: createApi<QueryPaths>(session, 'query-service'),
     billing: createApi<BillingPaths>(session, 'billing'),
     booking: createApi<BookingPaths>(session, 'booking'),

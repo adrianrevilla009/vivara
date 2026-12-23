@@ -32,3 +32,5 @@ components:
   - notification
   - stripe-fake
   - billing
+  - model-fake
+  - photo-analysis

@@ -2,6 +2,7 @@ import {
   skipToken,
   useInfiniteQuery,
   useMutation,
+  useQueries,
   useQuery,
   useQueryClient,
 } from '@tanstack/react-query'
@@ -199,6 +200,20 @@ export function useFoods(text: string) {
     queryFn: text.length < 2 ? skipToken : ({ signal }) => find(signal),
     // While somebody types, the list stays; for a barcode it would be the wrong food.
     placeholderData: (before) => (isBarcode(text) ? undefined : before),
+  })
+}
+
+/** The best match for each name; null when there is none, undefined while it is looked for. */
+export function useFoodsNamed(names: string[]) {
+  const { foods } = useApis()
+  return useQueries({
+    queries: names.map((name) => ({
+      queryKey: [FOODS, name],
+      queryFn: async ({ signal }: { signal: AbortSignal }) =>
+        answer(await foods.GET('/v1/foods', { params: { query: { q: name } }, signal })).items,
+    })),
+    combine: (results) =>
+      results.map(({ data, isError }) => (isError ? null : data && (data[0] ?? null))),
   })
 }
 

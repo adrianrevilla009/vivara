@@ -1,0 +1,10 @@
+name: model-fake
+description: Stand-in for a model that recognises food; answers at once and always the same
+group: services
+layer: optional
+namespace: vivara-model
+needs: []
+memoryMi: 96
+manifests: manifests
+ready:
+  - rollout: deployment/model-fake

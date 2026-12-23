@@ -1,0 +1,22 @@
+[
+  {"language": "es", "words": "Dos huevos cocidos y un café con leche", "eaten": [{"names": ["huevo"], "grams": 120}, {"names": ["cafe"], "grams": 200}]},
+  {"language": "es", "words": "Un plato de lentejas y una rebanada de pan", "eaten": [{"names": ["lenteja"], "grams": 300}, {"names": ["pan"], "grams": 35}]},
+  {"language": "es", "words": "150 gramos de pechuga de pollo a la plancha con 80 g de arroz blanco", "eaten": [{"names": ["pollo"], "grams": 150}, {"names": ["arroz"], "grams": 80}]},
+  {"language": "es", "words": "una manzana y un yogur natural", "eaten": [{"names": ["manzana"], "grams": 180}, {"names": ["yogur"], "grams": 125}]},
+  {"language": "es", "words": "Tostada con aceite de oliva y tomate, y un zumo de naranja", "eaten": [{"names": ["tostada", "pan"], "grams": 50}, {"names": ["aceite"], "grams": 10}, {"names": ["tomate"], "grams": 50}, {"names": ["zumo"], "grams": 200}]},
+  {"language": "es", "words": "He comido 200 g de salmón al horno con brócoli", "eaten": [{"names": ["salmon"], "grams": 200}, {"names": ["brocoli"], "grams": 150}]},
+  {"language": "es", "words": "media pizza margarita", "eaten": [{"names": ["pizza"], "grams": 200}]},
+  {"language": "es", "words": "un puñado de almendras", "eaten": [{"names": ["almendra"], "grams": 30}]},
+  {"language": "es", "words": "Hoy no he comido nada", "eaten": []},
+  {"language": "en", "words": "Two boiled eggs and a coffee with milk", "eaten": [{"names": ["egg"], "grams": 110}, {"names": ["coffee"], "grams": 220}]},
+  {"language": "en", "words": "A bowl of porridge with a banana", "eaten": [{"names": ["porridge", "oatmeal", "oat"], "grams": 250}, {"names": ["banana"], "grams": 120}]},
+  {"language": "en", "words": "150 g grilled chicken breast, 100 g brown rice and a green salad", "eaten": [{"names": ["chicken"], "grams": 150}, {"names": ["rice"], "grams": 100}, {"names": ["salad"], "grams": 100}]},
+  {"language": "en", "words": "peanut butter sandwich and a glass of milk", "eaten": [{"names": ["sandwich", "peanut"], "grams": 100}, {"names": ["milk"], "grams": 240}]},
+  {"language": "en", "words": "250 grams of Greek yogurt with 50 g of blueberries", "eaten": [{"names": ["yogurt"], "grams": 250}, {"names": ["blueberry"], "grams": 50}]},
+  {"language": "en", "words": "a can of tuna", "eaten": [{"names": ["tuna"], "grams": 120}]},
+  {"language": "en", "words": "I went for a run and only had water", "eaten": [{"names": ["water"], "grams": 250}]},
+  {"language": "es", "words": "Era arroz integral, y sin pan", "before": [{"name": "Arroz blanco", "grams": 150}, {"name": "Pollo a la plancha", "grams": 120}, {"name": "Pan", "grams": 40}], "eaten": [{"names": ["arroz"], "grams": 150}, {"names": ["pollo"], "grams": 120}]},
+  {"language": "es", "words": "el pollo pesaba 200 gramos", "before": [{"name": "Arroz blanco", "grams": 150}, {"name": "Pollo a la plancha", "grams": 120}], "eaten": [{"names": ["arroz"], "grams": 150}, {"names": ["pollo"], "grams": 200}]},
+  {"language": "en", "words": "that was turkey, not chicken", "before": [{"name": "Grilled chicken", "grams": 150}, {"name": "Mashed potatoes", "grams": 180}], "eaten": [{"names": ["turkey"], "grams": 150}, {"names": ["potato"], "grams": 180}]},
+  {"language": "en", "words": "add a slice of cheese", "before": [{"name": "Bread", "grams": 60}, {"name": "Ham", "grams": 40}], "eaten": [{"names": ["bread"], "grams": 60}, {"names": ["ham"], "grams": 40}, {"names": ["cheese"], "grams": 25}]}
+]

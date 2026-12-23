@@ -84,6 +84,11 @@
     <module>services/billing/adapters-in</module>
     <module>services/billing/adapters-out</module>
     <module>services/billing/bootstrap</module>
+    <module>services/photo-analysis/domain</module>
+    <module>services/photo-analysis/application</module>
+    <module>services/photo-analysis/adapters-in</module>
+    <module>services/photo-analysis/adapters-out</module>
+    <module>services/photo-analysis/bootstrap</module>
     <module>tools/image-probe</module>
   </modules>
 

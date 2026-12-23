@@ -12,6 +12,7 @@ import { AmountField, Choice, Field, focusWrong } from '@/components/nutrition/f
 import { FoodPicker } from '@/components/nutrition/food-picker'
 import { GoalFields, NO_GOAL, readGoal } from '@/components/nutrition/goal-fields'
 import { HealthConsent, useMyDay } from '@/components/nutrition/health-consent'
+import { Scan } from '@/components/nutrition/scan'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { parseAmount, useAmounts } from '@/lib/amounts'
@@ -20,7 +21,7 @@ import { isMeal, MEALS } from './meals'
 
 type What = Omit<LogFood, 'meal'>
 type Log = (what: What) => void
-const WAYS = ['food', 'recipe', 'quick'] as const
+const WAYS = ['food', 'scan', 'recipe', 'quick'] as const
 
 export function AddEntryPage() {
   const params = useParams()
@@ -76,6 +77,9 @@ export function AddEntryPage() {
               ))}
             </div>
             {way === 'food' && <AddFood busy={log.isPending} onLog={add} />}
+            {way === 'scan' && (
+              <Scan date={date} meal={meal} onDone={() => void navigate(`/diary/${date}`)} />
+            )}
             {way === 'recipe' && <AddRecipe busy={log.isPending} onLog={add} />}
             {way === 'quick' && <AddQuick busy={log.isPending} onLog={add} />}
             {log.error && (

@@ -1,0 +1,65 @@
+package io.github.adrianrevilla009.vivara.photoanalysis.adapters.outbound
+
+import io.github.adrianrevilla009.vivara.photoanalysis.domain.Candidate
+import io.github.adrianrevilla009.vivara.photoanalysis.domain.Confidence
+import io.github.adrianrevilla009.vivara.photoanalysis.domain.FoodName
+import io.github.adrianrevilla009.vivara.photoanalysis.domain.Grams
+import io.kotest.matchers.shouldBe
+import org.junit.jupiter.api.Test
+
+/** The accuracy report is worth as much as its arithmetic. */
+class ScoresTest {
+    private fun guess(
+        name: String,
+        grams: Int,
+    ) = Candidate(FoodName.of(name)!!, Grams(grams), Confidence(50))
+
+    private fun truth(
+        name: String,
+        grams: Double,
+    ) = Truth(listOf(name), grams)
+
+    @Test
+    fun `an answer is compared with the plate`() {
+        val plate = listOf(truth("chicken", 150.0), truth("brown rice", 100.0), truth("olive oil", 5.0))
+        val score =
+            Scores.compare(
+                listOf(guess("Grilled chicken", 180), guess("White bread", 40), guess("Rice", 50)),
+                plate,
+            )
+
+        score.named shouldBe 2
+        score.gramsSeen shouldBe 250.0
+        score.gramsMissed shouldBe 5.0
+        score.gramsGuessed shouldBe 270
+        score.weighedWithin(0.2) shouldBe 1
+        score.isComplete shouldBe false
+    }
+
+    @Test
+    fun `names fit by what the food is`() {
+        fun fits(
+            guess: String,
+            truth: String,
+        ) = Scores.compare(listOf(guess(guess, 1)), listOf(truth(truth, 1.0))).isComplete
+
+        fits("Tomatoes", "tomato") shouldBe true
+        fits("Huevos cocidos", "huevo") shouldBe true
+        fits("Café con leche", "cafe") shouldBe true
+        fits("Berries", "berry") shouldBe true
+        fits("Mixed greens", "lettuce") shouldBe true
+        fits("White rice", "egg whites") shouldBe false
+        fits("Grilled vegetables", "grilled chicken") shouldBe false
+    }
+
+    @Test
+    fun `the same food twice is not complete`() {
+        val plate = listOf(truth("rice", 100.0))
+
+        Scores.compare(listOf(guess("Rice", 50), guess("White rice", 50)), plate).run {
+            isComplete shouldBe false
+            gramsSeen shouldBe 100.0
+        }
+        Scores.compare(emptyList(), emptyList()).isComplete shouldBe true
+    }
+}

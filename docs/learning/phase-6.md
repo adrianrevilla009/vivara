@@ -24,6 +24,7 @@
 - **You cannot test a model like code.** The same test may pass today and fail with the next version. Tests prove the code
   around it with a stand-in. A separate evaluation measures the model with numbers, on data it was not tuned for.
 - **Compare with something stupid.** "The weight is off by 40%" says little. "Always saying 200 g is off by 41%" says all.
+  Our own model is off by 83%, and only this comparison shows how little that is worth.
 
 ## Try it locally
 

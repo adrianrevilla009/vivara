@@ -98,6 +98,7 @@ None. Phase 7 has not begun.
 None. ADRs 0001 to 0014 are accepted.
 
 ## Waiting for the owner (nothing blocks on it)
+
 - SonarQube Cloud: import the project and add `SONAR_TOKEN`
   ([runbook](../runbooks/sonarqube-cloud.md)). Until then the step is skipped.
 - Renovate: install the GitHub app on the repository (<https://github.com/apps/renovate>).
@@ -170,7 +171,8 @@ None. ADRs 0001 to 0014 are accepted.
 
 ## Next three steps
 
-1. Phase 7 (teleconsultation and chat), when the owner says so.
+1. Phase 7 (teleconsultation and chat), when the owner says so. It starts with
+   `docs/plan/phase-7.md` and its first briefs, from the P7 row in `plan.md`.
 2. The owner decides on the text of the consent for health data (see Known problems).
 3. The owner looks at the new screens on a local cluster
    ([Try it locally](../learning/phase-3.md#try-it-locally)).

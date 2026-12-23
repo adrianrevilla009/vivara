@@ -7,7 +7,8 @@ The accuracy reports of the models that `photo-analysis` can use, newest first. 
 ## 23 December 2026: `qwen3-vl:2b-instruct-q4_K_M` on a processor
 
 **In short: it often names the food, but its weights are of no use.** For half of the photos the weight of
-the meal was off by 83% or more. Whoever says "every meal weighs 198 g" without looking is off by 41%.
+the meal was off by 83% or more. Whoever says "every meal weighs 198 g", the middle weight of these 40
+dishes, without looking at a photo is off by 41%.
 
 | Measure | Result |
 | --- | --- |
@@ -35,8 +36,12 @@ cache of the model file.
 
 ## How to read it
 
-- **Weights:** the model says 10 g, 100 g or 120 g for nearly everything, whatever is on the plate. Weights that somebody
-  says in a sentence are kept; weights that it has to guess are wrong there too ("two boiled eggs": 2 g).
+- **How it is counted:** a food is visible from 10 g on. A photo without an answer counts as nothing
+  recognised and a weight that is off by 100%. The 198 g come from the right answers of the same dishes, so
+  that guess is a little better than one made beforehand.
+- **Weights:** six in ten weights that the model gives for a photo are 10 g, 100 g or 120 g, whatever is on the
+  plate. Weights that somebody says in a sentence are kept; those that it has to guess there are sometimes
+  close ("a can of tuna": 130 g for 120 g) and often wrong ("two boiled eggs": 2 g).
 - **Names look a little better than they are.** Now and then it lists many foods, and some of them
   are right by chance: every third food that it names is not on the plate. A name also counts when only its main
   word fits ("rice" for brown rice).

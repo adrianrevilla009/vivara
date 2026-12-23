@@ -8,6 +8,7 @@ export function useActive() {
   const profile = useAuth().user?.profile
   const permissions = Array.isArray(profile?.perms) ? profile.perms : []
   return {
+    person: profile?.sub,
     tenantId: typeof profile?.tid === 'string' ? profile.tid : undefined,
     may: (permission: string) => permissions.includes(permission),
   }

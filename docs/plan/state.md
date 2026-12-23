@@ -11,10 +11,12 @@ stays under 80%.
 
 ## Step in progress
 
-Step 4.5: web app.
+Step 4.6: exit gate.
 
 ## Done
 
+- Step 4.5: timetable, bookings, class lists, planning and notifications in the web app, also as an
+  app on the Home Screen.
 - Step 4.4: alerts for dead letters, unread or growing replication slots, consumers that fall
   behind and failed messages, tested with `promtool`.
 - Step 4.3: `notification` with email, web push, reminders, preferences, quiet hours, five attempts

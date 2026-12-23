@@ -15,6 +15,7 @@ import io.github.adrianrevilla009.vivara.tenant.application.JoinTenant
 import io.github.adrianrevilla009.vivara.tenant.application.Joined
 import io.github.adrianrevilla009.vivara.tenant.application.ManageInvitations
 import io.github.adrianrevilla009.vivara.tenant.application.ManageMembers
+import io.github.adrianrevilla009.vivara.tenant.application.MemberFilter
 import io.github.adrianrevilla009.vivara.tenant.application.Membership
 import io.github.adrianrevilla009.vivara.tenant.application.OperateTenants
 import io.github.adrianrevilla009.vivara.tenant.application.Overview
@@ -166,14 +167,18 @@ class ControllersTest
 
         @Test
         fun `members are listed, changed and removed`() {
-            every { manage.list(context, member.id, PageSize(1)) } returns
+            val filter = MemberFilter("an", setOf(member.person))
+            every { manage.list(context, member.id, PageSize(1), filter) } returns
                 Outcome.success(Page(listOf(member), Cursor("${member.id}")))
             every { manage.changeRole(context, member.id, Role.ADMIN) } returns Outcome.success(Unit)
             every { manage.remove(context, member.id) } returns refused(Refusal.LAST_ADMIN)
 
-            call("GET", "/v1/members?cursor=${member.id}&limit=1").contentAsString shouldBe
-                """{"items":[{"id":"${member.id}","name":"Ana","email":"ana@example.com","role":"COACH",""" +
+            call("GET", "/v1/members?cursor=${member.id}&limit=1&q=an&person=${member.person}").contentAsString shouldBe
+                """{"items":[{"id":"${member.id}","personId":"${member.person}",""" +
+                """"name":"Ana","email":"ana@example.com","role":"COACH",""" +
                 """"joinedAt":"$AT"}],"next":"${member.id}"}"""
+            call("GET", "/v1/members?q=${"x".repeat(101)}").status shouldBe 400
+            call("GET", "/v1/members?person=nobody").status shouldBe 400
             call("PUT", "/v1/members/${member.id}/role", """{"role":"ADMIN"}""").status shouldBe 204
             call("DELETE", "/v1/members/${member.id}").contentAsString shouldContain "tenant.last-admin"
         }

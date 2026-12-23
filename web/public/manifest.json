@@ -1,0 +1,8 @@
+{
+  "name": "Vivara",
+  "short_name": "Vivara",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "icons": [{ "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml" }]
+}

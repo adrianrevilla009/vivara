@@ -1,4 +1,11 @@
-import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import {
+  keepPreviousData,
+  skipToken,
+  useInfiniteQuery,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from '@tanstack/react-query'
 import { useAttempt } from './attempt'
 import { accepted, answer, retryLost, type Role } from './client'
 import { useApis } from './context'
@@ -36,6 +43,44 @@ export function useMembers() {
         }),
       ),
     getNextPageParam: (page) => page.next,
+  })
+}
+
+/** Members with a text in their name or address. */
+export function useMemberSearch(text: string) {
+  const { tenant } = useApis()
+  return useQuery({
+    queryKey: [...MEMBERS, 'search', text],
+    queryFn:
+      text.length < 2
+        ? skipToken
+        : async ({ signal }) =>
+            answer(
+              await tenant.GET('/v1/members', {
+                params: { query: { q: text, limit: 10 } },
+                signal,
+              }),
+            ).items,
+    placeholderData: keepPreviousData,
+  })
+}
+
+/** Names by person, for services that know people only by their id. */
+export function useNames(people: string[]) {
+  const { tenant } = useApis()
+  const wanted = [...new Set(people)].sort()
+  return useQuery({
+    queryKey: [...MEMBERS, 'names', wanted],
+    queryFn: async ({ signal }) => {
+      const names = new Map<string, string>()
+      for (let i = 0; i < wanted.length; i += 100) {
+        const query = { person: wanted.slice(i, i + 100), limit: 100 }
+        const found = answer(await tenant.GET('/v1/members', { params: { query }, signal }))
+        for (const { personId, name, email } of found.items) names.set(personId, name ?? email)
+      }
+      return names
+    },
+    placeholderData: keepPreviousData,
   })
 }
 

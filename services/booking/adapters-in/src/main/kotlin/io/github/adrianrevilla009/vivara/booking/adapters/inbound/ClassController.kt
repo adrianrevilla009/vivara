@@ -205,7 +205,7 @@ private fun TimetableEntry.toMessage() =
         taken = taken,
         waiting = waiting,
         waitlist = session.rules.waitlist,
-        booking = mine?.let { MyBookingMessage("${it.id}", it.status.name, "${it.code}", it.freeUntil) },
+        booking = mine?.let { MyBookingMessage("${it.id}", it.status.name, it.code.spoken, it.freeUntil) },
     )
 
 /** Without the code: it is the person's proof that they booked. */

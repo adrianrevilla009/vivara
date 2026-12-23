@@ -151,7 +151,13 @@ class World {
             override fun page(
                 after: MemberId?,
                 limit: PageSize,
-            ) = visible().filter { after == null || "${it.id}" > "$after" }.sortedBy { "${it.id}" }.take(limit.value)
+                filter: MemberFilter,
+            ) = visible()
+                .filter { after == null || "${it.id}" > "$after" }
+                .filter { member -> filter.text?.let { "${member.name} ${member.email}".contains(it, true) } ?: true }
+                .filter { member -> filter.people?.contains(member.person) ?: true }
+                .sortedBy { "${it.id}" }
+                .take(limit.value)
 
             override fun usage() =
                 Usage(

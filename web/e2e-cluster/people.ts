@@ -1,10 +1,42 @@
-import { expect, type APIRequestContext, type BrowserContext, type Page } from '@playwright/test'
+import {
+  expect,
+  type APIRequestContext,
+  type Browser,
+  type BrowserContext,
+  type Page,
+} from '@playwright/test'
 
 /** Agrees to what is required, on the first visit. */
 export async function agree(page: Page) {
   await page.getByRole('checkbox', { name: /Terms of use/ }).check()
   await page.getByRole('checkbox', { name: /Privacy policy/ }).check()
   await page.getByRole('button', { name: 'Continue' }).click()
+}
+
+/** An operator creates a tenant and invites its administrator; returns the operator's token. */
+export async function openTenant(browser: Browser, name: string, admin: string) {
+  const office = await browser.newContext()
+  const root = await office.newPage()
+  const listed = root.waitForRequest((request) => request.url().endsWith('/v1/root/tenants'))
+  await root.goto('/root/')
+  await root.getByRole('button', { name: 'Sign in' }).click()
+  await root.getByLabel('Username or email').fill('operator')
+  await root.getByRole('textbox', { name: 'Password' }).fill(process.env.OPERATOR_PASSWORD ?? '')
+  await root.getByRole('button', { name: 'Sign In' }).click()
+  const token = (await (await listed).headerValue('authorization')) ?? ''
+  await root.getByLabel('Name', { exact: true }).fill(name)
+  await root.getByLabel('Email of the first administrator').first().fill(admin)
+  await root.getByRole('button', { name: 'Create tenant' }).click()
+  await expect(root.getByRole('button', { name: `Suspend ${name}` })).toBeVisible()
+  return token
+}
+
+/** An administrator invites a client. */
+export async function invite(admin: Page, email: string) {
+  await admin.getByRole('link', { name: 'People' }).click()
+  await admin.getByLabel('Email address').fill(email)
+  await admin.getByRole('button', { name: 'Send invitation' }).click()
+  await expect(admin.getByText(`on its way to ${email}`)).toBeVisible()
 }
 
 interface Mails {
@@ -24,6 +56,20 @@ export async function linkFor(request: APIRequestContext, email: string, link: R
     expect(found, `a mail to ${email}`).toBeDefined()
   }).toPass({ timeout: 60_000 })
   return found ?? ''
+}
+
+/** Waits for a mail to somebody with this subject, and returns its text. */
+export async function mailAbout(request: APIRequestContext, email: string, subject: string) {
+  let text: string | undefined
+  await expect(async () => {
+    const query = encodeURIComponent(`to:"${email}" subject:"${subject}"`)
+    const mails = await request.get(`https://mail.vivara.localhost/api/v1/search?query=${query}`)
+    const [first] = ((await mails.json()) as Mails).messages
+    expect(first, `${subject} to ${email}`).toBeDefined()
+    const mail = await request.get(`https://mail.vivara.localhost/api/v1/message/${first?.ID}`)
+    text = ((await mail.json()) as { Text: string }).Text
+  }).toPass({ timeout: 60_000 })
+  return text ?? ''
 }
 
 /** Follows an invitation without an account: registers, proves the address, agrees, accepts. */

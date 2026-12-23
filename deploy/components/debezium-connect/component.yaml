@@ -4,7 +4,7 @@ group: events
 layer: optional
 namespace: vivara-connect
 needs: [kafka, postgres]
-memoryMi: 640
+memoryMi: 768
 prepare: cdc-role.sh
 manifests: manifests
 ready:

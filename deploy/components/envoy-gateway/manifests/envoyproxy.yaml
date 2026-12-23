@@ -5,6 +5,25 @@ kind: EnvoyProxy
 metadata:
   name: vivara-proxy
 spec:
+  telemetry:
+    accessLog:
+      settings:
+        # Paths without their query: people search by name and address.
+        - format:
+            type: JSON
+            json:
+              time: '%START_TIME%'
+              method: '%REQ(:METHOD)%'
+              host: '%REQ(:AUTHORITY)%'
+              path: '%REQ_WITHOUT_QUERY(X-ENVOY-ORIGINAL-PATH?:PATH)%'
+              status: '%RESPONSE_CODE%'
+              flags: '%RESPONSE_FLAGS%'
+              duration: '%DURATION%'
+              upstream: '%UPSTREAM_HOST%'
+              requestId: '%REQ(X-REQUEST-ID)%'
+          sinks:
+            - type: File
+              file: {path: /dev/stdout}
   provider:
     type: Kubernetes
     kubernetes:

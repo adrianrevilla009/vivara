@@ -9,6 +9,7 @@ import io.github.adrianrevilla009.vivara.platform.kernel.id.UuidV7
 import io.github.adrianrevilla009.vivara.platform.kernel.paging.PageSize
 import io.github.adrianrevilla009.vivara.platform.testing.containers.TestPostgres
 import io.github.adrianrevilla009.vivara.tenant.application.Invitations
+import io.github.adrianrevilla009.vivara.tenant.application.MemberFilter
 import io.github.adrianrevilla009.vivara.tenant.application.Members
 import io.github.adrianrevilla009.vivara.tenant.application.Tenants
 import io.github.adrianrevilla009.vivara.tenant.application.Usage
@@ -222,6 +223,24 @@ class StoresTest
                 members.page(null, PageSize(2)) shouldContainExactly three.take(2)
                 members.page(three[1].id, PageSize(2)) shouldContainExactly three.drop(2)
             }
+        }
+
+        @Test
+        fun `members are found by a part of their name or address, and by person`() {
+            val ana = member(a).copy(name = "Ana 100% Pérez", email = email("first@vivara.example"))
+            val ben = member(a).copy(name = null, email = email("ben_1@vivara.example"))
+
+            fun found(filter: MemberFilter) = members.page(null, PageSize(5), filter).map { it.id }.toSet()
+            work.inTenant(a.id) {
+                listOf(ana, ben).forEach(members::add)
+                found(MemberFilter("PÉREZ")) shouldBe setOf(ana.id)
+                found(MemberFilter("0%")) shouldBe setOf(ana.id)
+                found(MemberFilter("n_1@")) shouldBe setOf(ben.id)
+                found(MemberFilter("%")) shouldBe setOf(ana.id)
+                found(MemberFilter(people = setOf(ben.person, ActorId.new()))) shouldBe setOf(ben.id)
+                found(MemberFilter("first", setOf(ben.person))) shouldBe emptySet()
+            }
+            work.inTenant(b.id) { found(MemberFilter(people = setOf(ben.person))) shouldBe emptySet() }
         }
 
         @Test

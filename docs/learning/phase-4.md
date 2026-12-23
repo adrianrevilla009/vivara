@@ -25,5 +25,8 @@
   is told (an alert), and there is a button to try again.
 - **Never call an address that a stranger gives you.** A browser says where its push service is.
   Without a list of known services, the address could be the database of the cluster (SSRF).
+- **Signing out has a second half.** A browser goes on showing messages after its person signed
+  out, unless it lets go of its subscription. The app does that first, also when it is offline; the
+  service learns it from the push service, which answers 410.
 - **Web push is public cryptography.** The browser makes a key pair; the server agrees on a secret
   with a pair of its own for each message (ECDH), derives the keys (HKDF) and encrypts (AES-GCM).

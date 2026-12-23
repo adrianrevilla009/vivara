@@ -35,6 +35,9 @@ value class CheckInCode(
         require(FORMAT.matches(value)) { "No check-in code" }
     }
 
+    /** In two halves, which are easier to read out. */
+    val spoken: String get() = value.chunked(LENGTH / 2).joinToString("-")
+
     override fun toString(): String = value
 
     companion object {

@@ -1,6 +1,6 @@
-/* eslint-disable no-restricted-globals -- the one place that uses storage, for display choices only */
+/* eslint-disable no-restricted-globals -- the one place that uses storage, for choices of this browser only */
 
-type Preference = 'language' | 'theme'
+type Preference = 'language' | 'theme' | 'push-owner'
 
 const key = (name: Preference) => `vivara.${name}`
 

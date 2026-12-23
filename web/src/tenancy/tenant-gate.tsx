@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Outlet } from 'react-router'
+import { useIntroduction } from '@/api/notification'
 import { messageOf } from '@/api/problem'
 import { useMyTenants } from '@/api/tenant'
 import { LoadError, Loading } from '@/components/load-error'
@@ -11,6 +12,7 @@ import { useActive, useSwitchTenant } from './active'
 /** Pages about a tenant need an active one: the only one is chosen, among several the person chooses. */
 export function TenantGate() {
   const { tenantId } = useActive()
+  useIntroduction(tenantId)
   // The key drops half-filled forms of the last tenant.
   return tenantId ? <Outlet key={tenantId} /> : <ChooseTenant />
 }

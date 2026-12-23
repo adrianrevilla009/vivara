@@ -59,7 +59,9 @@ tests:
     input_series:
       - {series: 'vivara_notification_messages_total{channel="email", outcome="failed"}', values: "0x5 1x100"}
       - {series: 'vivara_notification_messages_total{channel="push", outcome="failed"}', values: "0x105"}
-      - {series: 'vivara_notification_messages_total{channel="push", outcome="retried"}', values: "0+1x105"}
+      # One message, tried again after 1, 10 and 45 minutes.
+      - {series: 'vivara_notification_messages_total{channel="push", outcome="retried"}', values: "0 0 1 2x9 3x44 4x50"}
+      - {series: 'vivara_notification_messages_total{channel="email", outcome="retried"}', values: "0 0 1x103"}
     alert_rule_test:
       - {alertname: MessagesFailed, eval_time: 5m, exp_alerts: []}
       - alertname: MessagesFailed
@@ -70,11 +72,25 @@ tests:
               summary: Messages by email did not arrive after every attempt
               description: See the runbook of the notification service, which can send them again.
       - {alertname: MessagesFailed, eval_time: 90m, exp_alerts: []}
-      - {alertname: MessagesRetried, eval_time: 10m, exp_alerts: []}
+      - {alertname: MessagesRetried, eval_time: 2m, exp_alerts: []}
       - alertname: MessagesRetried
-        eval_time: 20m
+        eval_time: 10m
         exp_alerts:
           - exp_labels: {channel: push, severity: warning}
             exp_annotations:
               summary: Messages by push fail at the moment
               description: The mail server or a push service is in trouble. They are tried again for about three hours.
+      - {alertname: MessagesRetried, eval_time: 100m, exp_alerts: []}
+  - name: nobody measures PostgreSQL
+    interval: 1m
+    input_series:
+      - {series: 'kafka_topic_partition_current_offset{topic="t", partition="0"}', values: "5x30"}
+    alert_rule_test:
+      - {alertname: EventsNotWatched, eval_time: 14m, exp_alerts: []}
+      - alertname: EventsNotWatched
+        eval_time: 16m
+        exp_alerts:
+          - exp_labels: {severity: warning}
+            exp_annotations:
+              summary: Prometheus reads nothing from Kafka or from PostgreSQL
+              description: Look at the targets of their PodMonitors. Silence it where a profile runs without them.

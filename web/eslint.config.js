@@ -28,6 +28,15 @@ export default defineConfig(
     },
   },
   {
+    // Served as it is, outside the build: a service worker needs a fixed address.
+    files: ['public/*.js'],
+    extends: [tseslint.configs.disableTypeChecked],
+    languageOptions: {
+      globals: globals.serviceworker,
+      parserOptions: { projectService: false },
+    },
+  },
+  {
     // Playwright: fixtures call `use`, and the tests read the storage to prove it is empty.
     files: ['e2e/**', 'e2e-cluster/**'],
     rules: { 'react-hooks/rules-of-hooks': 'off', 'no-restricted-globals': 'off' },

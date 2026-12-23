@@ -219,6 +219,22 @@ class ManageMembersTest {
             ?.items
             ?.map { it.role }
 
+    @Test
+    fun `members are found by their text and by person`() {
+        val ana = world.member(admin, "ana@example.com", Role.CLIENT)
+        world.member(admin, "leo@example.com", Role.CLIENT)
+
+        fun found(filter: MemberFilter) =
+            world.manage
+                .list(admin, null, PageSize.DEFAULT, filter)
+                .getOrNull()
+                ?.items
+                ?.map { it.email.value }
+
+        found(MemberFilter(text = "ANA@")) shouldBe listOf("ana@example.com")
+        found(MemberFilter(people = setOf((ana.actor as Actor.User).id))) shouldBe listOf("ana@example.com")
+    }
+
     @ParameterizedTest
     @EnumSource(Role::class)
     fun `rights follow the role`(role: Role) {

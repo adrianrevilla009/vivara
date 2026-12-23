@@ -2,6 +2,11 @@ import type { UserManager } from 'oidc-client-ts'
 import { useState } from 'react'
 import { createBrowserRouter } from 'react-router'
 import { AppLayout } from '@/components/layout/app-layout'
+import { BookingsPage } from '@/pages/booking/bookings'
+import { ClassPage } from '@/pages/booking/class'
+import { PlanningPage } from '@/pages/booking/planning'
+import { SetupPage } from '@/pages/booking/setup'
+import { TimetablePage } from '@/pages/booking/timetable'
 import { ConsentsPage } from '@/pages/consents'
 import { CrashPage } from '@/pages/crash'
 import { AddEntryPage } from '@/pages/diary/add-entry'
@@ -11,6 +16,7 @@ import { ItemsPage } from '@/pages/items'
 import { JoinPage } from '@/pages/join'
 import { MembersPage } from '@/pages/members'
 import { NotFoundPage } from '@/pages/not-found'
+import { NotificationsPage } from '@/pages/notifications'
 import { NewRecipePage } from '@/pages/recipes/new-recipe'
 import { RecipePage } from '@/pages/recipes/recipe'
 import { RecipesPage } from '@/pages/recipes/recipes'
@@ -38,6 +44,13 @@ const createRouter = () =>
             { path: 'diary', element: <DiaryPage /> },
             { path: 'diary/:date', element: <DiaryPage /> },
             { path: 'diary/:date/add', element: <AddEntryPage /> },
+            { path: 'timetable', element: <TimetablePage /> },
+            { path: 'timetable/:date', element: <TimetablePage /> },
+            { path: 'bookings', element: <BookingsPage /> },
+            { path: 'classes/:id', element: <ClassPage /> },
+            { path: 'planning', element: <PlanningPage /> },
+            { path: 'planning/setup', element: <SetupPage /> },
+            { path: 'notifications', element: <NotificationsPage /> },
             { path: 'recipes', element: <RecipesPage /> },
             { path: 'recipes/new', element: <NewRecipePage /> },
             { path: 'recipes/:id', element: <RecipePage /> },

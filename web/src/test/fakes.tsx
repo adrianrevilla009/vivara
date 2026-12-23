@@ -40,15 +40,18 @@ export const me = (inForce = true) => ({
 
 /**
  * Answers by `METHOD /path` without `/api` and query; the rest is not found.
- * Returns what was sent: `METHOD /path` and the body.
+ * Returns what was sent: `METHOD /path`, the query and the body.
  */
 export function stubRoutes(routes: Record<string, (body: unknown) => Response>) {
-  const sent: { to: string; body: unknown; key: string | null }[] = []
+  const sent: { to: string; query?: string; body: unknown; key: string | null }[] = []
   stubApi(async (request) => {
-    const to = `${request.method} ${new URL(request.url).pathname.replace('/api', '')}`
+    const { pathname, searchParams } = new URL(request.url)
+    const to = `${request.method} ${pathname.replace('/api', '')}`
     const text = await request.text()
     const body: unknown = text ? JSON.parse(text) : undefined
-    sent.push({ to, body, key: request.headers.get('Idempotency-Key') })
+    const query = searchParams.toString()
+    const key = request.headers.get('Idempotency-Key')
+    sent.push({ to, ...(query && { query }), body, key })
     return routes[to]?.(body) ?? problem(404, 'platform.not-found')
   })
   return sent

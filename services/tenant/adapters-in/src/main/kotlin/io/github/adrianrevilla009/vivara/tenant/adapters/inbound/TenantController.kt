@@ -1,7 +1,9 @@
 package io.github.adrianrevilla009.vivara.tenant.adapters.inbound
 
 import io.github.adrianrevilla009.vivara.platform.kernel.context.RequestContext
+import io.github.adrianrevilla009.vivara.platform.kernel.id.ActorId
 import io.github.adrianrevilla009.vivara.tenant.application.ManageMembers
+import io.github.adrianrevilla009.vivara.tenant.application.MemberFilter
 import io.github.adrianrevilla009.vivara.tenant.application.Overview
 import io.github.adrianrevilla009.vivara.tenant.domain.Member
 import io.github.adrianrevilla009.vivara.tenant.domain.MemberId
@@ -43,6 +45,7 @@ data class UsageResponse(
 
 data class MemberResponse(
     val id: UUID,
+    val personId: UUID,
     val name: String?,
     val email: String,
     val role: String,
@@ -71,7 +74,7 @@ private fun Overview.toResponse() =
         clients = UsageResponse(usage.clients, tenant.plan.maxClients),
     )
 
-private fun Member.toEntry() = MemberResponse(id.value, name, email.value, role.name, joinedAt)
+private fun Member.toEntry() = MemberResponse(id.value, person.value, name, email.value, role.name, joinedAt)
 
 /** Implements the tenant and member operations of `contracts/openapi/tenant/v1.yaml`. */
 @RestController
@@ -86,9 +89,13 @@ class TenantController(
         context: RequestContext,
         @RequestParam(required = false) cursor: String?,
         @RequestParam(required = false) limit: Int?,
+        @RequestParam(required = false) q: String?,
+        @RequestParam(required = false) person: List<String>?,
     ): MemberPageResponse {
         val after = cursor?.let { parsed("cursor") { MemberId.parse(it) } }
-        val page = manage.list(context, after, pageSize(limit)).orRefuse()
+        val people = person?.let { ids -> parsed("person") { ids.map(ActorId::parse).toSet() } }
+        val filter = parsed("q or person") { MemberFilter(q, people) }
+        val page = manage.list(context, after, pageSize(limit), filter).orRefuse()
         return MemberPageResponse(page.items.map { it.toEntry() }, page.next?.value)
     }
 

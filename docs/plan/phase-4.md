@@ -29,5 +29,7 @@ promises. No other test had compared the two.
 
 ## Left out on purpose
 
-Text messages and WhatsApp (they cost money), a calendar that follows changes by itself, personal
-appointments, sharing a class. The feature catalog keeps them.
+From the plan's list for booking, these wait for a later phase: equipment, substitutes for an instructor, limits by level
+or age, guests, people without a booking at the door, moving somebody to another class, a booking that repeats
+every week, a QR code instead of the spoken one, one-to-one appointments (phase 7), renting rooms and
+the reports.

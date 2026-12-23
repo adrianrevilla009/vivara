@@ -10,6 +10,7 @@ import io.github.adrianrevilla009.vivara.booking.domain.CheckInCode
 import io.github.adrianrevilla009.vivara.booking.domain.ClassSession
 import io.github.adrianrevilla009.vivara.booking.domain.ClassType
 import io.github.adrianrevilla009.vivara.booking.domain.ClassTypeId
+import io.github.adrianrevilla009.vivara.booking.domain.CreditAction
 import io.github.adrianrevilla009.vivara.booking.domain.Label
 import io.github.adrianrevilla009.vivara.booking.domain.Location
 import io.github.adrianrevilla009.vivara.booking.domain.LocationId
@@ -44,6 +45,7 @@ class Gym {
     val bookings = linkedMapOf<BookingId, Booking>()
     val events = mutableListOf<Changed>()
     val trail = mutableListOf<String>()
+    val asked = mutableListOf<Triple<BookingId, CreditAction, Int>>()
     private var inWork = false
     private var keys = 0
     private var codes = 0
@@ -64,6 +66,11 @@ class Gym {
             }
 
             override fun tenantsWithWeeklyClasses() = listOf(tenant)
+
+            override fun unpaidSince(before: Instant) =
+                bookings.values
+                    .filter { booking -> booking.payingSince?.let { it < before } == true }
+                    .map { tenant to it.id }
         }
     private val answers = mutableMapOf<IdempotencyKey, Pair<Fingerprint, String>>()
     private val log =
@@ -84,8 +91,9 @@ class Gym {
     private val bookingStore = MemoryBookings()
     private val timetable = MemoryTimetable()
     private val members = MemoryMembers()
+    private val till = Till { _, booking, action, credits, _ -> asked += Triple(booking.id, action, credits) }
     private val writer = Trail { _, _, action, _, _ -> trail += action.also { check(inWork) } }
-    private val lists = ClassLists(sessionStore, bookingStore, { _, _, changed, _ -> events += changed }, time)
+    private val lists = ClassLists(sessionStore, bookingStore, { _, _, changed, _ -> events += changed }, till, time)
     private val nextCode =
         Codes { CheckInCode("%08d".format(codes++).map { CheckInCode.ALPHABET[it - '0'] }.joinToString("")) }
     private val plans = Plans(places, types, weekly, sessionStore, policies)
@@ -94,6 +102,8 @@ class Gym {
     val plan = PlanClasses(work, planning, plans, lists, writer, time)
     val book = BookClasses(work, log, lists, bookingStore, policies, members, timetable, nextCode, time)
     val run = RunClasses(work, log, lists, bookingStore, members, timetable, writer, nextCode, time)
+
+    val settle = SettlePayments(work, lists, bookingStore, time)
 
     val staff = somebody("$CLASSES_MANAGE", "$BOOKINGS_MANAGE")
 
@@ -114,8 +124,9 @@ class Gym {
     fun type(
         capacity: Int = 2,
         waitlist: Int = 2,
+        credits: Int = 0,
     ): ClassTypeId {
-        val rules = BookingRules(Duration.ofDays(7), Duration.ofHours(12), waitlist)
+        val rules = BookingRules(Duration.ofDays(7), Duration.ofHours(12), waitlist, credits)
         return keep
             .addType(
                 staff,
@@ -130,8 +141,9 @@ class Gym {
         waitlist: Int = 2,
         time: LocalTime = SIX,
         room: RoomId = room(),
+        credits: Int = 0,
     ): SessionId {
-        val placement = Placement(type(capacity, waitlist), room, null)
+        val placement = Placement(type(capacity, waitlist, credits), room, null)
         return plan.addSession(staff, key(), NewSession(placement, TOMORROW, time)).got()
     }
 

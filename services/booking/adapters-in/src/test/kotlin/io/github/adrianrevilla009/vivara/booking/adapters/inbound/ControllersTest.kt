@@ -138,7 +138,7 @@ class ControllersTest
                 """{"items":[{"id":"$id","name":"Yoga, suave","place":"Centro","timeZone":"Europe/Madrid",""" +
                 """"instructor":"Eva","startsAt":"2026-06-10T16:00:00Z","endsAt":"2026-06-10T17:00:00Z",""" +
                 """"opensAt":"2026-06-03T16:00:00Z","status":"SCHEDULED","capacity":12,"taken":12,"waiting":1,""" +
-                """"waitlist":5,"booking":{"id":"$id","status":"BOOKED","code":"K7MP-2XQT",""" +
+                """"waitlist":5,"credits":0,"booking":{"id":"$id","status":"BOOKED","code":"K7MP-2XQT",""" +
                 """"freeUntil":"2026-06-09T10:00:00Z"}}]}"""
             verify { book.timetable(any(), Instant.parse("2026-06-07T22:00:00Z"), any()) }
         }
@@ -249,7 +249,7 @@ class ControllersTest
                 """{"items":[{"id":"$id","name":"Centro","timeZone":"Europe/Madrid",""" +
                 """"rooms":[{"id":"$id","name":"Sala","capacity":20}],"closedDays":["2026-06-10"]}]}"""
             call("GET", "/v1/class-types").contentAsString shouldContain
-                """"minutes":60,"capacity":12,"opensHoursBefore":168,"cancelHoursBefore":12,"waitlist":5"""
+                """"minutes":60,"capacity":12,"opensHoursBefore":168,"cancelHoursBefore":12,"waitlist":5,"credits":0"""
             call("GET", "/v1/weekly-classes").contentAsString shouldContain
                 """"day":"WEDNESDAY","time":"18:00","from":"2026-06-10","until":null"""
             call("GET", "/v1/policy").contentAsString shouldBe """{"mostUpcoming":10,"strikes":3}"""
@@ -295,6 +295,7 @@ class ControllersTest
                 """/v1/class-types | "opensHoursBefore":168 | "opensHoursBefore":999 | /opensHoursBefore""",
                 """/v1/class-types | "cancelHoursBefore":12 | "cancelHoursBefore":99 | /cancelHoursBefore""",
                 """/v1/class-types | "waitlist":5          | "waitlist":-1          | /waitlist""",
+                """/v1/class-types | "waitlist":5          | "waitlist":5,"credits":21 | /credits""",
                 """/v1/class-types | "name":"Yoga"         | "name":" "             | /name""",
             ],
         )

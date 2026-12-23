@@ -7,6 +7,8 @@ import java.time.Duration
 import java.time.Instant
 
 enum class BookingStatus {
+    /** Has a seat for as long as it takes to pay for it. */
+    PAYING,
     BOOKED,
     WAITING,
     CANCELLED,
@@ -17,14 +19,42 @@ enum class BookingStatus {
 
     /** Did not come: a strike. */
     MISSED,
+
+    /** The credits did not suffice, or nobody answered in time. */
+    DECLINED,
     ;
 
-    val takesSeat get() = this == BOOKED || this == ATTENDED || this == MISSED
-    val isOpen get() = this == BOOKED || this == WAITING
+    val takesSeat get() = this == PAYING || this == BOOKED || this == ATTENDED || this == MISSED
+    val isOpen get() = this == PAYING || this == BOOKED || this == WAITING
 }
 
 /** What happened to a booking; its status alone does not say why. */
-enum class BookingChange { BOOKED, WAITING, PROMOTED, CANCELLED, LATE_CANCELLED, CLASS_CANCELLED, ATTENDED, MISSED }
+enum class BookingChange {
+    BOOKED,
+    WAITING,
+
+    /** From the waitlist to a seat. */
+    PROMOTED,
+    PAYING,
+    DECLINED,
+    CANCELLED,
+    LATE_CANCELLED,
+    CLASS_CANCELLED,
+    ATTENDED,
+    MISSED,
+}
+
+/** What a change means for the credits of the person. */
+enum class CreditAction {
+    /** Take them, and say whether there were enough. */
+    PAY,
+
+    /** They are needed no more. Final, also for a payment that is still under way. */
+    RELEASE,
+}
+
+/** What became of the credits somebody was asked for. */
+enum class PaymentAnswer { PAID, NOT_ENOUGH, NONE_IN_TIME }
 
 /** What a person says or shows at the door. */
 @JvmInline
@@ -68,6 +98,10 @@ data class Booking(
     val freeUntil: Instant,
     /** Counts changes; the highest is the truth. */
     val revision: Long = 1,
+    /** When its credits were asked for; null while nothing is to be paid. */
+    val payingSince: Instant? = null,
+    /** Came from the waitlist, which the person hears once the seat is theirs. */
+    val movedUp: Boolean = false,
 ) {
     internal fun become(status: BookingStatus) = copy(status = status, revision = revision + 1)
 }
@@ -88,6 +122,7 @@ enum class RosterRefusal {
 data class Changed(
     val booking: Booking,
     val change: BookingChange,
+    val credits: CreditAction? = null,
 )
 
 /** Who wants a seat, with the id and the code the booking gets. */
@@ -142,12 +177,31 @@ class Roster(
         return if (refusal != null) {
             refuse(refusal)
         } else {
-            val status = if (seat) BookingStatus.BOOKED else BookingStatus.WAITING
             val freeUntil = session.rules.freeUntil(session.startsAt)
-            val booking = Booking(request.id, session.id, request.person, status, request.code, now, freeUntil)
-            Outcome.success(Changed(booking, if (seat) BookingChange.BOOKED else BookingChange.WAITING))
+            val waiting =
+                Booking(request.id, session.id, request.person, BookingStatus.WAITING, request.code, now, freeUntil)
+            Outcome.success(if (seat) session.seated(waiting, now) else Changed(waiting, BookingChange.WAITING))
         }
     }
+
+    /** An answer to a booking that does not wait for one any more is refused and changes nothing. */
+    fun settle(
+        id: BookingId,
+        answer: PaymentAnswer,
+        now: Instant,
+    ): Outcome<RosterRefusal, List<Changed>> =
+        find(id) { it.status == BookingStatus.PAYING }.flatMap { booking ->
+            Outcome.success(
+                if (answer == PaymentAnswer.PAID) {
+                    listOf(paid(booking, now))
+                } else {
+                    // Without an answer the credits may still be taken later.
+                    val release = CreditAction.RELEASE.takeIf { answer == PaymentAnswer.NONE_IN_TIME }
+                    val gone = booking.become(BookingStatus.DECLINED).copy(payingSince = null)
+                    withNext(Changed(gone, BookingChange.DECLINED, release), now)
+                },
+            )
+        }
 
     /** Gives the seat back; the first in line gets it. */
     fun cancel(
@@ -165,27 +219,32 @@ class Roster(
                 }
 
                 else -> {
-                    val late = now > booking.freeUntil
+                    // Whoever has not paid yet has nothing to be sorry for.
+                    val late = booking.status == BookingStatus.BOOKED && now > booking.freeUntil
                     val gone =
                         if (late) {
                             Changed(booking.become(BookingStatus.LATE_CANCELLED), BookingChange.LATE_CANCELLED)
                         } else {
-                            Changed(booking.become(BookingStatus.CANCELLED), BookingChange.CANCELLED)
+                            session.cancelled(booking, BookingChange.CANCELLED)
                         }
-                    Outcome.success(listOf(gone) + after(gone).promote(now))
+                    Outcome.success(withNext(gone, now))
                 }
             }
         }
 
-    private fun after(change: Changed) =
-        Roster(session, bookings.map { if (it.id == change.booking.id) change.booking else it })
-
-    private fun promote(now: Instant): List<Changed> {
-        val seats = (session.capacity.value - taken).coerceAtLeast(0)
-        return waiting.take(seats).map {
-            val freeUntil = maxOf(it.freeUntil, now + TIME_TO_DECIDE)
-            Changed(it.become(BookingStatus.BOOKED).copy(freeUntil = freeUntil), BookingChange.PROMOTED)
-        }
+    /** After [gone] the first in line move up, unless the class has begun. */
+    private fun withNext(
+        gone: Changed,
+        now: Instant,
+    ): List<Changed> {
+        val stay = bookings.filterNot { it.id == gone.booking.id }
+        val seats = if (session.hasStarted(now)) 0 else session.capacity.value - stay.count { it.status.takesSeat }
+        val next =
+            waiting.take(seats.coerceAtLeast(0)).map {
+                val freeUntil = maxOf(it.freeUntil, now + TIME_TO_DECIDE)
+                session.seated(it.become(BookingStatus.WAITING).copy(freeUntil = freeUntil, movedUp = true), now)
+            }
+        return listOf(gone) + next
     }
 
     /** The person is there. Nobody is long before the class, and a mark set by mistake would take away the way out. */
@@ -223,10 +282,9 @@ class Roster(
                 // Whoever moved up shortly before the class had no time to say no: that is no strike.
                 val (excused, missed) =
                     bookings
-                        .filter { it.status == BookingStatus.BOOKED }
-                        .partition { it.freeUntil > session.startsAt }
-                val left =
-                    (excused + waiting).map { Changed(it.become(BookingStatus.CANCELLED), BookingChange.CANCELLED) }
+                        .filter { it.status == BookingStatus.BOOKED || it.status == BookingStatus.PAYING }
+                        .partition { it.status == BookingStatus.PAYING || it.freeUntil > session.startsAt }
+                val left = (excused + waiting).map { session.cancelled(it, BookingChange.CANCELLED) }
                 Outcome.success(missed.map { Changed(it.become(BookingStatus.MISSED), BookingChange.MISSED) } + left)
             }
         }
@@ -237,7 +295,7 @@ class Roster(
             refuse(RosterRefusal.WRONG_STATE)
         } else {
             val open = bookings.filter { it.status.isOpen || it.status == BookingStatus.ATTENDED }
-            Outcome.success(open.map { Changed(it.become(BookingStatus.CANCELLED), BookingChange.CLASS_CANCELLED) })
+            Outcome.success(open.map { session.cancelled(it, BookingChange.CLASS_CANCELLED) })
         }
 
     private fun find(
@@ -264,3 +322,38 @@ class Roster(
 private fun holds(booking: Booking) = booking.status.isOpen || booking.status.takesSeat
 
 private fun refuse(reason: RosterRefusal): Outcome<RosterRefusal, Nothing> = Outcome.failure(reason)
+
+/** The seat is theirs at once when it costs nothing; otherwise it is kept until it is paid. */
+private fun ClassSession.seated(
+    booking: Booking,
+    now: Instant,
+): Changed =
+    if (rules.credits == 0) {
+        val change = if (booking.movedUp) BookingChange.PROMOTED else BookingChange.BOOKED
+        Changed(booking.copy(status = BookingStatus.BOOKED), change)
+    } else {
+        val paying = booking.copy(status = BookingStatus.PAYING, payingSince = now)
+        Changed(paying, BookingChange.PAYING, CreditAction.PAY)
+    }
+
+private fun paid(
+    booking: Booking,
+    now: Instant,
+): Changed {
+    val booked = booking.become(BookingStatus.BOOKED).copy(payingSince = null)
+    return if (booking.movedUp) {
+        Changed(booked.copy(freeUntil = maxOf(booking.freeUntil, now + Roster.TIME_TO_DECIDE)), BookingChange.PROMOTED)
+    } else {
+        Changed(booked, BookingChange.BOOKED)
+    }
+}
+
+/** What they paid comes back. */
+private fun ClassSession.cancelled(
+    booking: Booking,
+    change: BookingChange,
+): Changed {
+    val paid = rules.credits > 0 && booking.status.takesSeat
+    val gone = booking.become(BookingStatus.CANCELLED).copy(payingSince = null)
+    return Changed(gone, change, CreditAction.RELEASE.takeIf { paid })
+}

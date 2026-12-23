@@ -10,6 +10,7 @@ import io.github.adrianrevilla009.vivara.booking.application.Places
 import io.github.adrianrevilla009.vivara.booking.application.Policies
 import io.github.adrianrevilla009.vivara.booking.application.Refusal
 import io.github.adrianrevilla009.vivara.booking.application.Sessions
+import io.github.adrianrevilla009.vivara.booking.application.Till
 import io.github.adrianrevilla009.vivara.booking.application.Timetable
 import io.github.adrianrevilla009.vivara.booking.application.Trail
 import io.github.adrianrevilla009.vivara.booking.application.WeeklyClasses
@@ -23,6 +24,7 @@ import io.github.adrianrevilla009.vivara.booking.domain.Capacity
 import io.github.adrianrevilla009.vivara.booking.domain.Changed
 import io.github.adrianrevilla009.vivara.booking.domain.ClassType
 import io.github.adrianrevilla009.vivara.booking.domain.ClassTypeId
+import io.github.adrianrevilla009.vivara.booking.domain.CreditAction
 import io.github.adrianrevilla009.vivara.booking.domain.Instructor
 import io.github.adrianrevilla009.vivara.booking.domain.Label
 import io.github.adrianrevilla009.vivara.booking.domain.Location
@@ -83,6 +85,7 @@ class StoresTest
         private val members: Members,
         private val timetable: Timetable,
         private val events: BookingEvents,
+        private val till: Till,
         private val log: CommandLog,
         private val trail: Trail,
         private val codes: Codes,
@@ -272,6 +275,27 @@ class StoresTest
             run { timetable.of(ana, before) }.single().mine shouldBe back
             run { timetable.of(ana, session.endsAt) }.shouldBeEmpty()
             run { timetable.between(before, session.startsAt, ana) }.shouldBeEmpty()
+        }
+
+        @Test
+        fun `a booking that waits for its payment is found once it waits too long`() {
+            val slot = slot()
+            val dear = slot.copy(type = slot.type.copy(rules = slot.type.rules.copy(credits = 3)))
+            val session = dear.at()
+            val paying = booking(session.id).copy(status = BookingStatus.PAYING, payingSince = before, movedUp = true)
+            run {
+                check(sessions.add(session))
+                bookings.save(paying)
+                till.ask(tenant, paying, CreditAction.PAY, 3, before)
+            }
+            run { checkNotNull(sessions.lock(session.id)) }.rules.credits shouldBe 3
+            run { checkNotNull(bookings.find(paying.id)) } shouldBe paying
+            run { bookings.upcoming(paying.person, before) } shouldContainExactly listOf(paying)
+            run { checkNotNull(timetable.find(session.id, paying.person)) }.taken shouldBe 1
+            work.unpaidSince(before) shouldNotContain (tenant to paying.id)
+            work.unpaidSince(before.plusSeconds(1)) shouldContain (tenant to paying.id)
+            run { bookings.save(paying.copy(status = BookingStatus.DECLINED, payingSince = null)) }
+            work.unpaidSince(before.plusSeconds(1)) shouldNotContain (tenant to paying.id)
         }
 
         @Test

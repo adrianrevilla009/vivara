@@ -30,13 +30,19 @@ internal fun ResultSet.rules() =
         Duration.ofMinutes(getLong("opens_minutes")),
         Duration.ofMinutes(getLong("cancel_minutes")),
         getInt("waitlist"),
+        getInt("credits"),
     )
 
 internal fun ResultSet.instructor(): Instructor? =
     uuidOrNull("instructor_id")?.let { Instructor(ActorId(it), label("instructor_name")) }
 
 internal fun BookingRules.columns() =
-    mapOf("opens" to opensBefore.toMinutes(), "cancel" to cancelBefore.toMinutes(), "waitlist" to waitlist)
+    mapOf(
+        "opens" to opensBefore.toMinutes(),
+        "cancel" to cancelBefore.toMinutes(),
+        "waitlist" to waitlist,
+        "credits" to credits,
+    )
 
 internal fun Instructor?.columns() = mapOf("instructor" to this?.person?.value, "instructorName" to this?.name?.value)
 

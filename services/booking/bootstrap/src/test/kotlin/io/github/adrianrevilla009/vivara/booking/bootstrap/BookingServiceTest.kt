@@ -67,6 +67,14 @@ class BookingServiceTest
     ) {
         private val tenant = UUID.randomUUID().toString()
         private val staff = UUID.randomUUID().toString()
+        private val kafka =
+            KafkaTemplate(
+                DefaultKafkaProducerFactory(
+                    mapOf<String, Any>("bootstrap.servers" to TestKafka.bootstrapServers),
+                    StringSerializer(),
+                    ByteArraySerializer(),
+                ),
+            )
         private val tomorrow = LocalDate.now(ZoneId.of(ZONE)).plusDays(1)
 
         private fun call(
@@ -106,19 +114,25 @@ class BookingServiceTest
         private fun type(
             capacity: Int,
             waitlist: Int,
+            credits: Int = 0,
         ) = created(
             "/v1/class-types",
             """{"name":"Yoga","minutes":60,"capacity":$capacity,"waitlist":$waitlist,""" +
-                """"opensHoursBefore":168,"cancelHoursBefore":1}""",
+                """"opensHoursBefore":168,"cancelHoursBefore":1,"credits":$credits}""",
         )
 
         private fun yoga(
             capacity: Int,
             waitlist: Int = 5,
             hour: Int = 23,
+            credits: Int = 0,
         ) = created(
             "/v1/classes",
-            """{"typeId":"${type(capacity, waitlist)}","roomId":"${room()}","date":"$tomorrow","time":"$hour:00",
+            """{"typeId":"${type(
+                capacity,
+                waitlist,
+                credits,
+            )}","roomId":"${room()}","date":"$tomorrow","time":"$hour:00",
                 "instructor":{"personId":"$staff","name":"Eva"}}""",
         )
 
@@ -196,6 +210,53 @@ class BookingServiceTest
             mine["taken"].asInt() shouldBe 1
             call("GET", "/v1/bookings/calendar", null, ben).contentAsString.lines() shouldContain "SUMMARY:Yoga"
         }
+
+        /** What billing would say. */
+        private fun answer(
+            booking: String,
+            paid: Boolean,
+        ) {
+            val codec = AvroEventCodec.load("events/credits-answered/v1")
+            val event =
+                GenericRecordBuilder(codec.schema)
+                    .set("bookingId", booking)
+                    .set("paid", paid)
+                    .set("occurredAt", 1L)
+                    .build()
+            val record = ProducerRecord("vivara.billing.credit-answer.v1", booking, codec.encode(event))
+            mapOf("id" to somebody(), "tenant_id" to tenant, "type" to "CreditsAnswered")
+                .forEach { (name, value) -> record.headers().add(name, value.toByteArray()) }
+            kafka.send(record).get()
+        }
+
+        @Test
+        fun `whoever cannot pay makes room, and no seat is ever sold twice`() {
+            val session = yoga(capacity = 5, waitlist = 50, credits = 2)
+            val people = List(20) { somebody() }
+            val bookings = people.map { created("/v1/classes/$session/bookings", person = it) }
+            statuses(session).groupingBy { it }.eachCount() shouldBe mapOf("PAYING" to 5, "WAITING" to 15)
+
+            // Every second one has no credits; everything is answered twice.
+            bookings.forEachIndexed { index, booking ->
+                await
+                    .atMost(
+                        Duration.ofSeconds(30),
+                    ).until { status(session, index) != "WAITING" || booked(session) == 5 }
+                repeat(2) { answer(booking, paid = index % 2 == 1) }
+            }
+
+            await.atMost(Duration.ofSeconds(30)).untilAsserted {
+                statuses(session).groupingBy { it }.eachCount() shouldBe
+                    mapOf("DECLINED" to 5, "BOOKED" to 5, "WAITING" to 10)
+            }
+        }
+
+        private fun status(
+            session: String,
+            index: Int,
+        ) = statuses(session)[index]
+
+        private fun booked(session: String) = statuses(session).count { it == "BOOKED" }
 
         @Test
         fun `a weekly class fills four weeks once and can be ended`() {

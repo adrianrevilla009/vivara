@@ -5,6 +5,7 @@ import io.github.adrianrevilla009.vivara.booking.application.CommandLog
 import io.github.adrianrevilla009.vivara.booking.application.Refusal
 import io.github.adrianrevilla009.vivara.booking.application.Trail
 import io.github.adrianrevilla009.vivara.booking.application.Work
+import io.github.adrianrevilla009.vivara.booking.domain.BookingId
 import io.github.adrianrevilla009.vivara.booking.domain.CheckInCode
 import io.github.adrianrevilla009.vivara.platform.audit.AuditRecord
 import io.github.adrianrevilla009.vivara.platform.audit.AuditTrail
@@ -20,6 +21,7 @@ import org.springframework.context.annotation.Configuration
 import org.springframework.jdbc.core.simple.JdbcClient
 import org.springframework.stereotype.Component
 import java.security.SecureRandom
+import java.time.Instant
 
 @Component
 class TransactionalWork(
@@ -36,6 +38,15 @@ class TransactionalWork(
             jdbc
                 .sql("SELECT DISTINCT tenant_id FROM weekly_class")
                 .query { row, _ -> TenantId(row.uuid("tenant_id")) }
+                .list()
+        }
+
+    override fun unpaidSince(before: Instant): List<Pair<TenantId, BookingId>> =
+        transaction.executeAcrossTenants(Actor.System) {
+            jdbc
+                .sql("SELECT tenant_id, id FROM booking WHERE paying_since < :before AND status = 'PAYING'")
+                .param("before", before.sql())
+                .query { row, _ -> TenantId(row.uuid("tenant_id")) to BookingId(row.uuid("id")) }
                 .list()
         }
 }

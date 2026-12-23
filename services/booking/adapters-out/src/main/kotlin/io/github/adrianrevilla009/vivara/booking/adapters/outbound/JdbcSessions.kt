@@ -33,9 +33,9 @@ class JdbcSessions(
                 """
                 INSERT INTO session (id, tenant_id, type_id, name, location_id, place, time_zone, room_id,
                   instructor_id, instructor_name, starts_at, ends_at, capacity, opens_minutes, cancel_minutes, waitlist,
-                  weekly_id, status)
+                  credits, weekly_id, status)
                 VALUES (:id, $TENANT, :type, :name, :location, :place, :zone, :room,
-                  :instructor, :instructorName, :start, :end, :capacity, :opens, :cancel, :waitlist, :weekly, :status)
+                  :instructor, :instructorName, :start, :end, :capacity, :opens, :cancel, :waitlist, :credits, :weekly, :status)
                 ON CONFLICT DO NOTHING
                 """.trimIndent(),
             ).param("id", session.id.value)
@@ -168,7 +168,7 @@ class JdbcBookings(
             .sql(
                 """
                 SELECT b.* FROM booking b JOIN session s ON s.id = b.session_id
-                WHERE b.person_id = :person AND b.status IN ('BOOKED', 'WAITING') AND s.starts_at > :now
+                WHERE b.person_id = :person AND b.status IN ('PAYING', 'BOOKED', 'WAITING') AND s.starts_at > :now
                 """.trimIndent(),
             ).param("person", person.value)
             .param("now", now.sql())
@@ -194,10 +194,12 @@ class JdbcBookings(
         jdbc
             .sql(
                 """
-                INSERT INTO booking (id, tenant_id, session_id, person_id, status, code, booked_at, free_until, revision)
-                VALUES (:id, $TENANT, :session, :person, :status, :code, :booked, :free, :revision)
+                INSERT INTO booking (id, tenant_id, session_id, person_id, status, code, booked_at, free_until, revision,
+                  paying_since, moved_up)
+                VALUES (:id, $TENANT, :session, :person, :status, :code, :booked, :free, :revision, :paying, :movedUp)
                 ON CONFLICT (id) DO UPDATE
-                SET status = excluded.status, free_until = excluded.free_until, revision = excluded.revision
+                SET status = excluded.status, free_until = excluded.free_until, revision = excluded.revision,
+                  paying_since = excluded.paying_since, moved_up = excluded.moved_up
                 """.trimIndent(),
             ).param("id", booking.id.value)
             .param("session", booking.session.value)
@@ -207,6 +209,8 @@ class JdbcBookings(
             .param("booked", booking.bookedAt.sql())
             .param("free", booking.freeUntil.sql())
             .param("revision", booking.revision)
+            .param("paying", booking.payingSince?.sql())
+            .param("movedUp", booking.movedUp)
             .update()
     }
 }
@@ -221,6 +225,8 @@ private fun ResultSet.toBooking(prefix: String = "") =
         bookedAt = instant("${prefix}booked_at"),
         freeUntil = instant("${prefix}free_until"),
         revision = getLong("${prefix}revision"),
+        payingSince = getTimestamp("${prefix}paying_since")?.toInstant(),
+        movedUp = getBoolean("${prefix}moved_up"),
     )
 
 @Repository
@@ -276,10 +282,11 @@ class JdbcTimetable(
             """
             SELECT s.*, c.taken, c.waiting,
               m.id AS my_id, m.session_id AS my_session_id, m.person_id AS my_person_id, m.status AS my_status,
-              m.code AS my_code, m.booked_at AS my_booked_at, m.free_until AS my_free_until, m.revision AS my_revision
+              m.code AS my_code, m.booked_at AS my_booked_at, m.free_until AS my_free_until, m.revision AS my_revision,
+              m.paying_since AS my_paying_since, m.moved_up AS my_moved_up
             FROM session s
             CROSS JOIN LATERAL (
-              SELECT count(*) FILTER (WHERE b.status IN ('BOOKED', 'ATTENDED', 'MISSED')) AS taken,
+              SELECT count(*) FILTER (WHERE b.status IN ('PAYING', 'BOOKED', 'ATTENDED', 'MISSED')) AS taken,
                 count(*) FILTER (WHERE b.status = 'WAITING') AS waiting
               FROM booking b WHERE b.session_id = s.id
             ) c

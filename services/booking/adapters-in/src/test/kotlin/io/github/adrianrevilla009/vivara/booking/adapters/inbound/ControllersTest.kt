@@ -138,7 +138,7 @@ class ControllersTest
                 """{"items":[{"id":"$id","name":"Yoga, suave","place":"Centro","timeZone":"Europe/Madrid",""" +
                 """"instructor":"Eva","startsAt":"2026-06-10T16:00:00Z","endsAt":"2026-06-10T17:00:00Z",""" +
                 """"opensAt":"2026-06-03T16:00:00Z","status":"SCHEDULED","capacity":12,"taken":12,"waiting":1,""" +
-                """"waitlist":5,"booking":{"id":"$id","status":"BOOKED","code":"K7MP2XQT",""" +
+                """"waitlist":5,"booking":{"id":"$id","status":"BOOKED","code":"K7MP-2XQT",""" +
                 """"freeUntil":"2026-06-09T10:00:00Z"}}]}"""
             verify { book.timetable(any(), Instant.parse("2026-06-07T22:00:00Z"), any()) }
         }
@@ -190,7 +190,7 @@ class ControllersTest
             every { book.session(any(), session.id) } returns Outcome.failure(Refusal.NOT_FOUND)
             every { book.cancel(any(), booking.id) } returns Outcome.success(Unit)
 
-            call("GET", "/v1/bookings").contentAsString shouldContain "K7MP2XQT"
+            call("GET", "/v1/bookings").contentAsString shouldContain "K7MP-2XQT"
             call("GET", "/v1/classes/$id").status shouldBe 404
             call("DELETE", "/v1/bookings/$id").status shouldBe 204
             val file = call("GET", "/v1/bookings/calendar")

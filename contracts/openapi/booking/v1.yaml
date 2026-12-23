@@ -482,7 +482,7 @@ components:
           oneOf:
             - { $ref: "#/components/schemas/MyBooking" }
             - { type: "null" }
-    BookingStatus: { type: string, enum: [PAYING, BOOKED, WAITING, CANCELLED, LATE_CANCELLED, ATTENDED, MISSED, DECLINED], description: PAYING has a seat until its credits are taken; DECLINED when they do not suffice or billing does not answer in two minutes. }
+    BookingStatus: { type: string, enum: [PAYING, BOOKED, WAITING, CANCELLED, LATE_CANCELLED, ATTENDED, MISSED, DECLINED], description: PAYING has a seat until its credits are taken; DECLINED when they do not suffice or billing does not answer in two minutes. More may come, so clients must tolerate a status they do not know. }
     MyBooking:
       type: object
       description: The newest booking of who asks.

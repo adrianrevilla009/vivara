@@ -18,6 +18,7 @@ import io.github.adrianrevilla009.vivara.platform.kernel.id.UuidV7
 import io.github.adrianrevilla009.vivara.platform.kernel.map
 import io.github.adrianrevilla009.vivara.platform.kernel.time.TimeSource
 import java.time.Duration
+import java.time.Instant
 
 data class Credits(
     val balance: Int,
@@ -104,39 +105,42 @@ class KeepCredits(
         context: RequestContext,
         id: PurchaseId,
     ): Outcome<Refusal, Unit> =
-        work
-            .run(context.tenantId) {
+        providing {
+            work.withProvider(context.tenantId) {
                 val mine = books.memberships.find(id)?.takeIf { it.person == context.person && it.canEnd() }
-                mine?.let { Outcome.success(it to checkNotNull(accounts.current())) } ?: refused(Refusal.NOT_FOUND)
-            }.flatMap { (membership, account) ->
-                providing { changes.end(account.ref, membership.subscription.ref) }.map { ended ->
-                    work.run(context.tenantId) {
-                        books.memberships.find(id)?.let { books.memberships.save(it.copy(subscription = ended)) }
-                        trail.record(
-                            context.tenantId,
-                            context.actor,
-                            "membership.ended",
-                            "purchase" to "$id",
-                            emptyMap(),
-                        )
-                    }
+                if (mine == null) {
+                    refused(Refusal.NOT_FOUND)
+                } else {
+                    end(mine)
+                    val target = "purchase" to "$id"
+                    trail.record(context.tenantId, context.actor, "membership.ended", target, emptyMap())
+                    Outcome.success(Unit)
                 }
             }
+        }.flatMap { it }
 
-    /** Somebody left the tenant: nobody goes on paying for a place they cannot enter. Fails when the provider does. */
+    private fun end(membership: Membership) {
+        val account = checkNotNull(accounts.current())
+        val ended = changes.end(account.ref, membership.subscription.ref)
+        books.memberships.save(membership.copy(subscription = ended))
+    }
+
+    /**
+     * Somebody left the tenant: nobody goes on paying for a place they cannot enter. What they
+     * bought after they came back is another matter. Fails when the provider does.
+     */
     fun left(
         tenant: TenantId,
         person: ActorId,
+        at: Instant,
     ) {
-        val open = work.run(tenant) { books.memberships.of(person).filter { it.canEnd() } }
-        open.forEach { membership ->
-            val account = work.run(tenant) { checkNotNull(accounts.current()) }
-            val ended = changes.end(account.ref, membership.subscription.ref)
-            work.run(tenant) { books.memberships.save(membership.copy(subscription = ended)) }
+        work.withProvider(tenant) {
+            books.memberships
+                .of(person)
+                .filter { it.canEnd() && checkNotNull(books.purchases.find(it.purchase)).at < at }
+                .forEach(::end)
         }
     }
-
-    private fun Membership.canEnd() = subscription.status != SubscriptionStatus.ENDED && !subscription.ending
 
     /** Writes off credits whose time ran out. */
     fun expire() {
@@ -153,3 +157,5 @@ class KeepCredits(
         const val MOST_LINES = 50
     }
 }
+
+private fun Membership.canEnd() = subscription.status != SubscriptionStatus.ENDED && !subscription.ending

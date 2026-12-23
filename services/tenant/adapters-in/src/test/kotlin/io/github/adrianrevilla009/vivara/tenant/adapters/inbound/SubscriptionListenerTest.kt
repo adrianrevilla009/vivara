@@ -12,6 +12,7 @@ import io.mockk.verify
 import org.apache.avro.generic.GenericRecordBuilder
 import org.apache.kafka.clients.consumer.ConsumerRecord
 import org.junit.jupiter.api.Test
+import java.time.Instant
 import java.util.UUID
 
 class SubscriptionListenerTest {
@@ -41,6 +42,6 @@ class SubscriptionListenerTest {
         shouldThrow<MalformedEventException> { listener.on(changed("GOLD")) }
         confirmVerified(follow)
         listener.on(changed("GROWTH"))
-        verify(exactly = 1) { follow.planPaid(tenant, Plan.GROWTH) }
+        verify(exactly = 1) { follow.planPaid(tenant, Plan.GROWTH, Instant.ofEpochMilli(1)) }
     }
 }

@@ -1,6 +1,7 @@
 package io.github.adrianrevilla009.vivara.billing.application
 
 import io.github.adrianrevilla009.vivara.billing.domain.AccountRef
+import io.github.adrianrevilla009.vivara.billing.domain.CheckoutRef
 import io.github.adrianrevilla009.vivara.billing.domain.InvoiceRef
 import io.github.adrianrevilla009.vivara.billing.domain.InvoiceStatus
 import io.github.adrianrevilla009.vivara.billing.domain.Money
@@ -31,6 +32,7 @@ class MemoryProvider(
     var takesMoney = true
     var opened = 0
     val refunded = mutableListOf<PurchaseId>()
+    val stopped = mutableListOf<SubscriptionRef>()
     val trials = mutableListOf<Boolean>()
     val subscriptions = mutableMapOf<SubscriptionRef, SubscriptionFacts>()
     val invoices = linkedMapOf<InvoiceRef, InvoiceFacts>()
@@ -103,7 +105,13 @@ class MemoryProvider(
         tenant: TenantId,
         account: AccountRef,
         purchase: Purchase,
-    ): URI = URI("https://pay.example/${account.value}/${purchase.id}").also { ask() }
+    ): CheckoutPage {
+        ask()
+        return CheckoutPage(
+            CheckoutRef("cs_${purchase.id}"),
+            URI("https://pay.example/${account.value}/${purchase.id}"),
+        )
+    }
 
     override fun plan(
         tenant: TenantId,
@@ -143,7 +151,11 @@ class MemoryProvider(
     override fun refunded(
         account: AccountRef,
         charge: String,
-    ) = PaymentRef(charge).takeIf { charge.startsWith("pi_") }.also { ask() }
+    ): RefundFacts? {
+        ask()
+        val payment = PaymentRef(charge).takeIf { charge.startsWith("pi_") } ?: return null
+        return RefundFacts(payment, checkouts.values.find { it.payment == payment }?.purchase)
+    }
 
     override fun paidInvoices(
         account: AccountRef,
@@ -168,6 +180,12 @@ class MemoryProvider(
     ): Subscription {
         ask()
         return change(ref) { copy(ending = true) }
+    }
+
+    override fun stop(ref: SubscriptionRef) {
+        ask()
+        stopped += ref
+        change(ref) { copy(status = SubscriptionStatus.ENDED) }
     }
 
     override fun switch(

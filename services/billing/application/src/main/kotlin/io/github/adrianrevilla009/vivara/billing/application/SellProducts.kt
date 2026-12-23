@@ -110,7 +110,14 @@ class SellProducts(
                         purchase to checkNotNull(accounts.current())
                     }
             }.flatMap { (purchase, account) ->
-                providing { checkout.purchase(context.tenantId, account.ref, purchase) }
+                providing {
+                    val page = checkout.purchase(context.tenantId, account.ref, purchase)
+                    // Should this process end here, the message about the page still names the payment.
+                    work.withProvider(context.tenantId) {
+                        books.purchases.find(purchase.id)?.let { books.purchases.save(it.copy(checkout = page.ref)) }
+                        page.url
+                    }
+                }
             }
 
     private fun order(

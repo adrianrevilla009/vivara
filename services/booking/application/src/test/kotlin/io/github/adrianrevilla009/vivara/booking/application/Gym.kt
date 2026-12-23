@@ -103,7 +103,11 @@ class Gym {
     val book = BookClasses(work, log, lists, bookingStore, policies, members, timetable, nextCode, time)
     val run = RunClasses(work, log, lists, bookingStore, members, timetable, writer, nextCode, time)
 
-    val settle = SettlePayments(work, lists, bookingStore, time)
+    val failed = mutableListOf<BookingId>()
+
+    /** Nobody can read this one. */
+    var broken: BookingId? = null
+    val settle = SettlePayments(work, lists, bookingStore, time) { booking, _ -> failed += booking }
 
     val staff = somebody("$CLASSES_MANAGE", "$BOOKINGS_MANAGE")
 
@@ -291,7 +295,7 @@ class Gym {
 
         override fun of(session: SessionId) = bookings.values.filter { it.session == session }
 
-        override fun find(id: BookingId) = bookings[id]
+        override fun find(id: BookingId) = bookings[id].also { check(id != broken) { "The booking is broken" } }
 
         override fun find(code: CheckInCode) = bookings.values.find { it.code == code }
 

@@ -1,6 +1,7 @@
 package io.github.adrianrevilla009.vivara.billing.application
 
 import io.github.adrianrevilla009.vivara.billing.domain.AccountRef
+import io.github.adrianrevilla009.vivara.billing.domain.CheckoutRef
 import io.github.adrianrevilla009.vivara.billing.domain.InvoiceRef
 import io.github.adrianrevilla009.vivara.billing.domain.InvoiceStatus
 import io.github.adrianrevilla009.vivara.billing.domain.Money
@@ -53,6 +54,19 @@ data class CheckoutFacts(
     val payment: PaymentRef?,
 )
 
+/** All of a payment was paid back. */
+data class RefundFacts(
+    val payment: PaymentRef,
+    /** What was bought, as we wrote it on the payment. */
+    val purchase: PurchaseId?,
+)
+
+/** A page of the provider. */
+data class CheckoutPage(
+    val ref: CheckoutRef,
+    val url: URI,
+)
+
 /** Where a person pays. Cards never pass through this platform. */
 interface Checkout {
     /** The page on which [purchase] is paid to [account]. */
@@ -60,7 +74,7 @@ interface Checkout {
         tenant: TenantId,
         account: AccountRef,
         purchase: Purchase,
-    ): URI
+    ): CheckoutPage
 
     /** The page on which a tenant subscribes to a plan of the platform. */
     fun plan(
@@ -99,11 +113,11 @@ interface Facts {
         ref: InvoiceRef,
     ): InvoiceFacts
 
-    /** The payment behind a charge when all of it was paid back. */
+    /** Null unless all of the charge was paid back. */
     fun refunded(
         account: AccountRef,
         charge: String,
-    ): PaymentRef?
+    ): RefundFacts?
 
     /** Invoices that were issued from [from] to [to] and are paid. */
     fun paidInvoices(
@@ -126,6 +140,9 @@ interface Changes {
         account: AccountRef?,
         ref: SubscriptionRef,
     ): Subscription
+
+    /** Ends at once. */
+    fun stop(ref: SubscriptionRef)
 
     /** From now on; what was paid already counts. */
     fun switch(

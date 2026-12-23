@@ -18,6 +18,7 @@ import org.apache.avro.generic.GenericRecordBuilder
 import org.apache.kafka.clients.consumer.ConsumerRecord
 import org.junit.jupiter.api.Test
 import org.springframework.dao.DataAccessResourceFailureException
+import java.time.Instant
 
 class ListenersTest {
     private val settle = mockk<SettleBookings>(relaxed = true)
@@ -92,14 +93,14 @@ class ListenersTest {
         members.on(member("REMOVED", type = "SomethingElse"))
         confirmVerified(keep)
         members.on(member("REMOVED"))
-        verify(exactly = 1) { keep.left(tenant, person) }
+        verify(exactly = 1) { keep.left(tenant, person, Instant.ofEpochMilli(1)) }
     }
 
     @Test
     fun `while Stripe is away the event waits, a request it refuses does not`() {
-        every { keep.left(any(), any()) } throws ProviderFailure("Away")
+        every { keep.left(any(), any(), any()) } throws ProviderFailure("Away")
         shouldThrow<DataAccessResourceFailureException> { members.on(member("REMOVED")) }
-        every { keep.left(any(), any()) } throws ProviderFailure("Refused", isTemporary = false)
+        every { keep.left(any(), any(), any()) } throws ProviderFailure("Refused", isTemporary = false)
         shouldThrow<ProviderFailure> { members.on(member("REMOVED")) }
     }
 }

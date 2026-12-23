@@ -51,13 +51,14 @@ class StripeTest {
         accounts.read(account).ref shouldBe account
 
         val checkout = StripeCheckout(stripe, properties)
-        checkout.purchase(tenant, account, purchase(Offer.Pack(10, 90)))
+        checkout.purchase(tenant, account, purchase(Offer.Pack(10, 90))).ref.value shouldNotBe ""
         checkout.purchase(tenant, account, purchase(Offer.Membership(8)))
         checkout.plan(tenant, Plan.GROWTH, trial = true, "$tenant:key-0001")
 
         val changes = StripeChanges(stripe)
         changes.refund(account, purchase(Offer.Pack(10, 90)))
         changes.end(account, SubscriptionRef("sub_1")).status shouldBe SubscriptionStatus.ACTIVE
+        changes.stop(SubscriptionRef("sub_1"))
         changes.switch(SubscriptionRef("sub_1"), Plan.UNLIMITED)
 
         val facts = StripeFacts(stripe)

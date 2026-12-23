@@ -7,7 +7,9 @@ import com.stripe.param.checkout.SessionCreateParams.Mode
 import com.stripe.param.checkout.SessionCreateParams.PaymentIntentData
 import com.stripe.param.checkout.SessionCreateParams.SubscriptionData
 import io.github.adrianrevilla009.vivara.billing.application.Checkout
+import io.github.adrianrevilla009.vivara.billing.application.CheckoutPage
 import io.github.adrianrevilla009.vivara.billing.domain.AccountRef
+import io.github.adrianrevilla009.vivara.billing.domain.CheckoutRef
 import io.github.adrianrevilla009.vivara.billing.domain.Money
 import io.github.adrianrevilla009.vivara.billing.domain.Offer
 import io.github.adrianrevilla009.vivara.billing.domain.Plan
@@ -30,7 +32,7 @@ class StripeCheckout(
         tenant: TenantId,
         account: AccountRef,
         purchase: Purchase,
-    ): URI {
+    ): CheckoutPage {
         val isMonthly = purchase.offer is Offer.Membership
         val params =
             page(if (isMonthly) Mode.SUBSCRIPTION else Mode.PAYMENT, "/shop")
@@ -61,6 +63,7 @@ class StripeCheckout(
                 ).setPaymentIntentData(
                     PaymentIntentData
                         .builder()
+                        .putAllMetadata(marks)
                         .setApplicationFeeAmount(purchase.price.percent(properties.feePercent).cents)
                         .build(),
                 )
@@ -84,14 +87,17 @@ class StripeCheckout(
             page(Mode.SUBSCRIPTION, "/billing")
                 .addLineItem(item(plan.title, plan.price, isMonthly = true))
                 .setSubscriptionData(subscription.build())
-        return open(params, null, "plan:$key")
+        return open(params, null, "plan:$key").url
     }
 
     private fun open(
         params: SessionCreateParams.Builder,
         account: AccountRef?,
         key: String,
-    ): URI = URI(stripe.ask(account, key) { checkout().sessions().create(params.build(), it) }.url)
+    ): CheckoutPage {
+        val session = stripe.ask(account, key) { checkout().sessions().create(params.build(), it) }
+        return CheckoutPage(CheckoutRef(session.id), URI(session.url))
+    }
 
     private fun page(
         mode: Mode,

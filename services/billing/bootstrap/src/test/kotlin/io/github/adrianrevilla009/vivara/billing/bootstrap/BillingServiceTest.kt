@@ -42,6 +42,8 @@ import tools.jackson.databind.json.JsonMapper
 import java.time.Duration
 import java.time.Instant
 import java.util.UUID
+import java.util.concurrent.Callable
+import java.util.concurrent.Executors
 
 /** The whole service on real PostgreSQL and Kafka, with the stand-in for Stripe of the local cluster. */
 @SpringBootTest(useMainMethod = SpringBootTest.UseMainMethod.ALWAYS)
@@ -204,6 +206,54 @@ class BillingServiceTest
             report["repaired"].asInt() shouldBe 1
             report["findings"].size() shouldBe 0
             balance() shouldBe 10
+            val purchase = read("/v1/purchases", owner)["items"].values().single()
+            purchase["refundable"].asBoolean() shouldBe true
+            manage("/v1/purchases/${purchase["id"].asString()}/refund").status shouldBe 204
+            hearNews()
+            balance() shouldBe 0
+        }
+
+        @Test
+        fun `a refund made at Stripe counts, even when it is heard of first`() {
+            openAccount()
+            stripe.press(begin(sell(PACK)))
+            val news = stripe.events().drop(heard)
+            val payment = news.first { it["type"].asString() == "checkout.session.completed" }
+            stripe.control("refund/${payment["data"]["object"]["payment_intent"].asString()}")
+            val refund = stripe.events().last()
+            refund["type"].asString() shouldBe "charge.refunded"
+
+            (listOf(refund) + news).forEach { hear(it) shouldBe 204 }
+
+            balance() shouldBe 0
+            read("/v1/purchases", owner)["items"].values().single()["state"].asString() shouldBe "REFUNDED"
+        }
+
+        @Test
+        fun `messages that come all at once leave the same as one after another`() {
+            openAccount()
+            stripe.press(begin(sell(PACK)))
+            val news = stripe.events().drop(heard)
+            val answers =
+                Executors.newVirtualThreadPerTaskExecutor().use { all ->
+                    all.invokeAll(List(3) { news }.flatten().map { Callable { hear(it) } }).map { it.get() }
+                }
+            answers.distinct() shouldContainExactly listOf(204)
+            balance() shouldBe 10
+            reconcile()["findings"].size() shouldBe 0
+        }
+
+        @Test
+        fun `a tenant that paid two plans keeps one`() {
+            fun page() = manage("/v1/plan/changes", """{"plan":"GROWTH"}""").json()["url"].asString()
+            val pages = List(2) { page() }
+            pages.forEach { stripe.press(it) }
+            hearNews()
+            val kept = rows("SELECT subscription FROM tenant_plan").single()["subscription"]
+            val ended = hearNews().single()
+            ended["type"].asString() shouldBe "customer.subscription.deleted"
+            (ended["data"]["object"]["id"].asString() == kept) shouldBe false
+            rows("SELECT subscription FROM tenant_plan").single()["subscription"] shouldBe kept
         }
 
         @Test
@@ -230,6 +280,21 @@ class BillingServiceTest
             stripe.control("renew/$subscription")
             hearNews()
             read("/v1/me/memberships")["items"].values().single()["status"].asString() shouldBe "ENDED"
+        }
+
+        @Test
+        fun `the comparison reads every page of what Stripe has`() {
+            openAccount()
+            stripe.press(begin(sell("""{"kind":"MEMBERSHIP","credits":8,"validDays":null}""")))
+            hearNews()
+            val subscription = rows("SELECT subscription FROM membership").single()["subscription"]
+            repeat(100) { stripe.control("renew/$subscription") }
+
+            val report = reconcile()
+
+            report["invoices"].asInt() shouldBe 101
+            report["repaired"].asInt() shouldBe 100
+            report["findings"].size() shouldBe 0
         }
 
         @Test
@@ -326,9 +391,9 @@ class BillingServiceTest
             repeat(2) { ask(booking, "PAY") }
             eventually { balance() shouldBe 2 }
             ask(dear, "PAY")
+            eventually { rows("SELECT state FROM booking_payment").size shouldBe 2 }
             repeat(2) { ask(booking, "RELEASE") }
             eventually { balance() shouldBe 5 }
-            eventually { rows("SELECT state FROM booking_payment").size shouldBe 2 }
             relay.forward()
             val codec = AvroEventCodec.load("events/credits-answered/v1")
 
@@ -351,7 +416,7 @@ class BillingServiceTest
                     .set("personId", ana)
                     .set("change", "REMOVED")
                     .set("role", "CUSTOMER")
-                    .set("occurredAt", 1L)
+                    .set("occurredAt", Instant.now().toEpochMilli() + 1)
                     .build()
 
             announce("vivara.tenant.membership.v1", ana, "MembershipChanged", codec.encode(event))
@@ -370,7 +435,7 @@ class BillingServiceTest
             hear(paid, secret = "whsec_guess") shouldBe 400
             hear(paid, at = Instant.now().epochSecond - 600) shouldBe 400
             // An endpoint for the platform says nothing about accounts of tenants.
-            hear(paid, secret = StripeFake.PLATFORM_SECRET) shouldBe 204
+            hear(paid, secret = StripeFake.PLATFORM_SECRET) shouldBe 400
             balance() shouldBe 0
             hear(paid) shouldBe 204
             balance() shouldBe 10
@@ -380,10 +445,26 @@ class BillingServiceTest
         fun `the ledger cannot be changed and another tenant sees nothing`() {
             openAccount()
             buyPack()
+            stripe.press(begin(sell("""{"kind":"MEMBERSHIP","credits":8,"validDays":null}""")))
+            stripe.press(manage("/v1/plan/changes", """{"plan":"GROWTH"}""").json()["url"].asString())
+            hearNews()
+            ask(UUID.randomUUID().toString(), "PAY")
+            eventually { rows("SELECT state FROM booking_payment").size shouldBe 1 }
             runCatching { rows("UPDATE credit_entry SET credits = 100 RETURNING 1") }.isFailure shouldBe true
             runCatching { rows("DELETE FROM credit_entry RETURNING 1") }.isFailure shouldBe true
             val tables =
-                listOf("product", "account", "purchase", "invoice", "credit_lot", "credit_entry", "provider_message")
+                listOf(
+                    "product",
+                    "account",
+                    "purchase",
+                    "membership",
+                    "invoice",
+                    "credit_lot",
+                    "credit_entry",
+                    "booking_payment",
+                    "tenant_plan",
+                    "provider_message",
+                )
             val query = tables.joinToString(" UNION ALL ") { "SELECT count(*) AS n FROM $it" }
             rows(query).none { it["n"] == 0L } shouldBe true
             rows(query, TenantId.new().toString()).all { it["n"] == 0L } shouldBe true

@@ -79,6 +79,8 @@ data class Tenant(
     val language: Language,
     val status: TenantStatus,
     val createdAt: Instant,
+    /** When billing last had something to say about the plan. */
+    val planPaidAt: Instant? = null,
 ) {
     val isActive get() = status == TenantStatus.ACTIVE
 }

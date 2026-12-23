@@ -16,6 +16,7 @@ class SettlePayments(
     private val lists: ClassLists,
     private val bookings: Bookings,
     private val time: TimeSource,
+    private val failed: (BookingId, RuntimeException) -> Unit,
 ) {
     /** Repeats and answers that come too late change nothing. */
     fun answer(
@@ -30,10 +31,19 @@ class SettlePayments(
         }
     }
 
-    /** Gives up on those who waited longer than [PATIENCE]. */
+    /**
+     * Gives up on those who waited longer than [PATIENCE]. Whoever moved up from the waiting list
+     * keeps the seat and billing is asked again: otherwise it would empty the list while it is away.
+     * A booking that cannot be settled does not keep the others from it.
+     */
+    @Suppress("TooGenericExceptionCaught") // whatever it is, the others must not wait for it
     fun giveUp() {
         work.unpaidSince(time.now() - PATIENCE).forEach { (tenant, booking) ->
-            answer(tenant, booking, PaymentAnswer.NONE_IN_TIME)
+            try {
+                answer(tenant, booking, PaymentAnswer.NONE_IN_TIME)
+            } catch (failure: RuntimeException) {
+                failed(booking, failure)
+            }
         }
     }
 

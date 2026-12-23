@@ -172,9 +172,9 @@ class ShopTest {
     @Test
     fun `paying back takes away what is left, once`() {
         val purchase = pack()
+        desk.office.refund(desk.owner, purchase.id) shouldBe Outcome.failure(Refusal.NOT_REFUNDABLE)
         val invoice = desk.provider.paid(purchase)
         tell(Subject.INVOICE, invoice.value)
-        desk.office.refund(desk.owner, purchase.id) shouldBe Outcome.failure(Refusal.NOT_REFUNDABLE)
         tell(Subject.CHECKOUT, "cs_${purchase.id}")
         desk.bookings.pay(desk.tenant, BookingId(UUID.randomUUID()), ana.person, 3)
         desk.office.refund(desk.owner, purchase.id) shouldBe Outcome.success(Unit)
@@ -198,6 +198,29 @@ class ShopTest {
         tell(Subject.INVOICE, invoice.value)
         balance() shouldBe 0
         report().findings.shouldBeEmpty()
+    }
+
+    @Test
+    fun `a refund counts even when it is the first news of the purchase`() {
+        val purchase = pack()
+        val invoice = desk.provider.paid(purchase)
+        tell(Subject.CHARGE, "pi_${purchase.id}")
+        tell(Subject.INVOICE, invoice.value)
+        tell(Subject.CHECKOUT, "cs_${purchase.id}")
+        balance() shouldBe 0
+        desk.purchases.getValue(purchase.id).state shouldBe PurchaseState.REFUNDED
+    }
+
+    @Test
+    fun `credits that come back after a refund stay when the refund is reported again`() {
+        val purchase = pack()
+        tell(Subject.INVOICE, desk.provider.paid(purchase).value)
+        val booking = BookingId(UUID.randomUUID())
+        desk.bookings.pay(desk.tenant, booking, ana.person, 3)
+        tell(Subject.CHARGE, "pi_${purchase.id}")
+        desk.bookings.release(desk.tenant, booking, ana.person)
+        tell(Subject.CHARGE, "pi_${purchase.id}")
+        balance() shouldBe 3
     }
 
     @Test
@@ -261,7 +284,12 @@ class ShopTest {
 
         val again = buy(product)
         tell(Subject.INVOICE, desk.provider.month(again, "in_2").value)
-        desk.credits.left(desk.tenant, ana.person)
+        // This is news of an earlier farewell: Ana came back since.
+        desk.credits.left(desk.tenant, ana.person, again.at)
+        desk.memberships
+            .getValue(again.id)
+            .subscription.ending shouldBe false
+        desk.credits.left(desk.tenant, ana.person, again.at.plusSeconds(1))
         desk.memberships.values.map { it.subscription.ending } shouldContainExactly listOf(true, true)
         desk.provider.change(
             desk.memberships
@@ -297,6 +325,7 @@ class ShopTest {
         report() shouldBe Report(invoices = 2, cents = 10_000, repaired = 2, findings = emptyList())
         balance() shouldBe 10
         balance(desk.owner) shouldBe 8
+        desk.purchases.getValue(purchase.id).isRefundable shouldBe true
         report().repaired shouldBe 0
         desk.provider.invoices.remove(InvoiceRef("in_2"))
         report().findings shouldContainExactly listOf(Finding(InvoiceRef("in_2"), Difference.MISSING_THERE))

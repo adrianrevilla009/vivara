@@ -80,13 +80,25 @@ class RunAccountTest {
         desk.provider.change(old) { copy(status = SubscriptionStatus.PAST_DUE) }
         tell(Subject.SUBSCRIPTION, old.value)
         inForce().last() shouldBe Plan.GROWTH
+        desk.provider.change(old) { copy(status = SubscriptionStatus.ENDED) }
+        tell(Subject.SUBSCRIPTION, old.value)
+        inForce().last() shouldBe Plan.STARTER
         val new = desk.provider.plan(desk.tenant, Plan.UNLIMITED, "sub_new")
         val invoice = desk.provider.invoice("in_1", Money(14_900), null, new)
         tell(Subject.INVOICE, invoice.value)
-        desk.provider.change(old) { copy(status = SubscriptionStatus.ENDED) }
         tell(Subject.SUBSCRIPTION, old.value)
         inForce().last() shouldBe Plan.UNLIMITED
         desk.payouts.plan(desk.owner).map { it.invoices.size } shouldBe Outcome.success(1)
         tell(Subject.CHECKOUT, "cs_1")
+    }
+
+    @Test
+    fun `of two plans that were paid at the same time only the first one goes on`() {
+        val first = desk.provider.plan(desk.tenant, Plan.GROWTH, "sub_first")
+        val second = desk.provider.plan(desk.tenant, Plan.UNLIMITED, "sub_second")
+        listOf(first, second, second).forEach { tell(Subject.SUBSCRIPTION, it.value) }
+        desk.provider.stopped shouldContainExactly listOf(second)
+        desk.plan?.subscription?.ref shouldBe first
+        inForce() shouldContainExactly listOf(Plan.GROWTH)
     }
 }

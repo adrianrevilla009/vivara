@@ -7,7 +7,7 @@
     { "name": "bookingId", "type": { "type": "string", "logicalType": "uuid" } },
     { "name": "revision", "type": "long" },
     { "name": "change", "type": "string", "doc": "What happened: BOOKED, WAITING, PROMOTED (from the waitlist), CANCELLED, LATE_CANCELLED, CLASS_CANCELLED, ATTENDED or MISSED." },
-    { "name": "status", "type": "string", "doc": "BOOKED, WAITING, CANCELLED, LATE_CANCELLED, ATTENDED or MISSED." },
+    { "name": "status", "type": "string", "doc": "PAYING, BOOKED, WAITING, CANCELLED, LATE_CANCELLED, ATTENDED, MISSED or DECLINED. More may come: ignore those you do not know." },
     { "name": "personId", "type": { "type": "string", "logicalType": "uuid" } },
     { "name": "classId", "type": { "type": "string", "logicalType": "uuid" } },
     { "name": "className", "type": "string" },

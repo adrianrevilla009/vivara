@@ -10,10 +10,10 @@ import io.github.adrianrevilla009.vivara.billing.application.TakeNews
 import io.github.adrianrevilla009.vivara.billing.domain.AccountRef
 import io.github.adrianrevilla009.vivara.platform.errors.PlatformErrors
 import io.github.adrianrevilla009.vivara.platform.errors.PlatformException
+import jakarta.servlet.http.HttpServletRequest
 import org.slf4j.LoggerFactory
 import org.springframework.http.HttpStatus
 import org.springframework.web.bind.annotation.PostMapping
-import org.springframework.web.bind.annotation.RequestBody
 import org.springframework.web.bind.annotation.RequestHeader
 import org.springframework.web.bind.annotation.ResponseStatus
 import org.springframework.web.bind.annotation.RestController
@@ -48,17 +48,25 @@ class StripeController(
     @ResponseStatus(HttpStatus.NO_CONTENT)
     fun receive(
         @RequestHeader("Stripe-Signature") signature: String,
-        @RequestBody body: String,
+        text: HttpServletRequest,
     ) {
-        val isOurs = isSigned(body, signature, secrets.platform)
-        if (!isOurs && !isSigned(body, signature, secrets.accounts)) {
-            throw PlatformException(PlatformErrors.INVALID_REQUEST, "The signature is not valid.")
-        }
-        val event = json.readTree(body)
+        val body = text.inputStream.readNBytes(MOST_BYTES + 1)
+        if (body.size > MOST_BYTES) throw invalid("The message is too long.")
+        receive(signature, body.decodeToString())
+    }
+
+    private fun receive(
+        signature: String,
+        body: String,
+    ) {
+        val event = read(body)
         val account = event.path("account").asString("").takeIf { it.isNotEmpty() }
+        // Whom it claims to be about only decides which secret has to prove it.
+        if (!isSigned(body, signature, if (account == null) secrets.platform else secrets.accounts)) {
+            throw invalid("The signature is not valid.")
+        }
         val subject = SUBJECTS.entries.find { event.text("type").startsWith(it.key) }?.value
-        // An endpoint only speaks about what it was set up for.
-        if (subject == null || isOurs != (account == null)) return
+        if (subject == null) return
         val about = event.path("data").path("object").text("id")
         try {
             take.take(Message(event.text("id"), subject, about, account?.let(::AccountRef)))
@@ -67,6 +75,11 @@ class StripeController(
             throw problem(Refusal.PROVIDER_AWAY)
         }
     }
+
+    private fun read(body: String): JsonNode =
+        runCatching { json.readTree(body) }.getOrElse { throw invalid("The message is no JSON.") }
+
+    private fun invalid(why: String) = PlatformException(PlatformErrors.INVALID_REQUEST, why)
 
     private fun isSigned(
         body: String,
@@ -82,6 +95,8 @@ class StripeController(
     private fun JsonNode.text(field: String): String = path(field).asString("")
 
     private companion object {
+        /** The gateway asks nobody for a token here, so a stranger could send anything. */
+        const val MOST_BYTES = 512 * 1024
         const val TOLERANCE_SECONDS = 300L
         val SUBJECTS =
             mapOf(

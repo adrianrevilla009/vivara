@@ -8,6 +8,7 @@ import io.github.adrianrevilla009.vivara.tenant.domain.Plan
 import org.apache.kafka.clients.consumer.ConsumerRecord
 import org.springframework.kafka.annotation.KafkaListener
 import org.springframework.stereotype.Component
+import java.time.Instant
 
 /** Gives a tenant the plan that billing says is in force. */
 @Component
@@ -20,10 +21,11 @@ class SubscriptionListener(
     fun on(record: ConsumerRecord<String, ByteArray?>) {
         val envelope = record.toEnvelope()
         if (envelope.type != "SubscriptionChanged") return
-        val name = codec.decode(envelope.payload).get("plan").toString()
+        val event = codec.decode(envelope.payload)
+        val name = event["plan"].toString()
         val plan =
             Plan.entries.find { it.name == name } ?: throw MalformedEventException("The event names an unknown plan")
-        follow.planPaid(envelope.tenantId, plan)
+        follow.planPaid(envelope.tenantId, plan, Instant.ofEpochMilli(event["occurredAt"] as Long))
     }
 
     companion object {

@@ -192,13 +192,22 @@ class Roster(
     ): Outcome<RosterRefusal, List<Changed>> =
         find(id) { it.status == BookingStatus.PAYING }.flatMap { booking ->
             Outcome.success(
-                if (answer == PaymentAnswer.PAID) {
-                    listOf(paid(booking, now))
-                } else {
-                    // Without an answer the credits may still be taken later.
-                    val release = CreditAction.RELEASE.takeIf { answer == PaymentAnswer.NONE_IN_TIME }
-                    val gone = booking.become(BookingStatus.DECLINED).copy(payingSince = null)
-                    withNext(Changed(gone, BookingChange.DECLINED, release), now)
+                when {
+                    answer == PaymentAnswer.PAID -> {
+                        listOf(paid(booking, now))
+                    }
+
+                    // Nobody else in the line would fare better, so they keep their turn and billing is asked again.
+                    answer == PaymentAnswer.NONE_IN_TIME && booking.movedUp && !session.hasStarted(now) -> {
+                        listOf(session.seated(booking.become(BookingStatus.PAYING), now))
+                    }
+
+                    else -> {
+                        // Without an answer the credits may still be taken later.
+                        val release = CreditAction.RELEASE.takeIf { answer == PaymentAnswer.NONE_IN_TIME }
+                        val gone = booking.become(BookingStatus.DECLINED).copy(payingSince = null)
+                        withNext(Changed(gone, BookingChange.DECLINED, release), now)
+                    }
                 },
             )
         }

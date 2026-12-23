@@ -251,6 +251,30 @@ class BookingServiceTest
             }
         }
 
+        @Test
+        fun `payments, cancellations and new bookings at once leave every seat with one person`() {
+            val session = yoga(capacity = 5, waitlist = 50, credits = 2)
+            val people = List(15) { somebody() }
+            val bookings = people.map { created("/v1/classes/$session/bookings", person = it) }
+
+            Executors.newFixedThreadPool(16).use { pool ->
+                val leaving =
+                    List(5) { Callable<Any> { call("DELETE", "/v1/bookings/${bookings[it]}", null, people[it]) } }
+                val coming =
+                    List(5) { Callable<Any> { call("POST", "/v1/classes/$session/bookings", null, somebody()) } }
+                val paying = bookings.map { Callable<Any> { answer(it, paid = true) } }
+                pool.invokeAll((leaving + coming + paying).shuffled()).forEach { it.get() }
+            }
+
+            statuses(session).count { it == "CANCELLED" } shouldBe 5
+            await.atMost(Duration.ofSeconds(30)).untilAsserted {
+                val now = statuses(session)
+                now.count { it == "PAYING" || it == "BOOKED" } shouldBe 5
+                now.zip(bookings).filter { it.first == "PAYING" }.forEach { answer(it.second, paid = true) }
+                now.count { it == "BOOKED" } shouldBe 5
+            }
+        }
+
         private fun status(
             session: String,
             index: Int,

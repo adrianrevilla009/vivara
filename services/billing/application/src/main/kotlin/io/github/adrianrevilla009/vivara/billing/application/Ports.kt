@@ -27,9 +27,19 @@ import io.github.adrianrevilla009.vivara.platform.kernel.id.TenantId
 import java.time.Instant
 import java.util.UUID
 
-/** Runs work in one transaction that sees one tenant. Never call the payment provider inside. */
+/** Runs work in one transaction that sees one tenant. Never call the payment provider inside [run]. */
 interface Work {
     fun <T : Any> run(
+        tenant: TenantId,
+        work: () -> T,
+    ): T
+
+    /**
+     * Like [run], but what concerns the provider in this tenant happens one after another. Only
+     * here the provider may be called inside: what it says is then newer than all that is stored.
+     * Fails with a temporary [ProviderFailure] when others take too long.
+     */
+    fun <T : Any> withProvider(
         tenant: TenantId,
         work: () -> T,
     ): T

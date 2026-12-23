@@ -28,7 +28,9 @@ CREATE TABLE purchase (
   valid_days int,
   at         timestamptz NOT NULL,
   state      text        NOT NULL,
-  payment    text
+  payment    text,
+  -- The page of the provider on which it is paid.
+  checkout   text
 );
 CREATE INDEX purchase_tenant ON purchase (tenant_id, id);
 CREATE INDEX purchase_payment ON purchase (payment);

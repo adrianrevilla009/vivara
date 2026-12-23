@@ -9,6 +9,7 @@ import io.github.adrianrevilla009.vivara.billing.application.Ledger
 import io.github.adrianrevilla009.vivara.billing.application.Memberships
 import io.github.adrianrevilla009.vivara.billing.application.News
 import io.github.adrianrevilla009.vivara.billing.application.Products
+import io.github.adrianrevilla009.vivara.billing.application.ProviderFailure
 import io.github.adrianrevilla009.vivara.billing.application.Purchases
 import io.github.adrianrevilla009.vivara.billing.application.Refusal
 import io.github.adrianrevilla009.vivara.billing.application.TenantPlans
@@ -19,6 +20,7 @@ import io.github.adrianrevilla009.vivara.billing.domain.Booked
 import io.github.adrianrevilla009.vivara.billing.domain.BookingId
 import io.github.adrianrevilla009.vivara.billing.domain.BookingPayment
 import io.github.adrianrevilla009.vivara.billing.domain.BookingPaymentState
+import io.github.adrianrevilla009.vivara.billing.domain.CheckoutRef
 import io.github.adrianrevilla009.vivara.billing.domain.EntryKind
 import io.github.adrianrevilla009.vivara.billing.domain.Invoice
 import io.github.adrianrevilla009.vivara.billing.domain.InvoiceRef
@@ -133,6 +135,53 @@ class StoresTest
         }
 
         @Test
+        fun `what the provider says is taken in one after another`() {
+            var inside = 0
+            var most = 0
+            val look =
+                Callable {
+                    work.withProvider(tenant) {
+                        most = maxOf(most, ++inside)
+                        Thread.sleep(20)
+                        inside--
+                    }
+                }
+            Executors.newVirtualThreadPerTaskExecutor().use { it.invokeAll(List(8) { look }) }.forEach { it.get() }
+            most shouldBe 1
+        }
+
+        @Test
+        fun `who waits too long for the provider tries again later, another tenant does not wait`() {
+            work.withProvider(tenant) {
+                Executors.newVirtualThreadPerTaskExecutor().use { others ->
+                    val same = others.submit(Callable { runCatching { work.withProvider(tenant) { 1 } } })
+                    others.submit(Callable { work.withProvider(TenantId.new()) { 1 } }).get() shouldBe 1
+                    val failure = same.get().exceptionOrNull() as ProviderFailure
+                    failure.isTemporary shouldBe true
+                }
+            }
+        }
+
+        @Test
+        fun `what people have is their own`() {
+            val ben = ActorId.new()
+            grant(3, null)
+            val bought = purchase(Offer.Membership(8))
+            val active = Subscription(SubscriptionRef("sub_$tenant"), SubscriptionStatus.ACTIVE, false, now)
+            val invoice =
+                Invoice(InvoiceRef("in_$tenant"), ana, null, Money(500), InvoiceStatus.PAID, null, null, now)
+            run {
+                purchases.save(bought)
+                memberships.save(Membership(bought.id, ana, bought.name, 8, active, null))
+                invoices.save(invoice, 8, bought.id)
+            }
+            run { listOf(ledger.lots(ana), ledger.newest(ana, 5), memberships.of(ana), invoices.of(ana, 5)) }
+                .map { it.size } shouldContainExactly listOf(1, 1, 1, 1)
+            run { listOf(ledger.lots(ben), ledger.newest(ben, 5), memberships.of(ben), invoices.of(ben, 5)) }
+                .flatten() shouldBe emptyList()
+        }
+
+        @Test
         fun `the same reason counts once for a lot`() {
             val lot = LotId(UuidV7.generate())
             grant(1, null, lot)
@@ -191,8 +240,10 @@ class StoresTest
             run { products.sold() } shouldContainExactly listOf(month)
             run { checkNotNull(products.find(pack.id)) }.archived shouldBe true
             val bought = purchase()
-            run { purchases.save(bought) }
-            run { checkNotNull(purchases.find(bought.id)) } shouldBe bought
+            listOf(bought, bought.copy(checkout = CheckoutRef("cs_1")).paid(PaymentRef("pi_$tenant"))).forEach {
+                run { purchases.save(it) }
+                run { checkNotNull(purchases.find(bought.id)) } shouldBe it
+            }
         }
 
         @Test

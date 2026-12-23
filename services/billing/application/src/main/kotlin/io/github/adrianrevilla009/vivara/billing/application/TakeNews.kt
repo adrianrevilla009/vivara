@@ -7,11 +7,10 @@ import io.github.adrianrevilla009.vivara.billing.domain.InvoiceRef
 import io.github.adrianrevilla009.vivara.billing.domain.InvoiceStatus
 import io.github.adrianrevilla009.vivara.billing.domain.Membership
 import io.github.adrianrevilla009.vivara.billing.domain.Offer
+import io.github.adrianrevilla009.vivara.billing.domain.PaymentRef
 import io.github.adrianrevilla009.vivara.billing.domain.Purchase
 import io.github.adrianrevilla009.vivara.billing.domain.PurchaseState
 import io.github.adrianrevilla009.vivara.billing.domain.SubscriptionRef
-import io.github.adrianrevilla009.vivara.billing.domain.SubscriptionStatus
-import io.github.adrianrevilla009.vivara.billing.domain.TenantPlan
 import io.github.adrianrevilla009.vivara.billing.domain.Wallet
 import io.github.adrianrevilla009.vivara.platform.kernel.id.ActorId
 import io.github.adrianrevilla009.vivara.platform.kernel.id.TenantId
@@ -39,58 +38,48 @@ class TakeNews(
     private val work: Work,
     private val news: News,
     private val accounts: Accounts,
-    private val plans: TenantPlans,
     private val books: Books,
     private val facts: Facts,
     private val payouts: PayoutAccounts,
-    private val events: BillingEvents,
+    private val platform: TakePlanNews,
     private val time: TimeSource,
 ) {
     /** Fails when the provider cannot be asked; then it sends the message again. */
     fun take(message: Message) {
         val account = message.account
         if (account == null) {
-            ofPlatform(message)
+            platform.take(message)
             return
         }
         // An account that is not ours any more, or never was.
         val tenant = accounts.ownerOf(account) ?: return
-        when (message.subject) {
-            Subject.ACCOUNT -> {
-                val now = payouts.read(account)
-                once(tenant, message) { accounts.save(now) }
-            }
-
-            Subject.CHECKOUT -> {
-                val now = facts.checkout(account, message.about)
-                once(tenant, message) { checkout(now) }
-            }
-
-            Subject.CHARGE -> {
-                facts.refunded(account, message.about)?.let { payment ->
-                    once(tenant, message) { books.purchases.paidWith(payment)?.let { refunded(tenant, it) } }
-                }
-            }
-
-            Subject.SUBSCRIPTION -> {
-                val now = facts.subscription(account, SubscriptionRef(message.about))
-                once(tenant, message) { membership(now) }
-            }
-
-            Subject.INVOICE -> {
-                val invoice = facts.invoice(account, InvoiceRef(message.about))
-                val subscription = invoice.subscription?.let { facts.subscription(account, it) }
-                once(tenant, message) { invoice(tenant, invoice, subscription) }
+        once(tenant, message) {
+            when (message.subject) {
+                Subject.ACCOUNT -> accounts.save(payouts.read(account))
+                Subject.CHECKOUT -> checkout(facts.checkout(account, message.about))
+                Subject.CHARGE -> facts.refunded(account, message.about)?.let { refund(tenant, it) }
+                Subject.SUBSCRIPTION -> membership(facts.subscription(account, SubscriptionRef(message.about)))
+                Subject.INVOICE -> invoice(tenant, account, InvoiceRef(message.about))
             }
         }
     }
 
+    /** One message of a tenant after another, so that the last one to look also is the last one to write. */
     private fun once(
         tenant: TenantId,
         message: Message,
         then: () -> Unit,
     ) {
-        work.run(tenant) { if (news.isNew(message.id)) then() }
+        work.withProvider(tenant) { if (news.isNew(message.id)) then() }
+    }
+
+    private fun refund(
+        tenant: TenantId,
+        now: RefundFacts,
+    ) {
+        // The mark finds it even when the news of the payment has not come yet.
+        val purchase = now.purchase?.let(books.purchases::find) ?: books.purchases.paidWith(now.payment)
+        purchase?.let { refunded(tenant, it) }
     }
 
     private fun checkout(now: CheckoutFacts) {
@@ -117,9 +106,19 @@ class TakeNews(
         return membership.also(books.memberships::save)
     }
 
-    /** Only a paid invoice brings credits, and each one brings them once. */
+    /** Only a paid invoice brings credits, and each one brings them once. Call it inside [Work.withProvider]. */
     fun invoice(
         tenant: TenantId,
+        account: AccountRef,
+        ref: InvoiceRef,
+    ) {
+        val now = facts.invoice(account, ref)
+        invoice(tenant, account, now, now.subscription?.let { facts.subscription(account, it) })
+    }
+
+    private fun invoice(
+        tenant: TenantId,
+        account: AccountRef,
         now: InvoiceFacts,
         subscription: SubscriptionFacts?,
     ) {
@@ -135,11 +134,21 @@ class TakeNews(
             }
         books.invoices.save(now.toInvoice(purchase.person), credits, purchase.id)
         if (isPaid) {
-            books.purchases.save(purchase.paid(null))
+            books.purchases.save(purchase.paid(paymentOf(account, purchase)))
             membership?.let { books.memberships.save(it.paid(now.periodEnd)) }
             grant(tenant, purchase, now, credits)
         }
     }
+
+    /** Without it nothing can be paid back, and the news of the page may be lost. */
+    private fun paymentOf(
+        account: AccountRef,
+        purchase: Purchase,
+    ): PaymentRef? =
+        purchase.payment
+            ?: purchase.checkout
+                ?.takeIf { purchase.offer is Offer.Pack }
+                ?.let { facts.checkout(account, it.value).payment }
 
     private fun grant(
         tenant: TenantId,
@@ -164,6 +173,8 @@ class TakeNews(
         tenant: TenantId,
         purchase: Purchase,
     ) {
+        // Credits that came back since then, from a class that was cancelled, stay.
+        if (purchase.state == PurchaseState.REFUNDED) return
         books.purchases.save(purchase.refunded())
         books.ledger.lock(tenant, purchase.person)
         val wallet = Wallet(books.ledger.lots(purchase.person))
@@ -175,45 +186,9 @@ class TakeNews(
             )
         }
     }
-
-    private fun ofPlatform(message: Message) {
-        when (message.subject) {
-            Subject.SUBSCRIPTION -> {
-                val now = facts.subscription(null, SubscriptionRef(message.about))
-                now.tenant?.let { once(it, message) { plan(it, now) } }
-            }
-
-            Subject.INVOICE -> {
-                val invoice = facts.invoice(null, InvoiceRef(message.about))
-                val subscription = invoice.subscription?.let { facts.subscription(null, it) }
-                subscription?.tenant?.let {
-                    once(it, message) {
-                        books.invoices.save(invoice.toInvoice(null), 0, null)
-                        plan(it, subscription)
-                    }
-                }
-            }
-
-            // The platform sells nothing else and is no customer of itself.
-            Subject.CHECKOUT, Subject.ACCOUNT, Subject.CHARGE -> {}
-        }
-    }
-
-    private fun plan(
-        tenant: TenantId,
-        now: SubscriptionFacts,
-    ) {
-        val known = plans.current()
-        val changed = TenantPlan(now.plan ?: return, now.subscription)
-        // The end of an old subscription says nothing about the one that replaced it.
-        val isOther = known != null && known.subscription.ref != changed.subscription.ref
-        if (known == changed || (isOther && changed.subscription.status == SubscriptionStatus.ENDED)) return
-        plans.save(changed)
-        events.planChanged(tenant, changed, time.now())
-    }
 }
 
 internal fun reasonOf(invoice: InvoiceRef) = "invoice:${invoice.value}"
 
-private fun InvoiceFacts.toInvoice(person: ActorId?) =
+internal fun InvoiceFacts.toInvoice(person: ActorId?) =
     Invoice(ref, person, number, if (status == InvoiceStatus.PAID) paid else due, status, page, pdf, issuedAt)

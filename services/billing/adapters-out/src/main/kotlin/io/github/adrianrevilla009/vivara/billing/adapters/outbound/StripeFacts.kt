@@ -4,6 +4,7 @@ import com.stripe.param.InvoiceListParams
 import io.github.adrianrevilla009.vivara.billing.application.CheckoutFacts
 import io.github.adrianrevilla009.vivara.billing.application.Facts
 import io.github.adrianrevilla009.vivara.billing.application.InvoiceFacts
+import io.github.adrianrevilla009.vivara.billing.application.RefundFacts
 import io.github.adrianrevilla009.vivara.billing.application.SubscriptionFacts
 import io.github.adrianrevilla009.vivara.billing.domain.AccountRef
 import io.github.adrianrevilla009.vivara.billing.domain.InvoiceRef
@@ -90,9 +91,12 @@ class StripeFacts(
     override fun refunded(
         account: AccountRef,
         charge: String,
-    ): PaymentRef? {
+    ): RefundFacts? {
         val now = stripe.ask(account) { charges().retrieve(charge, it) }
-        return now.paymentIntent?.takeIf { now.refunded == true }?.let(::PaymentRef)
+        return now.paymentIntent?.takeIf { now.refunded == true }?.let { payment ->
+            val marks = stripe.ask(account) { paymentIntents().retrieve(payment, it) }.metadata
+            RefundFacts(PaymentRef(payment), marks?.purchase())
+        }
     }
 
     override fun paidInvoices(

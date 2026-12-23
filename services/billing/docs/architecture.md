@@ -17,7 +17,10 @@ flowchart LR
 - **Credits come from paid invoices.** The id of the lot is calculated from the invoice.
 - **The ledger only grows.** A trigger refuses changes and deletions; the balance is the sum of the lines.
 - **A person's credits change one at a time**, so two bookings cannot spend the same credit.
-- **Calls to Stripe happen outside of transactions** and carry an idempotency key, so a retry after
+- **What Stripe says is read and stored in turns.** `Work.withProvider` lets one message, comparison or
+  change of a tenant in at a time, and only there Stripe may be asked inside a transaction. Otherwise
+  two messages at once could leave the older state. Whoever waits five seconds gives up and is asked again.
+- **All other calls to Stripe happen outside of transactions** and carry an idempotency key, so a retry after
   a crash does not charge or pay back twice.
 - **A payment for a booking and its release** are one row with a state. Released is final.
 

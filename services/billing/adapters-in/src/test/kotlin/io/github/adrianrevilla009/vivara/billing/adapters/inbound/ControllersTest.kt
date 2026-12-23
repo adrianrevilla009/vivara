@@ -29,6 +29,7 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.CsvSource
 import org.junit.jupiter.params.provider.EnumSource
+import org.springframework.mock.web.MockHttpServletRequest
 import java.util.UUID
 import javax.crypto.Mac
 import javax.crypto.spec.SecretKeySpec
@@ -132,7 +133,9 @@ class ControllersTest {
     private fun receive(
         body: String,
         secret: String = "theirs",
-    ) = stripe.receive(sign(body, secret), body)
+    ) = stripe.receive(sign(body, secret), request(body))
+
+    private fun request(body: String) = MockHttpServletRequest().apply { setContent(body.toByteArray()) }
 
     @Test
     fun `messages of Stripe say what to look at`() {
@@ -155,8 +158,29 @@ class ControllersTest {
     @Test
     fun `other messages are taken and forgotten`() {
         receive(event("customer.created"))
-        receive(event("invoice.paid", account = null), "theirs")
-        receive(event("invoice.paid"), "ours")
+        confirmVerified(take)
+    }
+
+    @Test
+    fun `each secret only proves messages of its own endpoint, unless both are the same`() {
+        listOf(event("invoice.paid", account = null) to "theirs", event("invoice.paid") to "ours")
+            .forEach { (body, secret) ->
+                shouldThrow<PlatformException> { receive(body, secret) }.code.category.httpStatus shouldBe 400
+            }
+        confirmVerified(take)
+        val same = StripeController(take, SigningSecrets("one", "one"))
+        listOf(null, "acct_1").forEach { account ->
+            val body = event("invoice.paid", account)
+            same.receive(sign(body, "one"), request(body))
+            verify(exactly = 1) { take.take(match { it.account?.value == account }) }
+        }
+    }
+
+    @Test
+    fun `a message that is no message or far too long is refused`() {
+        listOf("{", "x".repeat(600_000)).forEach { body ->
+            shouldThrow<PlatformException> { receive(body) }.code.category.httpStatus shouldBe 400
+        }
         confirmVerified(take)
     }
 
@@ -164,7 +188,8 @@ class ControllersTest {
     fun `an unsigned message is refused, and one that could not be taken in is asked for again`() {
         val body = event("invoice.paid")
         shouldThrow<PlatformException> { receive(body, "guess") }.code.category.httpStatus shouldBe 400
-        shouldThrow<PlatformException> { stripe.receive("nonsense", body) }.code.category.httpStatus shouldBe 400
+        shouldThrow<PlatformException> { stripe.receive("nonsense", request(body)) }.code.category.httpStatus shouldBe
+            400
         verify(exactly = 0) { take.take(any()) }
         every { take.take(any()) } throws ProviderFailure("Away")
         shouldThrow<PlatformException> { receive(body) }.code.category.httpStatus shouldBe 503

@@ -7,6 +7,7 @@ import io.github.adrianrevilla009.vivara.billing.application.Products
 import io.github.adrianrevilla009.vivara.billing.application.Purchases
 import io.github.adrianrevilla009.vivara.billing.application.TenantPlans
 import io.github.adrianrevilla009.vivara.billing.domain.AccountRef
+import io.github.adrianrevilla009.vivara.billing.domain.CheckoutRef
 import io.github.adrianrevilla009.vivara.billing.domain.Membership
 import io.github.adrianrevilla009.vivara.billing.domain.Money
 import io.github.adrianrevilla009.vivara.billing.domain.PaymentRef
@@ -127,9 +128,10 @@ class JdbcPurchases(
         jdbc
             .sql(
                 """
-                INSERT INTO purchase (id, tenant_id, person_id, name, cents, kind, credits, valid_days, at, state, payment)
-                VALUES (:id, $TENANT, :person, :name, :cents, :kind, :credits, :days, :at, :state, :payment)
-                ON CONFLICT (id) DO UPDATE SET state = excluded.state, payment = excluded.payment
+                INSERT INTO purchase (id, tenant_id, person_id, name, cents, kind, credits, valid_days, at, state, payment, checkout)
+                VALUES (:id, $TENANT, :person, :name, :cents, :kind, :credits, :days, :at, :state, :payment, :checkout)
+                ON CONFLICT (id) DO UPDATE SET state = excluded.state, payment = excluded.payment,
+                  checkout = excluded.checkout
                 """,
             ).params(purchase.offer.columns())
             .param("id", purchase.id.value)
@@ -139,6 +141,7 @@ class JdbcPurchases(
             .param("at", purchase.at.sql())
             .param("state", purchase.state.name)
             .param("payment", purchase.payment?.value)
+            .param("checkout", purchase.checkout?.value)
             .update()
     }
 
@@ -168,6 +171,7 @@ class JdbcPurchases(
             instant("at"),
             PurchaseState.valueOf(getString("state")),
             getString("payment")?.let(::PaymentRef),
+            getString("checkout")?.let(::CheckoutRef),
         )
 }
 

@@ -59,8 +59,9 @@ class CheckBooks(
                     }
                 }.flatMap { (purchase, account) ->
                     // Should this process end here, the provider's own message does the rest.
-                    providing { changes.refund(account.ref, purchase) }.map {
-                        work.run(context.tenantId) {
+                    providing {
+                        changes.refund(account.ref, purchase)
+                        work.withProvider(context.tenantId) {
                             take.refunded(context.tenantId, checkNotNull(books.purchases.find(id)))
                             val details = mapOf("cents" to "${purchase.price.cents}")
                             trail.record(
@@ -101,9 +102,7 @@ class CheckBooks(
         fun findings() = work.run(context.tenantId) { reconcile(paid, books.invoices.booked(from, to)) }
         val before = findings()
         before.filter { it.difference == Difference.MISSING_HERE }.forEach { finding ->
-            val invoice = facts.invoice(account, finding.invoice)
-            val subscription = invoice.subscription?.let { facts.subscription(account, it) }
-            work.run(context.tenantId) { take.invoice(context.tenantId, invoice, subscription) }
+            work.withProvider(context.tenantId) { take.invoice(context.tenantId, account, finding.invoice) }
         }
         val after = findings()
         return Report(paid.size, paid.values.sumOf { it.cents }, before.size - after.size, after)

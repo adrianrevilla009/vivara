@@ -26,6 +26,7 @@ import io.github.adrianrevilla009.vivara.booking.application.WeeklyClasses
 import io.github.adrianrevilla009.vivara.booking.application.Work
 import io.github.adrianrevilla009.vivara.platform.kernel.time.TimeSource
 import org.apache.kafka.clients.admin.NewTopic
+import org.slf4j.LoggerFactory
 import org.springframework.boot.autoconfigure.SpringBootApplication
 import org.springframework.boot.runApplication
 import org.springframework.context.annotation.Bean
@@ -57,7 +58,9 @@ class UseCases {
         work: Work,
         lists: ClassLists,
         bookings: Bookings,
-    ) = SettlePayments(work, lists, bookings, TimeSource.system())
+    ) = SettlePayments(work, lists, bookings, TimeSource.system()) { booking, failure ->
+        LoggerFactory.getLogger(SettlePayments::class.java).error("The booking {} cannot be settled", booking, failure)
+    }
 
     @Bean
     fun plans(

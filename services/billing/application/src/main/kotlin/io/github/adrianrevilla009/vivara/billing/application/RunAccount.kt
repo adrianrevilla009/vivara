@@ -113,14 +113,14 @@ class RunAccount(
         plan: Plan,
         ask: () -> Subscription,
     ): Outcome<Refusal, Unit> =
-        providing(ask).flatMap { subscription ->
-            work.run(context.tenantId) {
+        providing {
+            work.withProvider(context.tenantId) {
+                val subscription = ask()
                 val changed = TenantPlan(plan, subscription)
                 plans.save(changed)
                 events.planChanged(context.tenantId, changed, time.now())
                 val target = "subscription" to subscription.ref.value
                 trail.record(context.tenantId, context.actor, action, target, mapOf("plan" to plan.name))
-                Outcome.success(Unit)
             }
         }
 

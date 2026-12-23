@@ -137,6 +137,48 @@ class PaymentsTest {
     }
 
     @Test
+    fun `while billing is away the waiting list keeps its turn`() {
+        val session = gym.tomorrow(capacity = 1, credits = 1)
+        val first = book(session)
+        val second = book(session, ben)
+        val third = book(session, gym.somebody())
+        repeat(5) {
+            gym.time.advance(SettlePayments.PATIENCE + Duration.ofSeconds(1))
+            gym.settle.giveUp()
+        }
+        listOf(first, second, third).map(::status) shouldContainExactly
+            listOf(BookingStatus.DECLINED, BookingStatus.PAYING, BookingStatus.WAITING)
+        gym.asked.last() shouldBe Triple(second, PAY, 1)
+
+        answer(second, PaymentAnswer.PAID)
+        status(second) shouldBe BookingStatus.BOOKED
+    }
+
+    @Test
+    fun `whoever moved up but never paid has no seat once the class begins`() {
+        val session = gym.tomorrow(capacity = 1, credits = 1)
+        val first = book(session)
+        val second = book(session, ben)
+        answer(first, PaymentAnswer.NOT_ENOUGH)
+        gym.time.advance(Duration.ofHours(31))
+        gym.settle.giveUp()
+        status(second) shouldBe BookingStatus.DECLINED
+        gym.asked.last() shouldBe Triple(second, RELEASE, 1)
+    }
+
+    @Test
+    fun `a booking that cannot be settled does not keep the others`() {
+        val broken = book(gym.tomorrow(credits = 1))
+        val other = book(gym.tomorrow(credits = 1))
+        gym.time.advance(SettlePayments.PATIENCE + Duration.ofSeconds(1))
+        gym.broken = broken
+        gym.settle.giveUp()
+        gym.failed shouldContainExactly listOf(broken)
+        status(broken) shouldBe BookingStatus.PAYING
+        status(other) shouldBe BookingStatus.DECLINED
+    }
+
+    @Test
     fun `nobody moves up into a class that has begun`() {
         val session = gym.tomorrow(capacity = 1, credits = 1)
         val paying = book(session)

@@ -13,6 +13,7 @@ import org.apache.kafka.clients.consumer.ConsumerRecord
 import org.springframework.dao.DataAccessResourceFailureException
 import org.springframework.kafka.annotation.KafkaListener
 import org.springframework.stereotype.Component
+import java.time.Instant
 import java.util.UUID
 
 /** Bookings that need credits, or need them no more. The state of each booking tells repeats apart. */
@@ -65,7 +66,7 @@ class MembershipListener(
         if (event.text("change") == "REMOVED") {
             val person = read { ActorId.parse(event.text("personId")) }
             try {
-                keep.left(envelope.tenantId, person)
+                keep.left(envelope.tenantId, person, Instant.ofEpochMilli(event["occurredAt"] as Long))
             } catch (failure: ProviderFailure) {
                 if (!failure.isTemporary) throw failure
                 // The error handler waits for as long as a store is down; for this event Stripe is one.

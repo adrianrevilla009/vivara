@@ -51,9 +51,10 @@ class Desk {
     private val taken = mutableSetOf<String>()
     private val payments = mutableMapOf<BookingId, BookingPayment>()
     private var inWork = false
+    private var isTurn = false
     private var keys = 0
 
-    val provider = MemoryProvider(time) { check(!inWork) { "The provider is asked inside a transaction" } }
+    val provider = MemoryProvider(time) { check(!inWork || isTurn) { "The provider is asked inside a transaction" } }
 
     private val work =
         object : Work {
@@ -63,10 +64,22 @@ class Desk {
             ): T {
                 check(!inWork) { "No transaction in a transaction" }
                 inWork = true
+                val before = taken.toSet()
+                return runCatching(work)
+                    .onFailure { taken.retainAll(before) }
+                    .also { inWork = false }
+                    .getOrThrow()
+            }
+
+            override fun <T : Any> withProvider(
+                tenant: TenantId,
+                work: () -> T,
+            ): T {
+                isTurn = true
                 return try {
-                    work()
+                    run(tenant, work)
                 } finally {
-                    inWork = false
+                    isTurn = false
                 }
             }
 
@@ -141,7 +154,9 @@ class Desk {
             events,
             time,
         )
-    val news = TakeNews(work, { taken.add(it) }, accounts, plans, books, provider, provider, events, time)
+    private val messages = News { taken.add(it) }
+    private val planNews = TakePlanNews(work, messages, plans, books.invoices, provider, provider, events, time)
+    val news = TakeNews(work, messages, accounts, books, provider, provider, planNews, time)
     val payouts =
         RunAccount(work, accounts, plans, books.invoices, provider, provider, provider, events, record, time)
     val office = CheckBooks(work, accounts, books, provider, provider, news, record)

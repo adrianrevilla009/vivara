@@ -88,6 +88,8 @@ data class Purchase(
     val at: Instant,
     val state: PurchaseState = PurchaseState.OPEN,
     val payment: PaymentRef? = null,
+    /** The page on which it is paid. */
+    val checkout: CheckoutRef? = null,
 ) {
     /** News may come in any order and twice; a refund is the last word. */
     fun paid(by: PaymentRef?): Purchase =

@@ -5,17 +5,28 @@ import { invite, join, openTenant } from './people'
 
 const { PERSON_PASSWORD: password = '' } = process.env
 
-/** Tells the stand-in for Stripe to do something that no page of it offers. */
-const stripe = (control: string) =>
+const ASK = `fetch(process.argv[1], { method: process.argv[2] })
+  .then(async (it) => it.ok ? process.stdout.write(await it.text()) : process.exit(1))`
+
+/** Tells or asks the stand-in for Stripe something that no page of it offers. */
+const stripe = (control: string, method = 'POST') =>
   execFileSync('kubectl', [
     ...['--context', 'k3d-vivara', '-n', 'vivara-stripe', 'exec', 'deploy/stripe-fake', '--'],
-    ...[
-      'node',
-      '-e',
-      'fetch(process.argv[1], { method: "POST" }).then((it) => it.ok || process.exit(1))',
-    ],
-    `http://localhost:8080/_test/${control}`,
-  ])
+    ...['node', '-e', ASK, `http://localhost:8080/_test/${control}`, method],
+  ]).toString()
+
+/** How often each message was taken in, oldest first. */
+const taken = () => JSON.parse(stripe('taken', 'GET')) as number[]
+
+/** Sends every message again and waits until each was taken in once more. */
+async function replay() {
+  const before = taken()
+  expect(before.length).toBeGreaterThan(5)
+  stripe('replay')
+  await expect
+    .poll(() => taken().every((times, at) => times > (before[at] ?? 0)), { timeout: 60_000 })
+    .toBe(true)
+}
 
 const credits = (page: Page) => page.getByRole('status').filter({ hasText: /^\d+ credits?$/ })
 
@@ -72,7 +83,8 @@ test('a centre is paid, and credits pay for a class', async ({ browser }) => {
   await test.step('without credits there is no place', async () => {
     await client.goto(`/timetable/${here}`)
     await client.getByRole('button', { name: `Book ${yoga}` }).click()
-    await expect(client.getByText(/^Your credits were not enough/)).toBeVisible()
+    // The first request of the saga also starts what was asleep until now.
+    await expect(client.getByText(/^Your credits were not enough/)).toBeVisible({ timeout: 60_000 })
   })
 
   await test.step('credits are bought and pay for the place', async () => {
@@ -97,8 +109,7 @@ test('a centre is paid, and credits pay for a class', async ({ browser }) => {
   })
 
   await test.step('every webhook comes again and changes nothing', async () => {
-    stripe('replay')
-    await client.waitForTimeout(10_000)
+    await replay()
     await client.reload()
     await expect(credits(client)).toHaveText('10 credits')
   })
@@ -118,12 +129,16 @@ test('a centre is paid, and credits pay for a class', async ({ browser }) => {
 
   await test.step('a purchase is paid back, and its credits go', async () => {
     await admin.reload()
+    // The newest one is first: it is the one whose webhook was lost.
     await admin
       .getByRole('button', { name: /^Pay back Ten/ })
       .first()
       .click()
     await admin.getByRole('alertdialog').getByRole('button', { name: 'Pay back' }).click()
     await expect(admin.getByText(/Paid back/)).toBeVisible()
+    await client.reload()
+    await expect(credits(client)).toHaveText('10 credits')
+    await replay()
     await client.reload()
     await expect(credits(client)).toHaveText('10 credits')
     await admin.getByRole('button', { name: 'Compare' }).click()

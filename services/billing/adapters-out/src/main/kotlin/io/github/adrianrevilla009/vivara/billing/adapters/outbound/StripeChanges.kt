@@ -10,6 +10,8 @@ import io.github.adrianrevilla009.vivara.billing.domain.Plan
 import io.github.adrianrevilla009.vivara.billing.domain.Purchase
 import io.github.adrianrevilla009.vivara.billing.domain.Subscription
 import io.github.adrianrevilla009.vivara.billing.domain.SubscriptionRef
+import org.slf4j.Logger
+import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Component
 
 @Component
@@ -41,6 +43,11 @@ class StripeChanges(
     ): Subscription {
         val params = SubscriptionUpdateParams.builder().setCancelAtPeriodEnd(true).build()
         return stripe.ask(account) { subscriptions().update(ref.value, params, it) }.toDomain()
+    }
+
+    override fun stop(ref: SubscriptionRef) {
+        LOG.warn("The subscription {} is stopped, because its tenant has another one", ref.value)
+        stripe.ask { subscriptions().cancel(ref.value, it) }
     }
 
     override fun switch(
@@ -88,5 +95,9 @@ class StripeChanges(
             .setRecurring(everyMonth)
             .setProductData(product)
             .build()
+    }
+
+    private companion object {
+        val LOG: Logger = LoggerFactory.getLogger(StripeChanges::class.java)
     }
 }

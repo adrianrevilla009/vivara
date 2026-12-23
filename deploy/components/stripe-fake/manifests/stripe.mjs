@@ -17,6 +17,8 @@ const DAY = 86_400;
 const objects = new Map();
 const answers = new Map();
 const events = [];
+/** How often each message was taken in. */
+const taken = new Map();
 
 const now = () => Math.floor(Date.now() / 1000);
 const id = (prefix) => `${prefix}_${randomBytes(12).toString("hex")}`;
@@ -81,7 +83,10 @@ const deliver = async (event) => {
         signal: AbortSignal.timeout(10_000),
       });
       await answer.arrayBuffer();
-      if (answer.ok) return;
+      if (answer.ok) {
+        taken.set(event.id, (taken.get(event.id) ?? 0) + 1);
+        return;
+      }
       console.log(`${event.type} ${event.id}: ${answer.status}`);
     } catch (failure) {
       console.log(`${event.type} ${event.id}: ${failure.message}`);
@@ -149,7 +154,7 @@ const pay = (account, session) => {
       payment_intent: payment,
       application_fee_amount: session._sold.fee,
     });
-    keep(account, { id: payment, object: "payment_intent", latest_charge: charge.id });
+    keep(account, { id: payment, object: "payment_intent", latest_charge: charge.id, metadata: session._sold.paymentMetadata });
     const paid = invoice(account, { cents, name, metadata: session._sold.metadata });
     Object.assign(session, { payment_intent: payment, invoice: paid.id });
     tell("invoice.paid", account, paid);
@@ -234,6 +239,7 @@ const api = {
         name: price.product_data.name,
         cents: Number(price.unit_amount),
         metadata: details?.metadata ?? {},
+        paymentMetadata: body.payment_intent_data?.metadata ?? {},
         trial: Number(details?.trial_period_days ?? 0),
         fee: Number(body.payment_intent_data?.application_fee_amount ?? 0),
       },
@@ -253,6 +259,13 @@ const api = {
     tell("customer.subscription.updated", account, subscription);
     return subscription;
   },
+  "DELETE /v1/subscriptions/:id": (account, _, wanted) => {
+    const subscription = find(account, wanted);
+    subscription.status = "canceled";
+    tell("customer.subscription.deleted", account, subscription);
+    return subscription;
+  },
+  "GET /v1/payment_intents/:id": find3,
   "GET /v1/invoices/:id": find3,
   "GET /v1/invoices": (account, query) => {
     const all = [...objects.values()]
@@ -323,6 +336,8 @@ const control = {
     object.status = "canceled";
     tell("customer.subscription.deleted", account, object);
   },
+  /** Somebody pays back at the provider's own pages. */
+  refund: ({ account, object }) => api["POST /v1/refunds"](account, { payment_intent: object.id }),
   /** Every message once more, newest first. */
   replay: () => [...events].reverse().forEach(send),
   /** Somebody pays whose message never arrives. */
@@ -412,6 +427,11 @@ const handle = async (request, response) => {
     if (first === "health") return respond(response, 200, "text/plain", "ok");
     if (first === "_test") {
       if (second === "events") return respond(response, 200, "application/json", JSON.stringify(events));
+      if (second === "taken") {
+        // How often each of them was answered with a success.
+        const counts = events.map((it) => taken.get(it.id) ?? 0);
+        return respond(response, 200, "application/json", JSON.stringify(counts));
+      }
       const action = Object.hasOwn(control, second) && control[second];
       if (!action || request.method !== "POST") throw new Refusal(404, null, "No such control");
       if (third && !objects.has(third)) throw new Refusal(404, null, "No such object");

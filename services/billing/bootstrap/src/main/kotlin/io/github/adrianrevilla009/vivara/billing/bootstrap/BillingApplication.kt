@@ -25,6 +25,7 @@ import io.github.adrianrevilla009.vivara.billing.application.RunAccount
 import io.github.adrianrevilla009.vivara.billing.application.SellProducts
 import io.github.adrianrevilla009.vivara.billing.application.SettleBookings
 import io.github.adrianrevilla009.vivara.billing.application.TakeNews
+import io.github.adrianrevilla009.vivara.billing.application.TakePlanNews
 import io.github.adrianrevilla009.vivara.billing.application.TenantPlans
 import io.github.adrianrevilla009.vivara.billing.application.Trail
 import io.github.adrianrevilla009.vivara.billing.application.Work
@@ -94,12 +95,22 @@ class UseCases {
         work: Work,
         news: News,
         accounts: Accounts,
-        plans: TenantPlans,
         books: Books,
         facts: Facts,
         payouts: PayoutAccounts,
+        plans: TakePlanNews,
+    ) = TakeNews(work, news, accounts, books, facts, payouts, plans, TimeSource.system())
+
+    @Bean
+    fun takePlanNews(
+        work: Work,
+        news: News,
+        plans: TenantPlans,
+        books: Books,
+        facts: Facts,
+        changes: Changes,
         events: BillingEvents,
-    ) = TakeNews(work, news, accounts, plans, books, facts, payouts, events, TimeSource.system())
+    ) = TakePlanNews(work, news, plans, books.invoices, facts, changes, events, TimeSource.system())
 
     @Bean
     fun runAccount(

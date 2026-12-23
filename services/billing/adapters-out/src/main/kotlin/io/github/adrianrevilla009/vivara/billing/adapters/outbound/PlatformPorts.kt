@@ -2,6 +2,7 @@ package io.github.adrianrevilla009.vivara.billing.adapters.outbound
 
 import io.github.adrianrevilla009.vivara.billing.application.CommandLog
 import io.github.adrianrevilla009.vivara.billing.application.News
+import io.github.adrianrevilla009.vivara.billing.application.ProviderFailure
 import io.github.adrianrevilla009.vivara.billing.application.Refusal
 import io.github.adrianrevilla009.vivara.billing.application.Trail
 import io.github.adrianrevilla009.vivara.billing.application.Work
@@ -17,8 +18,10 @@ import io.github.adrianrevilla009.vivara.platform.outbox.OutboxEvent
 import io.github.adrianrevilla009.vivara.platform.persistence.TenantTransaction
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
+import org.springframework.dao.DataAccessException
 import org.springframework.jdbc.core.simple.JdbcClient
 import org.springframework.stereotype.Component
+import java.sql.SQLException
 import java.time.Instant
 
 @Component
@@ -30,6 +33,32 @@ class TransactionalWork(
         tenant: TenantId,
         work: () -> T,
     ): T = transaction.execute(tenant, work)
+
+    override fun <T : Any> withProvider(
+        tenant: TenantId,
+        work: () -> T,
+    ): T =
+        transaction.execute(tenant) {
+            takeTurn(tenant)
+            work()
+        }
+
+    /** Whoever waits holds a connection, so the wait is short. */
+    private fun takeTurn(tenant: TenantId) {
+        jdbc.sql("SET LOCAL lock_timeout = '5s'").update()
+        try {
+            jdbc
+                .sql("SELECT 1 FROM pg_advisory_xact_lock(hashtextextended(:name, 0))")
+                .param("name", "provider:$tenant")
+                .query(Int::class.java)
+                .single()
+        } catch (failure: DataAccessException) {
+            val state = (failure.rootCause as? SQLException)?.sqlState
+            if (state != LOCK_NOT_AVAILABLE) throw failure
+            throw ProviderFailure("Others in this tenant wait for the provider", failure)
+        }
+        jdbc.sql("SET LOCAL lock_timeout TO DEFAULT").update()
+    }
 
     override fun withExpiredCredits(now: Instant): List<Pair<TenantId, ActorId>> =
         transaction.executeAcrossTenants(Actor.System) {
@@ -45,6 +74,10 @@ class TransactionalWork(
                 .query { row, _ -> TenantId(row.uuid("tenant_id")) to ActorId(row.uuid("person_id")) }
                 .list()
         }
+
+    private companion object {
+        const val LOCK_NOT_AVAILABLE = "55P03"
+    }
 }
 
 /** Ports the platform libraries implement as they are. */

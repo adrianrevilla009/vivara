@@ -261,7 +261,7 @@ Each service owns a PostgreSQL schema or a MongoDB collection and publishes even
 | `food-catalog` | Foods, units, sources, provenance | PostgreSQL with search | `FoodPublished`, `FoodUpdated` |
 | `data-loader` | Ingestion jobs, staging area, quarantine | PostgreSQL | `LoadCompleted` |
 | `nutrition` | Diary entries, recipes, targets, meal plans | PostgreSQL | `MealLogged`, `TargetChanged` |
-| `photo-analysis` | Analysis requests, feedback, quotas | PostgreSQL | `PhotoAnalyzed`, `AnalysisCorrected` |
+| `photo-analysis` | Analysis requests, feedback, quotas | PostgreSQL | `FoodAnalyzed`, `AnalysisCorrected` |
 | `booking` | Resources, schedules, sessions, bookings, waitlists | PostgreSQL | `BookingConfirmed`, `BookingCancelled`, `WaitlistPromoted` |
 | `billing` | Plans, subscriptions, credits ledger, invoices | PostgreSQL | `PaymentSucceeded`, `CreditsGranted`, `SubscriptionChanged` |
 | `video-sessions` | Appointments, rooms, session notes | PostgreSQL | `SessionStarted`, `SessionEnded` |

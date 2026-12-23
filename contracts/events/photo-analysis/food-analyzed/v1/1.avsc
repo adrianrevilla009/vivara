@@ -1,0 +1,18 @@
+{
+  "type": "record",
+  "name": "FoodAnalyzed",
+  "namespace": "io.github.adrianrevilla009.vivara.photoanalysis.v1",
+  "doc": "A model read a photo or a sentence. Topic vivara.photo-analysis.analysis.v1, key is the analysis id; tenant and event id are headers. Numbers only: nothing says who asked or what anybody eats.",
+  "fields": [
+    { "name": "analysisId", "type": "string", "doc": "UUID." },
+    { "name": "kind", "type": "string", "doc": "PHOTO or SENTENCE." },
+    { "name": "model", "type": "string", "doc": "The name of the model." },
+    { "name": "prompt", "type": "string", "doc": "The prompt it got, such as food-photo/v1." },
+    { "name": "candidates", "type": "int", "doc": "How many foods it named." },
+    { "name": "millis", "type": "long", "doc": "How long it took." },
+    { "name": "tokensIn", "type": "int", "doc": "What it read." },
+    { "name": "tokensOut", "type": "int", "doc": "What it wrote." },
+    { "name": "costMicros", "type": "long", "doc": "Millionths of a US dollar; 0 for a model of our own." },
+    { "name": "occurredAt", "type": { "type": "long", "logicalType": "timestamp-millis" } }
+  ]
+}

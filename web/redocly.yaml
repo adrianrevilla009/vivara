@@ -24,6 +24,9 @@ apis:
   nutrition:
     root: ../contracts/openapi/nutrition/v1.yaml
     x-openapi-ts: { output: src/api/nutrition.gen.ts }
+  photo-analysis:
+    root: ../contracts/openapi/photo-analysis/v1.yaml
+    x-openapi-ts: { output: src/api/photo-analysis.gen.ts }
   query-service:
     root: ../contracts/openapi/query-service/v1.yaml
     x-openapi-ts: { output: src/api/query-service.gen.ts }

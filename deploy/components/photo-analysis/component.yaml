@@ -1,0 +1,14 @@
+name: photo-analysis
+description: Photo and text food logging through a model, with quotas and a spending limit; released by canary
+group: services
+layer: optional
+namespace: vivara-photo-analysis
+needs: [envoy-gateway, keycloak, postgres, kafka, debezium-connect, argo-rollouts, model-fake]
+memoryMi: 640
+prepare: prepare.sh
+manifests: manifests
+ready:
+  - resource: rollout.argoproj.io/photo-analysis
+    condition: Healthy
+after: after.sh
+cleanup: cleanup.sh

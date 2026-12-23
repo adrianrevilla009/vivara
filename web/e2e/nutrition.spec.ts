@@ -26,6 +26,7 @@ const summary = {
 
 /** Plays the food catalog, the diary and the query service; what is logged shows up in the day. */
 async function fakeNutrition(page: Page) {
+  const photos: Buffer[] = []
   const entries = [
     {
       id: uuid(10),
@@ -54,6 +55,22 @@ async function fakeNutrition(page: Page) {
   await page.route('**/api/food-catalog/v1/foods?*', (route) =>
     route.fulfill({ json: { items: [lentils, { ...lentils, id: uuid(4), brand: null }] } }),
   )
+  await page.route('**/api/photo-analysis/v1/**', async (route) => {
+    const path = new URL(route.request().url()).pathname
+    if (path.endsWith('/allowance')) {
+      await route.fulfill({ json: { leftToday: 29, leftThisMonth: 640 } })
+    } else if (path.endsWith('/photos')) {
+      photos.push(route.request().postDataBuffer() ?? Buffer.alloc(0))
+      await route.fulfill({ status: 202, json: { id: uuid(50) } })
+    } else {
+      const candidates = [
+        { name: 'Lentejas con verduras', grams: 250, confidence: 82 },
+        { name: 'Pan', grams: 40, confidence: 35 },
+      ]
+      const read = { id: uuid(50), kind: 'PHOTO', state: 'READ', why: null, candidates }
+      await route.fulfill({ json: read })
+    }
+  })
   await page.route('**/api/nutrition/v1/**', async (route) => {
     const request = route.request()
     const path = new URL(request.url()).pathname.split('/v1/')[1] ?? ''
@@ -102,6 +119,7 @@ async function fakeNutrition(page: Page) {
     const average = { energyKcal: 1965, proteinG: 92.4, carbohydrateG: 231, fatG: 70.2 }
     await route.fulfill({ json: { days, average, incomplete: ['fatG'] } })
   })
+  return photos
 }
 
 test('a food is found and logged with the keyboard alone', async ({ page }) => {
@@ -128,6 +146,19 @@ test('a food is found and logged with the keyboard alone', async ({ page }) => {
   await expect(page.getByRole('button', { name: `Change ${lentils.name}` })).toBeVisible()
 })
 
+/** A picture as a phone would take it. */
+async function photoOf(page: Page, width: number, height: number) {
+  const drawn = await page.evaluate(
+    ([w, h]) => {
+      const canvas = Object.assign(document.createElement('canvas'), { width: w, height: h })
+      canvas.getContext('2d')?.fillRect(0, 0, 500, 500)
+      return canvas.toDataURL('image/jpeg').split(',')[1] ?? ''
+    },
+    [width, height],
+  )
+  return { name: 'lunch.jpg', mimeType: 'image/jpeg', buffer: Buffer.from(drawn, 'base64') }
+}
+
 const isFocused = (element: Element) => element === document.activeElement
 
 for (const scheme of ['light', 'dark'] as const) {
@@ -135,7 +166,7 @@ for (const scheme of ['light', 'dark'] as const) {
     page,
   }, info) => {
     test.setTimeout(90_000)
-    await fakeNutrition(page)
+    const photos = await fakeNutrition(page)
     await page.emulateMedia({ colorScheme: scheme, reducedMotion: 'reduce' })
     await page.goto('/diary/2026-12-01')
     await signIn(page)
@@ -163,6 +194,18 @@ for (const scheme of ['light', 'dark'] as const) {
     await check('new-food')
     await page.getByRole('button', { name: 'By hand' }).click()
     await check('quick')
+    await page.getByRole('button', { name: 'Photo or words' }).click()
+    await page.getByText('29 questions left today.').waitFor()
+    await check('scan')
+    const photo = await photoOf(page, 3000, 4000)
+    await page.getByLabel('Choose a photo').setInputFiles(photo)
+    await expect(page.getByText(/unsure/)).toBeVisible()
+    await check('guesses')
+    const sent = photos[0]
+    if (!sent) throw new Error('No photo was sent')
+    // A JPEG with the longest side of 1024: the frame header holds height, then width.
+    const frame = sent.indexOf(Buffer.from([0xff, 0xc0]))
+    expect([sent.readUInt16BE(frame + 5), sent.readUInt16BE(frame + 7)]).toEqual([1024, 768])
     await page.getByRole('button', { name: 'Recipe', exact: true }).click()
     await page.getByRole('button', { name: /^Add Lentejas/ }).waitFor()
     await check('choose-recipe')

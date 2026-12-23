@@ -4,17 +4,22 @@ Updated: 2026-12-23
 
 ## Current phase
 
-**Phase 5: Commerce** is in progress ([plan](phase-5.md), [ADR 0013](../adr/0013-commerce.md)).
-Phases 1 to 4 are complete. The owner
+**Phase 6: AI** is in progress ([plan](phase-6.md), [ADR 0014](../adr/0014-food-from-photos-and-words.md)).
+Phases 1 to 5 are complete. The owner
 asked on 2026-12-23 for phases 4, 5 and 6 one after another, while the weekly usage
 stays under 80%.
 
 ## Step in progress
 
-Step 5.6: exit gate.
+Steps 6.4 and 6.5: accuracy report and exit gate.
 
 ## Done
 
+- Step 6.3: "Photo or words" in the diary: guesses are checked, corrected and logged.
+- Step 6.2: `photo-analysis` with a queue, quotas, a spending limit and feedback; Ollama, Claude (off)
+  and a stand-in as models.
+- Step 6.1: phase plan, ADR 0014 and prompt library.
+- Step 5.6: exit gate: the `commerce` job of `e2e` ([evidence](phase-5.md#exit-gate)).
 - Step 5.5: shop, credits at the desk, sales, plan and comparison of the books in the web app.
 - Step 5.4: classes that cost credits: `booking` takes the seat, then `billing` the credits, and each
   is undone when the other fails.
@@ -88,7 +93,7 @@ Step 5.6: exit gate.
 
 ## Decisions pending
 
-None. ADRs 0001 to 0013 are accepted.
+None. ADRs 0001 to 0014 are accepted.
 
 ## Waiting for the owner (nothing blocks on it)
 
@@ -98,6 +103,8 @@ None. ADRs 0001 to 0013 are accepted.
   Until then no update pull requests are opened.
 - Stripe: a free account and its **test** keys ([runbook](../runbooks/stripe.md)). Until then payments were proven
   only against our stand-in and Stripe's own `stripe-mock`.
+- Claude for photos: only if the owner wants to pay for it. It needs a key, a monthly limit and a consent text that
+  names Anthropic ([runbook](../runbooks/food-model.md)).
 - Branch protection on `main` (see below).
 
 ## Known problems
@@ -161,7 +168,7 @@ None. ADRs 0001 to 0013 are accepted.
 
 ## Next three steps
 
-1. Step 5.6: exit gate. Then phase 6 (AI).
+1. Steps 6.4 and 6.5. Then phase 7 (teleconsultation and chat), when the owner says so.
 2. The owner decides on the text of the consent for health data (see Known problems).
 3. The owner looks at the new screens on a local cluster
    ([Try it locally](../learning/phase-3.md#try-it-locally)).

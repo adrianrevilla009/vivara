@@ -1,0 +1,11 @@
+name: ollama
+description: Open vision model on this machine's processor, for photos and sentences about food; needs 5 GB of memory
+group: services
+layer: optional
+namespace: vivara-ollama
+needs: []
+memoryMi: 5120
+manifests: manifests
+ready:
+  - rollout: statefulset/ollama
+after: after.sh

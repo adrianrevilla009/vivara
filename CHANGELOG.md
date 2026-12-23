@@ -6,6 +6,13 @@ release separately.
 
 ## Unreleased
 
+### Phase 6: AI
+
+- test(e2e): a photo becomes a meal, a sentence corrects it
+- test(photo-analysis): accuracy report with 40 real dishes and 20 sentences
+- feat(web): log food with a photo or in words
+- feat(photo-analysis): foods from photos and sentences, confirmed by the person
+
 ### Phase 5: Commerce
 
 - test(e2e): a centre is paid, and credits pay for a class

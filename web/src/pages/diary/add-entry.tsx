@@ -12,6 +12,7 @@ import { AmountField, Choice, Field, focusWrong } from '@/components/nutrition/f
 import { FoodPicker } from '@/components/nutrition/food-picker'
 import { GoalFields, NO_GOAL, readGoal } from '@/components/nutrition/goal-fields'
 import { HealthConsent, useMyDay } from '@/components/nutrition/health-consent'
+import { Scan } from '@/components/nutrition/scan'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { parseAmount, useAmounts } from '@/lib/amounts'
@@ -20,7 +21,7 @@ import { isMeal, MEALS } from './meals'
 
 type What = Omit<LogFood, 'meal'>
 type Log = (what: What) => void
-const WAYS = ['food', 'recipe', 'quick'] as const
+const WAYS = ['food', 'scan', 'recipe', 'quick'] as const
 
 export function AddEntryPage() {
   const params = useParams()
@@ -32,6 +33,7 @@ export function AddEntryPage() {
   const asked = search.get('meal')
   const meal = isMeal(asked) ? asked : 'BREAKFAST'
   const [way, setWay] = useState<(typeof WAYS)[number]>('food')
+  const [isLogging, setIsLogging] = useState(false)
   const { day, canLog } = useMyDay(date)
   const log = useLogFood(date)
   const add: Log = (what) => {
@@ -51,6 +53,7 @@ export function AddEntryPage() {
               label={t('diary.meal')}
               className="sm:max-w-60"
               value={meal}
+              disabled={isLogging}
               onChange={(event) => {
                 setSearch({ meal: event.target.value }, { replace: true })
               }}
@@ -69,6 +72,7 @@ export function AddEntryPage() {
                   aria-pressed={way === option}
                   onClick={() => {
                     setWay(option)
+                    setIsLogging(false)
                   }}
                 >
                   {t(`add.${option}`)}
@@ -76,6 +80,16 @@ export function AddEntryPage() {
               ))}
             </div>
             {way === 'food' && <AddFood busy={log.isPending} onLog={add} />}
+            {way === 'scan' && (
+              <Scan
+                date={date}
+                meal={meal}
+                onLogging={() => {
+                  setIsLogging(true)
+                }}
+                onDone={() => void navigate(`/diary/${date}`)}
+              />
+            )}
             {way === 'recipe' && <AddRecipe busy={log.isPending} onLog={add} />}
             {way === 'quick' && <AddQuick busy={log.isPending} onLog={add} />}
             {log.error && (

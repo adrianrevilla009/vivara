@@ -1,0 +1,228 @@
+openapi: 3.1.0
+info:
+  title: Vivara photo analysis API
+  version: 1.0.0
+  description: >-
+    Says what may be on a photo of a meal or in a sentence about one. These are guesses: the client shows
+    them, the person changes and confirms them, and the client logs the result with the nutrition API.
+    Everything here is seen by its person only, in the tenant of the access token.
+    Behind the gateway it is served under `/api/photo-analysis`.
+  license: { name: MIT, identifier: MIT }
+servers:
+  - url: https://app.vivara.localhost/api/photo-analysis
+security:
+  - bearer: []
+tags:
+  - name: analyses
+    description: Guesses about meals.
+paths:
+  /v1/photos:
+    post:
+      operationId: askAboutPhoto
+      summary: Ask what is on a photo
+      description: >-
+        The answer takes seconds to minutes: read the analysis until it does not wait any more. The photo is drawn
+        anew without its metadata and is deleted once it was read. The same photo leads to the same analysis, which
+        does not count again.
+      tags: [analyses]
+      parameters:
+        - { $ref: "#/components/parameters/Key" }
+        - { $ref: "#/components/parameters/Language" }
+      requestBody:
+        required: true
+        description: At most 2 MB and 4 megapixels, upright.
+        content:
+          image/jpeg: { schema: { type: string, format: binary } }
+          image/png: { schema: { type: string, format: binary } }
+      responses: &asked
+        "202":
+          description: Asked.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Asked" }
+        "403":
+          description: "`photo-analysis.consent-needed`: the person has to agree to HEALTH_DATA first (identity service)."
+          content:
+            application/problem+json:
+              schema: { $ref: "#/components/schemas/Problem" }
+        "409": { $ref: "#/components/responses/Problem" }
+        "422": { $ref: "#/components/responses/Problem" }
+        "429":
+          description: >-
+            `photo-analysis.spent-today` or `photo-analysis.spent-this-month`: the person or the tenant has used up
+            what the plan allows.
+          content:
+            application/problem+json:
+              schema: { $ref: "#/components/schemas/Problem" }
+        default: { $ref: "#/components/responses/Problem" }
+  /v1/sentences:
+    post:
+      operationId: askAboutSentence
+      summary: Ask what somebody ate, in their words
+      description: >-
+        With `after` the sentence corrects the answer of another analysis ("it was brown rice, and no bread").
+      tags: [analyses]
+      parameters:
+        - { $ref: "#/components/parameters/Key" }
+        - { $ref: "#/components/parameters/Language" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [text]
+              properties:
+                text: { type: string, minLength: 2, maxLength: 500, examples: [Two boiled eggs and a coffee with milk] }
+                after: { type: [string, "null"], format: uuid, description: An analysis that was read. }
+      responses: *asked
+  /v1/analyses/{id}:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+    get:
+      operationId: getAnalysis
+      summary: Read an analysis
+      tags: [analyses]
+      responses:
+        "200":
+          description: The analysis as it is now.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Analysis" }
+        "404": { $ref: "#/components/responses/Problem" }
+        default: { $ref: "#/components/responses/Problem" }
+    delete:
+      operationId: removeAnalysis
+      summary: Remove an analysis, with its photo when it still waits
+      description: Works without the consent too, and when there is none any more.
+      tags: [analyses]
+      responses:
+        "204": { description: Removed. }
+        default: { $ref: "#/components/responses/Problem" }
+  /v1/analyses/{id}/verdict:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+    put:
+      operationId: judgeAnalysis
+      summary: Say what was really eaten
+      description: >-
+        The feedback that models are measured with. It logs nothing in the diary. The first verdict counts;
+        others change nothing.
+      tags: [analyses]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [eaten]
+              properties:
+                eaten:
+                  type: array
+                  maxItems: 24
+                  items: { $ref: "#/components/schemas/Eaten" }
+      responses:
+        "204": { description: Kept. }
+        "404": { $ref: "#/components/responses/Problem" }
+        "409": { $ref: "#/components/responses/Problem" }
+        "422": { $ref: "#/components/responses/Problem" }
+        default: { $ref: "#/components/responses/Problem" }
+  /v1/allowance:
+    get:
+      operationId: getAllowance
+      summary: What the person can still ask
+      tags: [analyses]
+      responses:
+        "200":
+          description: The smaller number counts.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [leftToday, leftThisMonth]
+                properties:
+                  leftToday: { type: integer, description: Of the person. Days end at midnight UTC. }
+                  leftThisMonth: { type: integer, description: Of the whole tenant. }
+        default: { $ref: "#/components/responses/Problem" }
+components:
+  securitySchemes:
+    bearer: { type: http, scheme: bearer, bearerFormat: JWT }
+  parameters:
+    Key:
+      name: Idempotency-Key
+      in: header
+      required: true
+      description: The client's name for this attempt; kept for seven days.
+      schema: { type: string, pattern: "^[A-Za-z0-9._:-]{8,128}$" }
+    Language:
+      name: language
+      in: query
+      required: true
+      description: In which foods are named, so that the food catalog finds them.
+      schema: { type: string, enum: [es, en] }
+  responses:
+    Problem:
+      description: The request failed.
+      content:
+        application/problem+json:
+          schema: { $ref: "#/components/schemas/Problem" }
+  schemas:
+    Asked:
+      type: object
+      required: [id]
+      properties:
+        id: { type: string, format: uuid }
+    Name: { type: string, minLength: 1, maxLength: 100, examples: [Boiled egg] }
+    Grams: { type: integer, minimum: 1, maximum: 5000 }
+    Candidate:
+      type: object
+      required: [name, grams, confidence]
+      properties:
+        name: { $ref: "#/components/schemas/Name" }
+        grams: { $ref: "#/components/schemas/Grams" }
+        confidence: { type: integer, minimum: 0, maximum: 100, description: What the model says; no probability. }
+    Eaten:
+      type: object
+      required: [name, grams]
+      properties:
+        candidate: { type: [integer, "null"], minimum: 0, description: Place in the list of candidates; null for a food that was missed. }
+        name: { $ref: "#/components/schemas/Name" }
+        grams: { $ref: "#/components/schemas/Grams" }
+        foodId: { type: [string, "null"], format: uuid, description: Of the food catalog. }
+    Analysis:
+      type: object
+      required: [id, kind, state, candidates]
+      properties:
+        id: { type: string, format: uuid }
+        kind: { type: string, enum: [PHOTO, SENTENCE] }
+        state: { type: string, enum: [WAITING, READ, FAILED] }
+        why:
+          type: [string, "null"]
+          enum: [NO_ANSWER, BUDGET, null]
+          description: Of FAILED. BUDGET when the platform has spent the month's money for models.
+        candidates:
+          type: array
+          description: Heaviest first; empty when the model saw no food.
+          items: { $ref: "#/components/schemas/Candidate" }
+    Problem:
+      type: object
+      description: RFC 9457 problem details.
+      required: [type, title, status, code]
+      properties:
+        type: { type: string, format: uri }
+        title: { type: string }
+        status: { type: integer }
+        detail: { type: string }
+        instance: { type: string }
+        code:
+          type: string
+          description: Stable identifier to branch on.
+          examples: [platform.validation-failed]
+        errors:
+          type: array
+          items:
+            type: object
+            required: [pointer, message]
+            properties:
+              pointer: { type: string, description: JSON Pointer to the field. }
+              message: { type: string }

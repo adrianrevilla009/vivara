@@ -1,0 +1,17 @@
+{
+  "type": "record",
+  "name": "AnalysisCorrected",
+  "namespace": "io.github.adrianrevilla009.vivara.photoanalysis.v1",
+  "doc": "A person said what of an analysis is right. Topic vivara.photo-analysis.analysis.v1, key is the analysis id; tenant and event id are headers. Numbers only: nothing says who asked or what anybody eats.",
+  "fields": [
+    { "name": "analysisId", "type": "string", "doc": "UUID." },
+    { "name": "model", "type": "string", "doc": "The name of the model." },
+    { "name": "prompt", "type": "string", "doc": "The prompt it got." },
+    { "name": "right", "type": "int", "doc": "Candidates logged as they were." },
+    { "name": "changed", "type": "int", "doc": "Candidates logged with another name or weight." },
+    { "name": "wrong", "type": "int", "doc": "Candidates that were not eaten." },
+    { "name": "missed", "type": "int", "doc": "Foods the model did not name." },
+    { "name": "gramsOff", "type": "int", "doc": "Sum of the differences in weight of the candidates that were logged." },
+    { "name": "occurredAt", "type": { "type": "long", "logicalType": "timestamp-millis" } }
+  ]
+}

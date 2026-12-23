@@ -68,3 +68,63 @@ test('a person logs what they eat and sees it in the trends', async ({ page }) =
     await expect(today).toContainText('2,000 kcal', { timeout: 1_000 })
   }).toPass({ timeout: 60_000 })
 })
+
+// Phase 6 exit gate: guesses of a model become entries only when the person says so.
+test('a person asks about a photo, corrects the answer and logs it', async ({ page }) => {
+  test.setTimeout(240_000)
+  const lentils = `Lentils ${crypto.randomUUID().slice(0, 8)}`
+  const button = (name: string) => page.getByRole('button', { name, exact: true })
+  const weight = (name: string) => page.getByLabel(`Weight of ${name} (g)`)
+  const photo = async () => {
+    const drawn = await page.evaluate(() => {
+      const canvas = document.createElement('canvas')
+      canvas.width = 1600
+      canvas.height = 1200
+      canvas.getContext('2d')?.fillRect(200, 200, 900, 700)
+      return canvas.toDataURL('image/png').split(',')[1] ?? ''
+    })
+    const buffer = Buffer.from(drawn, 'base64')
+    await page.getByLabel('Choose a photo').setInputFiles({
+      name: 'lunch.png',
+      mimeType: 'image/png',
+      buffer,
+    })
+  }
+
+  await page.goto('/diary')
+  await button('Sign in').click()
+  await page.getByRole('textbox', { name: 'Email' }).fill('demo')
+  await page.getByRole('textbox', { name: 'Password' }).fill(process.env.DEMO_PASSWORD ?? '')
+  await button('Sign In').click()
+  await page.getByRole('link', { name: 'Add to Snack' }).click({ timeout: 60_000 })
+  await button('Photo or words').click()
+  await expect(page.getByText('30 questions left today.')).toBeVisible()
+  await photo()
+
+  // The catalog of this cluster has no lentils, so the person adds their own.
+  await expect(weight('Lentils')).toHaveValue('250', { timeout: 60_000 })
+  await button('Choose another food for Lentils').click()
+  await page.getByLabel('Search by name or barcode').fill(lentils)
+  await button('Add it as a food of your own').click()
+  await page.getByLabel('Energy (kcal)').fill('100')
+  await button('Save').click()
+  await button('Leave out Bread').click()
+  await weight('Lentils').fill('210')
+  await button('Add 1 food to diary').click()
+  await expect(page.getByText('210 g')).toBeVisible()
+
+  // The same photo is answered at once and does not count; a sentence corrects it and does.
+  await page.getByRole('link', { name: 'Add to Snack' }).click()
+  await button('Photo or words').click()
+  await expect(page.getByText('29 questions left today.')).toBeVisible()
+  await photo()
+  await expect(weight('Bread')).toBeVisible({ timeout: 60_000 })
+  await page.getByLabel('Something wrong? Say it').fill(`180 g ${lentils}, no lentils, no bread`)
+  await button('Correct').click()
+  await expect(weight(lentils)).toHaveValue('180', { timeout: 60_000 })
+  await button('Add 1 food to diary').click()
+  await expect(page.getByText('180 g')).toBeVisible()
+  await page.getByRole('link', { name: 'Add to Snack' }).click()
+  await button('Photo or words').click()
+  await expect(page.getByText('28 questions left today.')).toBeVisible()
+})

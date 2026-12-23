@@ -1,0 +1,73 @@
+name: food-evaluation
+
+# Measures how well the open model recognises food, with real photos and the prompts and code
+# of the service (services/photo-analysis/evaluation). Runs when one of them changes, and on request.
+# The report goes to the summary of the run; docs/evaluation keeps the ones that count.
+on:
+  pull_request:
+    paths:
+      - docs/prompts/**
+      - services/photo-analysis/evaluation/**
+      - services/photo-analysis/adapters-out/src/main/kotlin/**/OllamaModel.kt
+      - services/photo-analysis/adapters-out/src/main/kotlin/**/PhotoFiles.kt
+      - services/photo-analysis/adapters-out/src/main/kotlin/**/Prompts.kt
+      - services/photo-analysis/adapters-out/src/test/kotlin/**/FoodEvaluation.kt
+      - services/photo-analysis/adapters-out/src/test/kotlin/**/Scores.kt
+      - deploy/components/ollama/**
+      - tests/evaluation/**
+      - .github/workflows/food-evaluation.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: food-evaluation-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  measure:
+    name: accuracy of the food model
+    runs-on: ubuntu-24.04
+    timeout-minutes: 170
+    env:
+      KUBECONFIG: ${{ github.workspace }}/.cache/kubeconfig
+      MODEL: qwen3-vl:2b-instruct-q4_K_M
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Read pinned versions
+        run: grep -E '^[A-Z0-9_]+=' tools/versions.env >>"$GITHUB_ENV"
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: ${{ env.JAVA_VERSION }}
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.m2/repository
+            ~/.m2/wrapper
+          key: maven-evaluation-${{ hashFiles('**/pom.xml', '.mvn/wrapper/maven-wrapper.properties') }}
+          restore-keys: |
+            maven-evaluation-
+            maven-main-build-
+            maven-
+      - name: Install cluster tooling
+        run: tools/scripts/install-tools.sh cluster
+      - name: Create the k3d cluster
+        run: |
+          mkdir -p .cache
+          k3d cluster create --config deploy/local/k3d.yaml --image "rancher/k3s:$K3S_VERSION"
+      - name: Switch on the model, as on every cluster
+        run: tools/scripts/stack.sh up ollama
+      - name: Ask it about the evaluation set
+        run: |
+          kubectl --context k3d-vivara -n vivara-ollama port-forward service/ollama 11434:11434 >/dev/null &
+          trap '{ echo "Machine: $(nproc) cores, $(sed -n "s/^model name.*: //p" /proc/cpuinfo | head -n 1)"; echo; cat .cache/report.md; } >>"$GITHUB_STEP_SUMMARY"' EXIT
+          tests/evaluation/food.sh http://127.0.0.1:11434 "$MODEL" .cache/report.md | tee .cache/answers.txt
+          echo "machine: $(nproc) cores, $(sed -n 's/^model name.*: //p' /proc/cpuinfo | head -n 1)"
+          kubectl --context k3d-vivara -n vivara-ollama exec statefulset/ollama -- cat /sys/fs/cgroup/memory.peak
+      - name: Diagnostics on failure
+        if: failure()
+        run: |
+          kubectl --context k3d-vivara -n vivara-ollama describe pods | tail -n 60 || true
+          kubectl --context k3d-vivara -n vivara-ollama logs statefulset/ollama --tail=80 || true

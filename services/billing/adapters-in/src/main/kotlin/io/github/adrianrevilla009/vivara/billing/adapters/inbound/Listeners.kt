@@ -1,6 +1,7 @@
 package io.github.adrianrevilla009.vivara.billing.adapters.inbound
 
 import io.github.adrianrevilla009.vivara.billing.application.KeepCredits
+import io.github.adrianrevilla009.vivara.billing.application.ProviderFailure
 import io.github.adrianrevilla009.vivara.billing.application.SettleBookings
 import io.github.adrianrevilla009.vivara.billing.domain.BookingId
 import io.github.adrianrevilla009.vivara.platform.kernel.id.ActorId
@@ -9,6 +10,7 @@ import io.github.adrianrevilla009.vivara.platform.messaging.MalformedEventExcept
 import io.github.adrianrevilla009.vivara.platform.messaging.toEnvelope
 import org.apache.avro.generic.GenericRecord
 import org.apache.kafka.clients.consumer.ConsumerRecord
+import org.springframework.dao.DataAccessResourceFailureException
 import org.springframework.kafka.annotation.KafkaListener
 import org.springframework.stereotype.Component
 import java.util.UUID
@@ -61,7 +63,14 @@ class MembershipListener(
         if (envelope.type != "MembershipChanged") return
         val event = codec.decode(envelope.payload)
         if (event.text("change") == "REMOVED") {
-            keep.left(envelope.tenantId, read { ActorId.parse(event.text("personId")) })
+            val person = read { ActorId.parse(event.text("personId")) }
+            try {
+                keep.left(envelope.tenantId, person)
+            } catch (failure: ProviderFailure) {
+                if (!failure.isTemporary) throw failure
+                // The error handler waits for as long as a store is down; for this event Stripe is one.
+                throw DataAccessResourceFailureException("Memberships cannot be ended now", failure)
+            }
         }
     }
 

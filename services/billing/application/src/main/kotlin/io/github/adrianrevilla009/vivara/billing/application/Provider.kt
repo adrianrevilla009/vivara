@@ -18,6 +18,8 @@ import java.time.Instant
 open class ProviderFailure(
     message: String,
     cause: Throwable? = null,
+    /** Whether the same request may succeed later. */
+    val isTemporary: Boolean = true,
 ) : RuntimeException(message, cause)
 
 /** What a subscription was made for, as we wrote it on it. */

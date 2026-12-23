@@ -63,11 +63,11 @@ class Stripe(
         return try {
             client.v1().call(options.build())
         } catch (failure: StripeException) {
-            throw StripeRefusal(
-                failure.code,
-                "Stripe: ${failure.statusCode} ${failure.code} ${failure.requestId}",
-                failure,
-            )
+            val status = failure.statusCode ?: 0
+            // No answer at all, a conflict of two requests at once, too many of them, or trouble at Stripe.
+            val isTemporary = status == 0 || status == CONFLICT || status == TOO_MANY || status >= SERVER_ERROR
+            val message = "Stripe: $status ${failure.code} ${failure.requestId}"
+            throw StripeRefusal(failure.code, message, failure, isTemporary)
         }
     }
 
@@ -75,6 +75,9 @@ class Stripe(
         const val CONNECT_MILLIS = 3_000
         const val READ_MILLIS = 15_000
         const val RETRIES = 2
+        const val CONFLICT = 409
+        const val TOO_MANY = 429
+        const val SERVER_ERROR = 500
     }
 }
 
@@ -83,7 +86,8 @@ class StripeRefusal(
     val code: String?,
     message: String,
     cause: Throwable,
-) : ProviderFailure(message, cause)
+    isTemporary: Boolean,
+) : ProviderFailure(message, cause, isTemporary)
 
 /** What we write on objects of Stripe, to know them again. */
 internal object Marks {

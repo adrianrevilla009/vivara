@@ -1,6 +1,7 @@
 package io.github.adrianrevilla009.vivara.billing.adapters.inbound
 
 import io.github.adrianrevilla009.vivara.billing.application.KeepCredits
+import io.github.adrianrevilla009.vivara.billing.application.ProviderFailure
 import io.github.adrianrevilla009.vivara.billing.application.SettleBookings
 import io.github.adrianrevilla009.vivara.billing.domain.BookingId
 import io.github.adrianrevilla009.vivara.platform.kernel.id.ActorId
@@ -10,11 +11,13 @@ import io.github.adrianrevilla009.vivara.platform.messaging.AvroEventCodec
 import io.github.adrianrevilla009.vivara.platform.messaging.MalformedEventException
 import io.kotest.assertions.throwables.shouldThrow
 import io.mockk.confirmVerified
+import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
 import org.apache.avro.generic.GenericRecordBuilder
 import org.apache.kafka.clients.consumer.ConsumerRecord
 import org.junit.jupiter.api.Test
+import org.springframework.dao.DataAccessResourceFailureException
 
 class ListenersTest {
     private val settle = mockk<SettleBookings>(relaxed = true)
@@ -90,5 +93,13 @@ class ListenersTest {
         confirmVerified(keep)
         members.on(member("REMOVED"))
         verify(exactly = 1) { keep.left(tenant, person) }
+    }
+
+    @Test
+    fun `while Stripe is away the event waits, a request it refuses does not`() {
+        every { keep.left(any(), any()) } throws ProviderFailure("Away")
+        shouldThrow<DataAccessResourceFailureException> { members.on(member("REMOVED")) }
+        every { keep.left(any(), any()) } throws ProviderFailure("Refused", isTemporary = false)
+        shouldThrow<ProviderFailure> { members.on(member("REMOVED")) }
     }
 }

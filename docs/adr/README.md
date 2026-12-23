@@ -18,3 +18,4 @@ change its decision: a new ADR supersedes it.
 | [0010](0010-identity-and-tenancy.md) | Identity and tenancy | Accepted |
 | [0011](0011-nutrition-core.md) | Nutrition core | Accepted |
 | [0012](0012-booking-and-notifications.md) | Booking and notifications | Accepted |
+| [0013](0013-commerce.md) | Commerce | Accepted |

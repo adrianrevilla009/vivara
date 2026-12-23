@@ -2,26 +2,34 @@
 
 ```mermaid
 flowchart LR
-  client -->|POST /v1/items| api[ItemController] --> uc[RegisterItemHandler]
-  uc -->|one transaction| db[(item, outbox, idempotency_key)]
-  db -->|write-ahead log| debezium --> topic[[vivara.billing.item.v1]]
-  topic --> listener[ItemRegisteredListener] --> view[(item_view, inbox)]
-  client -->|GET /v1/items| view
+  person -->|buys| shop[ShopController] -->|page to pay on| person
+  shop --> stripe[(Stripe)]
+  person -->|pays| stripe
+  stripe -->|signed message| hook[StripeController] --> news[TakeNews]
+  news -->|reads the object again| stripe
+  news -->|one transaction| db[(purchase, invoice, ledger, outbox)]
+  booking[[vivara.booking.credit-request.v1]] --> settle[SettleBookings] --> db
+  db -->|write-ahead log| debezium --> out[[vivara.billing.credit-answer.v1, vivara.billing.subscription.v1]]
 ```
 
-- **Commands** run once per tenant, user and `Idempotency-Key`. The item, its
-  event and the key commit together.
-- **Queries**: one item is read from the aggregate (consistent), the list from
-  the projection (a moment behind).
-- **Tenancy**: the tenant comes from the token, binds the transaction, and
-  row-level security hides everything else.
+- **A message only says where to look.** After its signature is checked the object is read from Stripe,
+  so late and repeated messages lead to the same books.
+- **Credits come from paid invoices.** The id of the lot is calculated from the invoice.
+- **The ledger only grows.** A trigger refuses changes and deletions; the balance is the sum of the lines.
+- **A person's credits change one at a time**, so two bookings cannot spend the same credit.
+- **Calls to Stripe happen outside of transactions** and carry an idempotency key, so a retry after
+  a crash does not charge or pay back twice.
+- **A payment for a booking and its release** are one row with a state. Released is final.
 
 ## Threats
 
 | Threat | Answer |
 | --- | --- |
-| Reading another tenant's data | Tenant only from the validated token; row-level security; a foreign id is a 404 |
-| Forged or misdirected token | Signature, issuer, audience and expiry checked at the gateway and in the service |
-| Replayed or duplicated command | Idempotency key bound to user and request |
-| Forged event | Kafka accepts Vivara namespaces only; events carry no more rights than their tenant |
-| Personal data in logs | No payloads logged; database errors leave out row values |
+| Forged message of Stripe | HMAC signature with a time limit; two secrets, for the platform and for the centres' accounts |
+| A centre's account speaks about another centre | The account of the message has to be the one of the tenant it is about |
+| Card data leaks | It never comes here: Checkout, onboarding and invoices are pages of Stripe |
+| Somebody returns to the shop without paying | The return changes nothing; only a paid invoice does |
+| Real money moves by mistake | A live key stops the start of the service |
+| Staff give themselves credits | Needs `credits:manage`, and the audit log names who gave what to whom |
+| Purchases of another person or centre | Own data by the token; row-level security on every table |
+| Key of Stripe leaks | From a secret into the environment, never logged; [how to change it](../../../docs/runbooks/stripe.md) |

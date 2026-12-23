@@ -11,6 +11,7 @@
 | Someone removed still has places | Consumer group `booking-members`; connector `GET /connectors/tenant-outbox/status` on Connect | Restart what stands still; repeats do no harm |
 | No messages about bookings | Connector status: `GET /connectors/booking-outbox/status` on Connect | Restart the failed connector task; events wait in the replication slot |
 | Messages in `vivara.tenant.membership.v1-dlt` | Header `kafka_dlt-exception-fqcn` of the message | Fix the cause, then produce the message again to the topic with its headers |
+| Bookings with credits are declined after two minutes | Is `billing` up? Consumer groups `billing-bookings` and `booking-payments` | Restore it; people book again, and nothing was taken from them |
 | Canary aborted | `kubectl --context k3d-vivara -n vivara-booking describe analysisrun` | The stable version keeps serving; fix and release again |
 | Canary paused, analysis `Inconclusive` | Whether the canary gets requests, and whether `prometheus-stack` and `otel-collector` are on | Restore them or send traffic, then `kubectl argo rollouts promote booking --context k3d-vivara -n vivara-booking` (needs the Argo Rollouts kubectl plugin) |
 

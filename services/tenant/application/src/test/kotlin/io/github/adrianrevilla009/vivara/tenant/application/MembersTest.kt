@@ -232,7 +232,7 @@ class ManageMembersTest {
                 ?.map { it.email.value }
 
         found(MemberFilter(text = "ANA@")) shouldBe listOf("ana@example.com")
-        found(MemberFilter(people = setOf(checkNotNull(ana.person)))) shouldBe listOf("ana@example.com")
+        found(MemberFilter(people = setOf((ana.actor as Actor.User).id))) shouldBe listOf("ana@example.com")
     }
 
     @ParameterizedTest

@@ -97,6 +97,18 @@ class OperateTenantsTest {
     }
 
     @Test
+    fun `a tenant gets the plan it pays for, once`() {
+        val id = world.createTenant().getOrNull().shouldNotBeNull()
+
+        repeat(2) { world.billing.planPaid(id, Plan.UNLIMITED) }
+        world.billing.planPaid(TenantId.new(), Plan.GROWTH)
+
+        world.events shouldContainExactly listOf("created", "UNLIMITED")
+        world.trail.count { "plan-changed" in it } shouldBe 1
+        listed().items.single().plan shouldBe Plan.UNLIMITED
+    }
+
+    @Test
     fun `a new plan is announced once, and an unknown tenant is not found`() {
         val id = world.createTenant().getOrNull().shouldNotBeNull()
 

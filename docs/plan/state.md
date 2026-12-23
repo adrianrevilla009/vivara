@@ -4,17 +4,19 @@ Updated: 2026-12-23
 
 ## Current phase
 
-**Phase 6: AI** is in progress ([plan](phase-6.md), [ADR 0014](../adr/0014-food-from-photos-and-words.md)).
-Phases 1 to 5 are complete. The owner
+Phases 1 to 6 are complete, the last one being **Phase 6: AI** ([plan](phase-6.md),
+[ADR 0014](../adr/0014-food-from-photos-and-words.md)). The owner
 asked on 2026-12-23 for phases 4, 5 and 6 one after another, while the weekly usage
 stays under 80%.
 
 ## Step in progress
 
-Steps 6.4 and 6.5: accuracy report and exit gate.
+None. Phase 7 has not begun.
 
 ## Done
 
+- Step 6.5: exit gate: the `nutrition` job of `e2e` ([evidence](phase-6.md#exit-gate)).
+- Step 6.4: accuracy report ([numbers](../evaluation/README.md)).
 - Step 6.3: "Photo or words" in the diary: guesses are checked, corrected and logged.
 - Step 6.2: `photo-analysis` with a queue, quotas, a spending limit and feedback; Ollama, Claude (off)
   and a stand-in as models.
@@ -109,6 +111,8 @@ None. ADRs 0001 to 0014 are accepted.
 
 ## Known problems
 
+- The open model for photos guesses weights worse than a constant would
+  ([report](../evaluation/README.md)). Before real users: a larger model on a graphics card, Claude, or no guess of the weight.
 - While a release of `booking` is a canary, the old version does not know that a class can cost
   credits and books it for free. Before real users: release first a version that knows prices, then set them.
 - New permissions of a role (phase 4: `classes:manage`, `bookings:manage`) reach people who are
@@ -146,7 +150,6 @@ None. ADRs 0001 to 0014 are accepted.
 - Kyverno 1.20 removed the legacy `ClusterPolicy`; policies are
   `ValidatingPolicy` (CEL). Service logs leave through the OpenTelemetry agent
   to Loki, which no test covers yet.
-
 - k3d cannot run inside Claude's cloud sandbox (its helper images come from
   a blocked host), so cluster behaviour is verified only by the
   `cluster-smoke` workflow and later by the owner locally.
@@ -168,7 +171,8 @@ None. ADRs 0001 to 0014 are accepted.
 
 ## Next three steps
 
-1. Steps 6.4 and 6.5. Then phase 7 (teleconsultation and chat), when the owner says so.
+1. Phase 7 (teleconsultation and chat), when the owner says so. It starts with
+   `docs/plan/phase-7.md` and its first briefs, from the P7 row in `plan.md`.
 2. The owner decides on the text of the consent for health data (see Known problems).
 3. The owner looks at the new screens on a local cluster
    ([Try it locally](../learning/phase-3.md#try-it-locally)).

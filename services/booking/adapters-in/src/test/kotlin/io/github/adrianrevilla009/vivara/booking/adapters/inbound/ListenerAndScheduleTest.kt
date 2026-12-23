@@ -2,7 +2,10 @@ package io.github.adrianrevilla009.vivara.booking.adapters.inbound
 
 import io.github.adrianrevilla009.vivara.booking.application.BookClasses
 import io.github.adrianrevilla009.vivara.booking.application.PlanClasses
+import io.github.adrianrevilla009.vivara.booking.application.SettlePayments
 import io.github.adrianrevilla009.vivara.booking.application.Work
+import io.github.adrianrevilla009.vivara.booking.domain.BookingId
+import io.github.adrianrevilla009.vivara.booking.domain.PaymentAnswer
 import io.github.adrianrevilla009.vivara.platform.kernel.id.ActorId
 import io.github.adrianrevilla009.vivara.platform.kernel.id.TenantId
 import io.github.adrianrevilla009.vivara.platform.kernel.id.UuidV7
@@ -24,6 +27,8 @@ class ListenerAndScheduleTest {
     private val codec = AvroEventCodec.load("events/membership-changed/v1")
     private val tenant = TenantId.new()
     private val person = ActorId.new()
+    private val booking = BookingId(UuidV7.generate())
+    private val settle = mockk<SettlePayments>()
 
     private fun record(
         change: String,
@@ -66,8 +71,48 @@ class ListenerAndScheduleTest {
         every { plan.planAhead(tenant) } throws IllegalStateException("no")
         every { plan.planAhead(other) } returns Unit
 
-        PlanningSchedule(work, plan).planAhead()
+        PlanningSchedule(work, plan, settle).planAhead()
 
         verify { plan.planAhead(other) }
+    }
+
+    @Test
+    fun `the clock gives up on payments that nobody answered`() {
+        every { settle.giveUp() } returns Unit
+        PlanningSchedule(mockk(), mockk(), settle).giveUp()
+        verify(exactly = 1) { settle.giveUp() }
+    }
+
+    private fun answered(
+        paid: Boolean,
+        booking: String = "${this.booking}",
+        type: String = "CreditsAnswered",
+    ): ConsumerRecord<String, ByteArray?> {
+        val codec = AvroEventCodec.load("events/credits-answered/v1")
+        val event =
+            GenericRecordBuilder(codec.schema)
+                .set("bookingId", booking)
+                .set("paid", paid)
+                .set("occurredAt", 1L)
+                .build()
+        return ConsumerRecord<String, ByteArray?>("t", 0, 0, booking, codec.encode(event)).apply {
+            mapOf("id" to "${UuidV7.generate()}", "tenant_id" to "$tenant", "type" to type)
+                .forEach { (key, value) -> headers().add(key, value.toByteArray()) }
+        }
+    }
+
+    @Test
+    fun `the answer of billing settles the booking`() {
+        every { settle.answer(any(), any(), any()) } returns Unit
+        val answers = CreditAnswerListener(settle)
+        answers.on(answered(true, type = "SomethingElse"))
+        shouldThrow<MalformedEventException> { answers.on(answered(true, booking = "7")) }
+        confirmVerified(settle)
+        answers.on(answered(true))
+        answers.on(answered(false))
+        verify(exactly = 1) {
+            settle.answer(tenant, booking, PaymentAnswer.PAID)
+            settle.answer(tenant, booking, PaymentAnswer.NOT_ENOUGH)
+        }
     }
 }

@@ -17,6 +17,7 @@ import io.kotest.matchers.collections.shouldHaveSize
 import io.kotest.matchers.nulls.shouldNotBeNull
 import io.kotest.matchers.shouldBe
 import org.junit.jupiter.api.Test
+import java.time.Instant
 
 class OperateTenantsTest {
     private val world = World()
@@ -94,6 +95,25 @@ class OperateTenantsTest {
             .shouldNotBeNull()
         world.events.takeLast(2) shouldContainExactly listOf("SUSPENDED", "ACTIVE")
         world.trail.takeLast(2) shouldContainExactly listOf("Operator tenant.suspended", "Operator tenant.reactivated")
+    }
+
+    @Test
+    fun `a tenant gets the plan it pays for, once`() {
+        val id = world.createTenant().getOrNull().shouldNotBeNull()
+
+        val now = Instant.parse("2026-06-01T10:00:00Z")
+
+        repeat(2) { world.billing.planPaid(id, Plan.UNLIMITED, now) }
+        // Heard of late: it was in force before.
+        world.billing.planPaid(id, Plan.GROWTH, now.minusMillis(1))
+        world.billing.planPaid(TenantId.new(), Plan.GROWTH, now)
+
+        world.events shouldContainExactly listOf("created", "UNLIMITED")
+        world.trail.count { "plan-changed" in it } shouldBe 1
+        listed().items.single().plan shouldBe Plan.UNLIMITED
+
+        world.billing.planPaid(id, Plan.STARTER, now.plusSeconds(1))
+        world.events.last() shouldBe "STARTER"
     }
 
     @Test

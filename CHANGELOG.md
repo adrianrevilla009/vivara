@@ -6,6 +6,14 @@ release separately.
 
 ## Unreleased
 
+### Phase 5: Commerce
+
+- test(e2e): a centre is paid, and credits pay for a class
+- feat(web): shop, credits at the desk, sales and plan
+- feat(booking): seats first, then credits, each undone when the other fails
+- feat(tenant): a tenant's plan follows its subscription
+- feat(billing): products, credits ledger, memberships and tenant plans
+
 ### Phase 4: Booking and notifications
 
 - build(tools): pin promtool for the tests of the alert rules

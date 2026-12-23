@@ -30,3 +30,7 @@ export function formatInstant(
 ): string {
   return new Intl.DateTimeFormat(region, { ...options, timeZone }).format(new Date(instant))
 }
+
+/** A day on the person's own clocks. */
+export const formatDate = (instant: string, region: string) =>
+  new Intl.DateTimeFormat(region, { dateStyle: 'medium' }).format(new Date(instant))

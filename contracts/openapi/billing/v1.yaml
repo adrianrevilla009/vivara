@@ -1,0 +1,510 @@
+openapi: 3.1.0
+info:
+  title: Vivara billing API
+  version: 1.0.0
+  description: >-
+    What a tenant sells and is paid for, the credits of its people, and what it pays the platform.
+    Amounts are euro cents. Behind the gateway it is served under `/api/billing`.
+  license: { name: MIT, identifier: MIT }
+servers:
+  - url: https://app.vivara.localhost/api/billing
+security:
+  - bearer: []
+tags:
+  - name: shop
+    description: Packs of credits and memberships.
+  - name: me
+    description: What the caller has and paid.
+  - name: credits
+    description: The credits of others, for staff.
+  - name: money
+    description: How the tenant is paid.
+  - name: plan
+    description: What the tenant pays the platform.
+  - name: provider
+    description: For the payment provider only.
+paths:
+  /v1/shop:
+    get:
+      operationId: readShop
+      summary: What the tenant sells
+      description: >-
+        For everybody in the tenant.
+      tags: [shop]
+      responses:
+        "200":
+          description: The shop.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Shop" }
+        default: { $ref: "#/components/responses/Problem" }
+  /v1/products:
+    post:
+      operationId: addProduct
+      summary: Sell something new
+      description: >-
+        Needs `billing:manage`. A product never changes; archive it and add another one. At most 50 are sold at a time (`billing.limit-reached`).
+      tags: [shop]
+      parameters: [{ $ref: "#/components/parameters/IdempotencyKey" }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/NewProduct" }
+      responses:
+        "201":
+          description: Added.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Created" }
+        "403": { $ref: "#/components/responses/Problem" }
+        "409": { $ref: "#/components/responses/Problem" }
+        "422": { $ref: "#/components/responses/Problem" }
+        default: { $ref: "#/components/responses/Problem" }
+  /v1/products/{id}:
+    delete:
+      operationId: archiveProduct
+      summary: Sell something no more
+      description: >-
+        Needs `billing:manage`. Who bought it keeps it, and memberships go on.
+      tags: [shop]
+      parameters: [{ $ref: "#/components/parameters/Id" }]
+      responses:
+        "204": { description: Archived. }
+        "403": { $ref: "#/components/responses/Problem" }
+        "404": { $ref: "#/components/responses/Problem" }
+        default: { $ref: "#/components/responses/Problem" }
+  /v1/purchases:
+    post:
+      operationId: beginPurchase
+      summary: Buy a product
+      description: >-
+        Answers with the page of the payment provider on which the caller pays. Cards never pass through this platform. Credits come when the provider reports the paid invoice. The same key leads to the same page. Problems: `billing.cannot-sell` (the tenant has no account that takes money), `billing.archived`, `billing.already-member`, `billing.provider-away` (try again).
+      tags: [shop]
+      parameters: [{ $ref: "#/components/parameters/IdempotencyKey" }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, required: [productId], properties: { productId: { type: string, format: uuid } } }
+      responses:
+        "201":
+          description: Where to pay.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Page" }
+        "404": { $ref: "#/components/responses/Problem" }
+        "409": { $ref: "#/components/responses/Problem" }
+        "422": { $ref: "#/components/responses/Problem" }
+        "503": { $ref: "#/components/responses/Problem" }
+        default: { $ref: "#/components/responses/Problem" }
+    get:
+      operationId: listPurchases
+      summary: What the tenant was paid for, newest first
+      description: >-
+        Needs `billing:manage`. Paid purchases and those that were paid back.
+      tags: [money]
+      parameters: [{ name: cursor, in: query, description: The `next` value of the previous page., schema: { type: string, format: uuid } }, { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 100, default: 50 } }]
+      responses:
+        "200":
+          description: A page.
+          content:
+            application/json:
+              schema: { type: object, required: [items, next], properties: { items: { type: array, items: { $ref: "#/components/schemas/Purchase" } }, next: { type: [string, "null"], format: uuid } } }
+        "403": { $ref: "#/components/responses/Problem" }
+        default: { $ref: "#/components/responses/Problem" }
+  /v1/purchases/{id}/refund:
+    post:
+      operationId: refundPurchase
+      summary: Pay a purchase back
+      description: >-
+        Needs `billing:manage`. All of the money, for a pack only; a membership is ended instead (`billing.not-refundable`). Credits that are left go; those that were used stay used. Repeating it is refused and changes nothing.
+      tags: [money]
+      parameters: [{ $ref: "#/components/parameters/Id" }]
+      responses:
+        "204": { description: Paid back. }
+        "403": { $ref: "#/components/responses/Problem" }
+        "404": { $ref: "#/components/responses/Problem" }
+        "409": { $ref: "#/components/responses/Problem" }
+        "503": { $ref: "#/components/responses/Problem" }
+        default: { $ref: "#/components/responses/Problem" }
+  /v1/me/credits:
+    get:
+      operationId: readMyCredits
+      summary: The credits of the caller
+      tags: [me]
+      responses:
+        "200":
+          description: The balance and where it came from.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Credits" }
+        default: { $ref: "#/components/responses/Problem" }
+  /v1/me/memberships:
+    get:
+      operationId: listMyMemberships
+      summary: The memberships of the caller
+      tags: [me]
+      responses:
+        "200":
+          description: Newest first, those that ended too.
+          content:
+            application/json:
+              schema: { type: object, required: [items], properties: { items: { type: array, items: { $ref: "#/components/schemas/Membership" } } } }
+        default: { $ref: "#/components/responses/Problem" }
+  /v1/me/memberships/{id}:
+    delete:
+      operationId: endMyMembership
+      summary: End a membership
+      description: >-
+        It ends with the period that is paid.
+      tags: [me]
+      parameters: [{ $ref: "#/components/parameters/Id" }]
+      responses:
+        "204": { description: It will end. }
+        "404": { $ref: "#/components/responses/Problem" }
+        "503": { $ref: "#/components/responses/Problem" }
+        default: { $ref: "#/components/responses/Problem" }
+  /v1/me/invoices:
+    get:
+      operationId: listMyInvoices
+      summary: The invoices of the caller, newest first
+      tags: [me]
+      responses:
+        "200":
+          description: At most 50.
+          content:
+            application/json:
+              schema: { type: object, required: [items], properties: { items: { type: array, items: { $ref: "#/components/schemas/Invoice" } } } }
+        default: { $ref: "#/components/responses/Problem" }
+  /v1/people/{id}/credits:
+    get:
+      operationId: readCredits
+      summary: The credits of somebody
+      description: >-
+        Needs `credits:manage`.
+      tags: [credits]
+      parameters: [{ $ref: "#/components/parameters/Id" }]
+      responses:
+        "200":
+          description: The balance and where it came from.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Credits" }
+        "403": { $ref: "#/components/responses/Problem" }
+        default: { $ref: "#/components/responses/Problem" }
+    post:
+      operationId: giveCredits
+      summary: Give somebody credits
+      description: >-
+        For cash at the desk or as a gift. Needs `credits:manage`.
+      tags: [credits]
+      parameters: [{ $ref: "#/components/parameters/Id" }, { $ref: "#/components/parameters/IdempotencyKey" }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, required: [credits, validDays], properties: { credits: { type: integer, minimum: 1, maximum: 500 }, validDays: { type: integer, minimum: 1, maximum: 730 } } }
+      responses:
+        "204": { description: Given. }
+        "403": { $ref: "#/components/responses/Problem" }
+        "409": { $ref: "#/components/responses/Problem" }
+        "422": { $ref: "#/components/responses/Problem" }
+        default: { $ref: "#/components/responses/Problem" }
+  /v1/account:
+    get:
+      operationId: readAccount
+      summary: Whether the tenant can be paid
+      description: >-
+        Needs `billing:manage`.
+      tags: [money]
+      responses:
+        "200":
+          description: The account with the payment provider.
+          content:
+            application/json:
+              schema: { type: object, required: [state], properties: { state: { type: string, enum: [NONE, INCOMPLETE, READY] } } }
+        "403": { $ref: "#/components/responses/Problem" }
+        default: { $ref: "#/components/responses/Problem" }
+  /v1/account/onboarding:
+    post:
+      operationId: onboardAccount
+      summary: Open the account, or complete it
+      description: >-
+        Needs `billing:manage`. Answers with a page of the payment provider that works once and for some minutes.
+      tags: [money]
+      responses:
+        "200":
+          description: Where to go on.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Page" }
+        "403": { $ref: "#/components/responses/Problem" }
+        "503": { $ref: "#/components/responses/Problem" }
+        default: { $ref: "#/components/responses/Problem" }
+  /v1/plan:
+    get:
+      operationId: readPlan
+      summary: What the tenant pays the platform
+      description: >-
+        Needs `billing:manage`.
+      tags: [plan]
+      responses:
+        "200":
+          description: The plan, the plans there are, and the last invoices.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/PlanView" }
+        "403": { $ref: "#/components/responses/Problem" }
+        default: { $ref: "#/components/responses/Problem" }
+    delete:
+      operationId: endPlan
+      summary: End the plan
+      description: >-
+        Needs `billing:manage`. It ends with the period that is paid; then the tenant is on `STARTER`. `billing.same-plan` when nothing is paid for.
+      tags: [plan]
+      responses:
+        "204": { description: It will end. }
+        "403": { $ref: "#/components/responses/Problem" }
+        "409": { $ref: "#/components/responses/Problem" }
+        "503": { $ref: "#/components/responses/Problem" }
+        default: { $ref: "#/components/responses/Problem" }
+  /v1/plan/changes:
+    post:
+      operationId: changePlan
+      summary: Choose a plan
+      description: >-
+        Needs `billing:manage`. The first choice leads to the page of the payment provider, with 14 days to try it. Later ones hold at once and the next invoice settles the difference; then `url` is null. `billing.same-plan` for the plan the tenant has, and for `STARTER` (end the plan instead).
+      tags: [plan]
+      parameters: [{ $ref: "#/components/parameters/IdempotencyKey" }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, required: [plan], properties: { plan: { type: string, enum: [STARTER, GROWTH, UNLIMITED] } } }
+      responses:
+        "200":
+          description: Changed, or where to go on.
+          content:
+            application/json:
+              schema: { type: object, required: [url], properties: { url: { type: [string, "null"], format: uri } } }
+        "403": { $ref: "#/components/responses/Problem" }
+        "409": { $ref: "#/components/responses/Problem" }
+        "422": { $ref: "#/components/responses/Problem" }
+        "503": { $ref: "#/components/responses/Problem" }
+        default: { $ref: "#/components/responses/Problem" }
+  /v1/reconciliations:
+    post:
+      operationId: reconcile
+      summary: Compare the books with the payment provider
+      description: >-
+        Needs `billing:manage`. Takes in paid invoices that were missed and names what still differs. At most 92 days.
+      tags: [money]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, required: [from, to], properties: { from: { type: string, format: date-time }, to: { type: string, format: date-time } } }
+      responses:
+        "200":
+          description: The report.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Report" }
+        "403": { $ref: "#/components/responses/Problem" }
+        "409": { $ref: "#/components/responses/Problem" }
+        "422": { $ref: "#/components/responses/Problem" }
+        "503": { $ref: "#/components/responses/Problem" }
+        default: { $ref: "#/components/responses/Problem" }
+  /v1/stripe-events:
+    post:
+      operationId: receiveStripeEvent
+      summary: News from the payment provider
+      description: >-
+        Called by Stripe. The signature in `Stripe-Signature` takes the place of a token. A message may come twice or late; any answer but 2xx makes Stripe send it again.
+      tags: [provider]
+      security: []
+      parameters: [{ name: Stripe-Signature, in: header, required: true, schema: { type: string } }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, description: An event of the Stripe API. }
+      responses:
+        "204": { description: Taken in, or of no interest. }
+        "400": { $ref: "#/components/responses/Problem" }
+        "503": { $ref: "#/components/responses/Problem" }
+        default: { $ref: "#/components/responses/Problem" }
+components:
+  securitySchemes:
+    bearer: { type: http, scheme: bearer, bearerFormat: JWT }
+  parameters:
+    Id: { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+    IdempotencyKey:
+      name: Idempotency-Key
+      in: header
+      required: true
+      description: Names one attempt. A retry with the same key has no second effect.
+      schema: { type: string, pattern: "^[A-Za-z0-9._:-]{8,128}$" }
+  responses:
+    Problem:
+      description: What went wrong (RFC 9457).
+      content:
+        application/problem+json:
+          schema: { $ref: "#/components/schemas/Problem" }
+  schemas:
+    Offer:
+      type: object
+      required: [kind, credits, validDays]
+      properties:
+        kind: { type: string, enum: [PACK, MEMBERSHIP] }
+        credits: { type: [integer, "null"], minimum: 1, maximum: 500, description: Of a pack, or of each month; null for a membership without a limit. }
+        validDays: { type: [integer, "null"], minimum: 1, maximum: 730, description: For a pack; null for a membership. }
+    NewProduct:
+      type: object
+      required: [name, cents, offer]
+      properties:
+        name: { type: string, minLength: 1, maxLength: 80 }
+        cents: { type: integer, minimum: 50, maximum: 1000000, description: Once for a pack; every month for a membership. }
+        offer: { $ref: "#/components/schemas/Offer" }
+    Product:
+      type: object
+      required: [id, name, cents, offer]
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string }
+        cents: { type: integer }
+        offer: { $ref: "#/components/schemas/Offer" }
+    Shop:
+      type: object
+      required: [open, items]
+      properties:
+        open: { type: boolean, description: False while the tenant cannot be paid. }
+        items: { type: array, items: { $ref: "#/components/schemas/Product" } }
+    Created:
+      type: object
+      required: [id]
+      properties:
+        id: { type: string, format: uuid }
+    Page:
+      type: object
+      required: [url]
+      properties:
+        url: { type: string, format: uri }
+    Purchase:
+      type: object
+      required: [id, personId, name, cents, offer, at, state, refundable]
+      properties:
+        id: { type: string, format: uuid }
+        personId: { type: string, format: uuid }
+        name: { type: string }
+        cents: { type: integer }
+        offer: { $ref: "#/components/schemas/Offer" }
+        at: { type: string, format: date-time }
+        state: { type: string, enum: [PAID, REFUNDED] }
+        refundable: { type: boolean }
+    Credits:
+      type: object
+      required: [balance, unlimited, lots, lines]
+      properties:
+        balance: { type: integer }
+        unlimited: { type: boolean, description: A membership pays for every class. }
+        lots:
+          type: array
+          description: What is left, by the day it runs out.
+          items:
+            type: object
+            required: [left, expiresAt]
+            properties:
+              left: { type: integer }
+              expiresAt: { type: [string, "null"], format: date-time }
+        lines:
+          type: array
+          description: The last 50 lines of the ledger, newest first.
+          items:
+            type: object
+            required: [kind, credits, at]
+            properties:
+              kind: { type: string, enum: [GRANT, SPEND, REFUND, EXPIRE, REVOKE] }
+              credits: { type: integer, description: Negative when they go. }
+              at: { type: string, format: date-time }
+    Membership:
+      type: object
+      required: [id, name, monthlyCredits, status, ending, periodEnd]
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string }
+        monthlyCredits: { type: [integer, "null"] }
+        status: { $ref: "#/components/schemas/SubscriptionStatus" }
+        ending: { type: boolean, description: It ends with the period. }
+        periodEnd: { type: [string, "null"], format: date-time }
+    SubscriptionStatus:
+      type: string
+      enum: [ACTIVE, PAST_DUE, ENDED]
+      description: PAST_DUE while the provider tries a failed payment again.
+    Invoice:
+      type: object
+      required: [number, cents, status, issuedAt, page, pdf]
+      properties:
+        number: { type: [string, "null"] }
+        cents: { type: integer }
+        status: { type: string, enum: [OPEN, PAID, VOID] }
+        issuedAt: { type: string, format: date-time }
+        page: { type: [string, "null"], format: uri, description: Shows the invoice at the payment provider. }
+        pdf: { type: [string, "null"], format: uri }
+    PlanView:
+      type: object
+      required: [plan, status, ending, periodEnd, plans, invoices]
+      properties:
+        plan: { type: string, description: The plan in force. }
+        status:
+          description: Null while nothing was ever paid for.
+          oneOf: [{ $ref: "#/components/schemas/SubscriptionStatus" }, { type: "null" }]
+        ending: { type: boolean }
+        periodEnd: { type: [string, "null"], format: date-time }
+        plans:
+          type: array
+          items:
+            type: object
+            required: [name, cents]
+            properties:
+              name: { type: string }
+              cents: { type: integer, description: Every month. }
+        invoices: { type: array, items: { $ref: "#/components/schemas/Invoice" } }
+    Report:
+      type: object
+      required: [invoices, cents, repaired, findings]
+      properties:
+        invoices: { type: integer, description: Paid ones the provider knows. }
+        cents: { type: integer }
+        repaired: { type: integer, description: What the books lacked and have now. }
+        findings:
+          type: array
+          items:
+            type: object
+            required: [invoice, difference]
+            properties:
+              invoice: { type: string }
+              difference: { type: string, enum: [MISSING_HERE, MISSING_THERE, AMOUNT, CREDITS] }
+    Problem:
+      type: object
+      description: RFC 9457 problem details.
+      required: [type, title, status, code]
+      properties:
+        type: { type: string, format: uri }
+        title: { type: string }
+        status: { type: integer }
+        detail: { type: string }
+        instance: { type: string }
+        code:
+          type: string
+          description: Stable identifier to branch on.
+          examples: [platform.validation-failed]
+        errors:
+          type: array
+          items:
+            type: object
+            required: [pointer, message]
+            properties:
+              pointer: { type: string, description: JSON Pointer to the field. }
+              message: { type: string }

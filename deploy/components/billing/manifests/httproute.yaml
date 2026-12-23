@@ -1,0 +1,50 @@
+# One origin for the browser: the web app and every API share this host.
+# Argo Rollouts edits the weights during a release.
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: billing
+spec:
+  parentRefs:
+    - name: vivara
+      namespace: envoy-gateway-system
+      sectionName: https
+  hostnames: [app.vivara.localhost]
+  rules:
+    - matches:
+        - path: {type: PathPrefix, value: /api/billing}
+      filters:
+        - type: URLRewrite
+          urlRewrite:
+            path: {type: ReplacePrefixMatch, replacePrefixMatch: /}
+      backendRefs:
+        - name: billing-stable
+          port: 8080
+          weight: 100
+        - name: billing-canary
+          port: 8080
+          weight: 0
+---
+# Stripe has no access token, so the policy that asks for one is not attached to this
+# route (securitypolicy.yaml). The service checks the signature of every message.
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: billing-stripe
+spec:
+  parentRefs:
+    - name: vivara
+      namespace: envoy-gateway-system
+      sectionName: https
+  hostnames: [app.vivara.localhost]
+  rules:
+    - matches:
+        - path: {type: Exact, value: /api/billing/v1/stripe-events}
+          method: POST
+      filters:
+        - type: URLRewrite
+          urlRewrite:
+            path: {type: ReplaceFullPath, replaceFullPath: /v1/stripe-events}
+      backendRefs:
+        - name: billing-stable
+          port: 8080

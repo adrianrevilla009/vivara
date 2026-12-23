@@ -462,7 +462,7 @@ components:
         items: { type: array, items: { $ref: "#/components/schemas/Class" } }
     Class:
       type: object
-      required: [id, name, place, timeZone, instructor, startsAt, endsAt, opensAt, status, capacity, taken, waiting, waitlist, booking]
+      required: [id, name, place, timeZone, instructor, startsAt, endsAt, opensAt, status, capacity, taken, waiting, waitlist, credits, booking]
       properties:
         id: { type: string, format: uuid }
         name: { type: string }
@@ -477,11 +477,12 @@ components:
         taken: { type: integer }
         waiting: { type: integer }
         waitlist: { type: integer, description: How many can wait. }
+        credits: { type: integer, description: What a seat costs; 0 for nothing. }
         booking:
           oneOf:
             - { $ref: "#/components/schemas/MyBooking" }
             - { type: "null" }
-    BookingStatus: { type: string, enum: [BOOKED, WAITING, CANCELLED, LATE_CANCELLED, ATTENDED, MISSED] }
+    BookingStatus: { type: string, enum: [PAYING, BOOKED, WAITING, CANCELLED, LATE_CANCELLED, ATTENDED, MISSED, DECLINED], description: PAYING has a seat until its credits are taken; DECLINED when they do not suffice or billing does not answer in two minutes. More may come, so clients must tolerate a status they do not know. }
     MyBooking:
       type: object
       description: The newest booking of who asks.
@@ -575,6 +576,7 @@ components:
         opensHoursBefore: { type: integer, minimum: 1, maximum: 672 }
         cancelHoursBefore: { type: integer, minimum: 0, maximum: 72, description: Cancelling is free until then. }
         waitlist: { type: integer, minimum: 0, maximum: 100 }
+        credits: { type: integer, minimum: 0, maximum: 20, default: 0, description: What a seat costs. Held for a moment as PAYING until billing took them. }
     ClassType:
       allOf:
         - { $ref: "#/components/schemas/NewClassType" }

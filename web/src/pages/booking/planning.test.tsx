@@ -34,6 +34,7 @@ const type = {
   opensHoursBefore: 168,
   cancelHoursBefore: 12,
   waitlist: 5,
+  credits: 0,
 }
 const POLICY = 'GET /booking/v1/policy'
 const PLACES = 'GET /booking/v1/locations'
@@ -185,6 +186,7 @@ test('places, rooms, closed days, types and rules are set up', async () => {
         waitlist: 5,
         opensHoursBefore: 168,
         cancelHoursBefore: 12,
+        credits: 0,
       },
       { mostUpcoming: 5, strikes: 3 },
     ])

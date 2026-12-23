@@ -1,12 +1,14 @@
 package io.github.adrianrevilla009.vivara.tenant.bootstrap
 
 import io.github.adrianrevilla009.vivara.platform.kernel.time.TimeSource
+import io.github.adrianrevilla009.vivara.tenant.adapters.inbound.SubscriptionListener
 import io.github.adrianrevilla009.vivara.tenant.adapters.inbound.TokenClaimsListener
 import io.github.adrianrevilla009.vivara.tenant.application.Access
 import io.github.adrianrevilla009.vivara.tenant.application.Accounts
 import io.github.adrianrevilla009.vivara.tenant.application.ActiveTenant
 import io.github.adrianrevilla009.vivara.tenant.application.Announcer
 import io.github.adrianrevilla009.vivara.tenant.application.CommandLog
+import io.github.adrianrevilla009.vivara.tenant.application.FollowBilling
 import io.github.adrianrevilla009.vivara.tenant.application.InvitationMail
 import io.github.adrianrevilla009.vivara.tenant.application.Invitations
 import io.github.adrianrevilla009.vivara.tenant.application.Inviter
@@ -79,6 +81,13 @@ class UseCases {
     ) = OperateTenants(work, log, stores, inviter, announcer, time)
 
     @Bean
+    fun followBilling(
+        work: Work,
+        stores: Stores,
+        announcer: Announcer,
+    ) = FollowBilling(work, stores.tenants, announcer)
+
+    @Bean
     fun manageMembers(
         access: Access,
         stores: Stores,
@@ -119,6 +128,8 @@ class Topics {
             topic("${TokenClaimsListener.TENANTS}-dlt"),
             topic(TokenClaimsListener.MEMBERSHIPS),
             topic("${TokenClaimsListener.MEMBERSHIPS}-dlt"),
+            topic(SubscriptionListener.TOPIC),
+            topic("${SubscriptionListener.TOPIC}-dlt"),
         )
 
     private fun topic(name: String): NewTopic = TopicBuilder.name(name).partitions(PARTITIONS).build()

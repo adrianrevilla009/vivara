@@ -4,6 +4,7 @@ import {
   accepted,
   answer,
   retryLost,
+  type GymClass,
   type NewClassType,
   type PlanClass,
   type PlanWeeklyClass,
@@ -34,6 +35,10 @@ function useCreate<Input>(
   })
 }
 
+/** A place that is being paid for is settled within moments. */
+const soonIfPaying = (classes: GymClass[] | undefined, otherwise: number | false) =>
+  classes?.some(({ booking }) => booking?.status === 'PAYING') ? 1500 : otherwise
+
 const path = (id: string) => ({ params: { path: { id } } })
 
 export function useClasses(from: string, to: string) {
@@ -43,7 +48,7 @@ export function useClasses(from: string, to: string) {
     queryFn: async ({ signal }) =>
       answer(await booking.GET('/v1/classes', { params: { query: { from, to } }, signal })).items,
     // Others book too.
-    refetchInterval: 30_000,
+    refetchInterval: ({ state }) => soonIfPaying(state.data, 30_000),
   })
 }
 
@@ -61,6 +66,7 @@ export function useMyBookings() {
   return useQuery({
     queryKey: [BOOKING, 'mine'],
     queryFn: async ({ signal }) => answer(await booking.GET('/v1/bookings', { signal })).items,
+    refetchInterval: ({ state }) => soonIfPaying(state.data, false),
   })
 }
 

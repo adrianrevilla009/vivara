@@ -1,0 +1,14 @@
+name: billing
+description: Products, credits ledger, memberships and tenant plans, paid through Stripe; released by canary
+group: services
+layer: optional
+namespace: vivara-billing
+needs: [envoy-gateway, keycloak, postgres, kafka, debezium-connect, argo-rollouts, stripe-fake]
+memoryMi: 640
+prepare: prepare.sh
+manifests: manifests
+ready:
+  - resource: rollout.argoproj.io/billing
+    condition: Healthy
+after: after.sh
+cleanup: cleanup.sh

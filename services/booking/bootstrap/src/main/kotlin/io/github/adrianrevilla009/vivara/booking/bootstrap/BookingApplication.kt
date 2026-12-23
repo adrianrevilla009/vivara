@@ -1,5 +1,6 @@
 package io.github.adrianrevilla009.vivara.booking.bootstrap
 
+import io.github.adrianrevilla009.vivara.booking.adapters.inbound.CreditAnswerListener
 import io.github.adrianrevilla009.vivara.booking.adapters.inbound.MembershipListener
 import io.github.adrianrevilla009.vivara.booking.application.BookClasses
 import io.github.adrianrevilla009.vivara.booking.application.BookingEvents
@@ -17,12 +18,15 @@ import io.github.adrianrevilla009.vivara.booking.application.Plans
 import io.github.adrianrevilla009.vivara.booking.application.Policies
 import io.github.adrianrevilla009.vivara.booking.application.RunClasses
 import io.github.adrianrevilla009.vivara.booking.application.Sessions
+import io.github.adrianrevilla009.vivara.booking.application.SettlePayments
+import io.github.adrianrevilla009.vivara.booking.application.Till
 import io.github.adrianrevilla009.vivara.booking.application.Timetable
 import io.github.adrianrevilla009.vivara.booking.application.Trail
 import io.github.adrianrevilla009.vivara.booking.application.WeeklyClasses
 import io.github.adrianrevilla009.vivara.booking.application.Work
 import io.github.adrianrevilla009.vivara.platform.kernel.time.TimeSource
 import org.apache.kafka.clients.admin.NewTopic
+import org.slf4j.LoggerFactory
 import org.springframework.boot.autoconfigure.SpringBootApplication
 import org.springframework.boot.runApplication
 import org.springframework.context.annotation.Bean
@@ -46,7 +50,17 @@ class UseCases {
         sessions: Sessions,
         bookings: Bookings,
         events: BookingEvents,
-    ) = ClassLists(sessions, bookings, events, TimeSource.system())
+        till: Till,
+    ) = ClassLists(sessions, bookings, events, till, TimeSource.system())
+
+    @Bean
+    fun settlePayments(
+        work: Work,
+        lists: ClassLists,
+        bookings: Bookings,
+    ) = SettlePayments(work, lists, bookings, TimeSource.system()) { booking, failure ->
+        LoggerFactory.getLogger(SettlePayments::class.java).error("The booking {} cannot be settled", booking, failure)
+    }
 
     @Bean
     fun plans(
@@ -117,6 +131,12 @@ class Topics {
 
     @Bean
     fun memberDeadLetters() = topic("${MembershipListener.TOPIC}-dlt")
+
+    @Bean
+    fun creditAnswers() = topic(CreditAnswerListener.TOPIC)
+
+    @Bean
+    fun creditAnswerDeadLetters() = topic("${CreditAnswerListener.TOPIC}-dlt")
 
     private fun topic(name: String): NewTopic = TopicBuilder.name(name).partitions(PARTITIONS).build()
 

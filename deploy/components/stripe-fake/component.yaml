@@ -1,0 +1,11 @@
+name: stripe-fake
+description: Stand-in for Stripe while there is no test key; pages at pay.vivara.localhost, no money moves
+group: services
+layer: optional
+namespace: vivara-stripe
+needs: [envoy-gateway]
+memoryMi: 96
+prepare: prepare.sh
+manifests: manifests
+ready:
+  - rollout: deployment/stripe-fake

@@ -57,6 +57,7 @@ data class ClassTypeRequest(
     val opensHoursBefore: Long?,
     val cancelHoursBefore: Long?,
     val waitlist: Int?,
+    val credits: Int? = null,
 )
 
 data class ClassTypeMessage(
@@ -67,6 +68,7 @@ data class ClassTypeMessage(
     val opensHoursBefore: Long,
     val cancelHoursBefore: Long,
     val waitlist: Int,
+    val credits: Int,
 )
 
 data class PolicyMessage(
@@ -147,6 +149,7 @@ private fun ClassTypeRequest.toType(): NewClassType {
                 opensHoursBefore.field("/opensHoursBefore") { rules.copy(opensBefore = ofHours(it)).opensBefore },
                 cancelHoursBefore.field("/cancelHoursBefore") { rules.copy(cancelBefore = ofHours(it)).cancelBefore },
                 waitlist.field("/waitlist") { rules.copy(waitlist = it).waitlist },
+                credits?.field("/credits") { rules.copy(credits = it).credits } ?: 0,
             ),
     )
 }
@@ -175,4 +178,5 @@ private fun ClassType.typeMessage() =
         opensHoursBefore = rules.opensBefore.toHours(),
         cancelHoursBefore = rules.cancelBefore.toHours(),
         waitlist = rules.waitlist,
+        credits = rules.credits,
     )

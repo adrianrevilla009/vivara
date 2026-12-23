@@ -43,9 +43,11 @@ data class TenantRow(
     val language: Language,
     val status: TenantStatus,
     val createdAt: Instant,
+    val planPaidAt: Instant?,
 )
 
-private fun Tenant.toRow() = TenantRow(id.value, name.value, type, plan, timeZone.id, language, status, createdAt)
+private fun Tenant.toRow() =
+    TenantRow(id.value, name.value, type, plan, timeZone.id, language, status, createdAt, planPaidAt)
 
 private fun TenantRow.toTenant() =
     Tenant(
@@ -57,6 +59,7 @@ private fun TenantRow.toTenant() =
         language = language,
         status = status,
         createdAt = createdAt,
+        planPaidAt = planPaidAt,
     )
 
 @Repository

@@ -24,6 +24,7 @@ export const gymClass = (change: Partial<GymClass> = {}): GymClass => ({
   taken: 8,
   waiting: 0,
   waitlist: 5,
+  credits: 0,
   booking: null,
   ...change,
 })

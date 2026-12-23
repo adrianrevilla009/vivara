@@ -20,7 +20,10 @@
     "trends": "Evolución",
     "timetable": "Horario",
     "bookings": "Mis clases",
-    "planning": "Planificación"
+    "planning": "Planificación",
+    "shop": "Bonos y cuotas",
+    "credits": "Créditos",
+    "billing": "Ventas y plan"
   },
   "signIn": {
     "title": "Te damos la bienvenida a Vivara",
@@ -107,7 +110,14 @@
     "bookingTooEarly": "La entrada se puede registrar desde dos horas antes de la clase.",
     "bookingAlreadyCheckedIn": "La entrada de esta persona ya está registrada.",
     "bookingWrongState": "Esto ya no es posible, o todavía no.",
-    "tooManyBrowsers": "Los avisos ya llegan a diez navegadores. Desactiva alguno primero."
+    "tooManyBrowsers": "Los avisos ya llegan a diez navegadores. Desactiva alguno primero.",
+    "billingLimitReached": "Ya vendes 50 productos. Retira uno primero.",
+    "billingCannotSell": "Tu centro todavía no puede cobrar.",
+    "billingArchived": "Esto ya no se vende.",
+    "billingAlreadyMember": "Ya tienes esta cuota.",
+    "billingSamePlan": "Tu centro ya tiene este plan.",
+    "billingNotRefundable": "Esta compra no se puede devolver.",
+    "billingProviderAway": "El proveedor de pagos no responde. Inténtalo de nuevo en un momento."
   },
   "notFound": {
     "title": "Página no encontrada",
@@ -435,8 +445,14 @@
       "CANCELLED": "Cancelada",
       "LATE_CANCELLED": "Cancelada tarde",
       "ATTENDED": "Asistió",
-      "MISSED": "Faltó"
-    }
+      "MISSED": "Faltó",
+      "PAYING": "Cobrando tus créditos…",
+      "DECLINED": "Sin créditos suficientes"
+    },
+    "cost_one": "{{count}} crédito",
+    "cost_other": "{{count}} créditos",
+    "declined": "No tenías créditos suficientes, así que no tienes plaza.",
+    "toShop": "Conseguir créditos"
   },
   "timetable": {
     "title": "Horario",
@@ -550,7 +566,10 @@
     "between": "Un número entero de {{least}} a {{most}}.",
     "rules": "Reglas para todas las personas",
     "mostUpcoming": "Clases por delante que puede tener una persona",
-    "strikes": "Faltas o cancelaciones tardías en 30 días que pausan las reservas (0 para nunca)"
+    "strikes": "Faltas o cancelaciones tardías en 30 días que pausan las reservas (0 para nunca)",
+    "credits": "Créditos (0 si es gratis)",
+    "typeCost_one": "{{count}} crédito",
+    "typeCost_other": "{{count}} créditos"
   },
   "notifications": {
     "title": "Avisos",
@@ -574,5 +593,133 @@
     "from": "Desde",
     "to": "Hasta",
     "same": "Elige otra hora."
+  },
+  "credits": {
+    "mine": "Mis créditos",
+    "of": "Créditos de {{name}}",
+    "count_one": "{{count}} crédito",
+    "count_other": "{{count}} créditos",
+    "unlimited": "Clases sin límite",
+    "lots": "Hasta cuándo valen",
+    "until_one": "{{count}} hasta el {{date}}",
+    "until_other": "{{count}} hasta el {{date}}",
+    "history": "Movimientos",
+    "kind": {
+      "GRANT": "Añadidos",
+      "SPEND": "Clase reservada",
+      "REFUND": "Clase cancelada",
+      "EXPIRE": "Caducados",
+      "REVOKE": "Devueltos"
+    }
+  },
+  "offer": {
+    "pack_one": "{{count}} crédito, válido {{days}} días",
+    "pack_other": "{{count}} créditos, válidos {{days}} días",
+    "monthly_one": "{{count}} crédito cada mes",
+    "monthly_other": "{{count}} créditos cada mes",
+    "unlimited": "Todas las clases, sin contar",
+    "perMonth": "{{price}} al mes"
+  },
+  "invoices": {
+    "title": "Facturas",
+    "draft": "Aún sin número",
+    "OPEN": "Pendiente de pago",
+    "PAID": "Pagada",
+    "VOID": "Anulada",
+    "open": "Ver",
+    "openName": "Ver la factura {{number}}",
+    "pdf": "PDF",
+    "pdfName": "PDF de la factura {{number}}"
+  },
+  "shop": {
+    "title": "Bonos y cuotas",
+    "text": "Lo que tienes y lo que ofrece tu centro.",
+    "paid": "Gracias. Tu pago aparecerá aquí en un momento.",
+    "memberships": "Mis cuotas",
+    "pastDue": "El último pago falló. Se volverá a intentar; mira tus facturas.",
+    "endsOn": "Termina el {{date}}.",
+    "renewsOn": "Se renueva el {{date}}.",
+    "end": "Dar de baja",
+    "endName": "Dar de baja {{name}}",
+    "endQuestion": "¿Dar de baja {{name}}? La conservas hasta el {{date}}.",
+    "buy": "Ofertas",
+    "empty": "Tu centro todavía no vende nada aquí.",
+    "provider": "Pagas en la página de Stripe. Tu tarjeta nunca pasa por Vivara.",
+    "closed": "Tu centro todavía no puede cobrar. Pregunta en recepción.",
+    "pay": "Comprar",
+    "payName": "Comprar {{name}}"
+  },
+  "give": {
+    "title": "Créditos",
+    "text": "Lo que tiene cada persona, y créditos por pagos en efectivo o de regalo.",
+    "person": "Persona, por nombre o correo",
+    "to": "Dar créditos a {{name}}",
+    "action": "Dar",
+    "credits": "Créditos",
+    "days": "Validez, en días"
+  },
+  "billing": {
+    "title": "Ventas y plan",
+    "text": "Cómo cobra tu centro, qué vende y qué paga por Vivara.",
+    "account": "Cobros",
+    "state": {
+      "NONE": "Para vender aquí, tu centro necesita una cuenta en Stripe.",
+      "INCOMPLETE": "Stripe todavía necesita algo de ti antes de que puedas vender.",
+      "READY": "Tu centro puede cobrar."
+    },
+    "onboard": {
+      "NONE": "Abrir una cuenta",
+      "INCOMPLETE": "Continuar en Stripe",
+      "READY": "Cambiar mis datos en Stripe"
+    },
+    "products": "Lo que vendes",
+    "noProducts": "Nada todavía.",
+    "archive": "Retirar",
+    "archiveName": "Retirar {{name}}",
+    "archiveQuestion": "¿Dejar de vender {{name}}? Quien lo compró lo conserva.",
+    "newProduct": "Nuevo producto",
+    "productName": "Nombre del producto",
+    "kind": "Qué es",
+    "kinds": {
+      "PACK": "Bono de créditos",
+      "MEMBERSHIP": "Cuota con créditos cada mes",
+      "UNLIMITED": "Cuota sin límite"
+    },
+    "price": "Precio en euros",
+    "monthlyPrice": "Precio al mes, en euros",
+    "monthlyCredits": "Créditos cada mes",
+    "priceWrong": "Un precio de {{least}} a {{most}}.",
+    "purchases": "Compras",
+    "noPurchases": "Nadie ha comprado nada todavía.",
+    "refunded": "Devuelta",
+    "refund": "Devolver",
+    "refundName": "Devolver {{name}} de {{who}}",
+    "refundQuestion": "¿Devolver {{price}} a {{who}}? Los créditos que quedan desaparecen."
+  },
+  "books": {
+    "title": "Revisar las cuentas",
+    "text_one": "Compara el último día con lo que dice Stripe.",
+    "text_other": "Compara los últimos {{count}} días con lo que dice Stripe.",
+    "action": "Comparar",
+    "seen_one": "{{count}} factura pagada en Stripe, {{total}}.",
+    "seen_other": "{{count}} facturas pagadas en Stripe, {{total}}.",
+    "repaired_one": "Faltaba {{count}} aquí y ya está en las cuentas.",
+    "repaired_other": "Faltaban {{count}} aquí y ya están en las cuentas.",
+    "agree": "Todo coincide.",
+    "MISSING_HERE": "No está en nuestras cuentas",
+    "MISSING_THERE": "Stripe no la conoce",
+    "AMOUNT": "Los importes no coinciden",
+    "CREDITS": "Los créditos no coinciden"
+  },
+  "ourPlan": {
+    "title": "Plan de Vivara",
+    "now": "Tu centro tiene el plan {{plan}}.",
+    "current": "Tu plan",
+    "choose": "Elegir",
+    "chooseName": "Elegir {{plan}}",
+    "tryQuestion": "¿Probar {{plan}} durante 14 días? Stripe pide una tarjeta; puedes darlo de baja antes de que cueste nada.",
+    "changeQuestion": "¿Cambiar a {{plan}} ahora? La próxima factura ajusta la diferencia.",
+    "end": "Dar de baja el plan",
+    "endQuestion": "¿Dar de baja el plan? Lo conservas hasta el {{date}}; después tu centro pasa al gratuito."
   }
 }

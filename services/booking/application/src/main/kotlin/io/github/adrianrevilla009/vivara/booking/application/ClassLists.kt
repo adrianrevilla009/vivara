@@ -17,6 +17,7 @@ class ClassLists(
     private val sessions: Sessions,
     private val bookings: Bookings,
     private val events: BookingEvents,
+    private val till: Till,
     private val time: TimeSource,
 ) {
     /** Everything the change returns is stored; a refusal stores nothing. */
@@ -57,6 +58,8 @@ class ClassLists(
         changed: Changed,
     ) {
         bookings.save(changed.booking)
-        events.changed(tenant, session, changed, time.now())
+        val now = time.now()
+        events.changed(tenant, session, changed, now)
+        changed.credits?.let { till.ask(tenant, changed.booking, it, session.rules.credits, now) }
     }
 }

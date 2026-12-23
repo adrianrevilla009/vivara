@@ -17,6 +17,7 @@ const gymClass = {
   taken: 11,
   waiting: 0,
   waitlist: 5,
+  credits: 2,
   booking: null as object | null,
 }
 const booking = {
@@ -49,6 +50,7 @@ const type = {
   minutes: 60,
   capacity: 12,
   waitlist: 5,
+  credits: 2,
   opensHoursBefore: 168,
   cancelHoursBefore: 12,
 }

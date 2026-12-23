@@ -20,7 +20,10 @@
     "trends": "Trends",
     "timetable": "Timetable",
     "bookings": "My classes",
-    "planning": "Planning"
+    "planning": "Planning",
+    "shop": "Packs and memberships",
+    "credits": "Credits",
+    "billing": "Sales and plan"
   },
   "signIn": {
     "title": "Welcome to Vivara",
@@ -107,7 +110,14 @@
     "bookingTooEarly": "Check-in opens two hours before the class.",
     "bookingAlreadyCheckedIn": "This person is checked in already.",
     "bookingWrongState": "This is not possible any more, or not yet.",
-    "tooManyBrowsers": "Notifications already go to ten browsers. Turn one of them off first."
+    "tooManyBrowsers": "Notifications already go to ten browsers. Turn one of them off first.",
+    "billingLimitReached": "You already sell 50 products. Take one off first.",
+    "billingCannotSell": "Your centre cannot take payments yet.",
+    "billingArchived": "This is not sold any more.",
+    "billingAlreadyMember": "You have this membership already.",
+    "billingSamePlan": "Your centre has this plan already.",
+    "billingNotRefundable": "This purchase cannot be paid back.",
+    "billingProviderAway": "The payment provider does not answer. Try again in a moment."
   },
   "notFound": {
     "title": "Page not found",
@@ -435,8 +445,14 @@
       "CANCELLED": "Cancelled",
       "LATE_CANCELLED": "Cancelled late",
       "ATTENDED": "Attended",
-      "MISSED": "Missed"
-    }
+      "MISSED": "Missed",
+      "PAYING": "Taking your credits…",
+      "DECLINED": "Not enough credits"
+    },
+    "cost_one": "{{count}} credit",
+    "cost_other": "{{count}} credits",
+    "declined": "Your credits were not enough, so you have no place.",
+    "toShop": "Get credits"
   },
   "timetable": {
     "title": "Timetable",
@@ -550,7 +566,10 @@
     "between": "A whole number from {{least}} to {{most}}.",
     "rules": "Rules for everybody",
     "mostUpcoming": "Classes ahead one person may have",
-    "strikes": "Missed classes or late cancellations in 30 days that pause booking (0 for never)"
+    "strikes": "Missed classes or late cancellations in 30 days that pause booking (0 for never)",
+    "credits": "Credits (0 for free)",
+    "typeCost_one": "{{count}} credit",
+    "typeCost_other": "{{count}} credits"
   },
   "notifications": {
     "title": "Notifications",
@@ -574,5 +593,133 @@
     "from": "From",
     "to": "Until",
     "same": "Choose another time."
+  },
+  "credits": {
+    "mine": "My credits",
+    "of": "Credits of {{name}}",
+    "count_one": "{{count}} credit",
+    "count_other": "{{count}} credits",
+    "unlimited": "Unlimited classes",
+    "lots": "Until when they are good",
+    "until_one": "{{count}} until {{date}}",
+    "until_other": "{{count}} until {{date}}",
+    "history": "What came and went",
+    "kind": {
+      "GRANT": "Added",
+      "SPEND": "Class booked",
+      "REFUND": "Class cancelled",
+      "EXPIRE": "Expired",
+      "REVOKE": "Paid back"
+    }
+  },
+  "offer": {
+    "pack_one": "{{count}} credit, good for {{days}} days",
+    "pack_other": "{{count}} credits, good for {{days}} days",
+    "monthly_one": "{{count}} credit every month",
+    "monthly_other": "{{count}} credits every month",
+    "unlimited": "Every class, without counting",
+    "perMonth": "{{price}} a month"
+  },
+  "invoices": {
+    "title": "Invoices",
+    "draft": "No number yet",
+    "OPEN": "Not paid yet",
+    "PAID": "Paid",
+    "VOID": "Cancelled",
+    "open": "Show",
+    "openName": "Show invoice {{number}}",
+    "pdf": "PDF",
+    "pdfName": "PDF of invoice {{number}}"
+  },
+  "shop": {
+    "title": "Packs and memberships",
+    "text": "What you have and what your centre offers.",
+    "paid": "Thank you. Your payment shows here in a moment.",
+    "memberships": "My memberships",
+    "pastDue": "The last payment failed. It is tried again; look at your invoices.",
+    "endsOn": "Ends on {{date}}.",
+    "renewsOn": "Renews on {{date}}.",
+    "end": "End",
+    "endName": "End {{name}}",
+    "endQuestion": "End {{name}}? You keep it until {{date}}.",
+    "buy": "Offers",
+    "empty": "Your centre sells nothing here yet.",
+    "provider": "You pay on the page of Stripe. Your card never passes through Vivara.",
+    "closed": "Your centre cannot take payments yet. Ask at the desk.",
+    "pay": "Buy",
+    "payName": "Buy {{name}}"
+  },
+  "give": {
+    "title": "Credits",
+    "text": "What somebody has, and credits for cash or as a gift.",
+    "person": "Person, by name or email",
+    "to": "Give credits to {{name}}",
+    "action": "Give",
+    "credits": "Credits",
+    "days": "Good for, in days"
+  },
+  "billing": {
+    "title": "Sales and plan",
+    "text": "How your centre is paid, what it sells, and what it pays for Vivara.",
+    "account": "Getting paid",
+    "state": {
+      "NONE": "To sell here, your centre needs an account with Stripe.",
+      "INCOMPLETE": "Stripe still needs something from you before you can sell.",
+      "READY": "Your centre can take payments."
+    },
+    "onboard": {
+      "NONE": "Open an account",
+      "INCOMPLETE": "Go on with Stripe",
+      "READY": "Change my details at Stripe"
+    },
+    "products": "What you sell",
+    "noProducts": "Nothing yet.",
+    "archive": "Take off",
+    "archiveName": "Take off {{name}}",
+    "archiveQuestion": "Sell {{name}} no more? Whoever bought it keeps it.",
+    "newProduct": "New product",
+    "productName": "Name of the product",
+    "kind": "What it is",
+    "kinds": {
+      "PACK": "Pack of credits",
+      "MEMBERSHIP": "Membership with credits every month",
+      "UNLIMITED": "Membership without a limit"
+    },
+    "price": "Price in euros",
+    "monthlyPrice": "Price a month, in euros",
+    "monthlyCredits": "Credits every month",
+    "priceWrong": "A price from {{least}} to {{most}}.",
+    "purchases": "Purchases",
+    "noPurchases": "Nobody has bought anything yet.",
+    "refunded": "Paid back",
+    "refund": "Pay back",
+    "refundName": "Pay back {{name}} of {{who}}",
+    "refundQuestion": "Pay {{price}} back to {{who}}? The credits that are left go."
+  },
+  "books": {
+    "title": "Check the books",
+    "text_one": "Compares the last day with what Stripe says.",
+    "text_other": "Compares the last {{count}} days with what Stripe says.",
+    "action": "Compare",
+    "seen_one": "{{count}} paid invoice at Stripe, {{total}}.",
+    "seen_other": "{{count}} paid invoices at Stripe, {{total}}.",
+    "repaired_one": "{{count}} was missing here and is in the books now.",
+    "repaired_other": "{{count}} were missing here and are in the books now.",
+    "agree": "Everything agrees.",
+    "MISSING_HERE": "Not in our books",
+    "MISSING_THERE": "Stripe does not know it",
+    "AMOUNT": "The amounts differ",
+    "CREDITS": "The credits differ"
+  },
+  "ourPlan": {
+    "title": "Plan for Vivara",
+    "now": "Your centre is on {{plan}}.",
+    "current": "Your plan",
+    "choose": "Choose",
+    "chooseName": "Choose {{plan}}",
+    "tryQuestion": "Try {{plan}} for 14 days? Stripe asks for a card; you can end it before it costs anything.",
+    "changeQuestion": "Change to {{plan}} now? The next invoice settles the difference.",
+    "end": "End the plan",
+    "endQuestion": "End the plan? You keep it until {{date}}, then your centre is on the free one."
   }
 }

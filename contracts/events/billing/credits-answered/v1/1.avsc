@@ -1,0 +1,11 @@
+{
+  "type": "record",
+  "name": "CreditsAnswered",
+  "namespace": "io.github.adrianrevilla009.vivara.billing.v1",
+  "doc": "Whether a booking is paid. Answers CreditsRequested with the action PAY. Topic vivara.billing.credit-answer.v1, key bookingId; tenant and event id are headers. A repeated request gets the same answer again.",
+  "fields": [
+    { "name": "bookingId", "type": { "type": "string", "logicalType": "uuid" } },
+    { "name": "paid", "type": "boolean", "doc": "False when the person has not enough credits, or the booking was released before." },
+    { "name": "occurredAt", "type": { "type": "long", "logicalType": "timestamp-millis" } }
+  ]
+}

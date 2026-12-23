@@ -1,0 +1,28 @@
+# Argo Rollouts points each one at its version's pods.
+apiVersion: v1
+kind: Service
+metadata:
+  name: billing-stable
+  labels:
+    app.kubernetes.io/name: billing
+spec:
+  selector:
+    app.kubernetes.io/name: billing
+  ports:
+    - name: http
+      port: 8080
+      targetPort: http
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: billing-canary
+  labels:
+    app.kubernetes.io/name: billing
+spec:
+  selector:
+    app.kubernetes.io/name: billing
+  ports:
+    - name: http
+      port: 8080
+      targetPort: http

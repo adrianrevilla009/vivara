@@ -10,7 +10,7 @@ import { useAmounts } from '@/lib/amounts'
 import { formatHours, formatInstant, isPast } from '@/lib/times'
 import { useActive } from '@/tenancy/active'
 
-const HOLDS = ['BOOKED', 'WAITING'] as const
+const HOLDS = ['PAYING', 'BOOKED', 'WAITING'] as const
 type Hold = (typeof HOLDS)[number]
 
 /** Whether the person has a seat or waits for one. */
@@ -74,6 +74,7 @@ function State({ gymClass }: { gymClass: GymClass }) {
   const { region } = useAmounts()
   const { status, booking, capacity, taken, waiting, waitlist, startsAt, opensAt, timeZone } =
     gymClass
+  const { credits } = gymClass
   const words = () => {
     if (status === 'CANCELLED') return t('classes.calledOff')
     if (booking && (holds(gymClass) || isPast(startsAt))) {
@@ -86,6 +87,7 @@ function State({ gymClass }: { gymClass: GymClass }) {
     if (taken < capacity) return t('classes.free', { count: capacity - taken })
     return waitlist > 0 ? t('classes.fullWaiting', { count: waiting }) : t('classes.full')
   }
+  const declined = booking?.status === 'DECLINED' && status === 'SCHEDULED' && !isPast(startsAt)
   const mine = booking && holds(gymClass) && status === 'SCHEDULED'
   return (
     <p className="flex flex-wrap gap-x-3 text-sm" aria-live="polite">
@@ -93,6 +95,20 @@ function State({ gymClass }: { gymClass: GymClass }) {
       {mine && booking.status === 'BOOKED' && (
         <span>
           {t('classes.code')} <strong className="font-mono">{booking.code}</strong>
+        </span>
+      )}
+      {credits > 0 && status === 'SCHEDULED' && !isPast(startsAt) && (
+        <span className="text-muted-foreground">{t('classes.cost', { count: credits })}</span>
+      )}
+      {declined && (
+        <span className="text-destructive basis-full">
+          {t('classes.declined')}{' '}
+          <Link
+            to="/shop"
+            className="focus-visible:ring-ring/60 rounded underline underline-offset-2 outline-none focus-visible:ring-[3px]"
+          >
+            {t('classes.toShop')}
+          </Link>
         </span>
       )}
     </p>
@@ -113,6 +129,7 @@ function Action({
   const { t } = useTranslation()
   const { name, status, booking, startsAt, opensAt, capacity, taken, waiting, waitlist } = gymClass
   if (status !== 'SCHEDULED' || isPast(startsAt)) return null
+  if (booking?.status === 'PAYING') return null
   if (booking && holds(gymClass)) {
     const waits = booking.status === 'WAITING'
     const late = !waits && isPast(booking.freeUntil)

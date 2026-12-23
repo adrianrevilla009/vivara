@@ -1,0 +1,19 @@
+# The pages for people. The API and the controls for tests stay inside the cluster.
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: stripe-fake
+spec:
+  parentRefs:
+    - name: vivara
+      namespace: envoy-gateway-system
+      sectionName: https
+  hostnames: [pay.vivara.localhost]
+  rules:
+    - matches:
+        - path: {type: PathPrefix, value: /pay}
+        - path: {type: PathPrefix, value: /onboard}
+        - path: {type: PathPrefix, value: /invoice}
+      backendRefs:
+        - name: stripe-fake
+          port: 8080

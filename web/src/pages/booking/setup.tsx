@@ -275,10 +275,11 @@ function Types() {
       {types.data.length > 0 && (
         <Card>
           <ul className="divide-y">
-            {types.data.map(({ id, name, minutes, capacity, waitlist, ...rest }) => (
+            {types.data.map(({ id, name, minutes, capacity, waitlist, credits, ...rest }) => (
               <li key={id} className="px-5 py-3 text-sm">
                 <span className="block text-base font-medium wrap-anywhere">{name}</span>
                 {t('setup.typeFacts', { minutes, capacity, waitlist })}
+                {credits > 0 && `, ${t('setup.typeCost', { count: credits })}`}
                 <span className="text-muted-foreground block">
                   {t('setup.typeRules', {
                     opens: rest.opensHoursBefore,
@@ -301,6 +302,7 @@ const NUMBERS = {
   waitlist: [0, 100],
   opensHoursBefore: [1, 672],
   cancelHoursBefore: [0, 72],
+  credits: [0, 20],
 } as const
 type Numbers = keyof typeof NUMBERS
 const NEW_TYPE: Record<Numbers, string> = {
@@ -309,6 +311,7 @@ const NEW_TYPE: Record<Numbers, string> = {
   waitlist: '5',
   opensHoursBefore: '168',
   cancelHoursBefore: '12',
+  credits: '0',
 }
 
 function NewType() {
@@ -332,8 +335,10 @@ function NewType() {
         const cancelHoursBefore = read('cancelHoursBefore')
         if (!name.trim() || minutes === undefined || capacity === undefined) return
         if (waitlist === undefined || opensHoursBefore === undefined) return
-        if (cancelHoursBefore === undefined) return
-        const numbers = { minutes, capacity, waitlist, opensHoursBefore, cancelHoursBefore }
+        const credits = read('credits')
+        if (cancelHoursBefore === undefined || credits === undefined) return
+        const hours = { opensHoursBefore, cancelHoursBefore }
+        const numbers = { minutes, capacity, waitlist, ...hours, credits }
         add.mutate(
           { name: name.trim(), ...numbers },
           {

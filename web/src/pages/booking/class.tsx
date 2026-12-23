@@ -107,7 +107,7 @@ function CheckIn() {
   )
 }
 
-const TO_COME = ['BOOKED', 'WAITING'] as ListEntry['status'][]
+const TO_COME = ['PAYING', 'BOOKED', 'WAITING'] as ListEntry['status'][]
 
 function People({ gymClass }: { gymClass: GymClass }) {
   const { t } = useTranslation()

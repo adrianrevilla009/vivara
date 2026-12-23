@@ -44,6 +44,7 @@ data class ClassMessage(
     val taken: Int,
     val waiting: Int,
     val waitlist: Int,
+    val credits: Int,
     val booking: MyBookingMessage?,
 )
 
@@ -205,6 +206,7 @@ private fun TimetableEntry.toMessage() =
         taken = taken,
         waiting = waiting,
         waitlist = session.rules.waitlist,
+        credits = session.rules.credits,
         booking = mine?.let { MyBookingMessage("${it.id}", it.status.name, it.code.spoken, it.freeUntil) },
     )
 

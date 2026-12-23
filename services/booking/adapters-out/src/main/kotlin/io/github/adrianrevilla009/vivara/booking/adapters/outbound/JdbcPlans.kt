@@ -145,8 +145,9 @@ class JdbcClassTypes(
         jdbc
             .sql(
                 """
-                INSERT INTO class_type (id, tenant_id, name, minutes, capacity, opens_minutes, cancel_minutes, waitlist)
-                VALUES (:id, $TENANT, :name, :minutes, :capacity, :opens, :cancel, :waitlist)
+                INSERT INTO class_type (id, tenant_id, name, minutes, capacity, opens_minutes, cancel_minutes, waitlist,
+                  credits)
+                VALUES (:id, $TENANT, :name, :minutes, :capacity, :opens, :cancel, :waitlist, :credits)
                 """.trimIndent(),
             ).param("id", type.id.value)
             .param("name", type.name.value)
@@ -217,6 +218,7 @@ class JdbcWeeklyClasses(
             """
             SELECT w.id AS weekly_id, w.day, w.time, w.valid_from, w.valid_until, w.instructor_id, w.instructor_name,
               t.id AS type_id, t.name AS type_name, t.minutes, t.capacity, t.opens_minutes, t.cancel_minutes, t.waitlist,
+              t.credits,
               r.id AS room_id, r.name AS room_name, r.capacity AS room_capacity,
               l.id AS location_id, l.name AS location_name, l.time_zone
             FROM weekly_class w JOIN class_type t ON t.id = w.type_id

@@ -2,6 +2,9 @@ import type { UserManager } from 'oidc-client-ts'
 import { useState } from 'react'
 import { createBrowserRouter } from 'react-router'
 import { AppLayout } from '@/components/layout/app-layout'
+import { BillingPage } from '@/pages/billing/billing'
+import { GiveCreditsPage } from '@/pages/billing/give-credits'
+import { ShopPage } from '@/pages/billing/shop'
 import { BookingsPage } from '@/pages/booking/bookings'
 import { ClassPage } from '@/pages/booking/class'
 import { PlanningPage } from '@/pages/booking/planning'
@@ -47,6 +50,9 @@ const createRouter = () =>
             { path: 'timetable', element: <TimetablePage /> },
             { path: 'timetable/:date', element: <TimetablePage /> },
             { path: 'bookings', element: <BookingsPage /> },
+            { path: 'shop', element: <ShopPage /> },
+            { path: 'credits', element: <GiveCreditsPage /> },
+            { path: 'billing', element: <BillingPage /> },
             { path: 'classes/:id', element: <ClassPage /> },
             { path: 'planning', element: <PlanningPage /> },
             { path: 'planning/setup', element: <SetupPage /> },

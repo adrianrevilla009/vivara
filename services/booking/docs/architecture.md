@@ -18,6 +18,9 @@ flowchart LR
   class changes no session that people have booked.
 - **Local times**: a weekly class keeps its time of day; the session holds the instant and the zone.
 - **PostgreSQL refuses** two classes at once in one room or with one instructor (exclusion constraints).
+- **Credits** ([ADR 0013](../../../docs/adr/0013-commerce.md)): a class that costs something is `PAYING`
+  with its seat taken until billing answers, for two minutes at most. Then it is `BOOKED`, or
+  `DECLINED` and the next in line gets the seat. A seat that is given back releases its credits.
 - **Strikes** are counted from the bookings of the last 30 days, not kept in a counter.
 
 ## Threats

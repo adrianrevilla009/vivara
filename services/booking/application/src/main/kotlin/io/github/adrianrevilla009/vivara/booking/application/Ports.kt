@@ -7,6 +7,7 @@ import io.github.adrianrevilla009.vivara.booking.domain.CheckInCode
 import io.github.adrianrevilla009.vivara.booking.domain.ClassSession
 import io.github.adrianrevilla009.vivara.booking.domain.ClassType
 import io.github.adrianrevilla009.vivara.booking.domain.ClassTypeId
+import io.github.adrianrevilla009.vivara.booking.domain.CreditAction
 import io.github.adrianrevilla009.vivara.booking.domain.Location
 import io.github.adrianrevilla009.vivara.booking.domain.LocationId
 import io.github.adrianrevilla009.vivara.booking.domain.Policy
@@ -34,6 +35,9 @@ interface Work {
 
     /** Tenants that have weekly classes; for the scheduler. */
     fun tenantsWithWeeklyClasses(): List<TenantId>
+
+    /** Bookings that wait for their payment since before [before]; for the scheduler. */
+    fun unpaidSince(before: Instant): List<Pair<TenantId, BookingId>>
 }
 
 /** Runs a command once per key, unless it refuses; call it inside [Work]. */
@@ -186,6 +190,17 @@ fun interface BookingEvents {
         tenant: TenantId,
         session: ClassSession,
         changed: Changed,
+        at: Instant,
+    )
+}
+
+/** Asks billing for the credits of a booking, or says that they are needed no more. */
+fun interface Till {
+    fun ask(
+        tenant: TenantId,
+        booking: Booking,
+        action: CreditAction,
+        credits: Int,
         at: Instant,
     )
 }

@@ -1,0 +1,612 @@
+openapi: 3.1.0
+info:
+  title: Vivara booking API
+  version: 1.0.0
+  description: >-
+    Classes with limited seats, in the tenant of the access token.
+    Behind the gateway it is served under `/api/booking`.
+  license: { name: MIT, identifier: MIT }
+servers:
+  - url: https://app.vivara.localhost/api/booking
+security:
+  - bearer: []
+tags:
+  - name: classes
+    description: The timetable and what people book.
+  - name: list
+    description: Who comes to a class; needs `bookings:manage`.
+  - name: planning
+    description: Places, types of class and the weekly plan; changes need `classes:manage`.
+paths:
+  /v1/classes:
+    get:
+      operationId: listClasses
+      summary: Classes that begin in a period, in that order
+      tags: [classes]
+      parameters:
+        - { name: from, in: query, required: true, schema: { type: string, format: date-time } }
+        - { name: to, in: query, required: true, schema: { type: string, format: date-time }, description: At most 31 days after `from`; not included. }
+      responses:
+        "200":
+          description: The classes, cancelled ones too.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Classes" }
+        default: { $ref: "#/components/responses/Problem" }
+    post:
+      operationId: planClass
+      summary: Plan one class
+      tags: [planning]
+      parameters: [{ $ref: "#/components/parameters/IdempotencyKey" }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/PlanClass" }
+      responses:
+        "201": { $ref: "#/components/responses/Created" }
+        "409": { $ref: "#/components/responses/Problem" }
+        "422": { $ref: "#/components/responses/Problem" }
+        default: { $ref: "#/components/responses/Problem" }
+  /v1/classes/{id}:
+    get:
+      operationId: getClass
+      summary: Read one class
+      tags: [classes]
+      parameters: [{ $ref: "#/components/parameters/Id" }]
+      responses:
+        "200":
+          description: The class.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Class" }
+        "404": { $ref: "#/components/responses/Problem" }
+        default: { $ref: "#/components/responses/Problem" }
+  /v1/classes/{id}/bookings:
+    post:
+      operationId: bookClass
+      summary: Take a seat, or a place in the waitlist when the class is full
+      description: >-
+        Read the class afterwards to see which of the two it became. A refusal is a 409 whose code
+        says why: `booking.not-open-yet`, `booking.started`, `booking.class-cancelled`,
+        `booking.already-booked`, `booking.full`, `booking.too-many-bookings` or `booking.barred`.
+      tags: [classes]
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/IdempotencyKey" }
+      responses:
+        "201": { $ref: "#/components/responses/Created" }
+        "404": { $ref: "#/components/responses/Problem" }
+        "409": { $ref: "#/components/responses/Problem" }
+        default: { $ref: "#/components/responses/Problem" }
+  /v1/bookings:
+    get:
+      operationId: listMyBookings
+      summary: Classes the person booked, those of the last 90 days included
+      tags: [classes]
+      responses:
+        "200":
+          description: The classes, each with the person's booking.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Classes" }
+        default: { $ref: "#/components/responses/Problem" }
+  /v1/bookings/{id}:
+    delete:
+      operationId: cancelBooking
+      summary: Give the seat back
+      description: After `freeUntil` it counts as a late cancellation.
+      tags: [classes]
+      parameters: [{ $ref: "#/components/parameters/Id" }]
+      responses:
+        "204": { description: Cancelled. }
+        "404": { $ref: "#/components/responses/Problem" }
+        "409": { $ref: "#/components/responses/Problem" }
+        default: { $ref: "#/components/responses/Problem" }
+  /v1/bookings/calendar:
+    get:
+      operationId: downloadCalendar
+      summary: The person's classes as an iCalendar file
+      tags: [classes]
+      responses:
+        "200":
+          description: Classes the person has a seat in.
+          content:
+            text/calendar:
+              schema: { type: string }
+        default: { $ref: "#/components/responses/Problem" }
+  /v1/classes/{id}/list:
+    get:
+      operationId: getClassList
+      summary: Everybody who booked, in that order
+      tags: [list]
+      parameters: [{ $ref: "#/components/parameters/Id" }]
+      responses:
+        "200":
+          description: The bookings. The tenant service knows the names.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ClassList" }
+        "403": { $ref: "#/components/responses/Problem" }
+        "404": { $ref: "#/components/responses/Problem" }
+        default: { $ref: "#/components/responses/Problem" }
+    post:
+      operationId: addPerson
+      summary: Add somebody, until the class ends
+      description: The booking window does not count, the number of seats does.
+      tags: [list]
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/IdempotencyKey" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [personId]
+              properties:
+                personId: { type: string, format: uuid }
+      responses:
+        "201": { $ref: "#/components/responses/Created" }
+        "403": { $ref: "#/components/responses/Problem" }
+        "404": { $ref: "#/components/responses/Problem" }
+        "409": { $ref: "#/components/responses/Problem" }
+        "422": { $ref: "#/components/responses/Problem" }
+        default: { $ref: "#/components/responses/Problem" }
+  /v1/list-entries/{id}:
+    delete:
+      operationId: removePerson
+      summary: Take somebody off the list, with the consequences of a cancellation
+      tags: [list]
+      parameters: [{ $ref: "#/components/parameters/Id" }]
+      responses:
+        "204": { description: Removed. }
+        "403": { $ref: "#/components/responses/Problem" }
+        "404": { $ref: "#/components/responses/Problem" }
+        "409": { $ref: "#/components/responses/Problem" }
+        default: { $ref: "#/components/responses/Problem" }
+  /v1/list-entries/{id}/attendance:
+    post:
+      operationId: markAttended
+      summary: The person is there
+      description: From two hours before the class on. Also corrects a class that was marked as missed.
+      tags: [list]
+      parameters: [{ $ref: "#/components/parameters/Id" }]
+      responses:
+        "204": { description: Marked. }
+        "403": { $ref: "#/components/responses/Problem" }
+        "404": { $ref: "#/components/responses/Problem" }
+        "409": { $ref: "#/components/responses/Problem" }
+        default: { $ref: "#/components/responses/Problem" }
+  /v1/check-ins:
+    post:
+      operationId: checkIn
+      summary: Check a person in by their code
+      description: From two hours before the class until its end. A repeated code gets `booking.already-checked-in`.
+      tags: [list]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [code]
+              properties:
+                code: { type: string, maxLength: 20, examples: [K7MP-2XQT] }
+      responses:
+        "200":
+          description: Checked in.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [bookingId, personId, classId]
+                properties:
+                  bookingId: { type: string, format: uuid }
+                  personId: { type: string, format: uuid }
+                  classId: { type: string, format: uuid }
+        "403": { $ref: "#/components/responses/Problem" }
+        "404": { $ref: "#/components/responses/Problem" }
+        "409": { $ref: "#/components/responses/Problem" }
+        "422": { $ref: "#/components/responses/Problem" }
+        default: { $ref: "#/components/responses/Problem" }
+  /v1/classes/{id}/completion:
+    post:
+      operationId: completeClass
+      summary: Close the list; whoever was not there missed the class
+      tags: [list]
+      parameters: [{ $ref: "#/components/parameters/Id" }]
+      responses:
+        "204": { description: Closed. }
+        "403": { $ref: "#/components/responses/Problem" }
+        "404": { $ref: "#/components/responses/Problem" }
+        "409": { $ref: "#/components/responses/Problem" }
+        default: { $ref: "#/components/responses/Problem" }
+  /v1/classes/{id}/cancellation:
+    post:
+      operationId: cancelClass
+      summary: The class does not take place
+      description: Everybody who booked is told.
+      tags: [planning]
+      parameters: [{ $ref: "#/components/parameters/Id" }]
+      responses:
+        "204": { description: Cancelled. }
+        "403": { $ref: "#/components/responses/Problem" }
+        "404": { $ref: "#/components/responses/Problem" }
+        "409": { $ref: "#/components/responses/Problem" }
+        default: { $ref: "#/components/responses/Problem" }
+  /v1/locations:
+    get:
+      operationId: listLocations
+      summary: Places with their rooms and closed days
+      tags: [planning]
+      responses:
+        "200":
+          description: The places.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items: { type: array, items: { $ref: "#/components/schemas/Location" } }
+        default: { $ref: "#/components/responses/Problem" }
+    post:
+      operationId: addLocation
+      summary: Add a place
+      tags: [planning]
+      parameters: [{ $ref: "#/components/parameters/IdempotencyKey" }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name, timeZone]
+              properties:
+                name: { $ref: "#/components/schemas/Name" }
+                timeZone: { type: string, examples: [Europe/Madrid] }
+      responses:
+        "201": { $ref: "#/components/responses/Created" }
+        "403": { $ref: "#/components/responses/Problem" }
+        "409": { $ref: "#/components/responses/Problem" }
+        "422": { $ref: "#/components/responses/Problem" }
+        default: { $ref: "#/components/responses/Problem" }
+  /v1/locations/{id}/rooms:
+    post:
+      operationId: addRoom
+      summary: Add a room, a court or an area
+      tags: [planning]
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/IdempotencyKey" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name, capacity]
+              properties:
+                name: { $ref: "#/components/schemas/Name" }
+                capacity: { $ref: "#/components/schemas/Capacity" }
+      responses:
+        "201": { $ref: "#/components/responses/Created" }
+        "403": { $ref: "#/components/responses/Problem" }
+        "404": { $ref: "#/components/responses/Problem" }
+        "409": { $ref: "#/components/responses/Problem" }
+        "422": { $ref: "#/components/responses/Problem" }
+        default: { $ref: "#/components/responses/Problem" }
+  /v1/locations/{id}/closed-days/{date}:
+    put:
+      operationId: closeLocation
+      summary: Close a place for a day; its classes are called off
+      tags: [planning]
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/Date" }
+      responses:
+        "204": { description: Closed. }
+        "403": { $ref: "#/components/responses/Problem" }
+        "404": { $ref: "#/components/responses/Problem" }
+        default: { $ref: "#/components/responses/Problem" }
+    delete:
+      operationId: reopenLocation
+      summary: Open it again for classes that are still to be planned
+      tags: [planning]
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/Date" }
+      responses:
+        "204": { description: Open. }
+        "403": { $ref: "#/components/responses/Problem" }
+        default: { $ref: "#/components/responses/Problem" }
+  /v1/class-types:
+    get:
+      operationId: listClassTypes
+      summary: Types of class
+      tags: [planning]
+      responses:
+        "200":
+          description: The types.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items: { type: array, items: { $ref: "#/components/schemas/ClassType" } }
+        default: { $ref: "#/components/responses/Problem" }
+    post:
+      operationId: addClassType
+      summary: Add a type of class
+      tags: [planning]
+      parameters: [{ $ref: "#/components/parameters/IdempotencyKey" }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/NewClassType" }
+      responses:
+        "201": { $ref: "#/components/responses/Created" }
+        "403": { $ref: "#/components/responses/Problem" }
+        "409": { $ref: "#/components/responses/Problem" }
+        "422": { $ref: "#/components/responses/Problem" }
+        default: { $ref: "#/components/responses/Problem" }
+  /v1/weekly-classes:
+    get:
+      operationId: listWeeklyClasses
+      summary: The weekly plan
+      tags: [planning]
+      responses:
+        "200":
+          description: By day and time.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items: { type: array, items: { $ref: "#/components/schemas/WeeklyClass" } }
+        "403": { $ref: "#/components/responses/Problem" }
+        default: { $ref: "#/components/responses/Problem" }
+    post:
+      operationId: planWeeklyClass
+      summary: Plan a class for every week
+      description: Its classes of the next four weeks exist at once, later ones as time goes by.
+      tags: [planning]
+      parameters: [{ $ref: "#/components/parameters/IdempotencyKey" }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/PlanWeeklyClass" }
+      responses:
+        "201": { $ref: "#/components/responses/Created" }
+        "403": { $ref: "#/components/responses/Problem" }
+        "409": { $ref: "#/components/responses/Problem" }
+        "422": { $ref: "#/components/responses/Problem" }
+        default: { $ref: "#/components/responses/Problem" }
+  /v1/weekly-classes/{id}:
+    delete:
+      operationId: endWeeklyClass
+      summary: End a weekly class; those already planned are called off
+      tags: [planning]
+      parameters: [{ $ref: "#/components/parameters/Id" }]
+      responses:
+        "204": { description: Ended. }
+        "403": { $ref: "#/components/responses/Problem" }
+        "404": { $ref: "#/components/responses/Problem" }
+        default: { $ref: "#/components/responses/Problem" }
+  /v1/policy:
+    get:
+      operationId: getPolicy
+      summary: Rules that hold for every booking
+      tags: [planning]
+      responses:
+        "200":
+          description: The rules.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Policy" }
+        default: { $ref: "#/components/responses/Problem" }
+    put:
+      operationId: setPolicy
+      summary: Change the rules
+      tags: [planning]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/Policy" }
+      responses:
+        "204": { description: Changed. }
+        "403": { $ref: "#/components/responses/Problem" }
+        "422": { $ref: "#/components/responses/Problem" }
+        default: { $ref: "#/components/responses/Problem" }
+components:
+  securitySchemes:
+    bearer: { type: http, scheme: bearer, bearerFormat: JWT }
+  parameters:
+    Id: { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+    Date: { name: date, in: path, required: true, schema: { type: string, format: date }, description: A local date of the place. }
+    IdempotencyKey:
+      name: Idempotency-Key
+      in: header
+      required: true
+      description: The client's name for this attempt; kept for seven days.
+      schema: { type: string, pattern: "^[A-Za-z0-9._:-]{8,128}$" }
+  responses:
+    Created:
+      description: Created.
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [id]
+            properties:
+              id: { type: string, format: uuid }
+    Problem:
+      description: What went wrong (RFC 9457).
+      content:
+        application/problem+json:
+          schema: { $ref: "#/components/schemas/Problem" }
+  schemas:
+    Name: { type: string, minLength: 1, maxLength: 80 }
+    Capacity: { type: integer, minimum: 1, maximum: 500 }
+    Classes:
+      type: object
+      required: [items]
+      properties:
+        items: { type: array, items: { $ref: "#/components/schemas/Class" } }
+    Class:
+      type: object
+      required: [id, name, place, timeZone, instructor, startsAt, endsAt, opensAt, status, capacity, taken, waiting, waitlist, booking]
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string }
+        place: { type: string }
+        timeZone: { type: string, description: IANA name of the zone of the place. }
+        instructor: { type: [string, "null"] }
+        startsAt: { type: string, format: date-time }
+        endsAt: { type: string, format: date-time }
+        opensAt: { type: string, format: date-time, description: When booking opens. }
+        status: { type: string, enum: [SCHEDULED, CANCELLED, COMPLETED] }
+        capacity: { type: integer }
+        taken: { type: integer }
+        waiting: { type: integer }
+        waitlist: { type: integer, description: How many can wait. }
+        booking:
+          oneOf:
+            - { $ref: "#/components/schemas/MyBooking" }
+            - { type: "null" }
+    BookingStatus: { type: string, enum: [BOOKED, WAITING, CANCELLED, LATE_CANCELLED, ATTENDED, MISSED] }
+    MyBooking:
+      type: object
+      description: The newest booking of who asks.
+      required: [id, status, code, freeUntil]
+      properties:
+        id: { type: string, format: uuid }
+        status: { $ref: "#/components/schemas/BookingStatus" }
+        code: { type: string, description: To say at the door. }
+        freeUntil: { type: string, format: date-time, description: Cancelling later counts as a strike. }
+    ClassList:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items:
+            type: object
+            required: [id, personId, status, bookedAt]
+            properties:
+              id: { type: string, format: uuid }
+              personId: { type: string, format: uuid }
+              status: { $ref: "#/components/schemas/BookingStatus" }
+              bookedAt: { type: string, format: date-time }
+    Instructor:
+      type: object
+      required: [personId, name]
+      properties:
+        personId: { type: string, format: uuid }
+        name: { $ref: "#/components/schemas/Name" }
+    PlanClass:
+      type: object
+      required: [typeId, roomId, date, time]
+      properties:
+        typeId: { type: string, format: uuid }
+        roomId: { type: string, format: uuid }
+        instructor: { $ref: "#/components/schemas/Instructor" }
+        date: { type: string, format: date }
+        time: { type: string, description: Local to the place., examples: ["18:00"] }
+    PlanWeeklyClass:
+      type: object
+      required: [typeId, roomId, day, time, from]
+      properties:
+        typeId: { type: string, format: uuid }
+        roomId: { type: string, format: uuid }
+        instructor: { $ref: "#/components/schemas/Instructor" }
+        day: { $ref: "#/components/schemas/Weekday" }
+        time: { type: string, description: Local to the place., examples: ["18:00"] }
+        from: { type: string, format: date }
+        until: { type: string, format: date, description: The last day it may take place. }
+    Weekday: { type: string, enum: [MONDAY, TUESDAY, WEDNESDAY, THURSDAY, FRIDAY, SATURDAY, SUNDAY] }
+    WeeklyClass:
+      type: object
+      required: [id, name, place, room, instructor, day, time, from, until]
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string }
+        place: { type: string }
+        room: { type: string }
+        instructor:
+          oneOf:
+            - { $ref: "#/components/schemas/Instructor" }
+            - { type: "null" }
+        day: { $ref: "#/components/schemas/Weekday" }
+        time: { type: string }
+        from: { type: string, format: date }
+        until: { type: [string, "null"], format: date }
+    Location:
+      type: object
+      required: [id, name, timeZone, rooms, closedDays]
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string }
+        timeZone: { type: string }
+        rooms:
+          type: array
+          items:
+            type: object
+            required: [id, name, capacity]
+            properties:
+              id: { type: string, format: uuid }
+              name: { type: string }
+              capacity: { type: integer }
+        closedDays: { type: array, items: { type: string, format: date } }
+    NewClassType:
+      type: object
+      required: [name, minutes, capacity, opensHoursBefore, cancelHoursBefore, waitlist]
+      properties:
+        name: { $ref: "#/components/schemas/Name" }
+        minutes: { type: integer, minimum: 5, maximum: 720 }
+        capacity: { $ref: "#/components/schemas/Capacity" }
+        opensHoursBefore: { type: integer, minimum: 1, maximum: 672 }
+        cancelHoursBefore: { type: integer, minimum: 0, maximum: 72, description: Cancelling is free until then. }
+        waitlist: { type: integer, minimum: 0, maximum: 100 }
+    ClassType:
+      allOf:
+        - { $ref: "#/components/schemas/NewClassType" }
+        - type: object
+          required: [id]
+          properties:
+            id: { type: string, format: uuid }
+    Policy:
+      type: object
+      required: [mostUpcoming, strikes]
+      properties:
+        mostUpcoming: { type: integer, minimum: 1, maximum: 100, description: Classes ahead one person may book or wait for. }
+        strikes: { type: integer, minimum: 0, maximum: 100, description: Missed classes and late cancellations within 30 days that stop a person from booking; 0 turns it off. }
+    Problem:
+      type: object
+      description: RFC 9457 problem details.
+      required: [type, title, status, code]
+      properties:
+        type: { type: string, format: uri }
+        title: { type: string }
+        status: { type: integer }
+        detail: { type: string }
+        instance: { type: string }
+        code:
+          type: string
+          description: Stable identifier to branch on.
+          examples: [platform.validation-failed]
+        errors:
+          type: array
+          items:
+            type: object
+            required: [pointer, message]
+            properties:
+              pointer: { type: string, description: JSON Pointer to the field. }
+              message: { type: string }

@@ -1,0 +1,14 @@
+name: booking
+description: Classes, bookings, waitlists and check-in (API, outbox and consumer), released by canary
+group: services
+layer: optional
+namespace: vivara-booking
+needs: [envoy-gateway, keycloak, postgres, kafka, debezium-connect, argo-rollouts]
+memoryMi: 640
+prepare: prepare.sh
+manifests: manifests
+ready:
+  - resource: rollout.argoproj.io/booking
+    condition: Healthy
+after: after.sh
+cleanup: cleanup.sh

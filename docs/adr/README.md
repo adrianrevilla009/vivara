@@ -17,3 +17,4 @@ change its decision: a new ADR supersedes it.
 | [0009](0009-web-app.md) | Web app shell | Accepted |
 | [0010](0010-identity-and-tenancy.md) | Identity and tenancy | Accepted |
 | [0011](0011-nutrition-core.md) | Nutrition core | Accepted |
+| [0012](0012-booking-and-notifications.md) | Booking and notifications | Accepted |

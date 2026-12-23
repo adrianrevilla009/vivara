@@ -28,3 +28,4 @@ components:
   - data-loader
   - nutrition
   - query-service
+  - booking

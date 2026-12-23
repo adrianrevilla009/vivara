@@ -69,6 +69,11 @@
     <module>services/query-service/adapters-in</module>
     <module>services/query-service/adapters-out</module>
     <module>services/query-service/bootstrap</module>
+    <module>services/booking/domain</module>
+    <module>services/booking/application</module>
+    <module>services/booking/adapters-in</module>
+    <module>services/booking/adapters-out</module>
+    <module>services/booking/bootstrap</module>
     <module>tools/image-probe</module>
   </modules>
 

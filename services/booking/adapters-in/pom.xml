@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+
+  <parent>
+    <groupId>io.github.adrianrevilla009.vivara</groupId>
+    <artifactId>platform-parent</artifactId>
+    <version>0.1.0-SNAPSHOT</version>
+    <relativePath>../../../parent/platform-parent/pom.xml</relativePath>
+  </parent>
+
+  <artifactId>booking-adapters-in</artifactId>
+  <name>Vivara booking: adapters-in</name>
+  <description>HTTP API and event consumer.</description>
+
+  <properties>
+    <!-- Mutation tests target the rules in domain and application (plan, test levels). -->
+    <skipPitest>true</skipPitest>
+  </properties>
+
+  <dependencies>
+    <dependency>
+      <groupId>io.github.adrianrevilla009.vivara</groupId>
+      <artifactId>booking-application</artifactId>
+      <version>${project.version}</version>
+    </dependency>
+    <dependency>
+      <groupId>io.github.adrianrevilla009.vivara</groupId>
+      <artifactId>platform-errors</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>io.github.adrianrevilla009.vivara</groupId>
+      <artifactId>platform-messaging</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>io.github.adrianrevilla009.vivara</groupId>
+      <artifactId>platform-security</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-webmvc</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>tools.jackson.module</groupId>
+      <artifactId>jackson-module-kotlin</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>io.github.adrianrevilla009.vivara</groupId>
+      <artifactId>platform-testing</artifactId>
+      <scope>test</scope>
+    </dependency>
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-webmvc-test</artifactId>
+      <scope>test</scope>
+    </dependency>
+  </dependencies>
+
+  <build>
+    <resources>
+      <resource>
+        <directory>src/main/resources</directory>
+      </resource>
+      <!-- Every revision of the event schemas travels with the code that reads or writes them. -->
+      <resource>
+        <directory>${vivara.root}/contracts/events/tenant</directory>
+        <targetPath>events</targetPath>
+      </resource>
+    </resources>
+  </build>
+</project>

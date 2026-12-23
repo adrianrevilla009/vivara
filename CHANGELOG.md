@@ -6,6 +6,10 @@ release separately.
 
 ## Unreleased
 
+### Phase 4: Booking and notifications
+
+- feat(booking): classes, bookings, waitlist and check-in
+
 ### Phase 3: Nutrition core
 
 - test(load): the food load shows what else keeps the machine busy (#54)

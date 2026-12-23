@@ -72,7 +72,8 @@ class KeycloakAccountsTest {
         val token = token()
         token["tid"] shouldBe "${second.id}"
         token["role"] shouldBe "COACH"
-        token["perms"] shouldBe listOf("tenant:read", "members:read", "members:invite", "foods:manage")
+        token["perms"] shouldBe
+            listOf("tenant:read", "members:read", "members:invite", "foods:manage", "bookings:manage")
         token["tz"] shouldBe "Europe/Madrid"
         token["locale"] shouldBe "es"
         token["aud"].toString().contains("vivara-api") shouldBe true

@@ -49,10 +49,10 @@ setup() {
 
 @test "bad, reserved and used names are refused and change nothing" {
   before=$(cd "$VIVARA_ROOT" && find . -type f | sort | md5sum)
-  "$script" booking
+  "$script" sample-shop
   after=$(cd "$VIVARA_ROOT" && find . -type f | sort | md5sum)
   [ "$before" != "$after" ]
-  for name in "" ab Booking food_catalog food--catalog -food reference platform-x "a b" object connect otel booking; do
+  for name in "" ab SampleShop food_catalog food--catalog -food reference platform-x "a b" object connect otel sample-shop; do
     run "$script" "$name"
     [ "$status" -eq 2 ] || { echo "accepted '$name'"; return 1; }
   done

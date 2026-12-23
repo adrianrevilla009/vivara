@@ -1,19 +1,23 @@
 # State
 
-Updated: 2026-12-22
+Updated: 2026-12-23
 
 ## Current phase
 
-**Phase 3: Nutrition core** is complete ([plan and exit evidence](phase-3.md),
-[ADR 0011](../adr/0011-nutrition-core.md)), like phases 1 and 2. Phase 4 starts when
-the owner asks for it.
+**Phase 4: Booking and notifications** is in progress ([plan](phase-4.md),
+[ADR 0012](../adr/0012-booking-and-notifications.md)). Phases 1 to 3 are complete. The owner
+asked on 2026-12-23 for phases 4, 5 and 6 one after another, while the weekly usage
+stays under 80%.
 
 ## Step in progress
 
-None.
+Step 4.3: `notification`.
 
 ## Done
 
+- Step 4.2: `booking` with places, weekly and single classes, bookings, waitlist, strikes,
+  check-in and calendar file. Two hundred requests at once for one class fill exactly its seats.
+- Step 4.1: phase plan and ADR 0012.
 - Step 3.9: exit gate: the `nutrition` job of `e2e` and the weekly `food-load` workflow
   with 690,612 real foods; search p95 110 ms at 40 requests per second.
 - Step 3.8: diary, food search, recipes, targets and trends in the web app.
@@ -70,7 +74,7 @@ None.
 
 ## Decisions pending
 
-None. ADRs 0001 to 0011 are accepted.
+None. ADRs 0001 to 0012 are accepted.
 
 ## Waiting for the owner (nothing blocks on it)
 
@@ -82,6 +86,9 @@ None. ADRs 0001 to 0011 are accepted.
 
 ## Known problems
 
+- New permissions of a role (phase 4: `classes:manage`, `bookings:manage`) reach people who are
+  members already when they next choose their tenant. Before real users: write them to
+  Keycloak for everybody when a release changes a role.
 - `food-load` depends on the machine CI gives it: p95 between 61 and 377 ms for the same
   code. When it fails, read the lines that begin with `machine:` and `database:` in its
   log before changing the search. Keep the budget at 200 ms.
@@ -138,7 +145,7 @@ None. ADRs 0001 to 0011 are accepted.
 
 ## Next three steps
 
-1. Plan phase 4 with the owner, starting with alerts (see Known problems).
+1. Steps 4.3 to 4.6: notification, alerts, web app, exit gate. Then phase 5 (commerce).
 2. The owner decides on the text of the consent for health data (see Known problems).
 3. The owner looks at the new screens on a local cluster
    ([Try it locally](../learning/phase-3.md#try-it-locally)).

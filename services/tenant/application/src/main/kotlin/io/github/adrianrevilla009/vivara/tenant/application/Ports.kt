@@ -118,9 +118,26 @@ interface Members {
     fun page(
         after: MemberId?,
         limit: PageSize,
+        filter: MemberFilter = MemberFilter(),
     ): List<Member>
 
     fun usage(): Usage
+}
+
+/** Members with [text] in their name or address, among [people]; null means any. */
+data class MemberFilter(
+    val text: String? = null,
+    val people: Set<ActorId>? = null,
+) {
+    init {
+        require(text == null || text.length in 1..MAX_TEXT)
+        require(people == null || people.size in 1..MAX_PEOPLE)
+    }
+
+    companion object {
+        const val MAX_TEXT = 100
+        const val MAX_PEOPLE = 100
+    }
 }
 
 /** How many people of each kind are members. */

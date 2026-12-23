@@ -74,6 +74,14 @@ paths:
         - name: limit
           in: query
           schema: { type: integer, minimum: 1, maximum: 200, default: 50 }
+        - name: q
+          in: query
+          description: Only members with this text in their name or address.
+          schema: { type: string, minLength: 1, maxLength: 100 }
+        - name: person
+          in: query
+          description: Only these people. Who is no member is left out.
+          schema: { type: array, minItems: 1, maxItems: 100, items: { type: string, format: uuid } }
       responses:
         "200":
           description: One page.
@@ -372,9 +380,10 @@ components:
         limit: { type: [integer, "null"], description: Null means none. }
     Member:
       type: object
-      required: [id, name, email, role, joinedAt]
+      required: [id, personId, name, email, role, joinedAt]
       properties:
         id: { type: string, format: uuid }
+        personId: { type: string, format: uuid, description: How other services name the person. }
         name: { type: [string, "null"] }
         email: { type: string }
         role: { $ref: "#/components/schemas/Role" }

@@ -9,6 +9,12 @@ apis:
   identity:
     root: ../contracts/openapi/identity/v1.yaml
     x-openapi-ts: { output: src/api/identity.gen.ts }
+  booking:
+    root: ../contracts/openapi/booking/v1.yaml
+    x-openapi-ts: { output: src/api/booking.gen.ts }
+  notification:
+    root: ../contracts/openapi/notification/v1.yaml
+    x-openapi-ts: { output: src/api/notification.gen.ts }
   food-catalog:
     root: ../contracts/openapi/food-catalog/v1.yaml
     x-openapi-ts: { output: src/api/food-catalog.gen.ts }

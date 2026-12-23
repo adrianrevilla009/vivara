@@ -70,5 +70,5 @@ export function start(
   resumed(manager, () => ({ tid: TENANT, perms }))
   render(<App userManager={manager} />)
   /** What was sent to change something. */
-  return () => sent.filter(({ to }) => !to.startsWith('GET') && !to.endsWith('/v1/me'))
+  return () => sent.filter(({ to }) => !to.startsWith('GET') && !/\/v1\/me(\/contact)?$/.test(to))
 }

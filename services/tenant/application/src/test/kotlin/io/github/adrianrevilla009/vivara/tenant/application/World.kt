@@ -151,6 +151,7 @@ class World {
             override fun page(
                 after: MemberId?,
                 limit: PageSize,
+                filter: MemberFilter,
             ) = visible().filter { after == null || "${it.id}" > "$after" }.sortedBy { "${it.id}" }.take(limit.value)
 
             override fun usage() =

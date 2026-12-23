@@ -36,9 +36,10 @@ class ManageMembers(
         context: RequestContext,
         after: MemberId?,
         size: PageSize,
+        filter: MemberFilter = MemberFilter(),
     ): Outcome<Refusal, Page<Member>> =
         access.read(context, Permissions.MEMBERS_READ) { _, _ ->
-            val found = stores.members.page(after, size)
+            val found = stores.members.page(after, size, filter)
             val last = found.lastOrNull()?.takeIf { found.size == size.value }
             Outcome.success(Page(found, last?.let { Cursor(it.id.toString()) }))
         }

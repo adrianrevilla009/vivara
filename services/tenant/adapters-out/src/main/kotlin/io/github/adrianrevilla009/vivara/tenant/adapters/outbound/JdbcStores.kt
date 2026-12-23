@@ -4,6 +4,7 @@ import io.github.adrianrevilla009.vivara.platform.kernel.id.ActorId
 import io.github.adrianrevilla009.vivara.platform.kernel.id.TenantId
 import io.github.adrianrevilla009.vivara.platform.kernel.paging.PageSize
 import io.github.adrianrevilla009.vivara.tenant.application.Invitations
+import io.github.adrianrevilla009.vivara.tenant.application.MemberFilter
 import io.github.adrianrevilla009.vivara.tenant.application.Members
 import io.github.adrianrevilla009.vivara.tenant.application.Tenants
 import io.github.adrianrevilla009.vivara.tenant.application.Usage
@@ -148,10 +149,18 @@ class JdbcMembers(
     override fun page(
         after: MemberId?,
         limit: PageSize,
+        filter: MemberFilter,
     ): List<Member> =
         select(
-            "WHERE cast(:after AS uuid) IS NULL OR id > :after ORDER BY id LIMIT :limit",
+            """
+            WHERE (cast(:after AS uuid) IS NULL OR id > :after)
+              AND (cast(:text AS text) IS NULL OR strpos(lower(coalesce(name, '') || ' ' || email), lower(:text)) > 0)
+              AND (cast(:people AS uuid[]) IS NULL OR person_id = ANY (cast(:people AS uuid[])))
+            ORDER BY id LIMIT :limit
+            """.trimIndent(),
             "after" to after?.value,
+            "text" to filter.text,
+            "people" to filter.people?.joinToString(",", "{", "}"),
             "limit" to limit.value,
         )
 

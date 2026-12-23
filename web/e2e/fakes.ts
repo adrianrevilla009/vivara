@@ -17,6 +17,8 @@ export const SOUTH = '0193e0a0-0000-7000-8000-000000000002'
 export interface Tenancy {
   active: string | undefined
   agreed: boolean
+  /** What the person may do, instead of what an administrator may. */
+  perms?: string[]
 }
 
 /** Plays Keycloak: a login page with one button, a session, codes and tokens. */
@@ -69,7 +71,8 @@ export async function fakeKeycloak(page: Page, sent: Sent, tenancy: Tenancy, rea
         ...(tenancy.active && {
           tid: tenancy.active,
           perms:
-            tenancy.active === NORTH ? ['members:read', 'members:invite', 'members:manage'] : [],
+            tenancy.perms ??
+            (tenancy.active === NORTH ? ['members:read', 'members:invite', 'members:manage'] : []),
         }),
       }
       await route.fulfill({

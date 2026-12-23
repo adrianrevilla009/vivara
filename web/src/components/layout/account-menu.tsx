@@ -1,7 +1,8 @@
-import { IconLogout, IconShieldCheck } from '@tabler/icons-react'
+import { IconBell, IconLogout, IconShieldCheck } from '@tabler/icons-react'
 import { useTranslation } from 'react-i18next'
 import { useAuth } from 'react-oidc-context'
 import { Link } from 'react-router'
+import { useStopPush } from '@/api/notification'
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -14,8 +15,14 @@ import {
 export function AccountMenu({ consents = true }: { consents?: boolean }) {
   const { t } = useTranslation()
   const auth = useAuth()
+  const stopPush = useStopPush()
   const user = auth.user
   const name = user?.profile.name ?? user?.profile.preferred_username ?? user?.profile.sub ?? ''
+  /** Whoever uses this browser next must not read the messages of the last person. */
+  const signOut = async () => {
+    await stopPush()
+    await auth.signoutRedirect()
+  }
   const initials = name
     .split(/\s+/)
     .slice(0, 2)
@@ -34,14 +41,22 @@ export function AccountMenu({ consents = true }: { consents?: boolean }) {
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
         {consents && (
-          <DropdownMenuItem asChild>
-            <Link to="/consents">
-              <IconShieldCheck aria-hidden />
-              {t('account.consents')}
-            </Link>
-          </DropdownMenuItem>
+          <>
+            <DropdownMenuItem asChild>
+              <Link to="/notifications">
+                <IconBell aria-hidden />
+                {t('account.notifications')}
+              </Link>
+            </DropdownMenuItem>
+            <DropdownMenuItem asChild>
+              <Link to="/consents">
+                <IconShieldCheck aria-hidden />
+                {t('account.consents')}
+              </Link>
+            </DropdownMenuItem>
+          </>
         )}
-        <DropdownMenuItem onSelect={() => void auth.signoutRedirect()}>
+        <DropdownMenuItem onSelect={() => void signOut()}>
           <IconLogout aria-hidden />
           {t('account.signOut')}
         </DropdownMenuItem>

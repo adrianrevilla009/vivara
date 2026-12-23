@@ -1,0 +1,59 @@
+# Addresses and credentials come from the environment (see deploy/components/billing).
+spring:
+  application:
+    name: billing
+  threads:
+    virtual:
+      enabled: true
+  datasource:
+    url: ${DB_URL}
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+    hikari:
+      maximum-pool-size: 10
+  flyway:
+    locations: classpath:db/platform,classpath:db/migration
+    # Platform tables (0.x) may gain a migration after the service has its own (1 and up).
+    out-of-order: true
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS}
+    consumer:
+      auto-offset-reset: earliest
+      value-deserializer: org.apache.kafka.common.serialization.ByteArrayDeserializer
+    producer:
+      acks: all
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          # The issuer is the public address; the keys are fetched inside the cluster.
+          issuer-uri: ${OIDC_ISSUER}
+          jwk-set-uri: ${OIDC_JWKS_URI}
+          audiences: vivara-api
+
+vivara:
+  stripe:
+    api-key: ${STRIPE_API_KEY}
+    api-base: ${STRIPE_API_BASE}
+    platform-secret: ${STRIPE_PLATFORM_SECRET}
+    accounts-secret: ${STRIPE_ACCOUNTS_SECRET}
+    fee-percent: 1
+    app-url: ${APP_URL}
+  expiry:
+    every: PT1H
+  security:
+    # Stripe has no token; its signature is checked instead.
+    public-paths: ["/actuator/health/**", /v1/stripe-events]
+
+server:
+  forward-headers-strategy: framework
+
+management:
+  endpoint:
+    health:
+      probes:
+        enabled: true
+  endpoints:
+    web:
+      exposure:
+        include: health

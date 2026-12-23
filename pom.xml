@@ -79,6 +79,11 @@
     <module>services/notification/adapters-in</module>
     <module>services/notification/adapters-out</module>
     <module>services/notification/bootstrap</module>
+    <module>services/billing/domain</module>
+    <module>services/billing/application</module>
+    <module>services/billing/adapters-in</module>
+    <module>services/billing/adapters-out</module>
+    <module>services/billing/bootstrap</module>
     <module>tools/image-probe</module>
   </modules>
 

@@ -1,0 +1,10 @@
+{
+  "type": "record",
+  "name": "SubscriptionChanged",
+  "namespace": "io.github.adrianrevilla009.vivara.billing.v1",
+  "doc": "What a tenant pays the platform for changed. Topic vivara.billing.subscription.v1, key is the tenant id; tenant and event id are headers. The newest counts.",
+  "fields": [
+    { "name": "plan", "type": "string", "doc": "The plan in force: STARTER, GROWTH or UNLIMITED. STARTER after a subscription has ended." },
+    { "name": "occurredAt", "type": { "type": "long", "logicalType": "timestamp-millis" } }
+  ]
+}

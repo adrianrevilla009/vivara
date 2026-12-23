@@ -1,0 +1,17 @@
+# The gateway calls the service, and the stand-in for Stripe; other services use its events.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-gateway
+spec:
+  podSelector: {}
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchExpressions:
+              - key: kubernetes.io/metadata.name
+                operator: In
+                values: [envoy-gateway-system, vivara-stripe]
+      ports:
+        - port: 8080

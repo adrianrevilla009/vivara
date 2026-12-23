@@ -1,0 +1,13 @@
+{
+  "type": "record",
+  "name": "CreditsRequested",
+  "namespace": "io.github.adrianrevilla009.vivara.booking.v1",
+  "doc": "A booking needs credits, or needs them no more. Topic vivara.booking.credit-request.v1, key bookingId; tenant and event id are headers. PAY is answered with CreditsAnswered; RELEASE is final and has no answer.",
+  "fields": [
+    { "name": "bookingId", "type": { "type": "string", "logicalType": "uuid" } },
+    { "name": "action", "type": "string", "doc": "PAY or RELEASE." },
+    { "name": "personId", "type": { "type": "string", "logicalType": "uuid" } },
+    { "name": "credits", "type": "int" },
+    { "name": "occurredAt", "type": { "type": "long", "logicalType": "timestamp-millis" } }
+  ]
+}

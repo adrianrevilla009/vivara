@@ -30,3 +30,5 @@ components:
   - query-service
   - booking
   - notification
+  - stripe-fake
+  - billing

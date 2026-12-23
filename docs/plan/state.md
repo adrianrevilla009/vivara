@@ -11,10 +11,12 @@ stays under 80%.
 
 ## Step in progress
 
-Step 4.3: `notification`.
+Step 4.4: alerts.
 
 ## Done
 
+- Step 4.3: `notification` with email, web push, reminders, preferences, quiet hours, five attempts
+  and a list of failed messages for operators.
 - Step 4.2: `booking` with places, weekly and single classes, bookings, waitlist, strikes,
   check-in and calendar file. Two hundred requests at once for one class fill exactly its seats.
 - Step 4.1: phase plan and ADR 0012.

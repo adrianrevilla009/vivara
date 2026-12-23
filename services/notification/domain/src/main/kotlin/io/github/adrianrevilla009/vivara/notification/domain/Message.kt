@@ -1,0 +1,111 @@
+package io.github.adrianrevilla009.vivara.notification.domain
+
+import java.time.Duration
+import java.time.Instant
+import java.time.ZoneId
+import java.util.UUID
+
+enum class Channel { EMAIL, PUSH }
+
+enum class Kind {
+    /** The person booked a class. */
+    CONFIRMED,
+
+    /** The person moved up from the waitlist. */
+    PROMOTED,
+    CLASS_CANCELLED,
+    REMINDER,
+}
+
+enum class MessageState {
+    PENDING,
+    SENT,
+
+    /** Every attempt failed. It stays until somebody sends it again: the dead letter. */
+    FAILED,
+
+    /** What it was about does not hold any more. */
+    CANCELLED,
+
+    /** The person does not want it, cannot be reached this way, or it is too late. */
+    SKIPPED,
+}
+
+@JvmInline
+value class MessageId(
+    val value: UUID,
+) {
+    override fun toString() = value.toString()
+}
+
+@JvmInline
+value class BookingId(
+    val value: UUID,
+) {
+    override fun toString() = value.toString()
+}
+
+/** The class a message is about. */
+data class ClassFacts(
+    val name: String,
+    val place: String,
+    val zone: ZoneId,
+    val startsAt: Instant,
+)
+
+data class Message(
+    val id: MessageId,
+    val reader: Reader,
+    val booking: BookingId,
+    val kind: Kind,
+    val channel: Channel,
+    val about: ClassFacts,
+    val dueAt: Instant,
+    val state: MessageState = MessageState.PENDING,
+    /** Attempts to send it so far, a running one included. */
+    val attempts: Int = 0,
+) {
+    /** Later it is of no use. A cancelled class is worth knowing for another day. */
+    val expiresAt: Instant
+        get() = if (kind == Kind.CLASS_CANCELLED) about.startsAt + Duration.ofDays(1) else about.startsAt
+
+    /** What to do with it at [now], for somebody who is reached through [contact]. */
+    fun departure(
+        contact: Contact?,
+        now: Instant,
+    ): Departure {
+        val quietUntil =
+            contact
+                ?.preferences
+                ?.quiet
+                ?.takeIf { kind == Kind.REMINDER }
+                ?.endAfter(now, contact.zone)
+        return when {
+            now >= expiresAt -> Departure.Skip
+            contact == null || !contact.preferences.allows(channel) -> Departure.Skip
+            quietUntil != null && quietUntil < about.startsAt -> Departure.Wait(quietUntil)
+            else -> Departure.Go(contact)
+        }
+    }
+
+    /** The next attempt after one that failed at [now], or null when that was the last. */
+    fun retryAt(now: Instant): Instant? = PAUSES.getOrNull(attempts - 1)?.let { now + it }?.takeIf { it < expiresAt }
+
+    companion object {
+        /** Five attempts over a bit more than three hours. */
+        val PAUSES: List<Duration> =
+            listOf(Duration.ofMinutes(1), Duration.ofMinutes(10), Duration.ofMinutes(45), Duration.ofMinutes(150))
+    }
+}
+
+sealed interface Departure {
+    data object Skip : Departure
+
+    data class Wait(
+        val until: Instant,
+    ) : Departure
+
+    data class Go(
+        val contact: Contact,
+    ) : Departure
+}

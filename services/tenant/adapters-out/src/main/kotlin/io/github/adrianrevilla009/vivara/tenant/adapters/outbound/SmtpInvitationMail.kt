@@ -22,7 +22,7 @@ data class InvitationMailProperties(
     val acceptUrl: String,
 )
 
-/** Plain text on purpose. The notification service takes over in phase 4. */
+/** Plain text on purpose. It stays in this service: the link is a secret that no table or topic may hold (ADR 0012). */
 @Component
 @EnableConfigurationProperties(InvitationMailProperties::class)
 class SmtpInvitationMail(

@@ -29,3 +29,4 @@ components:
   - nutrition
   - query-service
   - booking
+  - notification

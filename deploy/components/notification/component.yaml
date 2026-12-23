@@ -1,0 +1,14 @@
+name: notification
+description: Messages about classes by email and web push, with reminders and retries, released by canary
+group: services
+layer: optional
+namespace: vivara-notification
+needs: [envoy-gateway, keycloak, mailpit, postgres, kafka, debezium-connect, argo-rollouts]
+memoryMi: 640
+prepare: prepare.sh
+manifests: manifests
+ready:
+  - resource: rollout.argoproj.io/notification
+    condition: Healthy
+after: after.sh
+cleanup: cleanup.sh

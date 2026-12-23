@@ -9,6 +9,7 @@ release separately.
 ### Phase 4: Booking and notifications
 
 - build(tools): pin promtool for the tests of the alert rules
+- feat(notification): email and web push with reminders and retries
 - feat(booking): classes, bookings, waitlist and check-in
 
 ### Phase 3: Nutrition core

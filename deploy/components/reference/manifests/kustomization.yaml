@@ -18,4 +18,4 @@ resources:
 images:
   - name: reference
     newName: ghcr.io/adrianrevilla009/vivara/reference
-    digest: sha256:dd9359f31d351debc5c88b4e4cb1b49cd4c4636cc6b1d6d3a58f4ca0b7a1a31d
+    digest: sha256:e56b120297bfd60c130f838abdd16c3b39ca26e6536384fa32b4eb35f88a757d

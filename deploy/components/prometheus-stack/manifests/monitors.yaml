@@ -1,0 +1,23 @@
+# What Prometheus reads outside the collector: PostgreSQL's own exporter (CloudNativePG)
+# and the Kafka exporter (Strimzi).
+apiVersion: monitoring.coreos.com/v1
+kind: PodMonitor
+metadata:
+  name: postgres
+spec:
+  namespaceSelector: {matchNames: [vivara-postgres]}
+  selector:
+    matchLabels: {cnpg.io/cluster: vivara}
+  podMetricsEndpoints:
+    - {port: metrics, interval: 30s}
+---
+apiVersion: monitoring.coreos.com/v1
+kind: PodMonitor
+metadata:
+  name: kafka-exporter
+spec:
+  namespaceSelector: {matchNames: [vivara-kafka]}
+  selector:
+    matchLabels: {strimzi.io/name: vivara-kafka-exporter}
+  podMetricsEndpoints:
+    - {port: tcp-prometheus, interval: 30s}

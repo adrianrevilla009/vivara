@@ -54,3 +54,10 @@ spec:
       min.insync.replicas: 1
       auto.create.topics.enable: true
       num.partitions: 3
+  # Offsets of topics and consumer groups for the alerts (dead letters, lag).
+  kafkaExporter:
+    topicRegex: "vivara\\..*"
+    groupRegex: ".*"
+    resources:
+      requests: {cpu: 10m, memory: 32Mi}
+      limits: {memory: 96Mi}

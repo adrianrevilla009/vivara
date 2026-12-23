@@ -31,6 +31,13 @@ const known = {
   'booking.already-checked-in': 'problem.bookingAlreadyCheckedIn',
   'booking.wrong-state': 'problem.bookingWrongState',
   'notification.too-many-browsers': 'problem.tooManyBrowsers',
+  'billing.limit-reached': 'problem.billingLimitReached',
+  'billing.cannot-sell': 'problem.billingCannotSell',
+  'billing.archived': 'problem.billingArchived',
+  'billing.already-member': 'problem.billingAlreadyMember',
+  'billing.same-plan': 'problem.billingSamePlan',
+  'billing.not-refundable': 'problem.billingNotRefundable',
+  'billing.provider-away': 'problem.billingProviderAway',
   'identity.outdated-text': 'problem.outdatedText',
 } as const
 

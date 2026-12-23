@@ -3,9 +3,12 @@ import {
   IconCalendarEvent,
   IconChartBar,
   IconChefHat,
+  IconCoins,
   IconHome,
   IconNotebook,
   IconPackage,
+  IconReceiptEuro,
+  IconShoppingBag,
   IconTarget,
   IconTicket,
   IconUsers,
@@ -19,6 +22,7 @@ const links = [
   { to: '/', label: 'nav.home', icon: IconHome, needs: undefined },
   { to: '/timetable', label: 'nav.timetable', icon: IconCalendarEvent, needs: undefined },
   { to: '/bookings', label: 'nav.bookings', icon: IconTicket, needs: undefined },
+  { to: '/shop', label: 'nav.shop', icon: IconShoppingBag, needs: undefined },
   { to: '/diary', label: 'nav.diary', icon: IconNotebook, needs: undefined },
   { to: '/recipes', label: 'nav.recipes', icon: IconChefHat, needs: undefined },
   { to: '/targets', label: 'nav.targets', icon: IconTarget, needs: undefined },
@@ -26,6 +30,8 @@ const links = [
   { to: '/items', label: 'nav.items', icon: IconPackage, needs: undefined },
   { to: '/planning', label: 'nav.planning', icon: IconCalendarCog, needs: 'classes:manage' },
   { to: '/members', label: 'nav.members', icon: IconUsers, needs: 'members:read' },
+  { to: '/credits', label: 'nav.credits', icon: IconCoins, needs: 'credits:manage' },
+  { to: '/billing', label: 'nav.billing', icon: IconReceiptEuro, needs: 'billing:manage' },
 ] as const
 
 export function MainNav({ onNavigate }: { onNavigate?: () => void }) {

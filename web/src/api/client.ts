@@ -1,6 +1,7 @@
 import createClient, { type Client } from 'openapi-fetch'
 import type { UserManager } from 'oidc-client-ts'
 import { tracingMiddleware } from '@/telemetry/telemetry'
+import type { paths as BillingPaths, components as Billing } from './billing.gen'
 import type { paths as BookingPaths, components as Booking } from './booking.gen'
 import type { paths as FoodPaths, components as Foods } from './food-catalog.gen'
 import type { paths as IdentityPaths, components as Identity } from './identity.gen'
@@ -17,6 +18,7 @@ export interface Apis {
   foods: Client<FoodPaths>
   nutrition: Client<NutritionPaths>
   query: Client<QueryPaths>
+  billing: Client<BillingPaths>
   booking: Client<BookingPaths>
   notification: Client<NotificationPaths>
 }
@@ -51,6 +53,10 @@ export type PlanClass = Booking['schemas']['PlanClass']
 export type PlanWeeklyClass = Booking['schemas']['PlanWeeklyClass']
 export type Policy = Booking['schemas']['Policy']
 export type Preferences = Notification['schemas']['Preferences']
+export type Product = Billing['schemas']['Product']
+export type NewProduct = Billing['schemas']['NewProduct']
+export type Credits = Billing['schemas']['Credits']
+export type Invoice = Billing['schemas']['Invoice']
 export type Overview = Query['schemas']['Overview']
 
 type Session = Pick<UserManager, 'getUser' | 'removeUser'>
@@ -63,6 +69,7 @@ export function createApis(session: Session): Apis {
     foods: createApi<FoodPaths>(session, 'food-catalog'),
     nutrition: createApi<NutritionPaths>(session, 'nutrition'),
     query: createApi<QueryPaths>(session, 'query-service'),
+    billing: createApi<BillingPaths>(session, 'billing'),
     booking: createApi<BookingPaths>(session, 'booking'),
     notification: createApi<NotificationPaths>(session, 'notification'),
   }

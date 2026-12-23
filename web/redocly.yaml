@@ -9,6 +9,9 @@ apis:
   identity:
     root: ../contracts/openapi/identity/v1.yaml
     x-openapi-ts: { output: src/api/identity.gen.ts }
+  billing:
+    root: ../contracts/openapi/billing/v1.yaml
+    x-openapi-ts: { output: src/api/billing.gen.ts }
   booking:
     root: ../contracts/openapi/booking/v1.yaml
     x-openapi-ts: { output: src/api/booking.gen.ts }

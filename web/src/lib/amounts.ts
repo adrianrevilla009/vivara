@@ -34,6 +34,8 @@ export function useAmounts() {
   return {
     region,
     plain,
+    money: (cents: number) =>
+      new Intl.NumberFormat(region, { style: 'currency', currency: 'EUR' }).format(cents / 100),
     nutrient: (key: string, value: number) =>
       `${plain(value, key === 'energyKcal' ? 0 : 1)} ${unitOf(key)}`,
   }

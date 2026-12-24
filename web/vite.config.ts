@@ -11,6 +11,8 @@ export default defineConfig({
   build: {
     // Files stay files: the content security policy refuses fonts inside the stylesheet.
     assetsInlineLimit: 0,
+    // The video client is this large, and only loaded in a session.
+    chunkSizeWarningLimit: 600,
     // silent.html is the page the hidden login frame returns to.
     rolldownOptions: { input: { main: path('./index.html'), silent: path('./silent.html') } },
   },

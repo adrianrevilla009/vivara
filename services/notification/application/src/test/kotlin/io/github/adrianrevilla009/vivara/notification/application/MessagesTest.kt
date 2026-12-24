@@ -1,5 +1,7 @@
 package io.github.adrianrevilla009.vivara.notification.application
 
+import io.github.adrianrevilla009.vivara.notification.domain.AppointmentChange
+import io.github.adrianrevilla009.vivara.notification.domain.AppointmentNews
 import io.github.adrianrevilla009.vivara.notification.domain.BookingChange
 import io.github.adrianrevilla009.vivara.notification.domain.BookingId
 import io.github.adrianrevilla009.vivara.notification.domain.Channel
@@ -9,6 +11,7 @@ import io.github.adrianrevilla009.vivara.notification.domain.Language
 import io.github.adrianrevilla009.vivara.notification.domain.MessageId
 import io.github.adrianrevilla009.vivara.notification.domain.MessageState
 import io.github.adrianrevilla009.vivara.notification.domain.Preferences
+import io.github.adrianrevilla009.vivara.notification.domain.Reader
 import io.github.adrianrevilla009.vivara.platform.kernel.Outcome
 import io.github.adrianrevilla009.vivara.platform.kernel.context.Actor
 import io.github.adrianrevilla009.vivara.platform.kernel.id.ActorId
@@ -51,6 +54,31 @@ class MessagesTest {
 
         office.states() shouldContainExactly
             listOf(Kind.CONFIRMED to MessageState.SENT, Kind.REMINDER to MessageState.CANCELLED)
+    }
+
+    @Test
+    fun `a cancelled appointment reminds neither of the two`() {
+        val other = Reader(office.ana.tenant, ActorId.new())
+        val booked = office.news(BookingChange.BOOKED)
+        val news =
+            AppointmentNews(
+                booked.booking,
+                1,
+                listOf(office.ana, other),
+                other.person,
+                AppointmentChange.BOOKED,
+                booked.about.copy(place = ""),
+            )
+        office.introduce()
+        office.plan.hear(news)
+        send()
+        office.sent shouldContainExactly listOf("ana@example.com: New appointment: Yoga")
+
+        office.plan.hear(news.copy(revision = 2, by = office.ana.person, change = AppointmentChange.CANCELLED))
+
+        val waiting = office.messages.values.filter { it.state == MessageState.PENDING }
+        waiting.map { it.reader to it.kind }.distinct() shouldContainExactly
+            listOf(other to Kind.APPOINTMENT_CANCELLED)
     }
 
     @Test

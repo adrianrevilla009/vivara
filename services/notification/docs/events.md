@@ -6,6 +6,7 @@ failed message again, and `message.failed-listed` (access), when one looks at th
 | Listens to | Group | Why |
 | --- | --- | --- |
 | `BookingChanged` on `vivara.booking.booking.v1` | `notification-bookings` | Confirmations, promotions, cancelled classes and reminders |
+| `AppointmentChanged` on `vivara.video-sessions.appointment.v1` | `notification-appointments` | New and cancelled appointments, and reminders for both people |
 | `MembershipChanged` on `vivara.tenant.membership.v1` | `notification-members` | Forgets the contact of who leaves |
 
-A change of a booking that this service does not know yet calls for no message.
+A change of a booking or an appointment that this service does not know yet calls for no message.

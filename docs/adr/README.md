@@ -20,3 +20,4 @@ change its decision: a new ADR supersedes it.
 | [0012](0012-booking-and-notifications.md) | Booking and notifications | Accepted |
 | [0013](0013-commerce.md) | Commerce | Accepted |
 | [0014](0014-food-from-photos-and-words.md) | Food from photos and words | Accepted |
+| [0015](0015-video-sessions-and-chat.md) | Video sessions and chat | Accepted |

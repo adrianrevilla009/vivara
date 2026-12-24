@@ -1,20 +1,21 @@
 # State
 
-Updated: 2026-12-23
+Updated: 2026-12-24
 
 ## Current phase
 
-Phases 1 to 6 are complete, the last one being **Phase 6: AI** ([plan](phase-6.md),
-[ADR 0014](../adr/0014-food-from-photos-and-words.md)). The owner
-asked on 2026-12-23 for phases 4, 5 and 6 one after another, while the weekly usage
-stays under 80%.
+**Phase 7: Teleconsultation and chat** ([plan](phase-7.md),
+[ADR 0015](../adr/0015-video-sessions-and-chat.md)). Phases 1 to 6 are complete. The owner
+asked on 2026-12-24 for all phases that are left (7, 8 and 9), without stops between them.
 
 ## Step in progress
 
-None. Phase 7 has not begun.
+Step 7.5: chat ([brief](briefs/phase-7.md)).
 
 ## Done
 
+- Steps 7.1 to 7.4: `video-sessions` with LiveKit, messages about appointments, and the screens.
+  An existing cluster needs `task cluster:reset` for the video port.
 - Step 6.5: exit gate: the `nutrition` job of `e2e` ([evidence](phase-6.md#exit-gate)).
 - Step 6.4: accuracy report ([numbers](../evaluation/README.md)).
 - Step 6.3: "Photo or words" in the diary: guesses are checked, corrected and logged.

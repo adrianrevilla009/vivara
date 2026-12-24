@@ -20,7 +20,11 @@ export function useMyDay(date: string) {
 }
 
 /** Stands where something would be written that needs the consent for health data. */
-export function HealthConsent() {
+export function HealthConsent({
+  session = false,
+}: {
+  /** Before a session, not in the diary. */ session?: boolean
+}) {
   const { t } = useTranslation()
   const { consent, agreed } = useHealthConsent()
   const decide = useDecide()
@@ -34,16 +38,18 @@ export function HealthConsent() {
   return (
     <Card>
       <CardContent className="grid justify-items-start gap-3">
-        <h2 className="font-semibold">{t('healthData.title')}</h2>
+        <h2 className="font-semibold">{t(session ? 'session.consent' : 'healthData.title')}</h2>
         <p className="text-sm">{t('consents.HEALTH_DATA.text')}</p>
-        <p className="text-muted-foreground text-sm">{t('healthData.private')}</p>
+        <p className="text-muted-foreground text-sm">
+          {t(session ? 'session.consentText' : 'healthData.private')}
+        </p>
         <Button
           disabled={!consent || decide.isPending}
           onClick={() => {
             if (consent) decide.mutate([{ consent, granted: true }])
           }}
         >
-          {t('healthData.agree')}
+          {t(session ? 'session.agree' : 'healthData.agree')}
         </Button>
         {decide.error && (
           <p role="alert" className="text-destructive text-sm">

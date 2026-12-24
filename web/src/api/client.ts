@@ -11,6 +11,7 @@ import type { paths as PhotoPaths, components as Photos } from './photo-analysis
 import type { paths as QueryPaths, components as Query } from './query-service.gen'
 import type { paths as ReferencePaths, components } from './reference.gen'
 import type { paths as TenantPaths, components as Tenancy } from './tenant.gen'
+import type { paths as SessionPaths, components as Sessions } from './video-sessions.gen'
 
 export interface Apis {
   reference: Client<ReferencePaths>
@@ -23,6 +24,7 @@ export interface Apis {
   billing: Client<BillingPaths>
   booking: Client<BookingPaths>
   notification: Client<NotificationPaths>
+  sessions: Client<SessionPaths>
 }
 export type Problem = components['schemas']['Problem']
 export type Item = components['schemas']['Item']
@@ -62,6 +64,10 @@ export type Invoice = Billing['schemas']['Invoice']
 export type Analysis = Photos['schemas']['Analysis']
 export type Candidate = Photos['schemas']['Candidate']
 export type Eaten = Photos['schemas']['Eaten']
+export type Appointment = Sessions['schemas']['Appointment']
+export type Offer = Sessions['schemas']['Offer']
+export type Summary = Sessions['schemas']['Summary']
+export type Ticket = NonNullable<Sessions['schemas']['Ticket']['ticket']>
 export type Overview = Query['schemas']['Overview']
 
 type Session = Pick<UserManager, 'getUser' | 'removeUser'>
@@ -78,6 +84,7 @@ export function createApis(session: Session): Apis {
     billing: createApi<BillingPaths>(session, 'billing'),
     booking: createApi<BookingPaths>(session, 'booking'),
     notification: createApi<NotificationPaths>(session, 'notification'),
+    sessions: createApi<SessionPaths>(session, 'video-sessions'),
   }
 }
 

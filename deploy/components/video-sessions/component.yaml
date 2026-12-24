@@ -1,0 +1,14 @@
+name: video-sessions
+description: Appointments with professionals, their video sessions and notes; released by canary
+group: services
+layer: optional
+namespace: vivara-video-sessions
+needs: [envoy-gateway, keycloak, postgres, kafka, debezium-connect, argo-rollouts, livekit]
+memoryMi: 640
+prepare: prepare.sh
+manifests: manifests
+ready:
+  - resource: rollout.argoproj.io/video-sessions
+    condition: Healthy
+after: after.sh
+cleanup: cleanup.sh

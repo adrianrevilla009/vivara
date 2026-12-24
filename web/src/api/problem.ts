@@ -41,6 +41,13 @@ const known = {
   'billing.same-plan': 'problem.billingSamePlan',
   'billing.not-refundable': 'problem.billingNotRefundable',
   'billing.provider-away': 'problem.billingProviderAway',
+  'video-sessions.slot-taken': 'problem.slotTaken',
+  'video-sessions.too-many': 'problem.tooManyAppointments',
+  'video-sessions.too-early': 'problem.sessionTooEarly',
+  'video-sessions.too-late': 'problem.sessionTooLate',
+  'video-sessions.wrong-state': 'problem.sessionOver',
+  'video-sessions.consent-needed': 'problem.clientConsent',
+  'video-sessions.rooms-away': 'problem.roomsAway',
   'identity.outdated-text': 'problem.outdatedText',
 } as const
 

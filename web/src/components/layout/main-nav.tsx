@@ -12,6 +12,7 @@ import {
   IconTarget,
   IconTicket,
   IconUsers,
+  IconVideo,
 } from '@tabler/icons-react'
 import { useTranslation } from 'react-i18next'
 import { NavLink } from 'react-router'
@@ -22,6 +23,7 @@ const links = [
   { to: '/', label: 'nav.home', icon: IconHome, needs: undefined },
   { to: '/timetable', label: 'nav.timetable', icon: IconCalendarEvent, needs: undefined },
   { to: '/bookings', label: 'nav.bookings', icon: IconTicket, needs: undefined },
+  { to: '/appointments', label: 'nav.appointments', icon: IconVideo, needs: undefined },
   { to: '/shop', label: 'nav.shop', icon: IconShoppingBag, needs: undefined },
   { to: '/diary', label: 'nav.diary', icon: IconNotebook, needs: undefined },
   { to: '/recipes', label: 'nav.recipes', icon: IconChefHat, needs: undefined },

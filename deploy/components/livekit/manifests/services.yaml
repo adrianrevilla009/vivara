@@ -1,0 +1,30 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: livekit
+  labels:
+    app.kubernetes.io/name: livekit
+spec:
+  selector:
+    app.kubernetes.io/name: livekit
+  ports:
+    - name: http
+      port: 7880
+      targetPort: http
+---
+# Media does not pass the gateway. k3s opens the port on its node and k3d publishes it on
+# 127.0.0.1 only (deploy/local/k3d.yaml).
+apiVersion: v1
+kind: Service
+metadata:
+  name: livekit-media
+  labels:
+    app.kubernetes.io/name: livekit
+spec:
+  type: LoadBalancer
+  selector:
+    app.kubernetes.io/name: livekit
+  ports:
+    - name: media
+      port: 7881
+      targetPort: media

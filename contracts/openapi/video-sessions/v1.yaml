@@ -1,0 +1,502 @@
+openapi: 3.1.0
+info:
+  title: Vivara video sessions API
+  version: 1.0.0
+  description: >-
+    Appointments between a client and a professional of the tenant, the video room they lead to, what the client
+    answers before and what the professional writes down after. An appointment is seen by its two people only.
+    Behind the gateway it is served under `/api/video-sessions`.
+  license: { name: MIT, identifier: MIT }
+servers:
+  - url: https://app.vivara.localhost/api/video-sessions
+security:
+  - bearer: []
+tags:
+  - name: offers
+    description: What professionals offer and when.
+  - name: appointments
+    description: Appointments of the caller, as client or as professional.
+  - name: notes
+    description: Health data about the client; writing needs the consent HEALTH_DATA of the client.
+paths:
+  /v1/professionals:
+    get:
+      operationId: listProfessionals
+      summary: Who offers appointments
+      tags: [offers]
+      responses:
+        "200":
+          description: The professionals of the tenant.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Professionals" }
+        default: { $ref: "#/components/responses/Problem" }
+  /v1/professionals/{id}/slots:
+    get:
+      operationId: listSlots
+      summary: When a professional is free
+      description: >-
+        Beginnings of appointments that can be booked, from one hour ahead to four weeks ahead.
+      tags: [offers]
+      parameters:
+        - { name: id, in: path, required: true, description: The person id of the professional., schema: { type: string, format: uuid } }
+      responses:
+        "200":
+          description: The free slots in order.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Slots" }
+        "404": { $ref: "#/components/responses/Problem" }
+        default: { $ref: "#/components/responses/Problem" }
+  /v1/me/offer:
+    get:
+      operationId: readOffer
+      summary: What the caller offers
+      description: >-
+        Needs `appointments:manage`. 404 when nothing is offered yet.
+      tags: [offers]
+      responses:
+        "200":
+          description: The offer.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Offer" }
+        "403": { $ref: "#/components/responses/Problem" }
+        "404": { $ref: "#/components/responses/Problem" }
+        default: { $ref: "#/components/responses/Problem" }
+    put:
+      operationId: changeOffer
+      summary: Say what the caller offers and when
+      description: >-
+        Needs `appointments:manage`. Appointments that are booked already stay as they are.
+      tags: [offers]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/Offer" }
+      responses:
+        "204": { description: Stored. }
+        "403": { $ref: "#/components/responses/Problem" }
+        "422": { $ref: "#/components/responses/Problem" }
+        default: { $ref: "#/components/responses/Problem" }
+    delete:
+      operationId: withdrawOffer
+      summary: Offer no more appointments
+      description: >-
+        Booked appointments stay.
+      tags: [offers]
+      responses:
+        "204": { description: Withdrawn. }
+        "403": { $ref: "#/components/responses/Problem" }
+        default: { $ref: "#/components/responses/Problem" }
+  /v1/appointments:
+    get:
+      operationId: listAppointments
+      summary: The appointments of the caller
+      description: >-
+        As client and as professional, those of the last 90 days included, in the order of their start.
+      tags: [appointments]
+      responses:
+        "200":
+          description: The appointments.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Appointments" }
+        default: { $ref: "#/components/responses/Problem" }
+    post:
+      operationId: bookAppointment
+      summary: Book a free slot of a professional
+      description: >-
+        `video-sessions.slot-taken` when somebody was faster or the caller has another appointment then, `video-sessions.too-many` above ten coming appointments.
+      tags: [appointments]
+      parameters:
+        - { $ref: "#/components/parameters/Key" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/BookAppointment" }
+      responses:
+        "201":
+          description: Booked.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Created" }
+        "404": { $ref: "#/components/responses/Problem" }
+        "409": { $ref: "#/components/responses/Problem" }
+        "422": { $ref: "#/components/responses/Problem" }
+        default: { $ref: "#/components/responses/Problem" }
+  /v1/me/clients/{id}/appointments:
+    post:
+      operationId: bookForClient
+      summary: Book an appointment for a client
+      description: >-
+        Needs `appointments:manage` and an offer, whose length and questions it takes. Any time in the next four weeks, also outside of the usual hours.
+      tags: [appointments]
+      parameters:
+        - { $ref: "#/components/parameters/Key" }
+        - { name: id, in: path, required: true, description: The person id of the client., schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/BookForClient" }
+      responses:
+        "201":
+          description: Booked.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Created" }
+        "403": { $ref: "#/components/responses/Problem" }
+        "409": { $ref: "#/components/responses/Problem" }
+        "422": { $ref: "#/components/responses/Problem" }
+        default: { $ref: "#/components/responses/Problem" }
+  /v1/appointments/{id}:
+    get:
+      operationId: readAppointment
+      summary: One appointment of the caller
+      tags: [appointments]
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+      responses:
+        "200":
+          description: The appointment.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Appointment" }
+        "404": { $ref: "#/components/responses/Problem" }
+        default: { $ref: "#/components/responses/Problem" }
+    delete:
+      operationId: cancelAppointment
+      summary: Cancel an appointment
+      description: >-
+        Both can, until the room is open. Repeating it changes nothing.
+      tags: [appointments]
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+      responses:
+        "204": { description: Cancelled. }
+        "404": { $ref: "#/components/responses/Problem" }
+        "409": { $ref: "#/components/responses/Problem" }
+        default: { $ref: "#/components/responses/Problem" }
+  /v1/appointments/{id}/opening:
+    post:
+      operationId: openRoom
+      summary: Open the room and let the client in
+      description: >-
+        The professional only, from 15 minutes before the start to the planned end. Repeating it changes nothing.
+      tags: [appointments]
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+      responses:
+        "204": { description: Open. }
+        "404": { $ref: "#/components/responses/Problem" }
+        "409": { $ref: "#/components/responses/Problem" }
+        "503": { $ref: "#/components/responses/Problem" }
+        default: { $ref: "#/components/responses/Problem" }
+  /v1/appointments/{id}/end:
+    post:
+      operationId: endSession
+      summary: End the session for both
+      description: >-
+        The professional only. The room is closed and nobody can come back.
+      tags: [appointments]
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+      responses:
+        "204": { description: Ended. }
+        "404": { $ref: "#/components/responses/Problem" }
+        "409": { $ref: "#/components/responses/Problem" }
+        default: { $ref: "#/components/responses/Problem" }
+  /v1/appointments/{id}/ticket:
+    post:
+      operationId: askForTicket
+      summary: Ask to be let into the room
+      description: >-
+        A ticket lets one person into one room and has to be used within minutes; ask again to come back. Without a ticket the caller is in the waiting room, because the professional has not opened the room yet.
+      tags: [appointments]
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+      responses:
+        "200":
+          description: The ticket or null.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Ticket" }
+        "404": { $ref: "#/components/responses/Problem" }
+        "409": { $ref: "#/components/responses/Problem" }
+        default: { $ref: "#/components/responses/Problem" }
+  /v1/appointments/{id}/answers:
+    get:
+      operationId: readAnswers
+      summary: What the client answered
+      description: >-
+        For both people. That the professional read them goes to the access log.
+      tags: [notes]
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+      responses:
+        "200":
+          description: The questions with their answers.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Answers" }
+        "404": { $ref: "#/components/responses/Problem" }
+        default: { $ref: "#/components/responses/Problem" }
+    put:
+      operationId: answerQuestions
+      summary: Answer the questions of the professional
+      description: >-
+        The client only, until the session has ended. `video-sessions.consent-needed` without the consent.
+      tags: [notes]
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/GiveAnswers" }
+      responses:
+        "204": { description: Stored. }
+        "403": { $ref: "#/components/responses/Problem" }
+        "404": { $ref: "#/components/responses/Problem" }
+        "409": { $ref: "#/components/responses/Problem" }
+        "422": { $ref: "#/components/responses/Problem" }
+        default: { $ref: "#/components/responses/Problem" }
+  /v1/appointments/{id}/note:
+    get:
+      operationId: readNote
+      summary: The private note of the professional
+      description: >-
+        Nobody else ever sees it: for the client it is not found.
+      tags: [notes]
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+      responses:
+        "200":
+          description: The note; empty when nothing was written.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Text" }
+        "404": { $ref: "#/components/responses/Problem" }
+        default: { $ref: "#/components/responses/Problem" }
+    put:
+      operationId: writeNote
+      summary: Write the private note
+      description: >-
+        `video-sessions.consent-needed` when the client has not agreed that health data is kept.
+      tags: [notes]
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/Text" }
+      responses:
+        "204": { description: Stored. }
+        "403": { $ref: "#/components/responses/Problem" }
+        "404": { $ref: "#/components/responses/Problem" }
+        "422": { $ref: "#/components/responses/Problem" }
+        default: { $ref: "#/components/responses/Problem" }
+  /v1/appointments/{id}/summary:
+    get:
+      operationId: readSummary
+      summary: What the professional wrote for the client
+      description: >-
+        The client finds it once it is shared.
+      tags: [notes]
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+      responses:
+        "200":
+          description: The summary; for the professional empty when nothing was written.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Summary" }
+        "404": { $ref: "#/components/responses/Problem" }
+        default: { $ref: "#/components/responses/Problem" }
+    put:
+      operationId: writeSummary
+      summary: Write the summary for the client
+      description: >-
+        What was shared once stays shared; its text can still be corrected.
+      tags: [notes]
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/Summary" }
+      responses:
+        "204": { description: Stored. }
+        "403": { $ref: "#/components/responses/Problem" }
+        "404": { $ref: "#/components/responses/Problem" }
+        "422": { $ref: "#/components/responses/Problem" }
+        default: { $ref: "#/components/responses/Problem" }
+components:
+  securitySchemes:
+    bearer: { type: http, scheme: bearer, bearerFormat: JWT }
+  parameters:
+    Id:
+      name: id
+      in: path
+      required: true
+      schema: { type: string, format: uuid }
+    Key:
+      name: Idempotency-Key
+      in: header
+      required: true
+      description: The client's name for this attempt; kept for seven days.
+      schema: { type: string, pattern: "^[A-Za-z0-9._:-]{8,128}$" }
+  responses:
+    Problem:
+      description: The request failed.
+      content:
+        application/problem+json:
+          schema: { $ref: "#/components/schemas/Problem" }
+  schemas:
+    Created:
+      type: object
+      required: [id]
+      properties:
+        id: { type: string, format: uuid }
+    Person:
+      type: object
+      required: [personId, name]
+      properties:
+        personId: { type: string, format: uuid }
+        name: { type: string, minLength: 1, maxLength: 80 }
+    Title: { type: string, minLength: 1, maxLength: 80, examples: [Nutrition consultation] }
+    Professionals:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items:
+            type: object
+            required: [personId, name, title, minutes]
+            properties:
+              personId: { type: string, format: uuid }
+              name: { type: string }
+              title: { $ref: "#/components/schemas/Title" }
+              minutes: { type: integer }
+    Slots:
+      type: object
+      required: [timeZone, items]
+      properties:
+        timeZone: { type: string, description: The zone the professional works in. }
+        items: { type: array, items: { type: string, format: date-time } }
+    Hours:
+      type: object
+      required: [day, from, to]
+      properties:
+        day: { type: string, enum: [MONDAY, TUESDAY, WEDNESDAY, THURSDAY, FRIDAY, SATURDAY, SUNDAY] }
+        from: { type: string, pattern: "^([01][0-9]|2[0-3]):[0-5][0-9]$", examples: ["09:00"] }
+        to: { type: string, pattern: "^([01][0-9]|2[0-3]):[0-5][0-9]$", examples: ["13:30"] }
+    Offer:
+      type: object
+      required: [title, minutes, timeZone, hours, questions]
+      properties:
+        title: { $ref: "#/components/schemas/Title" }
+        minutes: { type: integer, minimum: 10, maximum: 180 }
+        pause: { type: integer, minimum: 0, maximum: 60, default: 0, description: Minutes kept free after each appointment. }
+        timeZone: { type: string, description: IANA name; the hours are in this zone., examples: [Europe/Madrid] }
+        hours: { type: array, maxItems: 28, description: Every week; hours of one day do not overlap., items: { $ref: "#/components/schemas/Hours" } }
+        questions: { type: array, maxItems: 10, description: Clients answer them before the session., items: { type: string, minLength: 1, maxLength: 200 } }
+    BookAppointment:
+      type: object
+      required: [professionalId, startsAt]
+      properties:
+        professionalId: { type: string, format: uuid }
+        startsAt: { type: string, format: date-time }
+    BookForClient:
+      type: object
+      required: [name, startsAt]
+      properties:
+        name: { type: string, minLength: 1, maxLength: 80, description: What staff call the client. }
+        startsAt: { type: string, format: date-time }
+    Appointments:
+      type: object
+      required: [items]
+      properties:
+        items: { type: array, items: { $ref: "#/components/schemas/Appointment" } }
+    Appointment:
+      type: object
+      required: [id, title, professional, client, startsAt, endsAt, timeZone, opensAt, status, questions]
+      properties:
+        id: { type: string, format: uuid }
+        title: { $ref: "#/components/schemas/Title" }
+        professional: { $ref: "#/components/schemas/Person" }
+        client: { $ref: "#/components/schemas/Person" }
+        startsAt: { type: string, format: date-time }
+        endsAt: { type: string, format: date-time }
+        timeZone: { type: string }
+        opensAt: { type: string, format: date-time, description: From then on the professional can open the room. }
+        status: { type: string, enum: [BOOKED, OPEN, ENDED, CANCELLED] }
+        questions: { type: integer, description: How many questions the client can answer. }
+    Ticket:
+      type: object
+      required: [ticket]
+      properties:
+        ticket:
+          oneOf:
+            - type: "null"
+            - type: object
+              required: [url, token]
+              properties:
+                url: { type: string, format: uri, description: Of the LiveKit server. }
+                token: { type: string }
+    Answers:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items:
+            type: object
+            required: [question, answer]
+            properties:
+              question: { type: string }
+              answer: { type: string, description: Empty when it was not answered. }
+    GiveAnswers:
+      type: object
+      required: [answers]
+      properties:
+        answers: { type: array, maxItems: 10, description: One for each question in their order., items: { type: string, maxLength: 1000 } }
+    Text:
+      type: object
+      required: [text]
+      properties:
+        text: { type: string, maxLength: 10000 }
+    Summary:
+      type: object
+      required: [text, shared]
+      properties:
+        text: { type: string, maxLength: 10000 }
+        shared: { type: boolean }
+    Problem:
+      type: object
+      description: RFC 9457 problem details.
+      required: [type, title, status, code]
+      properties:
+        type: { type: string, format: uri }
+        title: { type: string }
+        status: { type: integer }
+        detail: { type: string }
+        instance: { type: string }
+        code:
+          type: string
+          description: Stable identifier to branch on.
+          examples: [platform.validation-failed]
+        errors:
+          type: array
+          items:
+            type: object
+            required: [pointer, message]
+            properties:
+              pointer: { type: string, description: JSON Pointer to the field. }
+              message: { type: string }

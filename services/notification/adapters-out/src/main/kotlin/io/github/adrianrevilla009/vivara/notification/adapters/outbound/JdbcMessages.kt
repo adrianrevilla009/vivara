@@ -6,6 +6,7 @@ import io.github.adrianrevilla009.vivara.notification.application.Messages
 import io.github.adrianrevilla009.vivara.notification.application.Queue
 import io.github.adrianrevilla009.vivara.notification.domain.BookingId
 import io.github.adrianrevilla009.vivara.notification.domain.Channel
+import io.github.adrianrevilla009.vivara.notification.domain.Kind
 import io.github.adrianrevilla009.vivara.notification.domain.Message
 import io.github.adrianrevilla009.vivara.notification.domain.MessageId
 import io.github.adrianrevilla009.vivara.notification.domain.Reader
@@ -153,10 +154,11 @@ class JdbcMessages(
                 """
                 UPDATE message SET due_at = starts_at - :before * interval '1 minute',
                   next_at = starts_at - :before * interval '1 minute'
-                WHERE person_id = :person AND kind = 'REMINDER' AND state = 'PENDING' AND attempts = 0
+                WHERE person_id = :person AND kind IN (:reminders) AND state = 'PENDING' AND attempts = 0
                   AND due_at > :now
                 """.trimIndent(),
             ).param("before", before.toMinutes())
+            .param("reminders", Kind.entries.filter { it.isReminder }.map { it.name })
             .param("person", reader.person.value)
             .param("now", now.sql())
             .update()

@@ -72,6 +72,10 @@
         <directory>${vivara.root}/contracts/events/tenant</directory>
         <targetPath>events</targetPath>
       </resource>
+      <resource>
+        <directory>${vivara.root}/contracts/events/video-sessions</directory>
+        <targetPath>events</targetPath>
+      </resource>
     </resources>
   </build>
 </project>

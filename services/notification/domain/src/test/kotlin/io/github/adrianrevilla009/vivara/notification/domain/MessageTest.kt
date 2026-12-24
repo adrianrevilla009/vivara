@@ -43,7 +43,7 @@ class MessageTest {
             reader,
             change,
             about,
-        ).calls(Duration.ofHours(24), dayBefore - HOUR)
+        ).calls(reader, Duration.ofHours(24), dayBefore - HOUR)
 
     @Test
     fun `quiet hours may go past midnight`() {
@@ -125,10 +125,10 @@ class MessageTest {
     fun `who books late gets no reminder on top`() {
         val news = BookingNews(BookingId(UuidV7.generate()), 1, reader, BookingChange.BOOKED, about)
 
-        news.calls(Duration.ofHours(24), dayBefore).map { it.first } shouldContainExactly listOf(Kind.CONFIRMED)
-        news.calls(Duration.ofHours(24), start).shouldBeEmpty()
+        news.calls(reader, Duration.ofHours(24), dayBefore).map { it.first } shouldContainExactly listOf(Kind.CONFIRMED)
+        news.calls(reader, Duration.ofHours(24), start).shouldBeEmpty()
         val calledOff = news.copy(change = BookingChange.CLASS_CANCELLED)
-        calledOff.calls(HOUR, start).map { it.first } shouldContainExactly listOf(Kind.CLASS_CANCELLED)
+        calledOff.calls(reader, HOUR, start).map { it.first } shouldContainExactly listOf(Kind.CLASS_CANCELLED)
     }
 
     @Test
@@ -136,9 +136,43 @@ class MessageTest {
         val spanish = Kind.entries.map { Wording.of(it, about, Language.SPANISH) }
         val english = Kind.entries.map { Wording.of(it, about, Language.ENGLISH) }
 
-        (spanish + english).map { it.subject }.toSet().size shouldBe 8
-        spanish.last() shouldBe Text("Recordatorio: Yoga", "Yoga\nmiércoles, 10 de junio, 09:00\nCentro")
-        english.last() shouldBe Text("Reminder: Yoga", "Yoga\nWednesday, 10 June, 09:00\nCentro")
+        (spanish + english).map { it.subject }.toSet().size shouldBe 12
+        spanish[Kind.REMINDER.ordinal] shouldBe
+            Text("Recordatorio: Yoga", "Yoga\nmiércoles, 10 de junio, 09:00\nCentro")
+        english[Kind.REMINDER.ordinal] shouldBe Text("Reminder: Yoga", "Yoga\nWednesday, 10 June, 09:00\nCentro")
+    }
+
+    @Test
+    fun `an appointment is news for both, but not what they did themselves`() {
+        val other = Reader(reader.tenant, ActorId.new())
+        val now = dayBefore - HOUR
+        val news =
+            AppointmentNews(
+                BookingId(UuidV7.generate()),
+                1,
+                listOf(other, reader),
+                reader.person,
+                AppointmentChange.BOOKED,
+                about.copy(place = ""),
+            )
+
+        fun calls(
+            news: AppointmentNews,
+            reader: Reader,
+        ) = news.calls(reader, Duration.ofHours(24), now)
+
+        val reminder = Kind.APPOINTMENT_REMINDER to dayBefore
+        calls(news, other) shouldContainExactly listOf(Kind.APPOINTMENT_BOOKED to now, reminder)
+        calls(news, reader) shouldContainExactly listOf(reminder)
+        val off = news.copy(change = AppointmentChange.CANCELLED)
+        calls(off, reader).shouldBeEmpty()
+        calls(off, other) shouldContainExactly listOf(Kind.APPOINTMENT_CANCELLED to now)
+        calls(off.copy(by = null), reader) shouldContainExactly listOf(Kind.APPOINTMENT_CANCELLED to now)
+        listOf(AppointmentChange.STARTED, AppointmentChange.ENDED)
+            .flatMap { calls(news.copy(change = it), other) }
+            .shouldBeEmpty()
+        Wording.of(Kind.APPOINTMENT_BOOKED, news.about, Language.ENGLISH) shouldBe
+            Text("New appointment: Yoga", "Yoga\nWednesday, 10 June, 09:00\nVideo call")
     }
 
     @Test

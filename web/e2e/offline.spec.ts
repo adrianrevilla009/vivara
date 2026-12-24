@@ -1,8 +1,8 @@
 import { expect, type Page } from '@playwright/test'
-import { overflow, signIn, test, violations } from './test'
+import { dayAgo, overflow, signIn, test, violations } from './test'
 
 const uuid = (n: number) => `0195d3a0-0000-7000-8000-${String(n).padStart(12, '0')}`
-const today = new Date().toLocaleDateString('sv')
+const today = dayAgo(0)
 const entry = (id: string, meal: string, amount: number) => ({
   id,
   meal,

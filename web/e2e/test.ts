@@ -131,3 +131,7 @@ export async function signIn(page: Page) {
 /** Nothing may be wider than the screen. */
 export const overflow = (page: Page) =>
   page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
+
+/** A day as the browser of these tests counts them; where they run it can be another one already. */
+export const dayAgo = (days: number) =>
+  new Date(Date.now() - days * 86_400_000).toLocaleDateString('sv', { timeZone: 'Europe/Madrid' })

@@ -12,8 +12,8 @@ Briefs: [`briefs/phase-7.md`](briefs/phase-7.md). Design:
 - [x] Step 7.2: video-sessions: offers, appointments, rooms, answers, notes; LiveKit component
 - [x] Step 7.3: notification: messages about appointments
 - [x] Step 7.4: web app: appointments, waiting room, video, notes
-- [ ] Step 7.5: chat: conversations, messages, read marks, moderation; MongoDB component
-- [ ] Step 7.6: web app: chat
+- [x] Step 7.5: chat: conversations, messages, read marks, moderation; MongoDB component
+- [x] Step 7.6: web app: chat
 - [ ] Step 7.7: end-to-end journeys and exit gate
 
 ## Left out on purpose

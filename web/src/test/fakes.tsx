@@ -43,7 +43,10 @@ export const me = (inForce = true) => ({
  * Returns what was sent: `METHOD /path`, the query and the body.
  */
 export function stubRoutes(
-  routes: Record<string, (body: unknown) => Response | Promise<Response>>,
+  routes: Record<
+    string,
+    (body: unknown, query: URLSearchParams, signal: AbortSignal) => Response | Promise<Response>
+  >,
 ) {
   const sent: { to: string; query?: string; body: unknown; key: string | null }[] = []
   stubApi(async (request) => {
@@ -54,7 +57,7 @@ export function stubRoutes(
     const query = searchParams.toString()
     const key = request.headers.get('Idempotency-Key')
     sent.push({ to, ...(query && { query }), body, key })
-    return routes[to]?.(body) ?? problem(404, 'platform.not-found')
+    return routes[to]?.(body, searchParams, request.signal) ?? problem(404, 'platform.not-found')
   })
   return sent
 }

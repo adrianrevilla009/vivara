@@ -2,6 +2,7 @@ package io.github.adrianrevilla009.vivara.platform.testing.containers
 
 import org.flywaydb.core.Flyway
 import org.testcontainers.kafka.KafkaContainer
+import org.testcontainers.mongodb.MongoDBContainer
 import org.testcontainers.postgresql.PostgreSQLContainer
 import java.sql.Connection
 import java.sql.DriverManager
@@ -83,4 +84,16 @@ object TestKafka {
             "spring.kafka.consumer.value-deserializer",
         ) { "org.apache.kafka.common.serialization.ByteArrayDeserializer" }
     }
+}
+
+/** One MongoDB for all tests of a module, started on first use: a replica set of one, so it has transactions. */
+object TestMongo {
+    private val container: MongoDBContainer by lazy {
+        MongoDBContainer("mongo:8.0.40").withReplicaSet().apply { start() }
+    }
+
+    val uri: String get() = container.replicaSetUrl
+
+    /** Points Spring's client at the container. */
+    fun register(add: PropertySink) = add("spring.mongodb.uri") { uri }
 }

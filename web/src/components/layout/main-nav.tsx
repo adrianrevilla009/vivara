@@ -5,6 +5,7 @@ import {
   IconChefHat,
   IconCoins,
   IconHome,
+  IconMessages,
   IconNotebook,
   IconPackage,
   IconReceiptEuro,
@@ -17,6 +18,7 @@ import {
 import { useTranslation } from 'react-i18next'
 import { NavLink } from 'react-router'
 import { cn } from '@/lib/utils'
+import { useUnread } from '@/api/chat'
 import { useActive } from '@/tenancy/active'
 
 const links = [
@@ -24,6 +26,7 @@ const links = [
   { to: '/timetable', label: 'nav.timetable', icon: IconCalendarEvent, needs: undefined },
   { to: '/bookings', label: 'nav.bookings', icon: IconTicket, needs: undefined },
   { to: '/appointments', label: 'nav.appointments', icon: IconVideo, needs: undefined },
+  { to: '/messages', label: 'nav.messages', icon: IconMessages, needs: undefined },
   { to: '/shop', label: 'nav.shop', icon: IconShoppingBag, needs: undefined },
   { to: '/diary', label: 'nav.diary', icon: IconNotebook, needs: undefined },
   { to: '/recipes', label: 'nav.recipes', icon: IconChefHat, needs: undefined },
@@ -39,6 +42,7 @@ const links = [
 export function MainNav({ onNavigate }: { onNavigate?: () => void }) {
   const { t } = useTranslation()
   const { may } = useActive()
+  const unread = useUnread()
   const visible = links.filter(({ needs }) => !needs || may(needs))
   return (
     <nav aria-label={t('nav.label')}>
@@ -59,7 +63,13 @@ export function MainNav({ onNavigate }: { onNavigate?: () => void }) {
               }
             >
               <Icon aria-hidden className="size-5" />
-              {t(label)}
+              {t(label)}{' '}
+              {to === '/messages' && unread > 0 && (
+                <span className="bg-primary text-primary-foreground ml-auto rounded-full px-2 py-0.5 text-xs">
+                  <span className="sr-only">{t('nav.unread', { count: unread })}</span>
+                  <span aria-hidden>{unread > 99 ? '99+' : unread}</span>
+                </span>
+              )}
             </NavLink>
           </li>
         ))}

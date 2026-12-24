@@ -9,6 +9,7 @@ import io.github.adrianrevilla009.vivara.notification.domain.BookingId
 import io.github.adrianrevilla009.vivara.notification.domain.BookingNews
 import io.github.adrianrevilla009.vivara.notification.domain.ClassFacts
 import io.github.adrianrevilla009.vivara.notification.domain.Reader
+import io.github.adrianrevilla009.vivara.notification.domain.WaitingNews
 import io.github.adrianrevilla009.vivara.platform.kernel.id.ActorId
 import io.github.adrianrevilla009.vivara.platform.messaging.AvroEventCodec
 import io.github.adrianrevilla009.vivara.platform.messaging.MalformedEventException
@@ -19,6 +20,7 @@ import org.springframework.kafka.annotation.KafkaListener
 import org.springframework.stereotype.Component
 import java.time.Instant
 import java.time.ZoneId
+import java.time.ZoneOffset
 import java.util.UUID
 
 /** Turns bookings into messages. The revision of a booking tells repeats and old news apart. */
@@ -95,6 +97,43 @@ class AppointmentListener(
 
     companion object {
         const val TOPIC = "vivara.video-sessions.appointment.v1"
+    }
+}
+
+/** Tells people that messages wait for them. */
+@Component
+class ConversationListener(
+    private val plan: PlanMessages,
+) {
+    private val codec = AvroEventCodec.load("events/messages-waiting/v1")
+
+    @KafkaListener(topics = [TOPIC], groupId = "notification-conversations")
+    fun on(record: ConsumerRecord<String, ByteArray?>) {
+        val envelope = record.toEnvelope()
+        if (envelope.type != "MessagesWaiting") return
+        val event = codec.decode(envelope.payload)
+        val news =
+            read {
+                val person = ActorId.parse(event.text("personId"))
+                val conversation = UUID.fromString(event.text("conversationId"))
+                WaitingNews(
+                    // The same for the same person and conversation, and nobody else's.
+                    BookingId(UUID.nameUUIDFromBytes("$conversation $person".toByteArray())),
+                    event["number"] as Long,
+                    Reader(envelope.tenantId, person),
+                    ClassFacts(
+                        event.text("from"),
+                        place = "",
+                        ZoneOffset.UTC,
+                        Instant.ofEpochMilli(event["occurredAt"] as Long) + WaitingNews.NEWS_FOR,
+                    ),
+                )
+            }
+        plan.hear(news)
+    }
+
+    companion object {
+        const val TOPIC = "vivara.chat.conversation.v1"
     }
 }
 

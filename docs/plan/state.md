@@ -10,10 +10,12 @@ asked on 2026-12-24 for all phases that are left (7, 8 and 9), without stops bet
 
 ## Step in progress
 
-Step 7.5: chat ([brief](briefs/phase-7.md)).
+Step 7.7: exit gate of phase 7 ([brief](briefs/phase-7.md)): the `video` and `chat` jobs of `e2e`. Then the plan of phase 8.
 
 ## Done
 
+- Steps 7.5 and 7.6: `chat` with MongoDB, a stream that says where something changed, moderation, mails
+  about unread messages, and the screens.
 - Steps 7.1 to 7.4: `video-sessions` with LiveKit, messages about appointments, and the screens.
   An existing cluster needs `task cluster:reset` for the video port.
 - Step 6.5: exit gate: the `nutrition` job of `e2e` ([evidence](phase-6.md#exit-gate)).
@@ -116,7 +118,7 @@ None. ADRs 0001 to 0015 are accepted.
   ([report](../evaluation/README.md)). Before real users: a larger model on a graphics card, Claude, or no guess of the weight.
 - While a release of `booking` is a canary, the old version does not know that a class can cost
   credits and books it for free. Before real users: release first a version that knows prices, then set them.
-- New permissions of a role (phase 4: `classes:manage`, `bookings:manage`; phase 7: `appointments:manage`) reach people who are
+- New permissions of a role (phase 4: `classes:manage`, `bookings:manage`; phase 7: `appointments:manage`, `chat:moderate`) reach people who are
   members already when they next choose their tenant. Before real users: write them to
   Keycloak for everybody when a release changes a role.
 - `food-load` depends on the machine CI gives it: p95 between 61 and 377 ms for the same
@@ -168,7 +170,7 @@ None. ADRs 0001 to 0015 are accepted.
   The owner decides on a text that names the diary, the targets, and the answers and
   notes of appointments, which a professional reads or writes; it needs version 2
   in identity, nutrition, photo-analysis, video-sessions and the web app.
-- A service hears of people from the topic of memberships, which keeps seven days. So `booking` and `video-sessions`
+- A service hears of people from the topic of memberships, which keeps seven days. So `booking`, `video-sessions` and `chat`
   refuse who left, but take an unknown person id that staff send for somebody of the tenant. Before real users: ask
   the tenant service, or keep that topic for ever.
 - The barcode camera needs a browser with `BarcodeDetector` (Chrome on
@@ -176,7 +178,7 @@ None. ADRs 0001 to 0015 are accepted.
 
 ## Next three steps
 
-1. Steps 7.5 to 7.7: chat, its screens, and the exit gate of phase 7.
+1. Step 7.7: the exit gate of phase 7 (`video` and `chat` jobs of `e2e`).
 2. Phase 8 (training and progress), from the P8 row in `plan.md`.
 3. Phase 9 (hardening), from the P9 row in `plan.md`.
 

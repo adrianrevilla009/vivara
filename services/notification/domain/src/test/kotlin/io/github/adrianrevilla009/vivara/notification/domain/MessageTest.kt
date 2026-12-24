@@ -137,7 +137,7 @@ class MessageTest {
         val spanish = Kind.entries.map { Wording.of(it, about, Language.SPANISH) }
         val english = Kind.entries.map { Wording.of(it, about, Language.ENGLISH) }
 
-        (spanish + english).map { it.subject }.toSet().size shouldBe 12
+        (spanish + english).map { it.subject }.toSet().size shouldBe 14
         spanish[Kind.REMINDER.ordinal] shouldBe
             Text("Recordatorio: Yoga", "Yoga\nmiércoles, 10 de junio, 09:00\nCentro")
         english[Kind.REMINDER.ordinal] shouldBe Text("Reminder: Yoga", "Yoga\nWednesday, 10 June, 09:00\nCentro")
@@ -173,7 +173,23 @@ class MessageTest {
             .flatMap { calls(news.copy(change = it), other) }
             .shouldBeEmpty()
         Wording.of(Kind.APPOINTMENT_BOOKED, news.about, Language.ENGLISH) shouldBe
-            Text("New appointment: Yoga", "Yoga\nWednesday, 10 June, 09:00\nVideo call")
+            Text("New appointment: Yoga", "Yoga\nWednesday, 10 June, 09:00\nVideo call", Page.APPOINTMENTS)
+    }
+
+    @Test
+    fun `messages that wait are told without what they say, and not at night`() {
+        val now = Instant.parse("2026-06-09T22:00:00Z") // midnight in Madrid
+        val eva = about.copy(name = "Eva", place = "", startsAt = now + WaitingNews.NEWS_FOR)
+        val news = WaitingNews(BookingId(UuidV7.generate()), 3, reader, eva)
+
+        news.calls(reader, Duration.ofHours(24), now) shouldContainExactly listOf(Kind.MESSAGES_WAITING to now)
+        news.calls(reader, Duration.ofHours(24), now + WaitingNews.NEWS_FOR).shouldBeEmpty()
+        Wording.of(Kind.MESSAGES_WAITING, eva, Language.ENGLISH) shouldBe
+            Text("You have a message: Eva", "Open the app to read it.", Page.MESSAGES)
+        Wording.of(Kind.MESSAGES_WAITING, eva, Language.SPANISH) shouldBe
+            Text("Tienes un mensaje: Eva", "Abre la aplicación para leerlo.", Page.MESSAGES)
+        Kind.entries.filter { it.canWait } shouldContainExactly
+            listOf(Kind.REMINDER, Kind.APPOINTMENT_REMINDER, Kind.MESSAGES_WAITING)
     }
 
     @Test

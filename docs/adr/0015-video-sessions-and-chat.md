@@ -37,14 +37,17 @@ survives a lost connection.
 
 - **MongoDB**, as planned: a message is a document that is written once and read in order. A replica set with one node gives
   transactions, change streams and a log for Debezium.
-- **MongoDB has no row-level security.** Every query goes through one class that adds the tenant, and tests try to get around it.
+- **MongoDB has no row-level security.** Every request and event goes through one class that adds the tenant, and tests try
+  to get around it. Only the schedule and the change stream read across tenants, for ids; a test lets no other class near.
+- **The outbox for MongoDB lives in `chat`** until a second service needs it. Then it moves to `platform-outbox`.
 - **A conversation numbers its messages.** The number is given in the transaction that writes the message, so all see one order.
 - **The client names a message.** The same name again is the same message, so sending again after a lost answer is harmless.
 - **Reading is asking "what came after number n".** A stream (server-sent events) brings new messages at once, and whoever
   comes back asks from the last number they have. Losing the connection costs time, never messages.
 - **Clients write to staff**, and staff to anybody in the tenant. Reported messages go to who moderates, without the
   rest of the conversation.
-- **A notification says that somebody wrote, not what**, and one is enough until it was read.
+- **A notification says that somebody wrote, not what**, and one is enough until it was read. It waits for the end of the
+  quiet hours and leaves then, also when the person has read meanwhile: that is one mail too many, not one too few.
 
 ## Alternatives considered
 

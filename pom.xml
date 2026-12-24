@@ -94,6 +94,11 @@
     <module>services/video-sessions/adapters-in</module>
     <module>services/video-sessions/adapters-out</module>
     <module>services/video-sessions/bootstrap</module>
+    <module>services/chat/domain</module>
+    <module>services/chat/application</module>
+    <module>services/chat/adapters-in</module>
+    <module>services/chat/adapters-out</module>
+    <module>services/chat/bootstrap</module>
     <module>tools/image-probe</module>
   </modules>
 

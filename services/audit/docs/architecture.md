@@ -2,7 +2,7 @@
 
 ```mermaid
 flowchart LR
-  services[services that use platform-audit, today tenant] --> topic[[vivara.audit.entry.v1]]
+  services[services that use platform-audit] --> topic[[vivara.audit.entry.v1]]
   topic --> listener[AuditRecordedListener] --> log[AuditLog] --> table[(audit_entry)]
   admin[tenant admin] -->|GET /v1/entries| log
   operator -->|GET /v1/root/entries| log

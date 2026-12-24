@@ -65,7 +65,7 @@ class WebPush(
                     "title" to text.subject,
                     "body" to text.body,
                     "tag" to "${message.booking}",
-                    "url" to "/bookings",
+                    "url" to "/${text.page.name.lowercase()}",
                 ),
             )
         val sealed = sealed(payload, subscription) ?: return Delivery.Gone

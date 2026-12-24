@@ -2,6 +2,7 @@ package io.github.adrianrevilla009.vivara.notification.bootstrap
 
 import io.github.adrianrevilla009.vivara.notification.adapters.inbound.AppointmentListener
 import io.github.adrianrevilla009.vivara.notification.adapters.inbound.BookingListener
+import io.github.adrianrevilla009.vivara.notification.adapters.inbound.ConversationListener
 import io.github.adrianrevilla009.vivara.notification.adapters.inbound.MembershipListener
 import io.github.adrianrevilla009.vivara.notification.adapters.inbound.PushSettings
 import io.github.adrianrevilla009.vivara.notification.adapters.outbound.PushProperties
@@ -93,6 +94,12 @@ class Topics {
 
     @Bean
     fun bookingDeadLetters() = topic("${BookingListener.TOPIC}-dlt")
+
+    @Bean
+    fun conversations() = topic(ConversationListener.TOPIC)
+
+    @Bean
+    fun conversationDeadLetters() = topic("${ConversationListener.TOPIC}-dlt")
 
     @Bean
     fun appointments() = topic(AppointmentListener.TOPIC)

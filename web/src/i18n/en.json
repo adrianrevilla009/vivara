@@ -24,7 +24,10 @@
     "planning": "Planning",
     "shop": "Packs and memberships",
     "credits": "Credits",
-    "billing": "Sales and plan"
+    "billing": "Sales and plan",
+    "messages": "Messages",
+    "unread_one": "{{count}} unread message",
+    "unread_other": "{{count}} unread messages"
   },
   "signIn": {
     "title": "Welcome to Vivara",
@@ -127,7 +130,10 @@
     "sessionTooLate": "The time for this is over.",
     "sessionOver": "This appointment has begun, ended or was cancelled.",
     "clientConsent": "This needs the client’s consent to keep data about their health.",
-    "roomsAway": "The video server does not answer. Please try again in a moment."
+    "roomsAway": "The video server does not answer. Please try again in a moment.",
+    "chatTooFast": "You wrote a lot. Wait a minute and try again.",
+    "chatFull": "This group has no room for more people.",
+    "chatNobodyThere": "Nobody is left in this conversation who could read this."
   },
   "notFound": {
     "title": "Page not found",
@@ -865,5 +871,75 @@
     "save": "Save",
     "withdraw": "Offer no more appointments",
     "withdrawQuestion": "Offer no more appointments? Those already booked stay."
+  },
+  "messages": {
+    "title": "Messages",
+    "text": "Write to the team and the people of your centre.",
+    "new": "New conversation",
+    "toReports": "Reported messages",
+    "empty": "You have no conversations yet.",
+    "more": "Show more",
+    "unread_one": "{{count}} unread",
+    "unread_other": "{{count}} unread",
+    "nothingWritten": "Nothing written yet",
+    "lastAt": "Last message {{time}}",
+    "list": "Conversations"
+  },
+  "newConversation": {
+    "title": "New conversation",
+    "text": "Choose whom you want to write to.",
+    "team": "Team",
+    "nobody": "Nobody of the team reads messages yet.",
+    "find": "Find a person",
+    "write": "Write to {{name}}",
+    "group": "New group",
+    "groupName": "Name of the group",
+    "addMember": "Add a person",
+    "members": "In the group",
+    "remove": "Remove {{name}}",
+    "create": "Begin the group",
+    "needed": "Give the group a name and add somebody."
+  },
+  "conversation": {
+    "messages": "Messages with {{name}}",
+    "back": "All messages",
+    "older": "Show older messages",
+    "empty": "Nothing written yet. Say hello.",
+    "you": "You",
+    "former": "Former member",
+    "hidden": "This message was hidden by the centre.",
+    "field": "Your message",
+    "hint": "Enter sends, Shift and Enter begins a new line.",
+    "send": "Send",
+    "sending": "Sending…",
+    "notSent": "Not sent.",
+    "again": "Send again",
+    "discard": "Discard",
+    "read": "Read",
+    "readBy": "Read by {{read}} of {{all}}",
+    "report": "Report",
+    "reportOf": "Report the message of {{name}}",
+    "reason": "What is wrong with it?",
+    "reportText": "The administrators of your centre see this message and your reason, not your name.",
+    "sendReport": "Send the report",
+    "reported": "Thank you. The administrators will look at it.",
+    "members": "Members",
+    "add": "Add a person",
+    "remove": "Remove",
+    "removeOf": "Remove {{name}}",
+    "removeQuestion": "Remove {{name}} from the group?",
+    "leave": "Leave the group",
+    "leaveQuestion": "Leave the group {{name}}? You will not see its messages any more."
+  },
+  "reports": {
+    "title": "Reported messages",
+    "text": "Hide what does not belong here, or leave it. Whoever wrote or reported it is not told.",
+    "empty": "Nothing waits for a decision.",
+    "by": "{{name}}, {{time}}",
+    "reasons": "Reasons",
+    "hide": "Hide",
+    "hideOf": "Hide the message of {{name}}",
+    "leave": "Leave it",
+    "leaveOf": "Leave it: the message of {{name}}"
   }
 }

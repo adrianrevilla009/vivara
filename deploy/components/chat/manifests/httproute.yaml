@@ -1,0 +1,28 @@
+# One origin for the browser: the web app and every API share this host.
+# Argo Rollouts edits the weights during a release.
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: chat
+spec:
+  parentRefs:
+    - name: vivara
+      namespace: envoy-gateway-system
+      sectionName: https
+  hostnames: [app.vivara.localhost]
+  rules:
+    - matches:
+        - path: {type: PathPrefix, value: /api/chat}
+      filters:
+        - type: URLRewrite
+          urlRewrite:
+            path: {type: ReplacePrefixMatch, replacePrefixMatch: /}
+      # The stream of news stays open for minutes; the service ends it.
+      timeouts: {request: 0s}
+      backendRefs:
+        - name: chat-stable
+          port: 8080
+          weight: 100
+        - name: chat-canary
+          port: 8080
+          weight: 0

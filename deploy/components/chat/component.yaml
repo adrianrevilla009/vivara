@@ -1,0 +1,13 @@
+name: chat
+description: Messages between people of a tenant, in pairs and groups; released by canary
+group: services
+layer: optional
+namespace: vivara-chat
+needs: [envoy-gateway, keycloak, mongodb, kafka, debezium-connect, argo-rollouts]
+memoryMi: 640
+prepare: prepare.sh
+manifests: manifests
+ready:
+  - resource: rollout.argoproj.io/chat
+    condition: Healthy
+cleanup: cleanup.sh

@@ -7,7 +7,7 @@ import java.time.Instant
 /** What happened to a booking, as the booking service tells it. */
 enum class BookingChange { BOOKED, WAITING, PROMOTED, CANCELLED, LATE_CANCELLED, CLASS_CANCELLED, ATTENDED, MISSED }
 
-/** What happened to a booking or an appointment. A newer [revision] makes what was planned before it outdated. */
+/** What happened to a booking, an appointment or a conversation. A newer [revision] outdates earlier plans. */
 sealed interface News {
     val booking: BookingId
     val revision: Long
@@ -75,6 +75,28 @@ data class AppointmentNews(
             }
         val reminder = Kind.APPOINTMENT_REMINDER.takeIf { change == AppointmentChange.BOOKED }
         return calls(atOnce.takeIf { reader.person != by }, reminder, about, remindBefore, now)
+    }
+}
+
+/** Messages wait for somebody in a conversation, as the chat service tells it. */
+data class WaitingNews(
+    override val booking: BookingId,
+    /** The number of the last message. */
+    override val revision: Long,
+    val reader: Reader,
+    override val about: ClassFacts,
+) : News {
+    override val readers get() = listOf(reader)
+
+    override fun calls(
+        reader: Reader,
+        remindBefore: Duration,
+        now: Instant,
+    ): List<Pair<Kind, Instant>> = calls(Kind.MESSAGES_WAITING, reminder = null, about, remindBefore, now)
+
+    companion object {
+        /** Whoever has not looked after this time does not need the message any more. */
+        val NEWS_FOR: Duration = Duration.ofDays(1)
     }
 }
 

@@ -1,0 +1,12 @@
+name: mongodb
+description: MongoDB as a replica set of one; one database per service that keeps documents
+group: data
+layer: optional
+namespace: vivara-mongodb
+needs: []
+memoryMi: 512
+prepare: prepare.sh
+manifests: manifests
+ready:
+  - rollout: statefulset/mongodb
+after: after.sh

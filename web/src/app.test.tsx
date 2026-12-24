@@ -4,7 +4,7 @@ import type { UserManager } from 'oidc-client-ts'
 import { beforeEach, expect, test, vi } from 'vitest'
 import { App } from './app'
 import { noSession, open, resumed, user } from './test/app'
-import { noContent, item, json, me, stubApi } from './test/fakes'
+import { noContent, problem, item, json, me, stubApi } from './test/fakes'
 
 let manager: UserManager
 beforeEach(() => {
@@ -72,6 +72,7 @@ test('an ended session leads back to the sign-in page and takes its data along',
     if (request.url.includes('/identity/')) return json(me())
     if (request.url.includes('/tenant/')) return json({ items: [] })
     if (request.url.includes('/notification/')) return noContent()
+    if (request.url.includes('/chat/')) return problem(404, 'platform.not-found')
     answers++
     if (answers === 1) return json({ items: [item('Private mat')], next: null })
     if (answers === 2) return json({}, 401)

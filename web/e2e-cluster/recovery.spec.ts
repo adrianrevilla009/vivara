@@ -33,6 +33,9 @@ test('before: a centre fills with life', async ({ browser }) => {
   if (!ana || !leo) return
   await openTenant(browser, `Centro ${run}`, ana.email)
   const coach = await join(await browser.newContext(), ana)
+  // Clients can write to staff who have opened their messages.
+  await coach.goto('/messages')
+  await expect(coach.getByText('You have no conversations yet.')).toBeVisible()
   await invite(coach, leo.email)
   const client = await join(await browser.newContext(), leo)
   // The chat hears of the new people a moment later.

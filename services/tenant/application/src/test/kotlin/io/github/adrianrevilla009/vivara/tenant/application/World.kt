@@ -267,12 +267,19 @@ class World {
 
     val stores = Stores(tenants, members, invitations)
     private val access = Access(work, stores)
+    private val sent = mutableListOf<Pair<EmailAddress, Instant>>()
     private val inviter =
         Inviter(
             invitations,
             { _, _, token ->
                 check(mailServerIsUp) { "no mail server" }
                 mails += token
+            },
+            { email, now, limit ->
+                val today = sent.filter { (_, at) -> at > now - Duration.ofDays(1) }
+                val mayLeave = today.size < limit.toAll && today.count { it.first == email } < limit.toOneAddress
+                if (mayLeave) sent += email to now
+                mayLeave
             },
             { UUID.randomUUID().toString() },
             announce.trail,

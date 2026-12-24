@@ -62,7 +62,8 @@ internal fun refuse(reason: Refusal): Nothing {
             }
 
             Refusal.TOO_MANY_INVITATIONS -> {
-                TenantErrors.TOO_MANY_INVITATIONS to "Too many invitations are open. Revoke some or wait."
+                TenantErrors.TOO_MANY_INVITATIONS to
+                    "Too many invitations are open or were sent today. Revoke some, or wait a day."
             }
 
             Refusal.INVITATION_INVALID -> {

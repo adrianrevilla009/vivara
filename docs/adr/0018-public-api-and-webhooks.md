@@ -19,8 +19,8 @@ inside our own network.
 - **The same APIs, closed by default.** A token with `key_of` is refused by every operation, unless its handler has `@OpenToKeys`. The contract
   says the same with `x-api-key: true`, and a test in each service compares the two. So no new operation is open by accident, and
   nothing about health, notes, chats or payments of one person is open at all.
-- **Limits at the gateway:** 120 requests a minute for all keys of one tenant, for each service and each gateway pod. The gateway counts by a header
-  that it makes from the checked token and removes from what callers send. People are not counted.
+- **Limits at the gateway:** 120 requests a minute for all keys of one tenant and 600 for each person, for each service and each
+  gateway pod. The gateway counts by a header that it makes from the checked token and removes from what callers send.
 - **Webhooks from events.** The service reads the topics that the others publish anyway and makes one delivery for each webhook that listens.
   Every message is signed as in [Standard Webhooks](https://www.standardwebhooks.com): `webhook-id`, `webhook-timestamp` and an HMAC in
   `webhook-signature`, so receivers can use existing libraries.

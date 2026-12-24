@@ -32,6 +32,10 @@
     </dependency>
     <dependency>
       <groupId>io.github.adrianrevilla009.vivara</groupId>
+      <artifactId>platform-errors</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>io.github.adrianrevilla009.vivara</groupId>
       <artifactId>platform-idempotency</artifactId>
     </dependency>
     <dependency>

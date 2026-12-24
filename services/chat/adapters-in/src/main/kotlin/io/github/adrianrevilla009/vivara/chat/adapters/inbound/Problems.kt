@@ -60,6 +60,10 @@ internal fun problem(refusal: Refusal): PlatformException =
         Refusal.TOO_FAST -> {
             TOO_FAST saying "You wrote a lot. Wait a minute."
         }
+
+        Refusal.TOO_MANY_REPORTS -> {
+            conflict("too-many-reports") saying "Your other reports have to be decided first."
+        }
     }
 
 internal infix fun ErrorCode.saying(detail: String) = PlatformException(this, detail)

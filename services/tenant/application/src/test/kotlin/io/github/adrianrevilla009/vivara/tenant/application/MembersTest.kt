@@ -158,6 +158,16 @@ class InvitationsTest {
     }
 
     @Test
+    fun `nobody fills a mailbox by inviting again and again`() {
+        fun again() = world.invite(admin, "ana@example.com", Role.CLIENT)
+        repeat(Inviter.MAILS_A_DAY.toOneAddress) { again().getOrNull().shouldNotBeNull() }
+        again() shouldBe refused(Refusal.TOO_MANY_INVITATIONS)
+        world.invite(admin, "ben@example.com", Role.CLIENT).getOrNull().shouldNotBeNull()
+        world.time.advance(Duration.ofDays(1))
+        again().getOrNull().shouldNotBeNull()
+    }
+
+    @Test
     fun `open invitations have a limit and come in pages from new to old`() {
         val ids = List(Invitation.MAX_OPEN) { world.invite(admin, "c$it@example.com", Role.CLIENT).getOrNull() }
 

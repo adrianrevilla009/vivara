@@ -23,6 +23,7 @@ import io.github.adrianrevilla009.vivara.tenant.application.ManageMembers
 import io.github.adrianrevilla009.vivara.tenant.application.Members
 import io.github.adrianrevilla009.vivara.tenant.application.OperateTenants
 import io.github.adrianrevilla009.vivara.tenant.application.Secrets
+import io.github.adrianrevilla009.vivara.tenant.application.SentMails
 import io.github.adrianrevilla009.vivara.tenant.application.Stores
 import io.github.adrianrevilla009.vivara.tenant.application.TenantEvents
 import io.github.adrianrevilla009.vivara.tenant.application.Tenants
@@ -73,9 +74,10 @@ class UseCases {
     fun inviter(
         stores: Stores,
         mail: InvitationMail,
+        sent: SentMails,
         secrets: Secrets,
         trail: Trail,
-    ) = Inviter(stores.invitations, mail, secrets, trail, time)
+    ) = Inviter(stores.invitations, mail, sent, secrets, trail, time)
 
     @Bean
     fun operateTenants(

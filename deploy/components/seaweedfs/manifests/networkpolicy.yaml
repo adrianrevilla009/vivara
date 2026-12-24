@@ -1,0 +1,17 @@
+# Only who makes backups, and only S3: the other ports ask for no password.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-backups
+spec:
+  podSelector: {}
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchExpressions:
+              - key: kubernetes.io/metadata.name
+                operator: In
+                values: [vivara-postgres, vivara-backup]
+      ports:
+        - port: 8333

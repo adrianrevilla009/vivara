@@ -11,6 +11,7 @@ import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.collections.shouldContain
 import io.kotest.matchers.collections.shouldContainExactly
 import io.kotest.matchers.collections.shouldNotContain
+import io.kotest.matchers.nulls.shouldNotBeNull
 import io.kotest.matchers.shouldBe
 import org.junit.jupiter.api.Test
 import java.time.Duration
@@ -87,6 +88,17 @@ class BookAppointmentsTest {
     fun `ten coming appointments are enough`() {
         repeat(BookAppointments.MOST_COMING) { book(at = ten + Duration.ofDays(it.toLong())).getOrNull() }
         refusal(book(at = ten + Duration.ofDays(11))) shouldBe Refusal.TOO_MANY
+    }
+
+    @Test
+    fun `nobody books and cancels all day`() {
+        repeat(BookAppointments.MOST_A_DAY) {
+            val id = book().getOrNull().shouldNotBeNull()
+            practice.bookings.cancel(practice.context(practice.leo), id).getOrNull() shouldBe Unit
+        }
+        refusal(book()) shouldBe Refusal.TOO_MANY
+        practice.time.advance(Duration.ofDays(1))
+        book(at = ten + Duration.ofDays(1)).getOrNull().shouldNotBeNull()
     }
 
     @Test

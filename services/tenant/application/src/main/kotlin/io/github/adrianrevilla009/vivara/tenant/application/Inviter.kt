@@ -21,6 +21,7 @@ import java.time.temporal.ChronoUnit
 class Inviter(
     private val invitations: Invitations,
     private val mail: InvitationMail,
+    private val sent: SentMails,
     private val secrets: Secrets,
     private val trail: Trail,
     private val time: TimeSource,
@@ -36,9 +37,8 @@ class Inviter(
     ): Outcome<Refusal, InvitationId> {
         invitations.removeExpired(time.now())
         val replaced = invitations.pendingFor(email)
-        if (replaced == null && invitations.countOpen(time.now()) >= Invitation.MAX_OPEN) {
-            return refused(Refusal.TOO_MANY_INVITATIONS)
-        }
+        val full = replaced == null && invitations.countOpen(time.now()) >= Invitation.MAX_OPEN
+        if (full || !sent.mayLeave(email, time.now(), MAILS_A_DAY)) return refused(Refusal.TOO_MANY_INVITATIONS)
         replaced?.let { revoke(it, by) }
         val token = InvitationToken(tenant.id, InvitationId(ids.next()), secrets.next())
         val invitation =
@@ -75,4 +75,9 @@ class Inviter(
         inviter: ActorId,
         by: Actor,
     ) = invitations.pendingBy(inviter).filter { it.role.permissionToInvite !in permissions }.forEach { revoke(it, by) }
+
+    companion object {
+        /** More to one address is no invitation any more. */
+        val MAILS_A_DAY = MailLimit(toOneAddress = 5, toAll = 300)
+    }
 }

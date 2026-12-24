@@ -1,0 +1,11 @@
+apiVersion: postgresql.cnpg.io/v1
+kind: ScheduledBackup
+metadata:
+  name: vivara
+spec:
+  # Seconds come first.
+  schedule: "0 30 2 * * *"
+  immediate: true
+  backupOwnerReference: none
+  cluster:
+    name: vivara

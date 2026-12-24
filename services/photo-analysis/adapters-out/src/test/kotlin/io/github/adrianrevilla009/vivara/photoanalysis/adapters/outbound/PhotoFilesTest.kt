@@ -1,5 +1,6 @@
 package io.github.adrianrevilla009.vivara.photoanalysis.adapters.outbound
 
+import io.github.adrianrevilla009.vivara.platform.kernel.id.ActorId
 import io.kotest.matchers.ints.shouldBeGreaterThan
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldNotContain
@@ -14,6 +15,7 @@ import javax.imageio.ImageIO
 
 class PhotoFilesTest {
     private val photos = PhotoFiles()
+    private val ana = ActorId.new()
 
     private fun file(
         width: Int,
@@ -32,7 +34,7 @@ class PhotoFilesTest {
     }
 
     private fun pictureOf(file: ByteArray): BufferedImage =
-        ImageIO.read(ByteArrayInputStream(checkNotNull(photos.prepare(file)).jpeg))
+        ImageIO.read(ByteArrayInputStream(checkNotNull(photos.prepare(ana, file)).jpeg))
 
     private fun sizeOf(file: ByteArray) = pictureOf(file).run { width to height }
 
@@ -58,7 +60,7 @@ class PhotoFilesTest {
         val segment = byteArrayOf(-1, 0xE1.toByte(), 0, (place.size + 2).toByte()) + place
         val told = jpeg.copyOfRange(0, 2) + segment + jpeg.copyOfRange(2, jpeg.size) + "<script>".toByteArray()
 
-        val kept = String(checkNotNull(photos.prepare(told)).jpeg, Charsets.ISO_8859_1)
+        val kept = String(checkNotNull(photos.prepare(ana, told)).jpeg, Charsets.ISO_8859_1)
 
         listOf("40.4168", "Exif", "<script>").forEach { kept shouldNotContain it }
     }
@@ -75,9 +77,10 @@ class PhotoFilesTest {
                 file(2100, 2100, "png"),
                 png.copyOf(60),
                 claiming(png, 60_000),
+                file(200, 200, "jpg") + ByteArray(202) { if (it % 2 == 0) -1 else 0xDA.toByte() },
             )
 
-        files.map { photos.prepare(it) } shouldBe files.map { null }
+        files.map { photos.prepare(ana, it) } shouldBe files.map { null }
     }
 
     /** The same file, but its header says that it is a square of this [side]. */

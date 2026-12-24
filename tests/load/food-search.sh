@@ -4,6 +4,7 @@
 # Usage: food-search.sh     needs food-catalog, data-loader and k6
 # LEAST: how many foods there must be. SOURCES: what to load. RATE: requests per second.
 set -euo pipefail
+export K6_NO_USAGE_REPORT=true
 here=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 # shellcheck source=../e2e/lib.sh
 source "$here/../e2e/lib.sh"
@@ -72,6 +73,7 @@ echo "SELECT jsonb_build_object(
 jq -e '(.names | length) > 100 and (.barcodes | length) > 100' "$work/sample.json" >/dev/null ||
   fail "the sample of foods is too small"
 sign_in
+without_person_limit food-catalog
 busy &
 watching=$!
 code=0

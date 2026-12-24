@@ -144,6 +144,11 @@ class Practice(
         now: Instant,
     ) = of(person, now).filter { it.startsAt > now && it.status == Status.BOOKED }
 
+    override fun countMade(
+        client: ActorId,
+        since: Instant,
+    ) = made.count { (who, at) -> who == client && at > since }
+
     override fun unfinished(person: ActorId) = of(person, Instant.EPOCH).filterNot { it.isOver }
 
     override fun busy(
@@ -151,11 +156,19 @@ class Practice(
         now: Instant,
     ) = kept.values.filter { !it.isOver && people.any(it::concerns) }.map { Busy(it.startsAt, it.endsAt) }
 
-    override fun add(appointment: Appointment): Boolean {
+    private val made = mutableListOf<Pair<ActorId, Instant>>()
+
+    override fun add(
+        appointment: Appointment,
+        now: Instant,
+    ): Boolean {
         val people = listOf(appointment.professional.id, appointment.client.id)
         check(locked.containsAll(people)) { "They may be leaving right now" }
         val free = busy(people, time.now()).none { it.from < appointment.endsAt && appointment.startsAt < it.to }
-        if (free) save(appointment)
+        if (free) {
+            save(appointment)
+            made += appointment.client.id to now
+        }
         return free
     }
 

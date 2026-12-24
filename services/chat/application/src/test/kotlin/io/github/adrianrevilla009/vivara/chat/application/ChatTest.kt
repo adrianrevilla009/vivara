@@ -292,6 +292,28 @@ class ChatTest {
     }
 
     @Test
+    fun `nobody hides a report behind many others`() {
+        val id = group()
+        val reason = Words.reason("Not nice").shouldNotBeNull()
+        val most = Moderate.MOST_OF_ONE
+        repeat(most + 1) { eva.write(id, "Rude $it").ok() }
+        repeat(most) { moderate.report(leo.context, id, it + 1L, reason).ok() }
+        moderate.report(leo.context, id, most + 1L, reason) shouldBe no(Refusal.TOO_MANY_REPORTS)
+
+        moderate
+            .decide(
+                max.context,
+                moderate
+                    .open(max.context)
+                    .ok()
+                    .first()
+                    .id,
+                hide = false,
+            ).ok()
+        moderate.report(leo.context, id, most + 1L, reason).ok()
+    }
+
+    @Test
     fun `a reported message is shown to who moderates, and hidden for everybody`() {
         val id = group()
         eva.write(id, "Rude").ok()

@@ -37,6 +37,8 @@ components:
   - livekit
   - video-sessions
   - mongodb
+  - seaweedfs
+  - backup
   - chat
   - training
   - webhook-fake

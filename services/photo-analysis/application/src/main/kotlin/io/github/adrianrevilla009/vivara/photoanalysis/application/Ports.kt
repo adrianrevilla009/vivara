@@ -59,8 +59,11 @@ class Photo(
 )
 
 fun interface Photos {
-    /** Null when it is no photo we can read. */
-    fun prepare(file: ByteArray): Photo?
+    /** Null when it is no photo we can read. One of a [person] at a time. */
+    fun prepare(
+        person: ActorId,
+        file: ByteArray,
+    ): Photo?
 }
 
 /** What a model is asked. */

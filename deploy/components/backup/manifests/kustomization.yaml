@@ -1,0 +1,14 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: vivara-backup
+labels:
+  - pairs:
+      app.kubernetes.io/part-of: vivara
+      vivara.io/component: backup
+    includeSelectors: false
+resources:
+  - cronjobs.yaml
+  - networkpolicy.yaml
+configMapGenerator:
+  - name: scripts
+    files: [mongodb.sh, store.sh]

@@ -1,0 +1,12 @@
+name: seaweedfs
+description: SeaweedFS (one process), an object store that speaks S3; it holds the backups
+group: data
+layer: optional
+namespace: vivara-seaweedfs
+needs: []
+memoryMi: 256
+prepare: prepare.sh
+manifests: manifests
+ready:
+  - rollout: statefulset/seaweedfs
+after: after.sh

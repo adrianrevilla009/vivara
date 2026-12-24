@@ -27,6 +27,7 @@ enum class Refusal {
     FULL,
     NOBODY_THERE,
     TOO_FAST,
+    TOO_MANY_REPORTS,
 
     /** Somebody else has decided, and not the same. */
     ALREADY_DECIDED,

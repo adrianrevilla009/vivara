@@ -1,4 +1,5 @@
-# Headers that only the gateway writes: whoever sends one could count against another tenant.
+# Headers that only the gateway writes: whoever sends one could count against another tenant or person, or tell
+# a service that it has another name.
 apiVersion: gateway.envoyproxy.io/v1alpha1
 kind: ClientTrafficPolicy
 metadata:
@@ -10,4 +11,4 @@ spec:
       name: vivara
   headers:
     earlyRequestHeaders:
-      remove: [x-vivara-key-of]
+      remove: [x-vivara-key-of, x-vivara-person, x-forwarded-host, x-forwarded-port, x-forwarded-prefix]

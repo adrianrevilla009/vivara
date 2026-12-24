@@ -9,8 +9,10 @@ import io.github.adrianrevilla009.vivara.platform.kernel.id.UuidV7
 import io.github.adrianrevilla009.vivara.platform.kernel.paging.PageSize
 import io.github.adrianrevilla009.vivara.platform.testing.containers.TestPostgres
 import io.github.adrianrevilla009.vivara.tenant.application.Invitations
+import io.github.adrianrevilla009.vivara.tenant.application.MailLimit
 import io.github.adrianrevilla009.vivara.tenant.application.MemberFilter
 import io.github.adrianrevilla009.vivara.tenant.application.Members
+import io.github.adrianrevilla009.vivara.tenant.application.SentMails
 import io.github.adrianrevilla009.vivara.tenant.application.Tenants
 import io.github.adrianrevilla009.vivara.tenant.application.Usage
 import io.github.adrianrevilla009.vivara.tenant.application.Work
@@ -43,6 +45,7 @@ import org.springframework.dao.DataAccessException
 import org.springframework.jdbc.core.JdbcTemplate
 import org.springframework.test.context.DynamicPropertyRegistry
 import org.springframework.test.context.DynamicPropertySource
+import java.time.Duration
 import java.time.Instant
 import java.time.ZoneId
 import java.util.concurrent.CompletableFuture.supplyAsync
@@ -69,6 +72,7 @@ class StoresTest
         private val tenants: Tenants,
         private val members: Members,
         private val invitations: Invitations,
+        private val mails: SentMails,
         private val jdbc: JdbcTemplate,
     ) {
         @EnableAutoConfiguration(
@@ -262,6 +266,19 @@ class StoresTest
                 invitations.removeExpired(now)
                 invitations.countOpen(before) shouldBe 0
             }
+        }
+
+        @Test
+        fun `mails are counted for a day, by address and by tenant`() {
+            fun sent(
+                tenant: Tenant,
+                to: String,
+                at: Instant = now,
+            ) = work.inTenant(tenant.id) { mails.mayLeave(email(to), at, MailLimit(toOneAddress = 2, toAll = 3)) }
+            List(3) { sent(a, "p@example.com") } shouldContainExactly listOf(true, true, false)
+            List(2) { sent(a, "q@example.com") } shouldContainExactly listOf(true, false)
+            sent(b, "p@example.com") shouldBe true
+            sent(a, "p@example.com", at = now + Duration.ofDays(1)) shouldBe true
         }
 
         @Test

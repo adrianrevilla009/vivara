@@ -2,13 +2,18 @@ package io.github.adrianrevilla009.vivara.photoanalysis.adapters.outbound
 
 import io.github.adrianrevilla009.vivara.photoanalysis.application.Photo
 import io.github.adrianrevilla009.vivara.photoanalysis.application.Photos
+import io.github.adrianrevilla009.vivara.platform.errors.PlatformErrors
+import io.github.adrianrevilla009.vivara.platform.errors.PlatformException
+import io.github.adrianrevilla009.vivara.platform.kernel.id.ActorId
 import org.springframework.stereotype.Component
 import java.awt.Color
 import java.awt.RenderingHints
 import java.awt.image.BufferedImage
 import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
+import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.Semaphore
+import java.util.concurrent.TimeUnit
 import javax.imageio.ImageIO
 import javax.imageio.ImageReader
 import javax.imageio.stream.ImageInputStream
@@ -22,15 +27,42 @@ class PhotoFiles : Photos {
     /** A small file can need a lot of memory while it is read, so one at a time. */
     private val turn = Semaphore(1, true)
 
-    override fun prepare(file: ByteArray): Photo? {
-        turn.acquire()
+    /** So that nobody has more than one place in the row of those who wait for it. */
+    private val waiting = ConcurrentHashMap.newKeySet<ActorId>()
+
+    override fun prepare(
+        person: ActorId,
+        file: ByteArray,
+    ): Photo? {
+        if (!waiting.add(person)) throw PlatformException(PlatformErrors.RATE_LIMITED, "Wait for your other photo.")
         try {
-            val picture = runCatching { decode(file) }.getOrElse { if (it is Error) throw it else null }
-            return picture?.let { Photo(encode(smaller(it))) }
+            return if (file.scans() > MOST_SCANS) null else inTurn { read(file) }
+        } finally {
+            waiting -= person
+        }
+    }
+
+    private fun <T> inTurn(work: () -> T): T {
+        if (!turn.tryAcquire(LONGEST_WAIT, TimeUnit.SECONDS)) {
+            throw PlatformException(
+                PlatformErrors.UNAVAILABLE,
+                "Many photos are read right now. Try again in a minute.",
+            )
+        }
+        try {
+            return work()
         } finally {
             turn.release()
         }
     }
+
+    private fun read(file: ByteArray): Photo? {
+        val picture = runCatching { decode(file) }.getOrElse { if (it is Error) throw it else null }
+        return picture?.let { Photo(encode(smaller(it))) }
+    }
+
+    /** A JPEG may refine the same picture again and again, which takes long; cameras do it ten times at most. */
+    private fun ByteArray.scans() = (1..lastIndex).count { this[it - 1] == MARKER && this[it] == SCAN }
 
     /** Broken files surface in the decoders in many ways. */
     private fun decode(file: ByteArray): BufferedImage? =
@@ -80,5 +112,9 @@ class PhotoFiles : Photos {
         const val SMALLEST_SIDE = 64
         const val LONGEST_SIDE = 768
         const val MOST_PIXELS = 4_200_000L
+        const val LONGEST_WAIT = 10L
+        const val MARKER = 0xFF.toByte()
+        const val SCAN = 0xDA.toByte()
+        const val MOST_SCANS = 100
     }
 }

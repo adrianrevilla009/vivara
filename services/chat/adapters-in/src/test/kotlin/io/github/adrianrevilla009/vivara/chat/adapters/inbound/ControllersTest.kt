@@ -291,6 +291,7 @@ class ControllersTest
                     Refusal.FULL -> 409 to "chat.full"
                     Refusal.NOBODY_THERE -> 409 to "chat.nobody-there"
                     Refusal.ALREADY_DECIDED -> 409 to "chat.already-decided"
+                    Refusal.TOO_MANY_REPORTS -> 409 to "chat.too-many-reports"
                     Refusal.TOO_FAST -> 429 to "chat.too-fast"
                 }
 

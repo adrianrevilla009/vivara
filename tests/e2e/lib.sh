@@ -71,6 +71,12 @@ sign_in() {
 api() { http -H "@$work/auth" "$@"; }
 status() { api -o /dev/null -w '%{http_code}' "$@"; }
 
+# One token stands in for many people here; the gateway would stop a single person.
+without_person_limit() {
+  k -n "vivara-$1" patch backendtrafficpolicy "$1" --type json -p '[{"op": "remove", "path": "/spec/rateLimit"}]'
+  sleep 5
+}
+
 grafana_login() {
   local password
   password=$(k -n vivara-monitoring get secret grafana -o jsonpath='{.data.admin-password}' | base64 -d)

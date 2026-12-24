@@ -15,6 +15,9 @@ spec:
         audiences: [vivara-api]
         remoteJWKS:
           uri: http://keycloak.vivara-keycloak.svc:8080/realms/vivara/protocol/openid-connect/certs
+        # errors.yaml counts by it.
+        claimToHeaders:
+          - {claim: sub, header: x-vivara-person}
 ---
 apiVersion: gateway.envoyproxy.io/v1alpha1
 kind: SecurityPolicy
@@ -32,3 +35,6 @@ spec:
         audiences: [vivara-api]
         remoteJWKS:
           uri: http://keycloak.vivara-keycloak.svc:8080/realms/vivara-root/protocol/openid-connect/certs
+        # errors.yaml counts by it.
+        claimToHeaders:
+          - {claim: sub, header: x-vivara-person}

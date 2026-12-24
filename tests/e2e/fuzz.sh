@@ -14,6 +14,7 @@ sign_in
 # A refused token would make every answer a well-formed 401, and the run prove nothing.
 accepted() { [[ $(status "$app/api/$service/v1/items") == 200 ]]; }
 eventually 60 accepted || fail "the API refuses the token"
+without_person_limit "$service"
 say "fuzz $service"
 # Tokens live five minutes, so the run stops well before that. The gateway
 # certificate is self-signed in CI. It writes only to the demo tenant.

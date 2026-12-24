@@ -57,6 +57,7 @@ class BookAppointments(
                 members.hasLeft(client.id) -> refused(Refusal.NOT_ALLOWED)
                 offer == null || professional == client.id -> refused(Refusal.NOT_FOUND)
                 appointments.coming(client.id, now).size >= MOST_COMING -> refused(Refusal.TOO_MANY)
+                appointments.countMade(client.id, now - DAY) >= MOST_A_DAY -> refused(Refusal.TOO_MANY)
                 startsAt !in offer.slots(busy, now) -> refused(Refusal.SLOT_TAKEN)
                 else -> add(context, offer, client, startsAt)
             }
@@ -105,7 +106,7 @@ class BookAppointments(
         startsAt: Instant,
     ): Outcome<Refusal, String> {
         val new = offer.appointment(AppointmentId(ids.next()), client, startsAt)
-        if (!appointments.add(new)) return refused(Refusal.SLOT_TAKEN)
+        if (!appointments.add(new, time.now())) return refused(Refusal.SLOT_TAKEN)
         events.changed(context.tenantId, new, Change.BOOKED, context.person, time.now())
         return Outcome.success("${new.id}")
     }
@@ -176,5 +177,9 @@ class BookAppointments(
     companion object {
         val HISTORY: Duration = Duration.ofDays(90)
         const val MOST_COMING = 10
+
+        /** Each one, and each cancellation, writes to the professional. */
+        const val MOST_A_DAY = 20
+        private val DAY: Duration = Duration.ofDays(1)
     }
 }

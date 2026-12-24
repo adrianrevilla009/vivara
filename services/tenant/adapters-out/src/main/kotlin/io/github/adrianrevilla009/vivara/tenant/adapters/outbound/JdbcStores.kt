@@ -4,8 +4,10 @@ import io.github.adrianrevilla009.vivara.platform.kernel.id.ActorId
 import io.github.adrianrevilla009.vivara.platform.kernel.id.TenantId
 import io.github.adrianrevilla009.vivara.platform.kernel.paging.PageSize
 import io.github.adrianrevilla009.vivara.tenant.application.Invitations
+import io.github.adrianrevilla009.vivara.tenant.application.MailLimit
 import io.github.adrianrevilla009.vivara.tenant.application.MemberFilter
 import io.github.adrianrevilla009.vivara.tenant.application.Members
+import io.github.adrianrevilla009.vivara.tenant.application.SentMails
 import io.github.adrianrevilla009.vivara.tenant.application.Tenants
 import io.github.adrianrevilla009.vivara.tenant.application.Usage
 import io.github.adrianrevilla009.vivara.tenant.domain.EmailAddress
@@ -26,9 +28,12 @@ import org.springframework.data.jdbc.core.JdbcAggregateOperations
 import org.springframework.data.relational.core.mapping.Table
 import org.springframework.jdbc.core.simple.JdbcClient
 import org.springframework.stereotype.Repository
+import java.security.MessageDigest
 import java.sql.Timestamp
+import java.time.Duration
 import java.time.Instant
 import java.time.ZoneId
+import java.util.HexFormat
 import java.util.UUID
 
 // Row-level security limits every statement here to what the transaction may see.
@@ -268,6 +273,34 @@ class JdbcInvitations(
 
     override fun removeExpired(now: Instant) {
         jdbc.sql("DELETE FROM invitation WHERE expires_at <= ?").param(Timestamp.from(now)).update()
+    }
+}
+
+@Repository
+class JdbcSentMails(
+    private val jdbc: JdbcClient,
+) : SentMails {
+    override fun mayLeave(
+        email: EmailAddress,
+        now: Instant,
+        limit: MailLimit,
+    ): Boolean {
+        val yesterday = Timestamp.from(now - Duration.ofDays(1))
+        jdbc.sql("DELETE FROM invitation_mail WHERE sent_at <= ?").param(yesterday).update()
+        val digest = MessageDigest.getInstance("SHA-256").digest(email.value.toByteArray())
+        val address = HexFormat.of().formatHex(digest)
+        return jdbc
+            .sql(
+                """
+                INSERT INTO invitation_mail (tenant_id, address, sent_at)
+                SELECT current_setting('app.tenant_id')::uuid, :address, :now
+                FROM invitation_mail HAVING count(*) < :all AND count(*) FILTER (WHERE address = :address) < :one
+                """.trimIndent(),
+            ).param("address", address)
+            .param("now", Timestamp.from(now))
+            .param("all", limit.toAll)
+            .param("one", limit.toOneAddress)
+            .update() == 1
     }
 }
 

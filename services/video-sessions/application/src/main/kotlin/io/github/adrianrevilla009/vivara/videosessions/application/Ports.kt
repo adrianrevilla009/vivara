@@ -76,6 +76,12 @@ interface Appointments {
         now: Instant,
     ): List<Appointment>
 
+    /** How many this client got since then, with those that were cancelled. */
+    fun countMade(
+        client: ActorId,
+        since: Instant,
+    ): Int
+
     /** Neither ended nor cancelled, though they may have begun. */
     fun unfinished(person: ActorId): List<Appointment>
 
@@ -86,7 +92,10 @@ interface Appointments {
     ): List<Busy>
 
     /** Changes nothing and says false when one of the two has another appointment then. */
-    fun add(appointment: Appointment): Boolean
+    fun add(
+        appointment: Appointment,
+        now: Instant,
+    ): Boolean
 
     fun save(appointment: Appointment)
 }

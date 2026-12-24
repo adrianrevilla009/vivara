@@ -1,0 +1,28 @@
+name: load
+
+# Three jobs, each on its own k3d. The real foods (USDA, Open Food Facts) are searched under load, people
+# book and keep their diary under load, and parts of the system crash while people use it. The
+# budgets are in docs/plan/plan.md (exit gates of phases 3 and 9).
+# Weekly, because it takes long and downloads over a gigabyte from public projects.
+on:
+  schedule:
+    - cron: "41 4 * * 0"
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - tests/load/**
+      - .github/workflows/load.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: load-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  load:
+    name: k3d
+    uses: ./.github/workflows/e2e.yml
+    with:
+      load: true

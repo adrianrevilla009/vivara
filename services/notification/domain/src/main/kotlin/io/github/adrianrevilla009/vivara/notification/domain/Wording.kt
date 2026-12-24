@@ -21,11 +21,17 @@ object Wording {
         val start = about.startsAt.atZone(about.zone)
         return when (language) {
             Language.SPANISH -> {
-                Text(spanish(kind, about.name), "${about.name}\n${start.format(spanish)}\n${about.place}")
+                Text(
+                    spanish(kind, about.name),
+                    "${about.name}\n${start.format(spanish)}\n${about.place.ifEmpty { "Videollamada" }}",
+                )
             }
 
             Language.ENGLISH -> {
-                Text(english(kind, about.name), "${about.name}\n${start.format(english)}\n${about.place}")
+                Text(
+                    english(kind, about.name),
+                    "${about.name}\n${start.format(english)}\n${about.place.ifEmpty { "Video call" }}",
+                )
             }
         }
     }
@@ -37,7 +43,9 @@ object Wording {
         Kind.CONFIRMED -> "Reserva confirmada: $name"
         Kind.PROMOTED -> "Tienes plaza: $name"
         Kind.CLASS_CANCELLED -> "Clase cancelada: $name"
-        Kind.REMINDER -> "Recordatorio: $name"
+        Kind.APPOINTMENT_BOOKED -> "Nueva cita: $name"
+        Kind.APPOINTMENT_CANCELLED -> "Cita cancelada: $name"
+        Kind.REMINDER, Kind.APPOINTMENT_REMINDER -> "Recordatorio: $name"
     }
 
     private fun english(
@@ -47,6 +55,8 @@ object Wording {
         Kind.CONFIRMED -> "Booking confirmed: $name"
         Kind.PROMOTED -> "You have a place: $name"
         Kind.CLASS_CANCELLED -> "Class cancelled: $name"
-        Kind.REMINDER -> "Reminder: $name"
+        Kind.APPOINTMENT_BOOKED -> "New appointment: $name"
+        Kind.APPOINTMENT_CANCELLED -> "Appointment cancelled: $name"
+        Kind.REMINDER, Kind.APPOINTMENT_REMINDER -> "Reminder: $name"
     }
 }

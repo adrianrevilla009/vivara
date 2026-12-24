@@ -89,6 +89,11 @@
     <module>services/photo-analysis/adapters-in</module>
     <module>services/photo-analysis/adapters-out</module>
     <module>services/photo-analysis/bootstrap</module>
+    <module>services/video-sessions/domain</module>
+    <module>services/video-sessions/application</module>
+    <module>services/video-sessions/adapters-in</module>
+    <module>services/video-sessions/adapters-out</module>
+    <module>services/video-sessions/bootstrap</module>
     <module>tools/image-probe</module>
   </modules>
 

@@ -1,0 +1,20 @@
+# The gateway carries the signalling, the video-sessions service makes rooms. Media comes from
+# browsers, whose address the node hides; without a ticket the server drops them.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-gateway-service-and-media
+spec:
+  podSelector: {}
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchExpressions:
+              - key: kubernetes.io/metadata.name
+                operator: In
+                values: [envoy-gateway-system, vivara-video-sessions]
+      ports:
+        - port: 7880
+    - ports:
+        - port: 7881

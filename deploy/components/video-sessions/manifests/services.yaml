@@ -1,0 +1,28 @@
+# Argo Rollouts points each one at its version's pods.
+apiVersion: v1
+kind: Service
+metadata:
+  name: video-sessions-stable
+  labels:
+    app.kubernetes.io/name: video-sessions
+spec:
+  selector:
+    app.kubernetes.io/name: video-sessions
+  ports:
+    - name: http
+      port: 8080
+      targetPort: http
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: video-sessions-canary
+  labels:
+    app.kubernetes.io/name: video-sessions
+spec:
+  selector:
+    app.kubernetes.io/name: video-sessions
+  ports:
+    - name: http
+      port: 8080
+      targetPort: http

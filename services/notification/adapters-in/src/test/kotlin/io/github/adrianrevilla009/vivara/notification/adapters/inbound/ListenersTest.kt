@@ -3,6 +3,8 @@ package io.github.adrianrevilla009.vivara.notification.adapters.inbound
 import io.github.adrianrevilla009.vivara.notification.application.KeepContacts
 import io.github.adrianrevilla009.vivara.notification.application.PlanMessages
 import io.github.adrianrevilla009.vivara.notification.application.SendMessages
+import io.github.adrianrevilla009.vivara.notification.domain.AppointmentChange
+import io.github.adrianrevilla009.vivara.notification.domain.AppointmentNews
 import io.github.adrianrevilla009.vivara.notification.domain.BookingChange
 import io.github.adrianrevilla009.vivara.notification.domain.BookingId
 import io.github.adrianrevilla009.vivara.notification.domain.BookingNews
@@ -31,6 +33,7 @@ class ListenersTest {
     private val bookings = BookingListener(plan)
     private val members = MembershipListener(keep)
     private val reader = Reader(TenantId.new(), ActorId.new())
+    private val professional = ActorId.new()
     private val booking = BookingId(UuidV7.generate())
 
     private fun record(
@@ -92,6 +95,46 @@ class ListenersTest {
         val about = ClassFacts("Yoga", "Centro", ZoneId.of("Europe/Madrid"), Instant.ofEpochSecond(1))
         verify { plan.hear(BookingNews(booking, 2, reader, BookingChange.PROMOTED, about)) }
         shouldThrow<MalformedEventException> { bookings.on(changed("BOOKED", zone = "Nowhere/Town")) }
+    }
+
+    private fun appointment(
+        change: String,
+        by: String? = "${reader.person}",
+        type: String = "AppointmentChanged",
+    ): ConsumerRecord<String, ByteArray?> {
+        val codec = AvroEventCodec.load("events/appointment-changed/v1")
+        val event =
+            GenericRecordBuilder(codec.schema)
+                .set("appointmentId", "$booking")
+                .set("revision", 2L)
+                .set("change", change)
+                .set("professionalId", "$professional")
+                .set("clientId", "${reader.person}")
+                .set("changedBy", by)
+                .set("title", "Nutrition")
+                .set("timeZone", "Europe/Madrid")
+                .set("startsAt", 1_000L)
+                .set("endsAt", 2_000L)
+                .set("occurredAt", 1L)
+                .build()
+        return record(type, codec.encode(event))
+    }
+
+    @Test
+    fun `appointments become news for both people`() {
+        val listener = AppointmentListener(plan)
+        listener.on(appointment("SOMETHING_NEW"))
+        listener.on(appointment("BOOKED", type = "SomethingElse"))
+        confirmVerified(plan)
+
+        listener.on(appointment("BOOKED"))
+        listener.on(appointment("CANCELLED", by = null))
+
+        val about = ClassFacts("Nutrition", "", ZoneId.of("Europe/Madrid"), Instant.ofEpochSecond(1))
+        val both = listOf(Reader(reader.tenant, professional), reader)
+        verify { plan.hear(AppointmentNews(booking, 2, both, reader.person, AppointmentChange.BOOKED, about)) }
+        verify { plan.hear(AppointmentNews(booking, 2, both, null, AppointmentChange.CANCELLED, about)) }
+        shouldThrow<MalformedEventException> { listener.on(appointment("BOOKED", by = "somebody")) }
     }
 
     @Test

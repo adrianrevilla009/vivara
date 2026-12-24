@@ -14,6 +14,10 @@ ports:
     nodeFilters: [loadbalancer]
   - port: 127.0.0.1:443:443
     nodeFilters: [loadbalancer]
+  # Sound and picture of video sessions go to LiveKit directly. A cluster made before this port
+  # was here has to be made again (`task cluster:reset`).
+  - port: 127.0.0.1:7881:7881
+    nodeFilters: [loadbalancer]
 options:
   k3d:
     wait: true

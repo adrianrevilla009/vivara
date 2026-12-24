@@ -138,7 +138,9 @@ class NotificationServiceTest
                 jdbc.update("UPDATE message SET next_at = now() WHERE state = 'PENDING' AND kind = 'CONFIRMED'")
             }
 
-        private fun eventually(check: () -> Unit) = await.atMost(Duration.ofSeconds(30)).untilAsserted(check)
+        /** What is not there yet is no failure: a check may look for the only one of something. */
+        private fun eventually(check: () -> Unit) =
+            await.atMost(Duration.ofSeconds(30)).ignoreExceptions().untilAsserted(check)
 
         @Test
         fun `a reminder comes on time`() {

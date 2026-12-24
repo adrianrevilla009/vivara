@@ -1,0 +1,68 @@
+# One server: rooms live in its memory. After a restart the professional opens the session again.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: livekit
+  labels:
+    app.kubernetes.io/name: livekit
+spec:
+  replicas: 1
+  revisionHistoryLimit: 2
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: livekit
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: livekit
+    spec:
+      automountServiceAccountToken: false
+      # Otherwise the service "livekit" sets LIVEKIT_PORT to an address, and the server does not start.
+      enableServiceLinks: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        # The server refuses a key that others can read, and this group may read it.
+        fsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: livekit
+          # The same version is in the tests of the video-sessions service.
+          image: docker.io/livekit/livekit-server:v1.14.1
+          args: [--config, /etc/livekit/livekit.yaml]
+          ports:
+            - name: http
+              containerPort: 7880
+            - name: media
+              containerPort: 7881
+          readinessProbe:
+            httpGet: {path: /, port: http}
+          livenessProbe:
+            httpGet: {path: /, port: http}
+            periodSeconds: 20
+          resources:
+            requests:
+              cpu: 20m
+              memory: 64Mi
+            limits:
+              memory: 256Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+          volumeMounts:
+            - {name: config, mountPath: /etc/livekit}
+            - {name: keys, mountPath: /etc/livekit-keys}
+      volumes:
+        - name: config
+          configMap: {name: livekit}
+        - name: keys
+          secret:
+            secretName: livekit-key
+            defaultMode: 0440
+            items: [{key: keys, path: keys}]

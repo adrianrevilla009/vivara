@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+
+  <parent>
+    <groupId>io.github.adrianrevilla009.vivara</groupId>
+    <artifactId>platform-parent</artifactId>
+    <version>0.1.0-SNAPSHOT</version>
+    <relativePath>../../../parent/platform-parent/pom.xml</relativePath>
+  </parent>
+
+  <artifactId>video-sessions-bootstrap</artifactId>
+  <name>Vivara video-sessions: bootstrap</name>
+  <description>Spring wiring, configuration and the runnable application.</description>
+
+  <properties>
+    <image.name>video-sessions</image.name>
+    <!-- Mutation tests target the rules in domain and application (plan, test levels). -->
+    <skipPitest>true</skipPitest>
+  </properties>
+
+  <dependencies>
+    <dependency>
+      <groupId>io.github.adrianrevilla009.vivara</groupId>
+      <artifactId>video-sessions-adapters-in</artifactId>
+      <version>${project.version}</version>
+    </dependency>
+    <dependency>
+      <groupId>io.github.adrianrevilla009.vivara</groupId>
+      <artifactId>video-sessions-adapters-out</artifactId>
+      <version>${project.version}</version>
+    </dependency>
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-actuator</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>io.github.adrianrevilla009.vivara</groupId>
+      <artifactId>platform-testing</artifactId>
+      <scope>test</scope>
+    </dependency>
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-webmvc-test</artifactId>
+      <scope>test</scope>
+    </dependency>
+    <dependency>
+      <groupId>org.awaitility</groupId>
+      <artifactId>awaitility-kotlin</artifactId>
+      <scope>test</scope>
+    </dependency>
+  </dependencies>
+
+  <build>
+    <plugins>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-dependency-plugin</artifactId>
+      </plugin>
+      <plugin>
+        <groupId>com.google.cloud.tools</groupId>
+        <artifactId>jib-maven-plugin</artifactId>
+        <configuration>
+          <extraDirectories>
+            <paths>
+              <path>${project.build.directory}/image</path>
+            </paths>
+          </extraDirectories>
+        </configuration>
+      </plugin>
+    </plugins>
+  </build>
+</project>

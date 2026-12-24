@@ -257,7 +257,7 @@ class StoresTest
 
         @Test
         fun `reminders move with the preference, other messages do not`() {
-            val reminder = message()
+            val reminders = listOf(message(), message(Kind.APPOINTMENT_REMINDER))
             val confirmed = message(Kind.CONFIRMED)
             val his = message(reader = ben)
             val before = now - Duration.ofDays(1)
@@ -265,9 +265,11 @@ class StoresTest
             run { messages.moveReminders(ana, Duration.ofHours(3), before) }
 
             fun due(at: Instant) = queue.due(Channel.EMAIL, at, 1000).map { it.second }
-            val moved = reminder.about.startsAt - Duration.ofHours(3)
-            due(moved - Duration.ofSeconds(1)) shouldNotContain reminder.id
-            due(moved) shouldContain reminder.id
+            reminders.forEach {
+                val moved = it.about.startsAt - Duration.ofHours(3)
+                due(moved - Duration.ofSeconds(1)) shouldNotContain it.id
+                due(moved) shouldContain it.id
+            }
             listOf(confirmed, his).forEach { due() shouldContain it.id }
         }
 

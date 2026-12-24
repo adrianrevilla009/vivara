@@ -1,0 +1,19 @@
+{
+  "type": "record",
+  "name": "AppointmentChanged",
+  "namespace": "io.github.adrianrevilla009.vivara.videosessions.v1",
+  "doc": "An appointment for a video session as it is after a change. Topic vivara.video-sessions.appointment.v1, key appointmentId; tenant and event id are headers. For one appointment the highest revision counts.",
+  "fields": [
+    { "name": "appointmentId", "type": { "type": "string", "logicalType": "uuid" } },
+    { "name": "revision", "type": "long" },
+    { "name": "change", "type": "string", "doc": "What happened: BOOKED, CANCELLED, STARTED (the room is open) or ENDED. More may come: ignore those you do not know." },
+    { "name": "professionalId", "type": { "type": "string", "logicalType": "uuid" } },
+    { "name": "clientId", "type": { "type": "string", "logicalType": "uuid" } },
+    { "name": "changedBy", "type": ["null", { "type": "string", "logicalType": "uuid" }], "default": null, "doc": "The person who changed it; null when the service did." },
+    { "name": "title", "type": "string", "doc": "What the professional offers, such as a nutrition consultation." },
+    { "name": "timeZone", "type": "string", "doc": "IANA name of the zone the professional works in." },
+    { "name": "startsAt", "type": { "type": "long", "logicalType": "timestamp-millis" } },
+    { "name": "endsAt", "type": { "type": "long", "logicalType": "timestamp-millis" } },
+    { "name": "occurredAt", "type": { "type": "long", "logicalType": "timestamp-millis" } }
+  ]
+}

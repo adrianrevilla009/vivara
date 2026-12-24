@@ -15,15 +15,20 @@ enum class Kind {
     PROMOTED,
     CLASS_CANCELLED,
     REMINDER,
+
+    /** Somebody made an appointment with the person. */
+    APPOINTMENT_BOOKED,
+    APPOINTMENT_CANCELLED,
+    APPOINTMENT_REMINDER,
     ;
 
+    /** It can wait for the end of quiet hours, and moves when the person wants reminders at another time. */
+    val isReminder get() = this == REMINDER || this == APPOINTMENT_REMINDER
+
     fun expiry(about: ClassFacts): Instant =
-        if (this ==
-            CLASS_CANCELLED
-        ) {
-            about.startsAt + WORTH_KNOWING
-        } else {
-            about.startsAt
+        when (this) {
+            CLASS_CANCELLED, APPOINTMENT_CANCELLED -> about.startsAt + WORTH_KNOWING
+            else -> about.startsAt
         }
 
     private companion object {
@@ -52,6 +57,7 @@ value class MessageId(
     override fun toString() = value.toString()
 }
 
+/** A booking of a class, or an appointment. */
 @JvmInline
 value class BookingId(
     val value: UUID,
@@ -59,9 +65,10 @@ value class BookingId(
     override fun toString() = value.toString()
 }
 
-/** The class a message is about. */
+/** The class or appointment a message is about. */
 data class ClassFacts(
     val name: String,
+    /** Empty for an appointment, which is on video. */
     val place: String,
     val zone: ZoneId,
     val startsAt: Instant,
@@ -92,7 +99,7 @@ data class Message(
             contact
                 ?.preferences
                 ?.quiet
-                ?.takeIf { kind == Kind.REMINDER }
+                ?.takeIf { kind.isReminder }
                 ?.endAfter(now, contact.zone)
         return when {
             now >= expiresAt -> Departure.Skip

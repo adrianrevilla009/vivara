@@ -2,6 +2,8 @@ package io.github.adrianrevilla009.vivara.notification.adapters.inbound
 
 import io.github.adrianrevilla009.vivara.notification.application.KeepContacts
 import io.github.adrianrevilla009.vivara.notification.application.PlanMessages
+import io.github.adrianrevilla009.vivara.notification.domain.AppointmentChange
+import io.github.adrianrevilla009.vivara.notification.domain.AppointmentNews
 import io.github.adrianrevilla009.vivara.notification.domain.BookingChange
 import io.github.adrianrevilla009.vivara.notification.domain.BookingId
 import io.github.adrianrevilla009.vivara.notification.domain.BookingNews
@@ -53,6 +55,46 @@ class BookingListener(
 
     companion object {
         const val TOPIC = "vivara.booking.booking.v1"
+    }
+}
+
+/** Turns appointments into messages. */
+@Component
+class AppointmentListener(
+    private val plan: PlanMessages,
+) {
+    private val codec = AvroEventCodec.load("events/appointment-changed/v1")
+
+    @KafkaListener(topics = [TOPIC], groupId = "notification-appointments")
+    fun on(record: ConsumerRecord<String, ByteArray?>) {
+        val envelope = record.toEnvelope()
+        if (envelope.type != "AppointmentChanged") return
+        val event = codec.decode(envelope.payload)
+        // A change this service does not know of yet calls for no message.
+        val change = AppointmentChange.entries.find { it.name == event.text("change") } ?: return
+        val news =
+            read {
+                AppointmentNews(
+                    BookingId(UUID.fromString(event.text("appointmentId"))),
+                    event["revision"] as Long,
+                    listOf("professionalId", "clientId").map {
+                        Reader(envelope.tenantId, ActorId.parse(event.text(it)))
+                    },
+                    event["changedBy"]?.let { ActorId.parse(it.toString()) },
+                    change,
+                    ClassFacts(
+                        event.text("title"),
+                        place = "",
+                        ZoneId.of(event.text("timeZone")),
+                        Instant.ofEpochMilli(event["startsAt"] as Long),
+                    ),
+                )
+            }
+        plan.hear(news)
+    }
+
+    companion object {
+        const val TOPIC = "vivara.video-sessions.appointment.v1"
     }
 }
 

@@ -3,6 +3,7 @@
 ```mermaid
 flowchart LR
   bookings[[vivara.booking.booking.v1]] --> listener[BookingListener] --> plan[PlanMessages] --> db[(message)]
+  appointments[[vivara.video-sessions.appointment.v1]] --> appointed[AppointmentListener] --> plan
   web[web app] -->|PUT /v1/me/contact, own token| keep[KeepContacts] --> contact[(contact, subscription)]
   clock((every 5 s)) --> send[SendMessages] -->|claim, send, note| db
   send --> smtp[mail server]
@@ -16,8 +17,9 @@ flowchart LR
   least once, never lost.
 - **Five attempts** with pauses of 1, 10, 45 and 150 minutes; then `FAILED`, which is the dead
   letter. No attempt is made when the class has begun (a cancelled class: a day later).
+- **An appointment concerns two people**, and whoever changed it themselves is not told.
 - **Preferences are asked when a message leaves**, so a change holds for what is planned already.
-- **The revision of a booking** tells repeated and old events apart; no inbox table is needed.
+- **The revision of a booking or an appointment** tells repeated and old events apart; no inbox table is needed.
 - **Texts** live in `Wording`, in Spanish and English. Times are those of the place of the class.
 - **One turn per channel**: a mail server that hangs does not hold back web push.
 

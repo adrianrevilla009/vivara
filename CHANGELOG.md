@@ -6,6 +6,13 @@ release separately.
 
 ## Unreleased
 
+### Phase 7: Teleconsultation and chat
+
+- test(e2e): two people meet on video, and notes keep their readers
+- feat(web): appointments, video and notes
+- feat(notification): messages about appointments
+- feat(video-sessions): offers, appointments, rooms, answers and notes, with LiveKit
+
 ### Phase 6: AI
 
 - test(e2e): a photo becomes a meal, a sentence corrects it

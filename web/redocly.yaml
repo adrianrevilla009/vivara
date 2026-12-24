@@ -27,6 +27,9 @@ apis:
   photo-analysis:
     root: ../contracts/openapi/photo-analysis/v1.yaml
     x-openapi-ts: { output: src/api/photo-analysis.gen.ts }
+  video-sessions:
+    root: ../contracts/openapi/video-sessions/v1.yaml
+    x-openapi-ts: { output: src/api/video-sessions.gen.ts }
   query-service:
     root: ../contracts/openapi/query-service/v1.yaml
     x-openapi-ts: { output: src/api/query-service.gen.ts }

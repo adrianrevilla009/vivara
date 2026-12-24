@@ -107,8 +107,8 @@ class StripeFacts(
         val created =
             InvoiceListParams.Created
                 .builder()
-                .setGte(from.epochSecond)
-                .setLt(to.epochSecond)
+                .setGte(from.nextSecond())
+                .setLt(to.nextSecond())
                 .build()
         val found = linkedMapOf<InvoiceRef, Money>()
         var last: String? = null
@@ -126,6 +126,9 @@ class StripeFacts(
         } while (page.hasMore == true)
         return found
     }
+
+    /** Stripe counts whole seconds. Rounded down, a period until now would miss what was just paid. */
+    private fun Instant.nextSecond() = if (nano == 0) epochSecond else epochSecond + 1
 
     private fun Map<String, String>.purchase() = get(Marks.PURCHASE)?.let { PurchaseId(UUID.fromString(it)) }
 

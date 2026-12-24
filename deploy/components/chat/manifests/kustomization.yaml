@@ -18,4 +18,4 @@ resources:
 images:
   - name: chat
     newName: ghcr.io/adrianrevilla009/vivara/chat
-    newTag: main
+    digest: sha256:383db5905d139b1c181fa56bd3052ffe6d55ce8cf4450113c05316c7018ee1cc

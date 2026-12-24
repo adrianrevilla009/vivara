@@ -57,7 +57,7 @@ test('people train, get better and compare themselves', async ({ browser }) => {
   await test.step('nothing is written without the consent; then records are kept', async () => {
     await client.goto('/training/log')
     await expect(client.getByText('Training needs your consent')).toBeVisible()
-    await button(client, 'Agree').click()
+    await button(client, 'Agree and start').click()
     await expect(client.getByRole('form', { name: 'What I did' })).toBeVisible()
     await logSquats(client, 'First day', '100')
     await expect(client.getByText('5 × 100 kg')).toBeVisible()

@@ -77,6 +77,7 @@ class MessageTest {
         message(Kind.CLASS_CANCELLED).departure(contact, night) shouldBe Departure.Go(contact)
         val awake = contact.copy(preferences = Preferences(quiet = null))
         reminder.departure(awake, night) shouldBe Departure.Go(awake)
+        message(Kind.APPOINTMENT_REMINDER).departure(contact, night) shouldBe reminder.departure(contact, night)
     }
 
     @Test

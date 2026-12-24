@@ -96,6 +96,16 @@ class OfferTest {
     }
 
     @Test
+    fun `the night when clocks go back has an hour more`() {
+        val night = offer(hours(DayOfWeek.SUNDAY, "01:00", "04:00"), minutes = 60)
+
+        val slots = night.slots(emptyList(), Instant.parse("2027-10-30T12:00:00Z"))
+
+        slots.take(4) shouldContainExactly
+            listOf("30T23", "31T00", "31T01", "31T02").map { Instant.parse("2027-10-$it:00:00Z") }
+    }
+
+    @Test
     fun `without hours there are no slots`() {
         offer().slots(emptyList(), now).shouldBeEmpty()
     }

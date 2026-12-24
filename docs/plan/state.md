@@ -96,7 +96,7 @@ Step 7.5: chat ([brief](briefs/phase-7.md)).
 
 ## Decisions pending
 
-None. ADRs 0001 to 0014 are accepted.
+None. ADRs 0001 to 0015 are accepted.
 
 ## Waiting for the owner (nothing blocks on it)
 
@@ -116,7 +116,7 @@ None. ADRs 0001 to 0014 are accepted.
   ([report](../evaluation/README.md)). Before real users: a larger model on a graphics card, Claude, or no guess of the weight.
 - While a release of `booking` is a canary, the old version does not know that a class can cost
   credits and books it for free. Before real users: release first a version that knows prices, then set them.
-- New permissions of a role (phase 4: `classes:manage`, `bookings:manage`) reach people who are
+- New permissions of a role (phase 4: `classes:manage`, `bookings:manage`; phase 7: `appointments:manage`) reach people who are
   members already when they next choose their tenant. Before real users: write them to
   Keycloak for everybody when a release changes a role.
 - `food-load` depends on the machine CI gives it: p95 between 61 and 377 ms for the same
@@ -165,15 +165,20 @@ None. ADRs 0001 to 0014 are accepted.
 
 - Before real users: the consent for health data (version 1) says that the
   centre may use the data, while the diary promises that staff cannot see it.
-  The owner decides on a text that names the diary and the targets; it needs
-  version 2 in identity, nutrition and the web app.
+  The owner decides on a text that names the diary, the targets, and the answers and
+  notes of appointments, which a professional reads or writes; it needs version 2
+  in identity, nutrition, photo-analysis, video-sessions and the web app.
+- A service hears of people from the topic of memberships, which keeps seven days. So `booking` and `video-sessions`
+  refuse who left, but take an unknown person id that staff send for somebody of the tenant. Before real users: ask
+  the tenant service, or keep that topic for ever.
 - The barcode camera needs a browser with `BarcodeDetector` (Chrome on
   Android and macOS); elsewhere the button is absent and the digits are typed.
 
 ## Next three steps
 
-1. Phase 7 (teleconsultation and chat), when the owner says so. It starts with
-   `docs/plan/phase-7.md` and its first briefs, from the P7 row in `plan.md`.
-2. The owner decides on the text of the consent for health data (see Known problems).
-3. The owner looks at the new screens on a local cluster
-   ([Try it locally](../learning/phase-3.md#try-it-locally)).
+1. Steps 7.5 to 7.7: chat, its screens, and the exit gate of phase 7.
+2. Phase 8 (training and progress), from the P8 row in `plan.md`.
+3. Phase 9 (hardening), from the P9 row in `plan.md`.
+
+Beside that the owner decides on the text of the consent for health data (see Known problems), and looks at the
+new screens on a local cluster ([Try it locally](../learning/phase-3.md#try-it-locally)).

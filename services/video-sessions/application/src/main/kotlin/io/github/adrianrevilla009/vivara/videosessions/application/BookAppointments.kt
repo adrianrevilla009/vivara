@@ -51,7 +51,7 @@ class BookAppointments(
         startsAt: Instant,
     ): Outcome<Refusal, AppointmentId> =
         once(context, key, setOf(client.id, professional), "book", "$professional", "$startsAt") { now ->
-            val offer = offers.of(professional)?.takeUnless { members.hasLeft(professional) }
+            val offer = offers.of(professional)?.takeUnless { members.offersNoMore(professional) }
             val busy = appointments.busy(setOf(client.id, professional), now)
             when {
                 members.hasLeft(client.id) -> refused(Refusal.NOT_ALLOWED)
@@ -74,7 +74,7 @@ class BookAppointments(
             once(context, key, setOf(client.id, me), "book-for", "${client.id}", "$startsAt") { now ->
                 val offer = offers.of(me)
                 when {
-                    members.hasLeft(me) -> refused(Refusal.NOT_ALLOWED)
+                    members.offersNoMore(me) -> refused(Refusal.NOT_ALLOWED)
                     client.id == me || members.hasLeft(client.id) -> refused(Refusal.NOT_A_MEMBER)
                     offer == null -> refused(Refusal.NOT_FOUND)
                     startsAt !in now..(now + Offer.AHEAD) -> refused(Refusal.WRONG_TIME)
@@ -145,24 +145,33 @@ class BookAppointments(
     ) {
         work.run(tenant) {
             members.lock(tenant, setOf(person))
-            if (members.note(person, here, at)) {
+            if (members.note(person, here, offering, at)) {
                 if (!here || !offering) offers.remove(person)
-                cancelComing(tenant, person) { !here || (!offering && it.professional.id == person) }
+                callOff(tenant, person) { !here || (!offering && it.professional.id == person) }
             }
         }
     }
 
-    private fun cancelComing(
+    /** The schedule closes the rooms of those that are going on. */
+    private fun callOff(
         tenant: TenantId,
         person: ActorId,
         which: (Appointment) -> Boolean,
     ) = appointments
-        .coming(person, time.now())
+        .unfinished(person)
         .filter(which)
         // In one order, so that two of these never wait for each other for ever.
         .sortedBy { it.id.value }
         .mapNotNull { appointments.lock(it.id) }
-        .forEach { cancel(tenant, it, by = null) }
+        .forEach { known ->
+            cancel(tenant, known, by = null)
+            known.end().map {
+                if (it != known) {
+                    appointments.save(it)
+                    events.changed(tenant, it, Change.ENDED, by = null, time.now())
+                }
+            }
+        }
 
     companion object {
         val HISTORY: Duration = Duration.ofDays(90)

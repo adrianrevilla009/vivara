@@ -88,7 +88,8 @@ class JdbcNotes(
                 """
                 INSERT INTO summary (appointment_id, tenant_id, professional, client, text, shared)
                 VALUES (:id, $TENANT, :professional, :client, :text, :shared)
-                ON CONFLICT (appointment_id) DO UPDATE SET text = excluded.text, shared = excluded.shared
+                ON CONFLICT (appointment_id) DO UPDATE SET text = excluded.text,
+                  shared = summary.shared OR excluded.shared
                 """.trimIndent(),
             ).param("id", appointment.id.value)
             .param("professional", appointment.professional.id.value)

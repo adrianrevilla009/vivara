@@ -84,6 +84,7 @@ CREATE TABLE member (
   tenant_id uuid        NOT NULL,
   person_id uuid        NOT NULL,
   here      boolean     NOT NULL,
+  offering  boolean     NOT NULL, -- whether their role allows appointments with clients
   noted_at  timestamptz NOT NULL,
   PRIMARY KEY (tenant_id, person_id)
 );

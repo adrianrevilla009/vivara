@@ -132,7 +132,7 @@ paths:
       operationId: bookForClient
       summary: Book an appointment for a client
       description: >-
-        Needs `appointments:manage` and an offer, whose length and questions it takes. Any time in the next four weeks, also outside of the usual hours.
+        Needs `appointments:manage` and an offer (404 without one), whose length and questions it takes. Any time in the next four weeks, also outside of the usual hours.
       tags: [appointments]
       parameters:
         - { $ref: "#/components/parameters/Key" }
@@ -149,6 +149,7 @@ paths:
             application/json:
               schema: { $ref: "#/components/schemas/Created" }
         "403": { $ref: "#/components/responses/Problem" }
+        "404": { $ref: "#/components/responses/Problem" }
         "409": { $ref: "#/components/responses/Problem" }
         "422": { $ref: "#/components/responses/Problem" }
         default: { $ref: "#/components/responses/Problem" }
@@ -185,12 +186,14 @@ paths:
       operationId: openRoom
       summary: Open the room and let the client in
       description: >-
-        The professional only, from 15 minutes before the start to the planned end. Repeating it changes nothing.
+        The professional only, from 15 minutes before the start to the planned end
+        (`too-early`, `too-late`, `wrong-state`). Repeating it changes nothing. `rooms-away` says that the video server does not answer.
       tags: [appointments]
       parameters:
         - { $ref: "#/components/parameters/Id" }
       responses:
         "204": { description: Open. }
+        "403": { $ref: "#/components/responses/Problem" }
         "404": { $ref: "#/components/responses/Problem" }
         "409": { $ref: "#/components/responses/Problem" }
         "503": { $ref: "#/components/responses/Problem" }
@@ -206,6 +209,7 @@ paths:
         - { $ref: "#/components/parameters/Id" }
       responses:
         "204": { description: Ended. }
+        "403": { $ref: "#/components/responses/Problem" }
         "404": { $ref: "#/components/responses/Problem" }
         "409": { $ref: "#/components/responses/Problem" }
         default: { $ref: "#/components/responses/Problem" }
@@ -224,6 +228,7 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/Ticket" }
+        "403": { $ref: "#/components/responses/Problem" }
         "404": { $ref: "#/components/responses/Problem" }
         "409": { $ref: "#/components/responses/Problem" }
         default: { $ref: "#/components/responses/Problem" }
@@ -242,6 +247,7 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/Answers" }
+        "403": { $ref: "#/components/responses/Problem" }
         "404": { $ref: "#/components/responses/Problem" }
         default: { $ref: "#/components/responses/Problem" }
     put:
@@ -279,6 +285,7 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/Text" }
+        "403": { $ref: "#/components/responses/Problem" }
         "404": { $ref: "#/components/responses/Problem" }
         default: { $ref: "#/components/responses/Problem" }
     put:
@@ -315,6 +322,7 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/Summary" }
+        "403": { $ref: "#/components/responses/Problem" }
         "404": { $ref: "#/components/responses/Problem" }
         default: { $ref: "#/components/responses/Problem" }
     put:

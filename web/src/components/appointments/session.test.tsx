@@ -76,7 +76,10 @@ vi.mock('livekit-client', () => ({
   Track: { Source: { Camera: 'camera', Microphone: 'microphone' } },
 }))
 
+const getUserMedia = vi.fn()
 beforeEach(() => {
+  getUserMedia.mockClear()
+  vi.stubGlobal('navigator', Object.assign(navigator, { mediaDevices: { getUserMedia } }))
   Object.assign(fake.state, { room: undefined, devices: true, away: false })
 })
 
@@ -107,6 +110,9 @@ test('a client waits until the professional opens, then both see each other', as
   })
   await click('Join')
   expect(await screen.findByText('Eva will let you in in a moment.')).toBeVisible()
+  // Nobody is asked for a camera before there is somebody to see it.
+  expect(getUserMedia).not.toHaveBeenCalled()
+  expect(fake.state.room).toBeUndefined()
 
   opened = true
   expect(
@@ -114,6 +120,10 @@ test('a client waits until the professional opens, then both see each other', as
   ).toBeVisible()
   const call = await room()
   expect(call.connect).toHaveBeenCalledWith('wss://app.example/livekit', 'one')
+  await waitFor(() => {
+    expect(call.localParticipant.enableCameraAndMicrophone).toHaveBeenCalledOnce()
+  })
+  expect(call.localParticipant.enableCameraAndMicrophone).toHaveBeenCalledAfter(call.connect)
   const eva = new fake.Participant('Eva')
   const [camera, microphone] = [new fake.Track(), new fake.Track()]
   eva.tracks = { camera: { track: camera }, microphone: { track: microphone } }

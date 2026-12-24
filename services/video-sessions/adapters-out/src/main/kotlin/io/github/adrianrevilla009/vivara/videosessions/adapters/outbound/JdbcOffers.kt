@@ -81,23 +81,34 @@ class JdbcMembers(
     override fun note(
         person: ActorId,
         here: Boolean,
+        offering: Boolean,
         at: Instant,
     ): Boolean =
         jdbc
             .sql(
                 """
-                INSERT INTO member AS known (tenant_id, person_id, here, noted_at) VALUES ($TENANT, :person, :here, :at)
-                ON CONFLICT (tenant_id, person_id) DO UPDATE SET here = excluded.here, noted_at = excluded.noted_at
+                INSERT INTO member AS known (tenant_id, person_id, here, offering, noted_at)
+                VALUES ($TENANT, :person, :here, :offering, :at)
+                ON CONFLICT (tenant_id, person_id) DO UPDATE SET here = excluded.here, offering = excluded.offering,
+                  noted_at = excluded.noted_at
                 WHERE known.noted_at <= excluded.noted_at
                 """.trimIndent(),
             ).param("person", person.value)
             .param("here", here)
+            .param("offering", offering)
             .param("at", at.sql())
             .update() == 1
 
-    override fun hasLeft(person: ActorId): Boolean =
+    override fun hasLeft(person: ActorId): Boolean = known("NOT here", person)
+
+    override fun offersNoMore(person: ActorId): Boolean = known("NOT (here AND offering)", person)
+
+    private fun known(
+        what: String,
+        person: ActorId,
+    ): Boolean =
         jdbc
-            .sql("SELECT NOT here FROM member WHERE person_id = :person")
+            .sql("SELECT $what FROM member WHERE person_id = :person")
             .param("person", person.value)
             .query(Boolean::class.java)
             .optional()

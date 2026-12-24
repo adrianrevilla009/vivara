@@ -14,6 +14,7 @@ import io.github.adrianrevilla009.vivara.videosessions.domain.Label
 import io.github.adrianrevilla009.vivara.videosessions.domain.Person
 import io.github.adrianrevilla009.vivara.videosessions.domain.Status
 import io.kotest.matchers.shouldBe
+import io.kotest.matchers.string.shouldContain
 import io.mockk.every
 import io.mockk.mockk
 import org.junit.jupiter.api.Test
@@ -63,5 +64,7 @@ class OutboxEventsTest {
 
         sent.single().tenantId shouldBe gym
         sent.single().type shouldBe "AuditRecorded"
+        val said = "${AvroEventCodec.load("platform-audit/audit-recorded/v1").decode(sent.single().payload)}"
+        listOf("${eva.id}", "note.read", "${appointment.id}", "${leo.id}", "ACCESS").forEach { said shouldContain it }
     }
 }

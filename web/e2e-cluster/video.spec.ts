@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test'
+import { devices, expect, test, type Page } from '@playwright/test'
 import { invite, join, mailAbout, openTenant, tokenOf } from './people'
 
 const { PERSON_PASSWORD: password = '' } = process.env
@@ -13,13 +13,11 @@ test.use({
 /** Waits until pictures of the other person arrive, not just the news that they are there. */
 async function sees(page: Page, name: string) {
   await expect(page.getByText(`You are connected with ${name}.`)).toBeVisible()
-  await expect
-    .poll(() =>
-      page
-        .getByLabel('Video of the other person')
-        .evaluate((video: HTMLVideoElement) => video.videoWidth > 0 && video.currentTime > 1),
-    )
-    .toBe(true)
+  const video = page.getByLabel('Video of the other person')
+  const shown = () => video.evaluate((it: HTMLVideoElement) => (it.videoWidth ? it.currentTime : 0))
+  // The last picture of somebody who is gone stands still.
+  const before = await shown()
+  await expect.poll(shown).toBeGreaterThan(before + 1)
 }
 
 /** Books for the client in so many minutes; returns the address of the appointment. */
@@ -49,7 +47,8 @@ test('two people meet on video', async ({ browser }) => {
   await openTenant(browser, `Centro ${run}`, ana.email)
   const professional = await join(await browser.newContext(), ana)
   await invite(professional, leo.email)
-  const client = await join(await browser.newContext(), leo)
+  // The client has a phone.
+  const client = await join(await browser.newContext(devices['Pixel 7']), leo)
 
   await test.step('a professional offers appointments, and a client finds a free time', async () => {
     await professional.goto('/appointments/offer')
@@ -101,6 +100,10 @@ test('two people meet on video', async ({ browser }) => {
     await professional.goto(address)
     await expect(professional.getByText('Nuts')).toBeVisible()
     await professional.getByRole('button', { name: 'Open the room' }).click()
+    await Promise.all([sees(professional, 'Leo Prueba'), sees(client, 'Ana Prueba')])
+    await client.getByRole('button', { name: 'Leave' }).click()
+    await expect(professional.getByText(/The other person is not here yet/)).toBeVisible()
+    await client.getByRole('button', { name: 'Join' }).click()
     await Promise.all([sees(professional, 'Leo Prueba'), sees(client, 'Ana Prueba')])
     await client.reload()
     await client.getByRole('button', { name: 'Join' }).click()

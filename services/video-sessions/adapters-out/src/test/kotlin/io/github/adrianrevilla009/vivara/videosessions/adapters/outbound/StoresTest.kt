@@ -126,6 +126,12 @@ class StoresTest
             work: () -> T,
         ) = this.work.run(gym, person.id, work)
 
+        /** The same person in another tenant. */
+        private fun <T : Any> elsewhere(
+            person: Person,
+            work: () -> T,
+        ) = this.work.run(TenantId.new(), person.id, work)
+
         private fun <T : Any> maybe(
             tenant: TenantId = gym,
             work: () -> T?,
@@ -168,6 +174,7 @@ class StoresTest
             run { appointments.of(eva.id, now) } shouldContainExactly listOf(soon, late, gone)
             run { appointments.of(leo.id, now - Duration.ofDays(1)) } shouldContainExactly listOf(past, late, gone)
             run { appointments.coming(eva.id, now) } shouldContainExactly listOf(soon, late)
+            run { appointments.unfinished(eva.id) } shouldContainExactly listOf(past, soon, late)
             run { appointments.busy(setOf(leo.id, ana.id), now) } shouldContainExactlyInAnyOrder
                 listOf(late, soon).map { Busy(it.startsAt, it.endsAt) }
         }
@@ -206,6 +213,18 @@ class StoresTest
         }
 
         @Test
+        fun `of many professionals one gets a client at one time`() {
+            val wanted = List(8) { appointment(professional = person("Coach $it")) }
+
+            val got =
+                Executors.newFixedThreadPool(8).use { pool ->
+                    pool.invokeAll(wanted.map { Callable { run { appointments.add(it) } } }).map { it.get() }
+                }
+
+            got.count { it } shouldBe 1
+        }
+
+        @Test
         fun `rooms that nobody closed are found in every tenant`() {
             val left = added(appointment(now - Duration.ofHours(3)))
             val never = added(appointment(now - Duration.ofHours(5)))
@@ -224,6 +243,9 @@ class StoresTest
             rounds.leftRooms() shouldNotContain (gym to left.id)
             run { jdbc.update("UPDATE appointment SET room_since = room_since - interval '3 minutes'") }
             rounds.leftRooms() shouldContain (gym to left.id)
+            // Whoever closes it takes it first, and only one does.
+            List(2) { run { book.claim(left.id) } } shouldBe listOf(true, false)
+            rounds.leftRooms() shouldNotContain (gym to left.id)
             run { book.closed(left.id) }
             rounds.leftRooms() shouldNotContain (gym to left.id)
         }
@@ -238,6 +260,7 @@ class StoresTest
             listOf(leo, eva).forEach { `as`(it) { notes.answers(one.id) } shouldBe listOf(words) }
             `as`(ana) { notes.answers(one.id) } shouldBe emptyList()
             run { notes.answers(one.id) } shouldBe emptyList()
+            listOf(leo, eva).forEach { elsewhere(it) { notes.answers(one.id) } shouldBe emptyList() }
             shouldThrow<DataAccessException> { `as`(eva) { notes.answer(one, listOf(none)) } }
         }
 
@@ -250,6 +273,8 @@ class StoresTest
 
             note(eva) shouldBe words
             listOf(leo, ana).forEach { note(it) shouldBe null }
+            maybe { notes.note(one.id) } shouldBe null
+            elsewhere(eva) { listOfNotNull(notes.note(one.id)) } shouldBe emptyList()
             shouldThrow<DataAccessException> { `as`(leo) { notes.write(one, words) } }
         }
 
@@ -265,6 +290,13 @@ class StoresTest
             `as`(eva) { notes.write(one, Summary(words, true)) }
             summary(leo) shouldBe Summary(words, true)
             summary(ana) shouldBe null
+            maybe { notes.summary(one.id) } shouldBe null
+            listOf(leo, eva).forEach {
+                elsewhere(it) { listOfNotNull(notes.summary(one.id)) } shouldBe emptyList()
+            }
+            // Of two writes at the same time either may be the last.
+            `as`(eva) { notes.write(one, Summary(words, false)) }
+            summary(leo) shouldBe Summary(words, true)
             shouldThrow<DataAccessException> { `as`(leo) { notes.write(one, Summary(words, false)) } }
         }
 
@@ -289,12 +321,15 @@ class StoresTest
         @Test
         fun `the newest word about a member counts`() {
             run { members.hasLeft(leo.id) } shouldBe false
-            run { members.note(leo.id, false, now) } shouldBe true
-            run { members.note(leo.id, true, now - half) } shouldBe false
+            run { members.note(leo.id, false, false, now) } shouldBe true
+            run { members.note(leo.id, true, true, now - half) } shouldBe false
             run { members.hasLeft(leo.id) } shouldBe true
             work.run(TenantId.new()) { members.hasLeft(leo.id) } shouldBe false
-            run { members.note(leo.id, true, now + half) } shouldBe true
-            run { members.hasLeft(leo.id) } shouldBe false
+            run { members.note(leo.id, true, false, now + half) } shouldBe true
+            run { members.hasLeft(leo.id) to members.offersNoMore(leo.id) } shouldBe (false to true)
+            run { members.note(leo.id, true, true, now + half) } shouldBe true
+            run { members.offersNoMore(leo.id) } shouldBe false
+            run { members.offersNoMore(eva.id) } shouldBe false
         }
 
         @Test

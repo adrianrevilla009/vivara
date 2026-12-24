@@ -1,6 +1,7 @@
 package io.github.adrianrevilla009.vivara.videosessions.application
 
 import io.github.adrianrevilla009.vivara.platform.idempotency.IdempotencyKey
+import io.github.adrianrevilla009.vivara.platform.kernel.context.RequestContext
 import io.github.adrianrevilla009.vivara.platform.kernel.getOrNull
 import io.github.adrianrevilla009.vivara.videosessions.domain.Appointment
 import io.github.adrianrevilla009.vivara.videosessions.domain.AppointmentId
@@ -30,7 +31,9 @@ class SessionsAndNotesTest {
 
     private fun text(value: String) = checkNotNull(FreeText.note(value))
 
-    private fun ticket(context: io.github.adrianrevilla009.vivara.platform.kernel.context.RequestContext) =
+    private fun traceOf(what: String) = listOf(what, eva.actor, id, practice.leo.id)
+
+    private fun ticket(context: RequestContext) =
         practice.sessions
             .enter(context, id)
             .getOrNull()
@@ -95,6 +98,69 @@ class SessionsAndNotesTest {
     }
 
     @Test
+    fun `a room that the video server forgot is made again without news`() {
+        practice.time.advance(Duration.ofHours(2))
+        practice.sessions.open(eva, id)
+        practice.openRooms.clear()
+
+        practice.sessions.open(eva, id).getOrNull() shouldBe Unit
+
+        practice.openRooms shouldContainExactly setOf(id)
+        practice.published.map { it.first } shouldContainExactly listOf(Change.BOOKED, Change.STARTED)
+    }
+
+    @Test
+    fun `a session that ends while its room is made again leaves no room`() {
+        practice.time.advance(Duration.ofHours(2))
+        practice.sessions.open(eva, id)
+        practice.meanwhile = { practice.sessions.end(eva, id) }
+
+        refusal(practice.sessions.open(eva, id)) shouldBe Refusal.WRONG_STATE
+
+        practice.openRooms.shouldBeEmpty()
+        practice.book.shouldBeEmpty()
+    }
+
+    @Test
+    fun `whoever leaves is out of a session that has begun`() {
+        practice.time.advance(Duration.ofHours(2))
+        practice.sessions.open(eva, id)
+        practice.bookings.follow(practice.tenant, practice.leo.id, here = false, offering = false, practice.time.now())
+
+        status shouldBe Status.ENDED
+        practice.published.last().let { (change, by, _) -> change to by } shouldBe (Change.ENDED to null)
+        refusal(practice.sessions.enter(leo, id)) shouldBe Refusal.NOT_ALLOWED
+        refusal(practice.notes.answers(leo, id)) shouldBe Refusal.NOT_ALLOWED
+        practice.sessions.tidy()
+        practice.openRooms.shouldBeEmpty()
+    }
+
+    @Test
+    fun `whoever is no professional any more neither holds sessions nor reads what clients wrote`() {
+        practice.time.advance(Duration.ofHours(2))
+        practice.notes.write(eva, id, text("Worried"))
+
+        fun refusesAll(context: RequestContext) =
+            listOf(
+                practice.sessions.open(context, id),
+                practice.sessions.end(context, id),
+                practice.sessions.enter(context, id),
+                practice.notes.answers(context, id),
+                practice.notes.note(context, id),
+                practice.notes.summary(context, id),
+                practice.notes.write(context, id, text("More")),
+                practice.notes.write(context, id, Summary(text("More"), true)),
+            ).map { refusal(it) }.distinct() shouldBe listOf(Refusal.NOT_ALLOWED)
+
+        refusesAll(eva.copy(permissions = emptySet()))
+        // The token still says otherwise for some minutes.
+        practice.bookings.follow(practice.tenant, practice.eva.id, here = true, offering = false, practice.time.now())
+        status shouldBe Status.CANCELLED
+        refusesAll(eva)
+        practice.read.shouldBeEmpty()
+    }
+
+    @Test
     fun `a session that nobody ends is closed an hour after its time`() {
         practice.time.advance(Duration.ofHours(2))
         practice.sessions.open(eva, id)
@@ -124,7 +190,7 @@ class SessionsAndNotesTest {
             .getOrNull()
             ?.map { (q, a) -> q.value to a.value } shouldBe
             listOf("Allergies?" to "Nuts", "Goal?" to "")
-        practice.read shouldContainExactly listOf("answers")
+        practice.read shouldContainExactly listOf(traceOf("answers"))
         refusal(practice.notes.answers(ana, id)) shouldBe Refusal.NOT_FOUND
         refusal(practice.notes.answer(eva, id, given)) shouldBe Refusal.NOT_FOUND
         refusal(practice.notes.answer(leo, id, given.take(1))) shouldBe Refusal.WRONG_ANSWERS
@@ -140,6 +206,8 @@ class SessionsAndNotesTest {
         practice.notes.write(eva, id, Summary(text("Drink more"), shared = false)).getOrNull() shouldBe Unit
 
         practice.notes.note(eva, id).getOrNull() shouldBe text("Worried")
+        practice.notes.summary(eva, id).getOrNull() shouldBe Summary(text("Drink more"), shared = false)
+        practice.read shouldContainExactly listOf("note", "note", "summary").map(::traceOf)
         listOf(leo, ana).forEach {
             refusal(practice.notes.note(it, id)) shouldBe Refusal.NOT_FOUND
             refusal(practice.notes.summary(it, id)) shouldBe Refusal.NOT_FOUND
@@ -151,6 +219,8 @@ class SessionsAndNotesTest {
         practice.notes.write(eva, id, Summary(text("Drink water"), shared = false))
         practice.notes.summary(leo, id).getOrNull() shouldBe Summary(text("Drink water"), shared = true)
         refusal(practice.notes.summary(ana, id)) shouldBe Refusal.NOT_FOUND
+        // Refused reads, and those of the client, leave no trace.
+        practice.read.size shouldBe 3
     }
 
     @Test

@@ -18,7 +18,7 @@ class KeepOffers(
     private val time: TimeSource,
 ) {
     fun professionals(context: RequestContext): List<Offer> =
-        work.run(context.tenantId) { offers.all().filterNot { members.hasLeft(it.professional.id) } }
+        work.run(context.tenantId) { offers.all().filterNot { members.offersNoMore(it.professional.id) } }
 
     /** Free beginnings. What the person who asks has planned themselves is not free for them either. */
     fun slots(
@@ -27,7 +27,7 @@ class KeepOffers(
     ): Outcome<Refusal, Pair<Offer, List<Instant>>> =
         work.run(context.tenantId) {
             val now = time.now()
-            offers.of(professional)?.takeUnless { members.hasLeft(professional) }?.let {
+            offers.of(professional)?.takeUnless { members.offersNoMore(professional) }?.let {
                 Outcome.success(it to it.slots(appointments.busy(setOf(professional, context.person), now), now))
             } ?: refused(Refusal.NOT_FOUND)
         }
@@ -48,7 +48,7 @@ class KeepOffers(
         context.ifMay(APPOINTMENTS_MANAGE) {
             work.run(context.tenantId) {
                 members.lock(context.tenantId, setOf(context.person))
-                if (members.hasLeft(context.person)) {
+                if (members.offersNoMore(context.person)) {
                     refused(Refusal.NOT_ALLOWED)
                 } else {
                     offers.save(offer(Person(context.person, name)))

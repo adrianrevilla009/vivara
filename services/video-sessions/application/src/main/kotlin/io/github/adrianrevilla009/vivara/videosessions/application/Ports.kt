@@ -76,6 +76,9 @@ interface Appointments {
         now: Instant,
     ): List<Appointment>
 
+    /** Neither ended nor cancelled, though they may have begun. */
+    fun unfinished(person: ActorId): List<Appointment>
+
     /** When any of [people] has an appointment that is not cancelled and ends after [now]. */
     fun busy(
         people: Collection<ActorId>,
@@ -102,6 +105,9 @@ interface RoomBook {
     fun opened(id: AppointmentId)
 
     fun closed(id: AppointmentId)
+
+    /** False when somebody has opened the room again or is closing it. */
+    fun claim(id: AppointmentId): Boolean
 }
 
 /** Health data of an appointment. The stores show each part only to who may read it. */
@@ -122,6 +128,7 @@ interface Notes {
 
     fun summary(id: AppointmentId): Summary?
 
+    /** Once it is shared, it stays so. */
     fun write(
         appointment: Appointment,
         summary: Summary,
@@ -157,14 +164,22 @@ interface Members {
         people: Collection<ActorId>,
     )
 
-    /** Keeps the newest word about a person; false when a newer one is known already. */
+    /**
+     * Keeps the newest word about a person: whether they are in the tenant and whether their role allows
+     * appointments with clients. False when a newer one is known already.
+     */
     fun note(
         person: ActorId,
         here: Boolean,
+        offering: Boolean,
         at: Instant,
     ): Boolean
 
+    /** False for people nobody told us about: news from before this service began may be gone. */
     fun hasLeft(person: ActorId): Boolean
+
+    /** Whether somebody left, or lost the role that allows appointments with clients. */
+    fun offersNoMore(person: ActorId): Boolean
 }
 
 /** Lets one person into one room. */

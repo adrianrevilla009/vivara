@@ -6,6 +6,7 @@ import io.github.adrianrevilla009.vivara.platform.kernel.context.Permission
 import io.github.adrianrevilla009.vivara.platform.kernel.context.RequestContext
 import io.github.adrianrevilla009.vivara.platform.kernel.id.ActorId
 import io.github.adrianrevilla009.vivara.platform.kernel.mapError
+import io.github.adrianrevilla009.vivara.videosessions.domain.Appointment
 import io.github.adrianrevilla009.vivara.videosessions.domain.AppointmentRefusal
 
 /** Offer appointments and hold them. */
@@ -24,7 +25,7 @@ enum class Refusal {
     SLOT_TAKEN,
     TOO_MANY,
 
-    /** Staff name somebody who is not in the tenant, or themselves. */
+    /** Staff name somebody who left the tenant, or themselves. */
     NOT_A_MEMBER,
 
     /** Not within the next weeks. */
@@ -55,6 +56,16 @@ internal fun <T> Outcome<AppointmentRefusal, T>.asRefusal(): Outcome<Refusal, T>
 /** Appointments are for people; a token of a service never gets here. */
 internal val RequestContext.person: ActorId
     get() = checkNotNull((actor as? Actor.User)?.id) { "Only people meet" }
+
+/** Whether the person who asks has left, or is the professional of [appointment] without having the role any more. */
+internal fun Members.refuse(
+    context: RequestContext,
+    appointment: Appointment,
+): Boolean {
+    val me = context.person
+    val isProfessional = APPOINTMENTS_MANAGE in context.permissions && !offersNoMore(me)
+    return hasLeft(me) || (me == appointment.professional.id && !isProfessional)
+}
 
 internal fun <T> RequestContext.ifMay(
     permission: Permission,

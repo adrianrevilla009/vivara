@@ -21,20 +21,10 @@ import java.time.ZoneId
 class JdbcAppointments(
     private val jdbc: JdbcClient,
 ) : Appointments {
-    override fun find(id: AppointmentId): Appointment? = one("SELECT * FROM appointment WHERE id = :id", id)
+    override fun find(id: AppointmentId): Appointment? = jdbc.one("SELECT * FROM appointment WHERE id = :id", id)
 
-    override fun lock(id: AppointmentId): Appointment? = one("SELECT * FROM appointment WHERE id = :id FOR UPDATE", id)
-
-    private fun one(
-        sql: String,
-        id: AppointmentId,
-    ): Appointment? =
-        jdbc
-            .sql(sql)
-            .param("id", id.value)
-            .query { row, _ -> row.appointment() }
-            .optional()
-            .orElse(null)
+    override fun lock(id: AppointmentId): Appointment? =
+        jdbc.one("SELECT * FROM appointment WHERE id = :id FOR UPDATE", id)
 
     override fun of(
         person: ActorId,
@@ -45,6 +35,9 @@ class JdbcAppointments(
         person: ActorId,
         now: Instant,
     ): List<Appointment> = list("starts_at > :since AND status = 'BOOKED'", person, now)
+
+    override fun unfinished(person: ActorId): List<Appointment> =
+        list("ends_at > :since AND status IN ('BOOKED', 'OPEN')", person, Instant.EPOCH)
 
     private fun list(
         condition: String,
@@ -154,12 +147,15 @@ class JdbcRoomBook(
             .update()
     }
 
+    override fun claim(id: AppointmentId): Boolean =
+        jdbc.sql("UPDATE appointment SET room_since = now() WHERE id = :id AND $LEFT").param("id", id.value).update() ==
+            1
+
     override fun overdue(end: Instant): List<Pair<TenantId, AppointmentId>> =
         found("status = 'OPEN' AND ends_at < :end", mapOf("end" to end.sql()))
 
     /** Not in the first minutes: somebody may be opening it right now. */
-    override fun leftRooms(): List<Pair<TenantId, AppointmentId>> =
-        found("status <> 'OPEN' AND room_since < now() - interval '2 minutes'", emptyMap())
+    override fun leftRooms(): List<Pair<TenantId, AppointmentId>> = found(LEFT, emptyMap())
 
     private fun found(
         condition: String,
@@ -172,7 +168,21 @@ class JdbcRoomBook(
                 .query { row, _ -> TenantId(row.uuid("tenant_id")) to AppointmentId(row.uuid("id")) }
                 .list()
         }
+
+    private companion object {
+        const val LEFT = "status <> 'OPEN' AND room_since < now() - interval '2 minutes'"
+    }
 }
+
+private fun JdbcClient.one(
+    sql: String,
+    id: AppointmentId,
+): Appointment? =
+    sql(sql)
+        .param("id", id.value)
+        .query { row, _ -> row.appointment() }
+        .optional()
+        .orElse(null)
 
 private fun ResultSet.appointment() =
     Appointment(

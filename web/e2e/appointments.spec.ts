@@ -1,5 +1,6 @@
 import { expect, type Page } from '@playwright/test'
 import { overflow, signIn, test, violations } from './test'
+import es from '../src/i18n/es.json' with { type: 'json' }
 
 const uuid = (n: number) => `0195d3a0-0000-7000-8000-${String(n).padStart(12, '0')}`
 /** Whom the token names. */
@@ -31,7 +32,7 @@ const offer = {
 }
 
 /** Plays the service of the appointments; nobody ever opens the room of the client. */
-async function fakeSessions(page: Page) {
+async function fakeSessions(page: Page, more: Record<string, object> = {}) {
   const slots = ['T09:00:00Z', 'T09:55:00Z', 'T10:50:00Z'].map((time) => `2030-01-15${time}`)
   const answers = [
     { question: '¿Tienes alergias o intolerancias?', answer: 'A los frutos secos' },
@@ -53,6 +54,7 @@ async function fakeSessions(page: Page) {
         [`POST appointments/${one.id}/ticket`, { ticket: null }],
       ]),
     ),
+    ...more,
   }
   await page.route('**/api/video-sessions/v1/**', async (route) => {
     const request = route.request()
@@ -74,6 +76,59 @@ test('an appointment is booked with the keyboard and leads to the waiting room',
   await expect(page.getByRole('heading', { level: 1, name: TITLE })).toBeVisible()
   await page.getByRole('button', { name: 'Join' }).press('Enter')
   await expect(page.getByText(/will let you in in a moment/)).toBeVisible()
+  expect(await violations(page)).toEqual([])
+  expect(await overflow(page)).toBe(0)
+})
+
+test.describe('in Spanish', () => {
+  test.use({ locale: 'es-ES' })
+
+  test('a professional goes in and out, writes, shares and ends', async ({ page, tenancy }) => {
+    tenancy.perms = ['appointments:manage', 'members:read']
+    const one = `appointments/${mine.id}`
+    // The video server does not answer, but the room with its buttons is there.
+    const ticket = { url: 'wss://localhost:1', token: 'x' }
+    await fakeSessions(page, {
+      [`POST ${one}/ticket`]: { ticket },
+      [`GET ${one}/summary`]: { text: '', shared: false },
+      ...Object.fromEntries(
+        [`POST ${one}/opening`, `PUT ${one}/summary`, `POST ${one}/end`].map((to) => [to, {}]),
+      ),
+    })
+    await page.goto(`/${one}`)
+    await signIn(page)
+    await page.getByRole('button', { name: es.session.join }).click()
+    await expect(page.getByRole('button', { name: es.session.mute })).toBeVisible()
+    await expect(page.getByText(es.session.lost)).toBeVisible()
+    expect(await violations(page)).toEqual([])
+    expect(await overflow(page)).toBe(0)
+    await page.getByRole('button', { name: es.session.leave }).click()
+    await expect(page.getByRole('button', { name: es.session.join })).toBeVisible()
+
+    const summary = page.getByRole('form', { name: es.session.summary })
+    await summary.getByRole('textbox').fill('Dormir más')
+    await summary.getByLabel(es.session.share).check()
+    const sent = page.waitForRequest((request) => request.method() === 'PUT')
+    await summary.getByRole('button', { name: es.session.save }).click()
+    expect((await sent).postDataJSON()).toEqual({ text: 'Dormir más', shared: true })
+
+    const ended = page.waitForRequest((request) => request.url().endsWith(`${one}/end`))
+    await page.getByRole('button', { name: es.session.end }).click()
+    await ended
+  })
+})
+
+test('a client cancels', async ({ page }) => {
+  const one = `appointments/${appointment.id}`
+  await fakeSessions(page, { [`DELETE ${one}`]: {} })
+  await page.goto(`/${one}`)
+  await signIn(page)
+  await page.getByRole('button', { name: 'Cancel the appointment' }).click()
+  const question = page.getByRole('alertdialog')
+  expect(await violations(page)).toEqual([])
+  const sent = page.waitForRequest((request) => request.method() === 'DELETE')
+  await question.getByRole('button', { name: 'Cancel the appointment' }).click()
+  await sent
 })
 
 for (const scheme of ['light', 'dark'] as const) {

@@ -146,11 +146,17 @@ class BookAppointmentsTest {
             listOf(practice.eva)
         practice.kept.getValue(client).status shouldBe Status.CANCELLED
         practice.kept.getValue(theirs).status shouldBe Status.BOOKED
+
+        // Their token still says otherwise for some minutes.
+        val ana = practice.context(practice.ana).copy(permissions = setOf(APPOINTMENTS_MANAGE))
+        refusal(practice.keepOffers.change(ana, practice.ana.name, practice::offer)) shouldBe Refusal.NOT_ALLOWED
+        refusal(practice.bookings.bookFor(ana, key(), practice.leo, ten)) shouldBe Refusal.NOT_ALLOWED
     }
 
     @Test
     fun `a professional who left offers nothing`() {
         practice.bookings.follow(practice.tenant, practice.eva.id, here = false, offering = true, practice.time.now())
+        practice.offers.keys.shouldBeEmpty()
         practice.offers[practice.eva.id] = practice.offer() // written by a request that was under way
 
         practice.keepOffers.professionals(practice.context(practice.leo)).shouldBeEmpty()

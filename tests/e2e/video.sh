@@ -17,5 +17,7 @@ answer=$(http -o /dev/null -w '%{http_code}' "$app/api/video-sessions/v1/appoint
 [[ $answer == 401 ]] || fail "appointments answered $answer without a token"
 answer=$(http -o /dev/null -w '%{http_code}' "$app/livekit/rtc/validate?access_token=x")
 [[ $answer == 401 ]] || fail "LiveKit answered $answer to a wrong ticket"
-answer=$(http -X POST -H 'Content-Type: application/json' -d '{}' "$app/livekit/twirp/livekit.RoomService/ListRooms")
-[[ $answer != *rooms* && $answer != *unauthenticated* ]] || fail "the room service can be reached from outside"
+answer=$(http -o /dev/null -w '%{http_code}' -X POST -H 'Content-Type: application/json' -d '{}' \
+  "$app/livekit/twirp/livekit.RoomService/ListRooms")
+# The web app answers: it takes no POST.
+[[ $answer == 405 ]] || fail "the room service answered $answer from outside"

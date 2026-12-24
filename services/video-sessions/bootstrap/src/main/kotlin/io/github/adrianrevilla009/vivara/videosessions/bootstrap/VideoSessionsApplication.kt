@@ -68,9 +68,10 @@ class UseCases {
         rooms: Rooms,
         book: RoomBook,
         rounds: Rounds,
+        members: Members,
         events: AppointmentEvents,
         time: TimeSource,
-    ) = HoldSessions(work, appointments, rooms, book, rounds, events, time)
+    ) = HoldSessions(work, appointments, rooms, book, rounds, members, events, time)
 
     @Bean
     fun keepNotes(
@@ -78,8 +79,9 @@ class UseCases {
         appointments: Appointments,
         notes: Notes,
         consents: Consents,
+        members: Members,
         access: AccessLog,
-    ) = KeepNotes(work, appointments, notes, consents, access)
+    ) = KeepNotes(work, appointments, notes, consents, members, access)
 }
 
 /** What this service writes and listens to, created at start-up when the broker does not have it. */

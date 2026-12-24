@@ -82,11 +82,12 @@ class LiveKitRooms(
         )
     }
 
-    override fun close(id: AppointmentId) = ask("DeleteRoom", mapOf("room" to "$id"))
+    override fun close(id: AppointmentId) = ask("DeleteRoom", mapOf("room" to "$id"), isGoneFine = true)
 
     private fun ask(
         method: String,
         body: Map<String, Any>,
+        isGoneFine: Boolean = false,
     ) {
         val now = time.now()
         // Creating and deleting rooms is one grant. It lasts for this one call.
@@ -99,8 +100,7 @@ class LiveKitRooms(
                 .contentType(MediaType.APPLICATION_JSON)
                 .body(JSON.writeValueAsBytes(body))
                 .retrieve()
-                // A room that is gone already.
-                .onStatus({ it == HttpStatus.NOT_FOUND }) { _, _ -> }
+                .onStatus({ isGoneFine && it == HttpStatus.NOT_FOUND }) { _, _ -> }
                 .toBodilessEntity()
         } catch (failure: RestClientException) {
             throw RoomsAway(failure)

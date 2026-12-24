@@ -33,7 +33,7 @@ export async function violations(page: Page, part = 'html') {
 }
 
 export async function signIn(page: Page) {
-  await page.getByRole('button', { name: 'Sign in' }).click()
+  await page.getByRole('button', { name: /^(Sign in|Iniciar sesión)$/ }).click()
   await page.getByRole('link', { name: 'Log in as demo' }).click()
 }
 

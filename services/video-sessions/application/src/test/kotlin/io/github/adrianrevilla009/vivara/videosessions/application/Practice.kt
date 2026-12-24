@@ -46,7 +46,11 @@ class Practice(
     val kept = mutableMapOf<AppointmentId, Appointment>()
     val book = mutableSetOf<AppointmentId>()
     val published = mutableListOf<Triple<Change, ActorId?, Appointment>>()
-    val read = mutableListOf<String>()
+    val read = mutableListOf<List<Any>>()
+    val locked = mutableSetOf<ActorId>()
+
+    /** Happens while the video server makes a room. */
+    var meanwhile: () -> Unit = {}
     val openRooms = mutableSetOf<AppointmentId>()
     var roomsAway = false
     var reader: ActorId? = null
@@ -54,7 +58,7 @@ class Practice(
     private val privateNotes = mutableMapOf<AppointmentId, FreeText>()
     private val summaries = mutableMapOf<AppointmentId, Summary>()
     private val consents = mutableMapOf<ActorId, Pair<Int?, Instant>>()
-    private val members = mutableMapOf<ActorId, Pair<Boolean, Instant>>()
+    private val members = mutableMapOf<ActorId, Triple<Boolean, Boolean, Instant>>()
     private val commands = mutableMapOf<String, Outcome<Refusal, String>>()
 
     private val log =
@@ -64,12 +68,12 @@ class Practice(
         }
     private val events =
         AppointmentEvents { _, appointment, change, by, _ -> published += Triple(change, by, appointment) }
-    private val access = AccessLog { _, _, what, _, _ -> read += what }
+    private val access = AccessLog { _, actor, what, id, client -> read += listOf(what, actor, id, client) }
 
     val keepOffers = KeepOffers(this, this, this, this, time)
     val bookings = BookAppointments(this, log, this, this, this, events, time)
-    val sessions = HoldSessions(this, this, this, this, this, events, time)
-    val notes = KeepNotes(this, this, this, this, access)
+    val sessions = HoldSessions(this, this, this, this, this, this, events, time)
+    val notes = KeepNotes(this, this, this, this, this, access)
 
     init {
         offers[eva.id] = offer()
@@ -100,13 +104,13 @@ class Practice(
         work: () -> T,
     ): T {
         reader = person
-        return work().also { reader = null }
+        return run(tenant, work).also { reader = null }
     }
 
     override fun <T : Any> run(
         tenant: TenantId,
         work: () -> T,
-    ): T = work()
+    ): T = work().also { locked.clear() }
 
     override fun <T : Any> asPerson(
         person: ActorId,
@@ -118,6 +122,7 @@ class Practice(
     override fun of(professional: ActorId) = offers[professional]
 
     override fun save(offer: Offer) {
+        check(offer.professional.id in locked) { "They may be leaving right now" }
         offers[offer.professional.id] = offer
     }
 
@@ -139,6 +144,8 @@ class Practice(
         now: Instant,
     ) = of(person, now).filter { it.startsAt > now && it.status == Status.BOOKED }
 
+    override fun unfinished(person: ActorId) = of(person, Instant.EPOCH).filterNot { it.isOver }
+
     override fun busy(
         people: Collection<ActorId>,
         now: Instant,
@@ -146,6 +153,7 @@ class Practice(
 
     override fun add(appointment: Appointment): Boolean {
         val people = listOf(appointment.professional.id, appointment.client.id)
+        check(locked.containsAll(people)) { "They may be leaving right now" }
         val free = busy(people, time.now()).none { it.from < appointment.endsAt && appointment.startsAt < it.to }
         if (free) save(appointment)
         return free
@@ -165,14 +173,17 @@ class Practice(
     }
 
     override fun closed(id: AppointmentId) {
-        book -= id
+        if (kept.getValue(id).status != Status.OPEN) book -= id
     }
+
+    override fun claim(id: AppointmentId) = id in book && kept.getValue(id).status != Status.OPEN
 
     override fun open(
         id: AppointmentId,
         emptyFor: Duration,
     ) {
         if (roomsAway) throw RoomsAway()
+        meanwhile()
         openRooms += id
     }
 
@@ -213,7 +224,8 @@ class Practice(
         appointment: Appointment,
         summary: Summary,
     ) {
-        summaries[appointment.id] = summary
+        val isShared = summary.shared || summaries[appointment.id]?.shared == true
+        summaries[appointment.id] = summary.copy(shared = isShared)
     }
 
     override fun agreedTo(person: ActorId) = consents[person]?.first
@@ -229,17 +241,23 @@ class Practice(
     override fun lock(
         tenant: TenantId,
         people: Collection<ActorId>,
-    ) = Unit
+    ) {
+        locked += people
+    }
 
     override fun note(
         person: ActorId,
         here: Boolean,
+        offering: Boolean,
         at: Instant,
     ): Boolean {
-        val isNews = members[person]?.let { it.second <= at } ?: true
-        if (isNews) members[person] = here to at
+        check(person in locked) { "They may be booking right now" }
+        val isNews = members[person]?.let { it.third <= at } ?: true
+        if (isNews) members[person] = Triple(here, offering, at)
         return isNews
     }
 
     override fun hasLeft(person: ActorId) = members[person]?.first == false
+
+    override fun offersNoMore(person: ActorId) = members[person]?.let { it.first && it.second } == false
 }

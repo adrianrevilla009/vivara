@@ -29,6 +29,7 @@ class HoldSessions(
     private val rooms: Rooms,
     private val book: RoomBook,
     private val rounds: Rounds,
+    private val members: Members,
     private val events: AppointmentEvents,
     private val time: TimeSource,
 ) {
@@ -48,11 +49,22 @@ class HoldSessions(
         return planned.flatMap { appointment ->
             try {
                 rooms.open(id, Duration.between(time.now(), appointment.closesAt))
-                change(context, id, Change.STARTED) { it.open(time.now()).asRefusal() }
+                change(context, id, Change.STARTED) { it.open(time.now()).asRefusal() }.also {
+                    if (it is Outcome.Failure) closeAgain(context.tenantId, id)
+                }
             } catch (_: RoomsAway) {
                 refused(Refusal.ROOMS_AWAY)
             }
         }
+    }
+
+    /** Somebody ended it while we opened the room, and knows nothing of this one. */
+    private fun closeAgain(
+        tenant: TenantId,
+        id: AppointmentId,
+    ) {
+        work.run(tenant) { book.opened(id) }
+        close(tenant, id)
     }
 
     fun end(
@@ -88,10 +100,11 @@ class HoldSessions(
         context: RequestContext,
         appointment: Appointment?,
     ): Outcome<Refusal, Appointment> =
-        when (context.person) {
-            appointment?.professional?.id -> Outcome.success(appointment)
-            appointment?.client?.id -> refused(Refusal.NOT_ALLOWED)
-            else -> refused(Refusal.NOT_FOUND)
+        when {
+            appointment?.concerns(context.person) != true -> refused(Refusal.NOT_FOUND)
+            appointment.client.id == context.person -> refused(Refusal.NOT_ALLOWED)
+            members.refuse(context, appointment) -> refused(Refusal.NOT_ALLOWED)
+            else -> Outcome.success(appointment)
         }
 
     fun enter(
@@ -103,6 +116,8 @@ class HoldSessions(
             val appointment = appointments.find(id)?.takeIf { it.concerns(context.person) }
             if (appointment == null) {
                 refused(Refusal.NOT_FOUND)
+            } else if (members.refuse(context, appointment)) {
+                refused(Refusal.NOT_ALLOWED)
             } else {
                 val me = listOf(appointment.professional, appointment.client).first { it.id == context.person }
                 appointment.admits(now).asRefusal().map { Entry(if (it) rooms.ticket(id, me, now) else null) }
@@ -114,7 +129,10 @@ class HoldSessions(
         rounds.overdue(time.now() - Appointment.OVERTIME).forEach { (tenant, id) ->
             work.run(tenant) { finish(tenant, id) }
         }
-        rounds.leftRooms().forEach { (tenant, id) -> close(tenant, id) }
+        rounds.leftRooms().forEach { (tenant, id) ->
+            // The list may be old by now, when the video server was slow.
+            if (work.run(tenant) { book.claim(id) }) close(tenant, id)
+        }
     }
 
     private fun finish(

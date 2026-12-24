@@ -10,11 +10,13 @@ import io.github.adrianrevilla009.vivara.videosessions.domain.Question
 import java.time.Instant
 
 /** What clients answer before a session and professionals write after it. All of it is health data of the client. */
+@Suppress("LongParameterList") // the ports of the use case
 class KeepNotes(
     private val work: Work,
     private val appointments: Appointments,
     private val notes: Notes,
     private val consents: Consents,
+    private val members: Members,
     private val access: AccessLog,
 ) {
     fun answers(
@@ -71,10 +73,7 @@ class KeepNotes(
         id: AppointmentId,
         summary: Summary,
     ): Outcome<Refusal, Unit> =
-        writing(context, id, { it.professional.id }) {
-            val shared = summary.shared || notes.summary(id)?.shared == true
-            Outcome.success(notes.write(it, summary.copy(shared = shared)))
-        }
+        writing(context, id, { it.professional.id }) { Outcome.success(notes.write(it, summary)) }
 
     /** [find] says null when there is nothing for this person. */
     private fun <T : Any> reading(
@@ -88,6 +87,8 @@ class KeepNotes(
             val found = appointment?.let(find)
             if (appointment == null || found == null) {
                 refused(Refusal.NOT_FOUND)
+            } else if (members.refuse(context, appointment)) {
+                refused(Refusal.NOT_ALLOWED)
             } else {
                 if (appointment.professional.id == context.person) {
                     access.read(context.tenantId, context.actor, what, id, appointment.client.id)
@@ -106,6 +107,7 @@ class KeepNotes(
             val appointment = appointments.find(id)?.takeIf { author(it) == context.person }
             when {
                 appointment == null -> refused(Refusal.NOT_FOUND)
+                members.refuse(context, appointment) -> refused(Refusal.NOT_ALLOWED)
                 (consents.agreedTo(appointment.client.id) ?: 0) < CONSENT_VERSION -> refused(Refusal.NO_CONSENT)
                 else -> write(appointment)
             }

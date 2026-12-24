@@ -156,8 +156,9 @@ class BillingServiceTest
         }
 
         private fun reconcile(): JsonNode {
-            val from = Instant.now() - Duration.ofDays(1)
-            val period = """{"from":"$from","to":"${Instant.now() + Duration.ofDays(1)}"}"""
+            // Until now, as the web app asks: what was paid in this very second counts.
+            val now = Instant.now()
+            val period = """{"from":"${now - Duration.ofDays(1)}","to":"$now"}"""
             return manage("/v1/reconciliations", period).also { it.status shouldBe 200 }.json()
         }
 

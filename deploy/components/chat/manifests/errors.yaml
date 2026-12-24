@@ -1,0 +1,48 @@
+# The gateway's own refusals are plain text; the contract promises problem+json.
+# Answers of the service already are, so only text is replaced.
+# With no pod ready at all the gateway sends a 503 without a body: a rule cannot
+# match a missing header, and one for every 503 would hide the service's own.
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: BackendTrafficPolicy
+metadata:
+  name: chat
+spec:
+  targetRefs:
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute
+      name: chat
+  responseOverride:
+    - match:
+        statusCodes: [{type: Value, value: 401}]
+        responseHeaders: &text
+          - name: content-type
+            value: {type: Prefix, value: text/plain}
+      response:
+        contentType: application/problem+json
+        body:
+          type: Inline
+          inline: '{"type":"https://github.com/adrianrevilla009/vivara/problems/platform.unauthenticated","title":"Authentication required","status":401,"detail":"A valid access token is required.","code":"platform.unauthenticated"}'
+    - match:
+        statusCodes: [{type: Value, value: 503}]
+        responseHeaders: *text
+      response:
+        contentType: application/problem+json
+        body:
+          type: Inline
+          inline: '{"type":"https://github.com/adrianrevilla009/vivara/problems/platform.unavailable","title":"Service unavailable","status":503,"detail":"Try again in a moment.","code":"platform.unavailable"}'
+    - match:
+        statusCodes: [{type: Value, value: 403}]
+        responseHeaders: *text
+      response:
+        contentType: application/problem+json
+        body:
+          type: Inline
+          inline: '{"type":"https://github.com/adrianrevilla009/vivara/problems/platform.forbidden","title":"Forbidden","status":403,"detail":"The access token is not valid for this service.","code":"platform.forbidden"}'
+    - match:
+        statusCodes: [{type: Value, value: 504}]
+        responseHeaders: *text
+      response:
+        contentType: application/problem+json
+        body:
+          type: Inline
+          inline: '{"type":"https://github.com/adrianrevilla009/vivara/problems/platform.unavailable","title":"Service unavailable","status":504,"detail":"The answer took too long. Try again in a moment.","code":"platform.unavailable"}'

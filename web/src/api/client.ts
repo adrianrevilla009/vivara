@@ -3,6 +3,7 @@ import type { UserManager } from 'oidc-client-ts'
 import { tracingMiddleware } from '@/telemetry/telemetry'
 import type { paths as BillingPaths, components as Billing } from './billing.gen'
 import type { paths as BookingPaths, components as Booking } from './booking.gen'
+import type { paths as ChatPaths, components as Chat } from './chat.gen'
 import type { paths as FoodPaths, components as Foods } from './food-catalog.gen'
 import type { paths as IdentityPaths, components as Identity } from './identity.gen'
 import type { paths as NotificationPaths, components as Notification } from './notification.gen'
@@ -25,6 +26,7 @@ export interface Apis {
   booking: Client<BookingPaths>
   notification: Client<NotificationPaths>
   sessions: Client<SessionPaths>
+  chat: Client<ChatPaths>
 }
 export type Problem = components['schemas']['Problem']
 export type Item = components['schemas']['Item']
@@ -68,6 +70,10 @@ export type Appointment = Sessions['schemas']['Appointment']
 export type Offer = Sessions['schemas']['Offer']
 export type Summary = Sessions['schemas']['Summary']
 export type Ticket = NonNullable<Sessions['schemas']['Ticket']['ticket']>
+export type Conversation = Chat['schemas']['Conversation']
+export type Message = Chat['schemas']['Message']
+export type ChatPerson = Chat['schemas']['Person']
+export type Report = Chat['schemas']['Reports']['items'][number]
 export type Overview = Query['schemas']['Overview']
 
 type Session = Pick<UserManager, 'getUser' | 'removeUser'>
@@ -85,6 +91,7 @@ export function createApis(session: Session): Apis {
     booking: createApi<BookingPaths>(session, 'booking'),
     notification: createApi<NotificationPaths>(session, 'notification'),
     sessions: createApi<SessionPaths>(session, 'video-sessions'),
+    chat: createApi<ChatPaths>(session, 'chat'),
   }
 }
 

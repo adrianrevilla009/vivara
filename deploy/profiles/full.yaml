@@ -36,3 +36,5 @@ components:
   - photo-analysis
   - livekit
   - video-sessions
+  - mongodb
+  - chat

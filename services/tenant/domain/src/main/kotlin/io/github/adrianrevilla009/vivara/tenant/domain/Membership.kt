@@ -35,6 +35,9 @@ object Permissions {
 
     /** Offer appointments and hold them. */
     val APPOINTMENTS_MANAGE = Permission("appointments:manage")
+
+    /** Decide about messages that members reported. */
+    val CHAT_MODERATE = Permission("chat:moderate")
 }
 
 /** What a person is in one tenant. Everything but [CLIENT] is staff. */
@@ -54,6 +57,7 @@ enum class Role(
             Permissions.BILLING_MANAGE,
             Permissions.CREDITS_MANAGE,
             Permissions.APPOINTMENTS_MANAGE,
+            Permissions.CHAT_MODERATE,
         ),
     ),
     COACH(STAFF + Permissions.FOODS_MANAGE + Permissions.BOOKINGS_MANAGE + Permissions.APPOINTMENTS_MANAGE),

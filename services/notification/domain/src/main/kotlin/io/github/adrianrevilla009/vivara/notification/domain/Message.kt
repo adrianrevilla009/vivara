@@ -20,10 +20,24 @@ enum class Kind {
     APPOINTMENT_BOOKED,
     APPOINTMENT_CANCELLED,
     APPOINTMENT_REMINDER,
+
+    /** Somebody wrote to the person, who has not read it. */
+    MESSAGES_WAITING,
     ;
 
-    /** It can wait for the end of quiet hours, and moves when the person wants reminders at another time. */
+    /** It moves when the person wants reminders at another time. */
     val isReminder get() = this == REMINDER || this == APPOINTMENT_REMINDER
+
+    /** It can wait for the end of quiet hours. */
+    val canWait get() = isReminder || this == MESSAGES_WAITING
+
+    val page
+        get() =
+            when (this) {
+                CONFIRMED, PROMOTED, CLASS_CANCELLED, REMINDER -> Page.BOOKINGS
+                APPOINTMENT_BOOKED, APPOINTMENT_CANCELLED, APPOINTMENT_REMINDER -> Page.APPOINTMENTS
+                MESSAGES_WAITING -> Page.MESSAGES
+            }
 
     fun expiry(about: ClassFacts): Instant =
         when (this) {
@@ -35,6 +49,9 @@ enum class Kind {
         val WORTH_KNOWING: Duration = Duration.ofDays(1)
     }
 }
+
+/** Where in the app somebody finds what a message is about. */
+enum class Page { BOOKINGS, APPOINTMENTS, MESSAGES }
 
 enum class MessageState {
     PENDING,
@@ -57,7 +74,7 @@ value class MessageId(
     override fun toString() = value.toString()
 }
 
-/** A booking of a class, or an appointment. */
+/** A booking of a class, an appointment, or the messages that wait for one person in one conversation. */
 @JvmInline
 value class BookingId(
     val value: UUID,
@@ -65,10 +82,10 @@ value class BookingId(
     override fun toString() = value.toString()
 }
 
-/** The class or appointment a message is about. */
+/** The class or appointment a message is about. For messages that wait: who wrote, and until when it is news. */
 data class ClassFacts(
     val name: String,
-    /** Empty for an appointment, which is on video. */
+    /** Empty for an appointment, which is on video, and for messages. */
     val place: String,
     val zone: ZoneId,
     val startsAt: Instant,
@@ -99,7 +116,7 @@ data class Message(
             contact
                 ?.preferences
                 ?.quiet
-                ?.takeIf { kind.isReminder }
+                ?.takeIf { kind.canWait }
                 ?.endAfter(now, contact.zone)
         return when {
             now >= expiresAt -> Departure.Skip

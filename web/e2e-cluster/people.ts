@@ -59,7 +59,12 @@ export async function linkFor(request: APIRequestContext, email: string, link: R
 }
 
 /** Waits for a mail to somebody with this subject, and returns its text. */
-export async function mailAbout(request: APIRequestContext, email: string, subject: string) {
+export async function mailAbout(
+  request: APIRequestContext,
+  email: string,
+  subject: string,
+  timeout = 60_000,
+) {
   let text: string | undefined
   await expect(async () => {
     const query = encodeURIComponent(`to:"${email}" subject:"${subject}"`)
@@ -68,8 +73,21 @@ export async function mailAbout(request: APIRequestContext, email: string, subje
     expect(first, `${subject} to ${email}`).toBeDefined()
     const mail = await request.get(`https://mail.vivara.localhost/api/v1/message/${first?.ID}`)
     text = ((await mail.json()) as { Text: string }).Text
-  }).toPass({ timeout: 60_000 })
+  }).toPass({ timeout })
   return text ?? ''
+}
+
+/** How many mails with this subject somebody has. */
+export async function mailsAbout(request: APIRequestContext, email: string, subject: string) {
+  const query = encodeURIComponent(`to:"${email}" subject:"${subject}"`)
+  const mails = await request.get(`https://mail.vivara.localhost/api/v1/search?query=${query}`)
+  return ((await mails.json()) as Mails).messages.length
+}
+
+/** Where it is noon now, more or less: mails wait while it is night for who gets them. */
+export function dayTimeZone() {
+  const ahead = 12 - new Date().getUTCHours()
+  return ahead === 0 ? 'UTC' : `Etc/GMT${ahead > 0 ? '-' : '+'}${String(Math.abs(ahead))}`
 }
 
 /** Follows an invitation without an account: registers, proves the address, agrees, accepts. */

@@ -6,6 +6,7 @@ import java.util.Locale
 data class Text(
     val subject: String,
     val body: String,
+    val page: Page = Page.BOOKINGS,
 )
 
 /** The words of every message. Change a text here, in both languages. */
@@ -23,14 +24,24 @@ object Wording {
             Language.SPANISH -> {
                 Text(
                     spanish(kind, about.name),
-                    "${about.name}\n${start.format(spanish)}\n${about.place.ifEmpty { "Videollamada" }}",
+                    if (kind == Kind.MESSAGES_WAITING) {
+                        "Abre la aplicación para leerlo."
+                    } else {
+                        "${about.name}\n${start.format(spanish)}\n${about.place.ifEmpty { "Videollamada" }}"
+                    },
+                    kind.page,
                 )
             }
 
             Language.ENGLISH -> {
                 Text(
                     english(kind, about.name),
-                    "${about.name}\n${start.format(english)}\n${about.place.ifEmpty { "Video call" }}",
+                    if (kind == Kind.MESSAGES_WAITING) {
+                        "Open the app to read it."
+                    } else {
+                        "${about.name}\n${start.format(english)}\n${about.place.ifEmpty { "Video call" }}"
+                    },
+                    kind.page,
                 )
             }
         }
@@ -46,6 +57,7 @@ object Wording {
         Kind.APPOINTMENT_BOOKED -> "Nueva cita: $name"
         Kind.APPOINTMENT_CANCELLED -> "Cita cancelada: $name"
         Kind.REMINDER, Kind.APPOINTMENT_REMINDER -> "Recordatorio: $name"
+        Kind.MESSAGES_WAITING -> "Tienes un mensaje: $name"
     }
 
     private fun english(
@@ -58,5 +70,6 @@ object Wording {
         Kind.APPOINTMENT_BOOKED -> "New appointment: $name"
         Kind.APPOINTMENT_CANCELLED -> "Appointment cancelled: $name"
         Kind.REMINDER, Kind.APPOINTMENT_REMINDER -> "Reminder: $name"
+        Kind.MESSAGES_WAITING -> "You have a message: $name"
     }
 }

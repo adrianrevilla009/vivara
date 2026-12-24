@@ -193,7 +193,7 @@ components:
       properties:
         id: { type: string, format: uuid }
         tenantId: { type: string, format: uuid }
-        kind: { type: string, enum: [CONFIRMED, PROMOTED, CLASS_CANCELLED, REMINDER, APPOINTMENT_BOOKED, APPOINTMENT_CANCELLED, APPOINTMENT_REMINDER] }
+        kind: { type: string, enum: [CONFIRMED, PROMOTED, CLASS_CANCELLED, REMINDER, APPOINTMENT_BOOKED, APPOINTMENT_CANCELLED, APPOINTMENT_REMINDER, MESSAGES_WAITING] }
         channel: { type: string, enum: [EMAIL, PUSH] }
         dueAt: { type: string, format: date-time }
         expiresAt: { type: string, format: date-time, description: Later it is of no use and not sent. }

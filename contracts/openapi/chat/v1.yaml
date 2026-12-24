@@ -1,0 +1,440 @@
+openapi: 3.1.0
+info:
+  title: Vivara chat API
+  version: 1.0.0
+  description: >-
+    People of a tenant write to each other, in pairs and in groups. A conversation is seen by its members only.
+    Behind the gateway it is served under `/api/chat`.
+  license: { name: MIT, identifier: MIT }
+servers:
+  - url: https://app.vivara.localhost/api/chat
+security:
+  - bearer: []
+tags:
+  - name: people
+    description: Who can be written to.
+  - name: conversations
+    description: Conversations of the caller.
+  - name: messages
+    description: What was written. The messages of a conversation are numbered from 1 without gaps.
+  - name: moderation
+    description: Reported messages; needs `chat:moderate`.
+paths:
+  /v1/me/profile:
+    put:
+      operationId: introduceMyself
+      summary: Say that I read messages
+      description: >-
+        Takes the name from the access token. From then on others see the caller among the people they can write to,
+        if the caller is staff.
+      tags: [people]
+      responses:
+        "204": { description: Noted. }
+        default: { $ref: "#/components/responses/Problem" }
+  /v1/people:
+    get:
+      operationId: listPeople
+      summary: Staff who read messages
+      tags: [people]
+      responses:
+        "200":
+          description: At most 200, by name, without the caller.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/People" }
+        default: { $ref: "#/components/responses/Problem" }
+  /v1/people/{id}/conversation:
+    put:
+      operationId: writeTo
+      summary: Begin or find the conversation with a person
+      description: >-
+        There is one for every two people. Clients can write to staff only, staff to everybody of the tenant.
+      tags: [conversations]
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/WriteTo" }
+      responses:
+        "200":
+          description: The conversation.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Reference" }
+        "404": { $ref: "#/components/responses/Problem" }
+        "422": { $ref: "#/components/responses/Problem" }
+        default: { $ref: "#/components/responses/Problem" }
+  /v1/conversations:
+    get:
+      operationId: listConversations
+      summary: My conversations, the latest first
+      tags: [conversations]
+      parameters:
+        - name: cursor
+          in: query
+          description: The `next` value of the previous page.
+          schema: { type: string, maxLength: 512 }
+        - { $ref: "#/components/parameters/Limit" }
+      responses:
+        "200":
+          description: One page.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ConversationPage" }
+        default: { $ref: "#/components/responses/Problem" }
+    post:
+      operationId: beginGroup
+      summary: Begin a group
+      description: For staff. The caller is a member too.
+      tags: [conversations]
+      parameters:
+        - { $ref: "#/components/parameters/Key" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/NewGroup" }
+      responses:
+        "201":
+          description: Begun.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Reference" }
+        "409": { $ref: "#/components/responses/Problem" }
+        "403": { $ref: "#/components/responses/Problem" }
+        "422": { $ref: "#/components/responses/Problem" }
+        default: { $ref: "#/components/responses/Problem" }
+  /v1/conversations/{id}:
+    get:
+      operationId: readConversation
+      summary: One of my conversations
+      tags: [conversations]
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+      responses:
+        "200":
+          description: The conversation.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Conversation" }
+        "404": { $ref: "#/components/responses/Problem" }
+        default: { $ref: "#/components/responses/Problem" }
+  /v1/conversations/{id}/members/{person}:
+    parameters:
+      - { $ref: "#/components/parameters/Id" }
+      - { name: person, in: path, required: true, schema: { type: string, format: uuid } }
+    put:
+      operationId: addToGroup
+      summary: Add a person to a group
+      description: For staff of the group. The person sees what is written from now on.
+      tags: [conversations]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/WriteTo" }
+      responses:
+        "204": { description: A member. }
+        "403": { $ref: "#/components/responses/Problem" }
+        "404": { $ref: "#/components/responses/Problem" }
+        "409": { $ref: "#/components/responses/Problem" }
+        "422": { $ref: "#/components/responses/Problem" }
+        default: { $ref: "#/components/responses/Problem" }
+    delete:
+      operationId: removeFromGroup
+      summary: Leave a group, or remove somebody
+      description: Removing others is for staff of the group.
+      tags: [conversations]
+      responses:
+        "204": { description: No member any more. }
+        "403": { $ref: "#/components/responses/Problem" }
+        "404": { $ref: "#/components/responses/Problem" }
+        "409": { $ref: "#/components/responses/Problem" }
+        default: { $ref: "#/components/responses/Problem" }
+  /v1/conversations/{id}/messages:
+    parameters:
+      - { $ref: "#/components/parameters/Id" }
+    get:
+      operationId: listMessages
+      summary: What was written
+      description: >-
+        With `after`, what came after that message: ask again with the last number until less than `limit` comes.
+        Without it the latest messages, or the latest before `before`. Always in the order of their numbers.
+      tags: [messages]
+      parameters:
+        - { name: after, in: query, schema: { type: integer, format: int64, minimum: 0 } }
+        - { name: before, in: query, schema: { type: integer, format: int64, minimum: 1 } }
+        - { $ref: "#/components/parameters/Limit" }
+      responses:
+        "200":
+          description: The messages.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Messages" }
+        "404": { $ref: "#/components/responses/Problem" }
+        default: { $ref: "#/components/responses/Problem" }
+    post:
+      operationId: write
+      summary: Write a message
+      description: The same key again in a conversation is the same message, however often it is sent.
+      tags: [messages]
+      parameters:
+        - { $ref: "#/components/parameters/Key" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/NewMessage" }
+      responses:
+        "201":
+          description: Written, now or by an earlier request with this key.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Message" }
+        "404": { $ref: "#/components/responses/Problem" }
+        "409": { $ref: "#/components/responses/Problem" }
+        "422": { $ref: "#/components/responses/Problem" }
+        "429": { $ref: "#/components/responses/Problem" }
+        default: { $ref: "#/components/responses/Problem" }
+  /v1/conversations/{id}/read:
+    put:
+      operationId: markRead
+      summary: Say how far I have read
+      description: A smaller number than before changes nothing.
+      tags: [messages]
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/Mark" }
+      responses:
+        "204": { description: Noted. }
+        "404": { $ref: "#/components/responses/Problem" }
+        "422": { $ref: "#/components/responses/Problem" }
+        default: { $ref: "#/components/responses/Problem" }
+  /v1/conversations/{id}/messages/{number}/report:
+    put:
+      operationId: reportMessage
+      summary: Report a message to who moderates
+      description: They see this message and the reason, not who reported it and not the rest of the conversation.
+      tags: [moderation]
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { name: number, in: path, required: true, schema: { type: integer, format: int64, minimum: 1 } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/NewReport" }
+      responses:
+        "204": { description: Reported. }
+        "404": { $ref: "#/components/responses/Problem" }
+        "422": { $ref: "#/components/responses/Problem" }
+        default: { $ref: "#/components/responses/Problem" }
+  /v1/reports:
+    get:
+      operationId: listReports
+      summary: Reported messages without a decision
+      description: Needs `chat:moderate`. Those about messages of the caller are left out. Reading them is logged.
+      tags: [moderation]
+      responses:
+        "200":
+          description: At most 100, the oldest first.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Reports" }
+        "403": { $ref: "#/components/responses/Problem" }
+        default: { $ref: "#/components/responses/Problem" }
+  /v1/reports/{id}/decision:
+    put:
+      operationId: decideReport
+      summary: Hide a reported message, or leave it
+      description: >-
+        Needs `chat:moderate`, and that somebody else wrote it. A hidden message keeps its place and loses its text for
+        everybody. The same decision again changes nothing.
+      tags: [moderation]
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/Decision" }
+      responses:
+        "204": { description: Decided. }
+        "403": { $ref: "#/components/responses/Problem" }
+        "404": { $ref: "#/components/responses/Problem" }
+        "409": { $ref: "#/components/responses/Problem" }
+        "422": { $ref: "#/components/responses/Problem" }
+        default: { $ref: "#/components/responses/Problem" }
+  /v1/stream:
+    get:
+      operationId: listen
+      summary: Hear at once that something changed
+      description: >-
+        Server-sent events that say which conversation to look at again, never what was written. The first event is
+        `ready`; whatever happened before it has to be asked for. The event `changed` carries `conversationId`, which is
+        null when anything may have changed. The stream ends after some minutes, or when the access token expires: then
+        connect again. Losing it loses nothing.
+      tags: [messages]
+      responses:
+        "200":
+          description: The stream.
+          content:
+            text/event-stream:
+              schema: { type: string }
+        default: { $ref: "#/components/responses/Problem" }
+components:
+  securitySchemes:
+    bearer: { type: http, scheme: bearer, bearerFormat: JWT }
+  parameters:
+    Id:
+      name: id
+      in: path
+      required: true
+      schema: { type: string, format: uuid }
+    Limit:
+      name: limit
+      in: query
+      schema: { type: integer, minimum: 1, maximum: 200, default: 50 }
+    Key:
+      name: Idempotency-Key
+      in: header
+      required: true
+      description: The client's name for this attempt.
+      schema: { type: string, pattern: "^[A-Za-z0-9._:-]{8,128}$" }
+  responses:
+    Problem:
+      description: The request failed.
+      content:
+        application/problem+json:
+          schema: { $ref: "#/components/schemas/Problem" }
+  schemas:
+    Reference:
+      type: object
+      required: [id]
+      properties:
+        id: { type: string, format: uuid }
+    Name: { type: string, minLength: 1, maxLength: 80 }
+    Person:
+      type: object
+      required: [personId, name]
+      properties:
+        personId: { type: string, format: uuid }
+        name: { $ref: "#/components/schemas/Name" }
+    People:
+      type: object
+      required: [items]
+      properties:
+        items: { type: array, items: { $ref: "#/components/schemas/Person" } }
+    WriteTo:
+      type: object
+      properties:
+        name:
+          allOf: [{ $ref: "#/components/schemas/Name" }]
+          description: What staff call the person. Needed when the person has not introduced themselves yet.
+    NewGroup:
+      type: object
+      required: [title, members]
+      properties:
+        title: { $ref: "#/components/schemas/Name" }
+        members: { type: array, minItems: 1, maxItems: 49, items: { $ref: "#/components/schemas/Person" } }
+    Member:
+      type: object
+      required: [personId, name, read, here]
+      properties:
+        personId: { type: string, format: uuid }
+        name: { type: string }
+        read: { type: integer, format: int64, description: The last message this member has read; 0 for none. }
+        here: { type: boolean, description: False when the member has left; older messages still name them. }
+    Conversation:
+      type: object
+      required: [id, title, members, last, moderated, activeAt, unread]
+      properties:
+        id: { type: string, format: uuid }
+        title: { type: [string, "null"], description: Of a group; null between two people. }
+        members: { type: array, items: { $ref: "#/components/schemas/Member" } }
+        last: { type: integer, format: int64, description: The number of the last message; 0 for none. }
+        moderated: { type: integer, description: Grows when an older message was hidden. }
+        activeAt: { type: string, format: date-time, description: When the last message was written, or when it began. }
+        unread: { type: integer, format: int64, description: Messages the caller has not read. }
+    ConversationPage:
+      type: object
+      required: [items, next]
+      properties:
+        items: { type: array, items: { $ref: "#/components/schemas/Conversation" } }
+        next: { type: [string, "null"] }
+    NewMessage:
+      type: object
+      required: [text]
+      properties:
+        text: { type: string, minLength: 1, maxLength: 2000 }
+    Message:
+      type: object
+      required: [number, authorId, text, writtenAt]
+      properties:
+        number: { type: integer, format: int64 }
+        authorId: { type: string, format: uuid }
+        text: { type: [string, "null"], description: Null when the message was hidden. }
+        writtenAt: { type: string, format: date-time }
+    Messages:
+      type: object
+      required: [items]
+      properties:
+        items: { type: array, items: { $ref: "#/components/schemas/Message" } }
+    Mark:
+      type: object
+      required: [number]
+      properties:
+        number: { type: integer, format: int64, minimum: 0 }
+    NewReport:
+      type: object
+      required: [reason]
+      properties:
+        reason: { type: string, minLength: 1, maxLength: 500 }
+    Reports:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items:
+            type: object
+            required: [id, author, text, writtenAt, reasons]
+            properties:
+              id: { type: string, format: uuid }
+              author: { type: string, description: The name of who wrote it. }
+              text: { type: string }
+              writtenAt: { type: string, format: date-time }
+              reasons: { type: array, items: { type: string } }
+    Decision:
+      type: object
+      required: [hide]
+      properties:
+        hide: { type: boolean }
+    Problem:
+      type: object
+      description: RFC 9457 problem details.
+      required: [type, title, status, code]
+      properties:
+        type: { type: string, format: uri }
+        title: { type: string }
+        status: { type: integer }
+        detail: { type: string }
+        instance: { type: string }
+        code:
+          type: string
+          description: Stable identifier to branch on.
+          examples: [platform.validation-failed]
+        errors:
+          type: array
+          items:
+            type: object
+            required: [pointer, message]
+            properties:
+              pointer: { type: string, description: JSON Pointer to the field. }
+              message: { type: string }

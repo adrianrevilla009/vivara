@@ -1,13 +1,13 @@
 # notification
 
 Tells people about their classes, by email and web push: bookings, moving up from a
-waitlist, cancelled classes, appointments and reminders.
+waitlist, cancelled classes, appointments, reminders and unread messages in the chat.
 
 | Module | Holds |
 | --- | --- |
 | `domain` | Messages, when they leave and when they are tried again, preferences, quiet hours, the words in both languages, pure Kotlin |
 | `application` | `PlanMessages` (bookings become messages), `SendMessages`, `KeepContacts` (what people decide), `OperateMessages` (what failed), and the ports |
-| `adapters-in` | HTTP controllers, listeners for bookings, appointments and memberships, the sending schedule |
+| `adapters-in` | HTTP controllers, listeners for bookings, appointments, conversations and memberships, the sending schedule |
 | `adapters-out` | PostgreSQL, SMTP and web push with its encryption |
 | `bootstrap` | Spring wiring, configuration and the runnable application |
 

@@ -34,5 +34,5 @@ components:
   - billing
   - model-fake
   - photo-analysis
-  - livekit
-  - video-sessions
+  - mongodb
+  - chat

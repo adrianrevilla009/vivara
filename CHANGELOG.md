@@ -8,6 +8,10 @@ release separately.
 
 ### Phase 7: Teleconsultation and chat
 
+- test(e2e): the chat goes on after lost connections and pods
+- feat(web): conversations, groups and reported messages
+- feat(notification): messages about unread messages
+- feat(chat): conversations, read marks, a stream of news and moderation, with MongoDB
 - test(e2e): two people meet on video, and notes keep their readers
 - feat(web): appointments, video and notes
 - feat(notification): messages about appointments

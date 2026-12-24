@@ -24,6 +24,10 @@ import { JoinPage } from '@/pages/join'
 import { MembersPage } from '@/pages/members'
 import { NotFoundPage } from '@/pages/not-found'
 import { NotificationsPage } from '@/pages/notifications'
+import { ConversationPage } from '@/pages/messages/conversation'
+import { MessagesPage } from '@/pages/messages/messages'
+import { NewConversationPage } from '@/pages/messages/new'
+import { ReportsPage } from '@/pages/messages/reports'
 import { NewRecipePage } from '@/pages/recipes/new-recipe'
 import { RecipePage } from '@/pages/recipes/recipe'
 import { RecipesPage } from '@/pages/recipes/recipes'
@@ -58,6 +62,10 @@ const createRouter = () =>
             { path: 'appointments/new', element: <BookAppointmentPage /> },
             { path: 'appointments/offer', element: <OfferPage /> },
             { path: 'appointments/:id', element: <AppointmentPage /> },
+            { path: 'messages', element: <MessagesPage /> },
+            { path: 'messages/new', element: <NewConversationPage /> },
+            { path: 'messages/reports', element: <ReportsPage /> },
+            { path: 'messages/:id', element: <ConversationPage /> },
             { path: 'shop', element: <ShopPage /> },
             { path: 'credits', element: <GiveCreditsPage /> },
             { path: 'billing', element: <BillingPage /> },

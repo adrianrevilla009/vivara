@@ -11,12 +11,14 @@ import io.github.adrianrevilla009.vivara.notification.domain.BookingNews
 import io.github.adrianrevilla009.vivara.notification.domain.Channel
 import io.github.adrianrevilla009.vivara.notification.domain.ClassFacts
 import io.github.adrianrevilla009.vivara.notification.domain.Reader
+import io.github.adrianrevilla009.vivara.notification.domain.WaitingNews
 import io.github.adrianrevilla009.vivara.platform.kernel.id.ActorId
 import io.github.adrianrevilla009.vivara.platform.kernel.id.TenantId
 import io.github.adrianrevilla009.vivara.platform.kernel.id.UuidV7
 import io.github.adrianrevilla009.vivara.platform.messaging.AvroEventCodec
 import io.github.adrianrevilla009.vivara.platform.messaging.MalformedEventException
 import io.kotest.assertions.throwables.shouldThrow
+import io.kotest.matchers.shouldBe
 import io.mockk.confirmVerified
 import io.mockk.every
 import io.mockk.mockk
@@ -24,8 +26,10 @@ import io.mockk.verify
 import org.apache.avro.generic.GenericRecordBuilder
 import org.apache.kafka.clients.consumer.ConsumerRecord
 import org.junit.jupiter.api.Test
+import java.time.Duration
 import java.time.Instant
 import java.time.ZoneId
+import java.time.ZoneOffset
 
 class ListenersTest {
     private val plan = mockk<PlanMessages>(relaxed = true)
@@ -135,6 +139,44 @@ class ListenersTest {
         verify { plan.hear(AppointmentNews(booking, 2, both, reader.person, AppointmentChange.BOOKED, about)) }
         verify { plan.hear(AppointmentNews(booking, 2, both, null, AppointmentChange.CANCELLED, about)) }
         shouldThrow<MalformedEventException> { listener.on(appointment("BOOKED", by = "somebody")) }
+    }
+
+    private fun waiting(
+        person: String = "${reader.person}",
+        type: String = "MessagesWaiting",
+        conversation: String = "$professional",
+    ): ConsumerRecord<String, ByteArray?> {
+        val codec = AvroEventCodec.load("events/messages-waiting/v1")
+        val event =
+            GenericRecordBuilder(codec.schema)
+                .set("conversationId", conversation)
+                .set("personId", person)
+                .set("number", 7L)
+                .set("from", "Eva")
+                .set("occurredAt", 1_000L)
+                .build()
+        return record(type, codec.encode(event))
+    }
+
+    @Test
+    fun `messages that wait are news for one person in one conversation`() {
+        val listener = ConversationListener(plan)
+        listener.on(waiting(type = "SomethingElse"))
+        confirmVerified(plan)
+
+        val heard = mutableListOf<WaitingNews>()
+        every { plan.hear(any()) } answers { heard += firstArg<WaitingNews>() }
+        listener.on(waiting())
+        listener.on(waiting())
+        listener.on(waiting(person = "$professional"))
+        listener.on(waiting(conversation = "${reader.person}"))
+
+        heard[0] shouldBe heard[1]
+        heard.map { it.booking }.distinct().size shouldBe 3
+        heard[0].reader shouldBe reader
+        heard[0].revision shouldBe 7
+        heard[0].about shouldBe ClassFacts("Eva", "", ZoneOffset.UTC, Instant.ofEpochSecond(1) + Duration.ofDays(1))
+        shouldThrow<MalformedEventException> { listener.on(waiting(person = "somebody")) }
     }
 
     @Test

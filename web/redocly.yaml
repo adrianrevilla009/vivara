@@ -30,6 +30,9 @@ apis:
   video-sessions:
     root: ../contracts/openapi/video-sessions/v1.yaml
     x-openapi-ts: { output: src/api/video-sessions.gen.ts }
+  chat:
+    root: ../contracts/openapi/chat/v1.yaml
+    x-openapi-ts: { output: src/api/chat.gen.ts }
   query-service:
     root: ../contracts/openapi/query-service/v1.yaml
     x-openapi-ts: { output: src/api/query-service.gen.ts }

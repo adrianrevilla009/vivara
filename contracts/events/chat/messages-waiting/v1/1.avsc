@@ -1,0 +1,13 @@
+{
+  "type": "record",
+  "name": "MessagesWaiting",
+  "namespace": "io.github.adrianrevilla009.vivara.chat.v1",
+  "doc": "Messages have waited for a person for a while. Said once until the person has read them. Topic vivara.chat.conversation.v1, key conversationId; tenant and event id are headers.",
+  "fields": [
+    { "name": "conversationId", "type": { "type": "string", "logicalType": "uuid" } },
+    { "name": "personId", "type": { "type": "string", "logicalType": "uuid" }, "doc": "Who has not read them." },
+    { "name": "number", "type": "long", "doc": "The newest message of the conversation; it only grows." },
+    { "name": "from", "type": "string", "doc": "Who wrote, or the title of the group. Never what was written." },
+    { "name": "occurredAt", "type": { "type": "long", "logicalType": "timestamp-millis" } }
+  ]
+}

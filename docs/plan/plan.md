@@ -265,7 +265,7 @@ Each service owns a PostgreSQL schema or a MongoDB collection and publishes even
 | `booking` | Resources, schedules, sessions, bookings, waitlists | PostgreSQL | `BookingConfirmed`, `BookingCancelled`, `WaitlistPromoted` |
 | `billing` | Plans, subscriptions, credits ledger, invoices | PostgreSQL | `PaymentSucceeded`, `CreditsGranted`, `SubscriptionChanged` |
 | `video-sessions` | Appointments, rooms, session notes | PostgreSQL | `SessionStarted`, `SessionEnded` |
-| `chat` | Conversations and messages | MongoDB | `MessageSent` |
+| `chat` | Conversations and messages | MongoDB | `MessagesWaiting` |
 | `training` | Exercises, programs, workouts, records, body metrics | PostgreSQL | `WorkoutLogged`, `RecordSet` |
 | `bff-web` | Nothing; composition only | None | None |
 | `query-service` | Read models for dashboards and reports | MongoDB | None |
@@ -374,7 +374,7 @@ Shared libraries hold everything that is not specific to wellness, so they can b
 | `platform-config` | Typed and validated configuration, profile conventions, feature-flag client |
 | `platform-secrets` | Secret provider interface with file, environment and Key Vault adapters (Vault or OpenBao later), reload on rotation |
 | `platform-messaging` | Event envelope (event id, tenant, correlation, causation), producer and consumer abstractions, retry and dead-letter policies |
-| `platform-outbox` | Outbox writer and inbox deduplication for PostgreSQL and MongoDB, relay conventions for Debezium |
+| `platform-outbox` | Outbox writer and inbox deduplication for PostgreSQL (the one for MongoDB is in `chat`, ADR 0015), relay conventions for Debezium |
 | `platform-persistence` | Transaction helpers, Flyway conventions, row-level-security session setting, optimistic locking, repository bases |
 | `platform-cqrs` | Command and query buses, handler registration, validation and idempotency middleware |
 | `platform-multitenancy` | Tenant resolution, tenant-scoped data access and caching, entitlement checks |

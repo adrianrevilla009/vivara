@@ -24,7 +24,10 @@
     "planning": "Planificación",
     "shop": "Bonos y cuotas",
     "credits": "Créditos",
-    "billing": "Ventas y plan"
+    "billing": "Ventas y plan",
+    "messages": "Mensajes",
+    "unread_one": "{{count}} mensaje sin leer",
+    "unread_other": "{{count}} mensajes sin leer"
   },
   "signIn": {
     "title": "Te damos la bienvenida a Vivara",
@@ -127,7 +130,10 @@
     "sessionTooLate": "Ya no es posible: ha pasado la hora.",
     "sessionOver": "Esta cita ya ha empezado, ha terminado o se canceló.",
     "clientConsent": "Para esto hace falta el consentimiento del cliente para guardar datos sobre su salud.",
-    "roomsAway": "El servidor de vídeo no responde. Inténtalo de nuevo en un momento."
+    "roomsAway": "El servidor de vídeo no responde. Inténtalo de nuevo en un momento.",
+    "chatTooFast": "Has escrito mucho. Espera un minuto e inténtalo de nuevo.",
+    "chatFull": "En este grupo no cabe más gente.",
+    "chatNobodyThere": "No queda nadie en esta conversación que pueda leerlo."
   },
   "notFound": {
     "title": "Página no encontrada",
@@ -865,5 +871,75 @@
     "save": "Guardar",
     "withdraw": "No ofrecer más citas",
     "withdrawQuestion": "¿No ofrecer más citas? Las ya reservadas se mantienen."
+  },
+  "messages": {
+    "title": "Mensajes",
+    "text": "Escribe al equipo y a la gente de tu centro.",
+    "new": "Nueva conversación",
+    "toReports": "Mensajes denunciados",
+    "empty": "Todavía no tienes conversaciones.",
+    "more": "Mostrar más",
+    "unread_one": "{{count}} sin leer",
+    "unread_other": "{{count}} sin leer",
+    "nothingWritten": "Aún no hay mensajes",
+    "lastAt": "Último mensaje: {{time}}",
+    "list": "Conversaciones"
+  },
+  "newConversation": {
+    "title": "Nueva conversación",
+    "text": "Elige a quién quieres escribir.",
+    "team": "Equipo",
+    "nobody": "Nadie del equipo lee mensajes todavía.",
+    "find": "Buscar a una persona",
+    "write": "Escribir a {{name}}",
+    "group": "Nuevo grupo",
+    "groupName": "Nombre del grupo",
+    "addMember": "Añadir a una persona",
+    "members": "En el grupo",
+    "remove": "Quitar a {{name}}",
+    "create": "Crear el grupo",
+    "needed": "Pon un nombre al grupo y añade a alguien."
+  },
+  "conversation": {
+    "messages": "Mensajes con {{name}}",
+    "back": "Todos los mensajes",
+    "older": "Mostrar mensajes anteriores",
+    "empty": "Aún no hay mensajes. Saluda.",
+    "you": "Tú",
+    "former": "Antiguo miembro",
+    "hidden": "El centro ha ocultado este mensaje.",
+    "field": "Tu mensaje",
+    "hint": "Intro envía; Mayús e Intro empieza una línea nueva.",
+    "send": "Enviar",
+    "sending": "Enviando…",
+    "notSent": "No enviado.",
+    "again": "Enviar de nuevo",
+    "discard": "Descartar",
+    "read": "Leído",
+    "readBy": "Leído por {{read}} de {{all}}",
+    "report": "Denunciar",
+    "reportOf": "Denunciar el mensaje de {{name}}",
+    "reason": "¿Qué tiene de malo?",
+    "reportText": "La administración de tu centro ve este mensaje y tu motivo, no tu nombre.",
+    "sendReport": "Enviar la denuncia",
+    "reported": "Gracias. La administración lo revisará.",
+    "members": "Miembros",
+    "add": "Añadir a una persona",
+    "remove": "Quitar",
+    "removeOf": "Quitar a {{name}}",
+    "removeQuestion": "¿Quitar a {{name}} del grupo?",
+    "leave": "Salir del grupo",
+    "leaveQuestion": "¿Salir del grupo {{name}}? Ya no verás sus mensajes."
+  },
+  "reports": {
+    "title": "Mensajes denunciados",
+    "text": "Oculta lo que no tenga cabida aquí, o déjalo. No se avisa a quien lo escribió ni a quien lo denunció.",
+    "empty": "No hay nada pendiente de decidir.",
+    "by": "{{name}}, {{time}}",
+    "reasons": "Motivos",
+    "hide": "Ocultar",
+    "hideOf": "Ocultar el mensaje de {{name}}",
+    "leave": "Dejarlo",
+    "leaveOf": "Dejarlo: el mensaje de {{name}}"
   }
 }

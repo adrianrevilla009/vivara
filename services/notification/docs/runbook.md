@@ -10,7 +10,8 @@
 | One browser gets nothing | Permission for notifications in the browser and the system | Switch push off and on in the web app; a browser that is gone is forgotten |
 | No messages about new bookings | Consumer group `notification-bookings`; connector `GET /connectors/booking-outbox/status` on Connect | Restart what stands still; news of classes that have begun call for nothing |
 | No messages about appointments | Consumer group `notification-appointments`; connector `GET /connectors/video-sessions-outbox/status` on Connect | Restart what stands still |
-| Messages in `vivara.booking.booking.v1-dlt` or `vivara.video-sessions.appointment.v1-dlt` | Header `kafka_dlt-exception-fqcn` of the message | Fix the cause, then produce the message again to the topic with its headers |
+| No messages about the chat | Consumer group `notification-conversations`; connector `GET /connectors/chat-outbox/status` on Connect | Restart what stands still |
+| Messages in `vivara.booking.booking.v1-dlt`, `vivara.video-sessions.appointment.v1-dlt` or `vivara.chat.conversation.v1-dlt` | Header `kafka_dlt-exception-fqcn` of the message | Fix the cause, then produce the message again to the topic with its headers |
 | Canary aborted | `kubectl --context k3d-vivara -n vivara-notification describe analysisrun` | The stable version keeps serving; fix and release again |
 | Canary paused, analysis `Inconclusive` | Whether the canary gets requests, and whether `prometheus-stack` and `otel-collector` are on | Restore them or send traffic, then `kubectl argo rollouts promote notification --context k3d-vivara -n vivara-notification` (needs the Argo Rollouts kubectl plugin) |
 

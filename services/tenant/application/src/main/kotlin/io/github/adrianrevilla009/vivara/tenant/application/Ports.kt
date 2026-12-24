@@ -61,6 +61,9 @@ interface Accounts {
     /** Tokens issued from now on name no tenant. */
     fun deactivate(person: ActorId)
 
+    /** The account and its sessions go; nobody signs in with it again. The same when it is gone already. */
+    fun remove(person: ActorId)
+
     /** Some of the people whose active tenant is [tenant]; empty when there are none. */
     fun activeIn(tenant: TenantId): List<ActorId>
 }

@@ -103,6 +103,17 @@ class KeycloakAccountsTest {
     }
 
     @Test
+    fun `an account that is removed is gone, and removing it again is no failure`() {
+        val name = "goes-${ActorId.new()}"
+        create(name)
+        val person = ActorId.parse("${admin("/users?username=$name").list().single()["id"]}")
+
+        repeat(2) { accounts.remove(person) }
+
+        admin("/users?username=$name").list() shouldBe emptyList()
+    }
+
+    @Test
     fun `an account that was deleted is nobody's problem`() {
         val nobody = ActorId.new()
 
@@ -155,15 +166,21 @@ class KeycloakAccountsTest {
         private const val PORT = 8080
         private const val READABLE = 420 // 0644
 
-        /** Asks as the administrator of this throw-away server. */
-        private fun admin(
-            path: String,
-            realm: String = "vivara",
-        ): RestClient.ResponseSpec {
+        private fun create(name: String) {
+            http
+                .post()
+                .uri("/admin/realms/vivara/users")
+                .headers { it.setBearerAuth(login()) }
+                .body(mapOf("username" to name, "email" to "$name@example.com", "enabled" to true))
+                .retrieve()
+                .toBodilessEntity()
+        }
+
+        private fun login(): String {
             val form = LinkedMultiValueMap<String, String>()
             mapOf("grant_type" to "password", "client_id" to "admin-cli", "username" to "admin", "password" to PASSWORD)
                 .forEach { (name, value) -> form.add(name, value) }
-            val login =
+            val answer =
                 http
                     .post()
                     .uri("/realms/master/protocol/openid-connect/token")
@@ -171,12 +188,19 @@ class KeycloakAccountsTest {
                     .body(form)
                     .retrieve()
                     .body<Map<String, Any?>>()
-            return http
+            return "${answer.shouldNotBeNull()["access_token"]}"
+        }
+
+        /** Asks as the administrator of this throw-away server. */
+        private fun admin(
+            path: String,
+            realm: String = "vivara",
+        ): RestClient.ResponseSpec =
+            http
                 .get()
                 .uri("/admin/realms/$realm$path")
-                .headers { it.setBearerAuth("${login?.get("access_token")}") }
+                .headers { it.setBearerAuth(login()) }
                 .retrieve()
-        }
 
         private fun RestClient.ResponseSpec.list() = body<List<Map<String, Any?>>>().orEmpty()
 

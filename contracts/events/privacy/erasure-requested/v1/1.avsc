@@ -1,0 +1,12 @@
+{
+  "type": "record",
+  "name": "ErasureRequested",
+  "namespace": "io.github.adrianrevilla009.vivara.privacy.v1",
+  "doc": "A person deletes their account: every service removes what it holds about them and answers with PersonErased. It comes in two rounds, and again while an answer is missing. Topic vivara.privacy.erasure.v1, key personId; the event id and the platform's tenant id (all zeros) are headers.",
+  "fields": [
+    { "name": "erasureId", "type": { "type": "string", "logicalType": "uuid" } },
+    { "name": "personId", "type": { "type": "string", "logicalType": "uuid" } },
+    { "name": "round", "type": "int", "doc": "2 is the same again, for what arrived while the first was under way." },
+    { "name": "occurredAt", "type": { "type": "long", "logicalType": "timestamp-millis" } }
+  ]
+}

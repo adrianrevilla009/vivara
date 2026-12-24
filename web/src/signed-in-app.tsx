@@ -17,15 +17,25 @@ export function SignedInApp({
   router,
   home,
   signIn,
+  offline,
 }: {
   userManager: UserManager
   router: Router
   home: string
   signIn: ReactNode
+  /** What there is without a connection. */
+  offline?: ReactNode
 }) {
   const [apis] = useState(() => createApis(userManager))
   const [queries] = useState(
-    () => new QueryClient({ defaultOptions: { queries: { retry: retryLost } } }),
+    () =>
+      new QueryClient({
+        // Requests are made without a connection too: the diary may be on the device.
+        defaultOptions: {
+          queries: { retry: retryLost, networkMode: 'always', refetchOnReconnect: true },
+          mutations: { networkMode: 'always' },
+        },
+      }),
   )
   // However a session ends, its data goes with it. The same holds for a tenant, which can also
   // change in another tab: then the next renewal of the token brings the news. Consents are the
@@ -53,13 +63,13 @@ export function SignedInApp({
         void router.navigate(returnPath(user?.state, home), { replace: true })
       }
     >
-      <RequireLogin signIn={signIn}>
-        <ApisContext value={apis}>
-          <QueryClientProvider client={queries}>
+      <ApisContext value={apis}>
+        <QueryClientProvider client={queries}>
+          <RequireLogin signIn={signIn} offline={offline}>
             <RouterProvider router={router} />
-          </QueryClientProvider>
-        </ApisContext>
-      </RequireLogin>
+          </RequireLogin>
+        </QueryClientProvider>
+      </ApisContext>
     </AuthProvider>
   )
 }

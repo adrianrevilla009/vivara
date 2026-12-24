@@ -5,8 +5,10 @@ import io.github.adrianrevilla009.vivara.identity.application.People
 import io.github.adrianrevilla009.vivara.identity.application.Work
 import io.github.adrianrevilla009.vivara.identity.domain.Decision
 import io.github.adrianrevilla009.vivara.identity.domain.DecisionId
+import io.github.adrianrevilla009.vivara.identity.domain.Erasure
 import io.github.adrianrevilla009.vivara.identity.domain.Purpose
 import io.github.adrianrevilla009.vivara.identity.domain.TextVersion
+import io.github.adrianrevilla009.vivara.platform.kernel.context.Actor
 import io.github.adrianrevilla009.vivara.platform.kernel.id.ActorId
 import io.github.adrianrevilla009.vivara.platform.kernel.id.TenantId
 import io.github.adrianrevilla009.vivara.platform.persistence.TenantTransaction
@@ -20,11 +22,20 @@ import java.util.UUID
 @Component
 class TransactionalWork(
     private val transaction: TenantTransaction,
+    private val jdbc: JdbcClient,
 ) : Work {
     override fun <T : Any> asPerson(
         person: ActorId,
         work: () -> T,
     ): T = transaction.executeAs(person, work)
+
+    override fun openErasures(): List<Erasure> =
+        transaction.executeAcrossTenants(Actor.System) {
+            jdbc
+                .sql("SELECT * FROM erasure WHERE finished_at IS NULL ORDER BY requested_at")
+                .query { row, _ -> row.toErasure() }
+                .list()
+        }
 }
 
 @Repository

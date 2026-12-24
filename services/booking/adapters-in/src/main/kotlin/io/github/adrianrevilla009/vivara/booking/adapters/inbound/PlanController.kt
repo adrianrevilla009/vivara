@@ -13,6 +13,7 @@ import io.github.adrianrevilla009.vivara.booking.domain.WeeklyClass
 import io.github.adrianrevilla009.vivara.booking.domain.WeeklyClassId
 import io.github.adrianrevilla009.vivara.platform.kernel.context.RequestContext
 import io.github.adrianrevilla009.vivara.platform.kernel.id.ActorId
+import io.github.adrianrevilla009.vivara.platform.security.OpenToKeys
 import org.springframework.http.HttpStatus
 import org.springframework.web.bind.annotation.DeleteMapping
 import org.springframework.web.bind.annotation.GetMapping
@@ -68,6 +69,7 @@ data class SessionRequest(
 class PlanController(
     private val plan: PlanClasses,
 ) {
+    @OpenToKeys
     @PutMapping("/v1/locations/{id}/closed-days/{date}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     fun close(
@@ -76,6 +78,7 @@ class PlanController(
         @PathVariable date: String,
     ) = plan.close(context, parsed("id") { LocationId.parse(id) }, parsed("date") { planDate(date) }).orRefuse()
 
+    @OpenToKeys
     @DeleteMapping("/v1/locations/{id}/closed-days/{date}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     fun reopen(
@@ -84,9 +87,11 @@ class PlanController(
         @PathVariable date: String,
     ) = plan.reopen(context, parsed("id") { LocationId.parse(id) }, parsed("date") { planDate(date) }).orRefuse()
 
+    @OpenToKeys
     @GetMapping("/v1/weekly-classes")
     fun weekly(context: RequestContext) = Items(plan.weekly(context).orRefuse().map { it.weeklyMessage() })
 
+    @OpenToKeys
     @PostMapping("/v1/weekly-classes")
     @ResponseStatus(HttpStatus.CREATED)
     fun addWeekly(
@@ -95,6 +100,7 @@ class PlanController(
         @RequestBody request: WeeklyClassRequest,
     ) = Created("${plan.addWeekly(context, key(key), request.toWeekly()).orRefuse()}")
 
+    @OpenToKeys
     @DeleteMapping("/v1/weekly-classes/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     fun endWeekly(
@@ -102,6 +108,7 @@ class PlanController(
         @PathVariable id: String,
     ) = plan.endWeekly(context, parsed("id") { WeeklyClassId.parse(id) }).orRefuse()
 
+    @OpenToKeys
     @PostMapping("/v1/classes")
     @ResponseStatus(HttpStatus.CREATED)
     fun addSession(

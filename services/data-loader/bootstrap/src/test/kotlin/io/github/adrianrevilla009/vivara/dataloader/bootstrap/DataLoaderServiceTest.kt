@@ -134,7 +134,7 @@ class DataLoaderServiceTest
                 paths.flatMap { (path, methods) -> methods.keys.map { "${it.uppercase()} $path" } }
             val offered =
                 mappings.handlerMethods
-                    .filterValues { it.beanType.packageName.startsWith("io.github.adrianrevilla009.vivara.dataloader") }
+                    .filterValues { it.beanType.packageName.startsWith("io.github.adrianrevilla009.vivara") }
                     .keys
                     .flatMap { info ->
                         info.methodsCondition.methods.flatMap { m -> info.patternValues.map { "$m $it" } }

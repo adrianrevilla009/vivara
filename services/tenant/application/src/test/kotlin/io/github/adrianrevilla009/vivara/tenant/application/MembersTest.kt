@@ -2,6 +2,7 @@ package io.github.adrianrevilla009.vivara.tenant.application
 
 import io.github.adrianrevilla009.vivara.platform.kernel.Outcome
 import io.github.adrianrevilla009.vivara.platform.kernel.context.Actor
+import io.github.adrianrevilla009.vivara.platform.kernel.context.RequestContext
 import io.github.adrianrevilla009.vivara.platform.kernel.getOrNull
 import io.github.adrianrevilla009.vivara.platform.kernel.id.ActorId
 import io.github.adrianrevilla009.vivara.platform.kernel.id.TenantId
@@ -11,6 +12,7 @@ import io.github.adrianrevilla009.vivara.tenant.domain.Invitation
 import io.github.adrianrevilla009.vivara.tenant.domain.InvitationId
 import io.github.adrianrevilla009.vivara.tenant.domain.InvitationToken
 import io.github.adrianrevilla009.vivara.tenant.domain.MemberId
+import io.github.adrianrevilla009.vivara.tenant.domain.Permissions
 import io.github.adrianrevilla009.vivara.tenant.domain.Plan
 import io.github.adrianrevilla009.vivara.tenant.domain.Refusal
 import io.github.adrianrevilla009.vivara.tenant.domain.Role
@@ -256,6 +258,20 @@ class ManageMembersTest {
     }
 
     @Test
+    fun `a key reads members when its token says so, and changes nobody`() {
+        val key = admin.copy(actor = Actor.Key(ActorId.new()), permissions = setOf(Permissions.MEMBERS_READ))
+
+        fun list(context: RequestContext) = world.manage.list(context, null, PageSize.DEFAULT)
+
+        list(key).getOrNull()?.items.orEmpty() shouldHaveSize 1
+        list(key.copy(permissions = emptySet())) shouldBe refused(Refusal.NOT_ALLOWED)
+        list(key.copy(tenantId = TenantId.new())) shouldBe refused(Refusal.NOT_ALLOWED)
+        val all = key.copy(permissions = Role.ADMIN.permissions)
+        world.manage.remove(all, world.memberId(admin)) shouldBe refused(Refusal.NOT_ALLOWED)
+        world.manage.overview(all) shouldBe refused(Refusal.NOT_ALLOWED)
+    }
+
+    @Test
     fun `another tenant's members do not exist, and strangers get nothing`() {
         val victim = world.memberId(world.member(admin, "ana@example.com", Role.CLIENT))
         val foreign = world.tenantWithAdmin()
@@ -322,6 +338,22 @@ class ManageMembersTest {
         world.manage.remove(admin, MemberId(UuidV7.generate())) shouldBe refused(Refusal.NOT_FOUND)
         world.member(admin, "ana@example.com", Role.CLIENT)
         roles() shouldBe listOf(Role.ADMIN, Role.CLIENT)
+    }
+
+    @Test
+    fun `whoever deletes their account leaves, also as the last admin, and takes their invitations along`() {
+        val admin = world.tenantWithAdmin()
+        world.invite(admin, "leo@example.com", Role.CLIENT)
+        val person = (admin.actor as Actor.User).id
+        val left = world.events.size
+
+        world.erase.closeAccount(person)
+        repeat(2) { world.erase.leave(admin.tenantId, person) }
+
+        world.closed shouldBe listOf(person)
+        world.events.drop(left) shouldBe listOf("REMOVED ADMIN")
+        world.trail.takeLast(2) shouldBe listOf("System invitation.revoked", "System member.erased")
+        world.manage.overview(admin) shouldBe refused(Refusal.NOT_ALLOWED)
     }
 
     @Test

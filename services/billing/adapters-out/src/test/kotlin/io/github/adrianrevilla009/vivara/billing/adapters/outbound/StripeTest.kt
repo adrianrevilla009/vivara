@@ -58,7 +58,7 @@ class StripeTest {
         val changes = StripeChanges(stripe)
         changes.refund(account, purchase(Offer.Pack(10, 90)))
         changes.end(account, SubscriptionRef("sub_1")).status shouldBe SubscriptionStatus.ACTIVE
-        changes.stop(SubscriptionRef("sub_1"))
+        changes.stop(null, SubscriptionRef("sub_1"))
         changes.switch(SubscriptionRef("sub_1"), Plan.UNLIMITED)
 
         val facts = StripeFacts(stripe)

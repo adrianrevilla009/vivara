@@ -33,7 +33,7 @@ flowchart LR
 | Health data without a legal basis | Consent, and the version of its text, checked in the same transaction as the change |
 | Nobody knows who read a diary | Each read is in the access log, without dates or foods |
 | Seeing foods of others through this service | The catalog is asked with the person's own token |
-| Health data in logs or messages | No payloads logged; database errors leave out row values. The topics do hold day totals and targets, removed ones too: erasure has to cover them (phase 9) |
+| Health data in logs or messages | No payloads logged; database errors leave out row values. The topics do hold day totals and targets, removed ones too, for seven days, also after an erasure ([ADR 0017](../../../docs/adr/0017-export-and-erasure.md)) |
 | Numbers that exhaust the memory | Amounts bounded before any arithmetic |
 | A member puts recipes in front of the whole tenant | Permission `foods:manage` to share and to withdraw |
 | Replayed or duplicated command | Idempotency key bound to person and request |

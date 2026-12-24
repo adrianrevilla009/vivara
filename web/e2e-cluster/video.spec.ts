@@ -1,5 +1,5 @@
 import { devices, expect, test, type Page } from '@playwright/test'
-import { invite, join, mailAbout, openTenant, tokenOf } from './people'
+import { invite, join, leaveBehind, mailAbout, openTenant, tokenOf } from './people'
 
 const { PERSON_PASSWORD: password = '' } = process.env
 
@@ -143,4 +143,5 @@ test('two people meet on video', async ({ browser }) => {
     const headers = { Authorization: await tokenOf(client) }
     expect((await client.request.post(`${api}/ticket`, { headers })).status()).toBe(409)
   })
+  leaveBehind(leo)
 })

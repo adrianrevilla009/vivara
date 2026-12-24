@@ -61,3 +61,22 @@ spec:
           annotations:
             summary: 'Messages by {{ $labels.channel }} fail at the moment'
             description: The mail server or a push service is in trouble. They are tried again for about three hours.
+        - alert: WebhooksNotDelivered
+          # One tool that fails is its owner's problem. All of them at once are ours.
+          expr: >-
+            sum(increase(vivara_integration_deliveries_total{outcome="failed"}[30m])) >= 5
+            unless sum(increase(vivara_integration_deliveries_total{outcome="arrived"}[30m])) > 0
+          for: 10m
+          labels: {severity: warning}
+          annotations:
+            summary: No webhook arrives anywhere
+            description: The way out to the internet is in trouble. See the runbook of the integration service.
+    - name: privacy
+      rules:
+        - alert: ErasuresLate
+          expr: max(vivara_identity_erasures_late) > 0
+          for: 10m
+          labels: {severity: critical}
+          annotations:
+            summary: '{{ $value }} person(s) wait for more than three days to be forgotten'
+            description: A service does not answer. The runbook of the identity service says how to find out which.

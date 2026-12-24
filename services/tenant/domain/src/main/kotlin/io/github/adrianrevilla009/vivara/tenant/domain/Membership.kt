@@ -27,6 +27,9 @@ object Permissions {
     /** See who comes to a class, check people in, add and remove them. */
     val BOOKINGS_MANAGE = Permission("bookings:manage")
 
+    /** Make and end the keys and webhooks with which other tools join in. */
+    val INTEGRATIONS_MANAGE = Permission("integrations:manage")
+
     /** The plan of the tenant, what it sells and what it is paid. */
     val BILLING_MANAGE = Permission("billing:manage")
 
@@ -62,6 +65,7 @@ enum class Role(
             Permissions.APPOINTMENTS_MANAGE,
             Permissions.CHAT_MODERATE,
             Permissions.TRAINING_MANAGE,
+            Permissions.INTEGRATIONS_MANAGE,
         ),
     ),
     COACH(

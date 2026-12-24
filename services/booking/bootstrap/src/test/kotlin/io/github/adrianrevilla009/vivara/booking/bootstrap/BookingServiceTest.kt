@@ -7,6 +7,10 @@ import io.github.adrianrevilla009.vivara.platform.kernel.id.ActorId
 import io.github.adrianrevilla009.vivara.platform.kernel.id.TenantId
 import io.github.adrianrevilla009.vivara.platform.messaging.AvroEventCodec
 import io.github.adrianrevilla009.vivara.platform.persistence.TenantTransaction
+import io.github.adrianrevilla009.vivara.platform.privacy.ErasableData
+import io.github.adrianrevilla009.vivara.platform.privacy.ErasureAnswer
+import io.github.adrianrevilla009.vivara.platform.privacy.PrivacyMessages
+import io.github.adrianrevilla009.vivara.platform.security.OpenToKeys
 import io.github.adrianrevilla009.vivara.platform.testing.containers.OutboxRelay
 import io.github.adrianrevilla009.vivara.platform.testing.containers.TestKafka
 import io.github.adrianrevilla009.vivara.platform.testing.containers.TestPostgres
@@ -14,6 +18,7 @@ import io.github.adrianrevilla009.vivara.platform.testing.security.TestTokenIssu
 import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.collections.shouldContain
 import io.kotest.matchers.collections.shouldContainExactly
+import io.kotest.matchers.collections.shouldContainExactlyInAnyOrder
 import io.kotest.matchers.collections.shouldHaveSize
 import io.kotest.matchers.shouldBe
 import org.apache.avro.generic.GenericRecordBuilder
@@ -63,6 +68,7 @@ class BookingServiceTest
         private val transaction: TenantTransaction,
         private val jdbc: JdbcOperations,
         private val book: BookClasses,
+        private val erasure: ErasableData,
         @Qualifier("requestMappingHandlerMapping") private val mappings: RequestMappingHandlerMapping,
     ) {
         private val tenant = UUID.randomUUID().toString()
@@ -83,9 +89,10 @@ class BookingServiceTest
             body: String? = null,
             person: String = staff,
             tenant: String = this.tenant,
+            claims: Map<String, Any> = emptyMap(),
         ): MockHttpServletResponse {
             val perms = if (person == staff) listOf("classes:manage", "bookings:manage") else emptyList()
-            val token = issuer.token(tenant, person, mapOf("perms" to perms))
+            val token = issuer.token(tenant, person, mapOf("perms" to perms) + claims)
             val call =
                 request(HttpMethod.valueOf(method), path)
                     .header("Authorization", "Bearer $token")
@@ -402,6 +409,43 @@ class BookingServiceTest
         }
 
         @Test
+        fun `the seat of somebody who is erased goes to the next in line`() {
+            val session = yoga(capacity = 1)
+            val (ana, ben) = List(2) { somebody() }
+            listOf(ana, ben).forEach { created("/v1/classes/$session/bookings", person = it) }
+            statuses(session) shouldContainExactlyInAnyOrder listOf("BOOKED", "WAITING")
+
+            val wish = ErasureAnswer(UUID.randomUUID(), ActorId.parse(ana), "booking", 1)
+            erasure.erase(wish.person, PrivacyMessages.answer(UUID.randomUUID(), wish, Instant.now()))
+
+            statuses(session) shouldContainExactly listOf("BOOKED")
+            val coming = call("GET", "/v1/bookings", person = ben).json()["items"].values().single()
+            coming["booking"]["status"].asString() shouldBe "BOOKED"
+        }
+
+        @Test
+        fun `a program with a key works the front desk, but books nothing for itself`() {
+            val key =
+                mapOf("key_of" to tenant, "key_id" to "${UUID.randomUUID()}", "perms" to listOf("bookings:manage"))
+
+            fun asKey(
+                method: String,
+                path: String,
+                body: String? = null,
+            ) = call(method, path, body, somebody(), claims = key)
+            val id = yoga(capacity = 5)
+            val leo = somebody()
+
+            asKey("GET", "/v1/classes?from=${tomorrow}T00:00:00Z&to=${tomorrow.plusDays(1)}T00:00:00Z").status shouldBe
+                200
+            asKey("POST", "/v1/classes/$id/list", """{"personId":"$leo"}""").status shouldBe 201
+            (leo in asKey("GET", "/v1/classes/$id/list").contentAsString) shouldBe true
+            asKey("POST", "/v1/locations", """{"name":"Sur","timeZone":"$ZONE"}""").status shouldBe 403
+            asKey("POST", "/v1/classes/$id/bookings").status shouldBe 403
+            asKey("GET", "/v1/bookings").status shouldBe 403
+        }
+
+        @Test
         fun `the service offers exactly the operations of its contract`() {
             val paths =
                 FileSystemResource("../../../contracts/openapi/booking/v1.yaml")
@@ -410,14 +454,17 @@ class BookingServiceTest
                     .orEmpty()
             val documented =
                 paths.flatMap { (path, operations) ->
-                    operations.keys.filter { it in METHODS }.map { "${it.uppercase()} $path" }
+                    operations.filterKeys { it in METHODS }.map { (method, operation) ->
+                        "${method.uppercase()} $path" +
+                            if ((operation as Map<*, *>)["x-api-key"] == true) " for keys" else ""
+                    }
                 }
             val offered =
                 mappings.handlerMethods
-                    .filterValues { it.beanType.packageName.startsWith("io.github.adrianrevilla009.vivara.booking") }
-                    .keys
-                    .flatMap { info ->
-                        info.methodsCondition.methods.flatMap { m -> info.patternValues.map { "$m $it" } }
+                    .filterValues { it.beanType.packageName.startsWith("io.github.adrianrevilla009.vivara") }
+                    .flatMap { (info, handler) ->
+                        val keys = if (handler.hasMethodAnnotation(OpenToKeys::class.java)) " for keys" else ""
+                        info.methodsCondition.methods.flatMap { m -> info.patternValues.map { "$m $it$keys" } }
                     }
 
             offered.sorted() shouldBe documented.sorted()

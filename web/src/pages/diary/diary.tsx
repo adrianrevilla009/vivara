@@ -13,6 +13,7 @@ import { Card, CardContent } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { useAmounts } from '@/lib/amounts'
 import { formatDay, isDay, plusDays, today } from '@/lib/dates'
+import { KeepHere, OfflineStatus, RefusedChanges } from '@/offline/offline-card'
 import { DaySummary } from './day-summary'
 import { EntryRow } from './entry-row'
 import { MEALS } from './meals'
@@ -26,6 +27,8 @@ export function DiaryPage() {
   return (
     <>
       <PageHeading title={t('diary.title')} text={formatDay(date, region)} />
+      <OfflineStatus />
+      <RefusedChanges />
       <DayPicker date={date} />
       {day.isPending && <Loading />}
       {day.isError && !day.data && <LoadError error={day.error} retry={() => void day.refetch()} />}
@@ -38,6 +41,7 @@ export function DiaryPage() {
               <MealCard key={`${date} ${meal}`} day={{ ...day.data, canLog }} meal={meal} />
             ))}
           </div>
+          {canLog && <KeepHere />}
         </div>
       )}
     </>

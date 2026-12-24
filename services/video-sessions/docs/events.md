@@ -2,7 +2,7 @@
 
 | Event | Topic | Key | Schema | Consumers |
 | --- | --- | --- | --- | --- |
-| `AppointmentChanged` | `vivara.video-sessions.appointment.v1` | appointment id | [`appointment-changed/v1`](../../../contracts/events/video-sessions/appointment-changed/v1/) | `notification-appointments` |
+| `AppointmentChanged` | `vivara.video-sessions.appointment.v1` | appointment id | [`appointment-changed/v1`](../../../contracts/events/video-sessions/appointment-changed/v1/) | `notification-appointments`, and `integration-news` for the webhooks of centres |
 
 It says `BOOKED`, `CANCELLED`, `STARTED` or `ENDED`, and holds nothing of the answers and notes. For one appointment the highest
 revision counts.
@@ -21,3 +21,6 @@ Repeats are harmless: the newest decision and the newest membership count.
 Headers: `id` (event id), `tenant_id`, `type`, `traceparent`. The payload is Avro in
 single-object encoding. Delivery is at least once and ordered per key; failed
 messages go to the topic with `-dlt` at its end.
+
+To forget a person, it reads `ErasureRequested` on `vivara.privacy.erasure.v1` (group `video-sessions-erasure`) and answers with `PersonErased` on
+`vivara.privacy.answer.v1` ([ADR 0017](../../../docs/adr/0017-export-and-erasure.md)).

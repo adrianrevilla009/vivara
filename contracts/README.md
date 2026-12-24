@@ -10,5 +10,11 @@ API or event starts here.
   must be able to read its predecessor (checked when the service starts and in
   its tests); a breaking change is a new `v<n>` and a new topic.
 
-`events/audit/` is written by services through `platform-audit` (today `tenant`, `food-catalog`, `data-loader`, `nutrition`, `query-service`, `booking`, `notification`, `billing`, `video-sessions` and `chat`) and read by
+An operation with `x-api-key: true` is part of the public API: programs of a tenant may call it with a key (ADR 0018). Changing it
+breaks tools that we do not know, so only add to it. `webhooks:` in the contract of `integration` describes what those tools hear.
+
+`events/privacy/` belongs to `platform-privacy`: every service that holds personal data reads the wish to be forgotten and
+answers it, and offers `GET /v1/me/data`. A new service does the same.
+
+`events/audit/` is written by services through `platform-audit` (today `tenant`, `food-catalog`, `data-loader`, `nutrition`, `query-service`, `booking`, `notification`, `billing`, `video-sessions`, `chat`, `training` and `integration`) and read by
 the audit service only.

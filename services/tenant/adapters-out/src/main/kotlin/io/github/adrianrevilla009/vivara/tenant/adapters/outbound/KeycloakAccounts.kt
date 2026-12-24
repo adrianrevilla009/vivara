@@ -81,6 +81,22 @@ class KeycloakAccounts(
 
     override fun deactivate(person: ActorId) = replace(person, emptyMap())
 
+    @Suppress("SwallowedException") // gone is what it should be
+    override fun remove(person: ActorId) =
+        calling {
+            try {
+                http
+                    .delete()
+                    .uri(USER, properties.realm, "$person")
+                    .headers { it.setBearerAuth(login.token()) }
+                    .retrieve()
+                    .toBodilessEntity()
+            } catch (missing: HttpClientErrorException.NotFound) {
+                // An erasure is asked for twice.
+            }
+            Unit
+        }
+
     override fun activeIn(tenant: TenantId): List<ActorId> =
         calling {
             http

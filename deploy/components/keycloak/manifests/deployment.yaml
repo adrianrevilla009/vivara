@@ -49,13 +49,16 @@ spec:
             - {name: KC_DB_POOL_INITIAL_SIZE, value: "1"}
             - {name: KC_DB_POOL_MIN_SIZE, value: "1"}
             - {name: KC_DB_POOL_MAX_SIZE, value: "10"}
-            # The next three fill the placeholders of the realm files.
+            # The next four fill the placeholders of the realm files.
             - name: OPERATOR_PASSWORD
               valueFrom:
                 secretKeyRef: {name: keycloak-operator, key: password}
             - name: TENANT_SERVICE_SECRET
               valueFrom:
                 secretKeyRef: {name: keycloak-tenant-service, key: password}
+            - name: INTEGRATION_SERVICE_SECRET
+              valueFrom:
+                secretKeyRef: {name: keycloak-integration-service, key: password}
             # The local demo user (tenant and name in Git, password not).
             - name: DEMO_PASSWORD
               valueFrom:

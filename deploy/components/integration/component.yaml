@@ -1,0 +1,14 @@
+name: integration
+description: Integration service, keys for programs of a tenant and webhooks
+group: services
+layer: optional
+namespace: vivara-integration
+needs: [envoy-gateway, keycloak, postgres, kafka, debezium-connect, argo-rollouts, webhook-fake]
+memoryMi: 640
+prepare: prepare.sh
+manifests: manifests
+ready:
+  - resource: rollout.argoproj.io/integration
+    condition: Healthy
+after: after.sh
+cleanup: cleanup.sh

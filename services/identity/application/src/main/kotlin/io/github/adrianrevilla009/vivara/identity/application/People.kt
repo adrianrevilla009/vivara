@@ -3,6 +3,7 @@ package io.github.adrianrevilla009.vivara.identity.application
 import io.github.adrianrevilla009.vivara.identity.domain.Consent
 import io.github.adrianrevilla009.vivara.identity.domain.Decision
 import io.github.adrianrevilla009.vivara.identity.domain.DecisionId
+import io.github.adrianrevilla009.vivara.identity.domain.Erasure
 import io.github.adrianrevilla009.vivara.identity.domain.Purpose
 import io.github.adrianrevilla009.vivara.identity.domain.TextVersion
 import io.github.adrianrevilla009.vivara.platform.kernel.Outcome
@@ -17,6 +18,9 @@ interface Work {
         person: ActorId,
         work: () -> T,
     ): T
+
+    /** Every erasure that is not finished, whoever it is about. */
+    fun openErasures(): List<Erasure>
 }
 
 /** People who have used the app. Only their id is kept: name and address stay in Keycloak. */
@@ -39,24 +43,30 @@ interface PeopleEvents {
     fun decided(decision: Decision)
 }
 
-/** The text was replaced; the person has to see the current one first. */
-data object OutdatedText
+enum class Refusal {
+    /** The text was replaced; the person has to see the current one first. */
+    OUTDATED_TEXT,
+
+    /** The person deletes their account; a token of theirs may be valid for some minutes yet. */
+    ERASED,
+}
 
 /** Registers people when they first show up and keeps what they agreed to. */
 class ManagePeople(
     private val work: Work,
     private val people: People,
     private val decisions: Decisions,
+    private val erasures: Erasures,
     private val events: PeopleEvents,
     private val time: TimeSource,
 ) {
     private val ids = UuidV7(time)
 
     /** Safe to call on every visit. */
-    fun arrive(person: ActorId): List<Consent> =
-        work.asPerson(person) {
+    fun arrive(person: ActorId): Outcome<Refusal, List<Consent>> =
+        unlessErased(person) {
             register(person)
-            consents(person)
+            Outcome.success(consents(person))
         }
 
     /** A yes has to be to the current text; a withdrawal may name an older one, but none that never existed. */
@@ -65,11 +75,11 @@ class ManagePeople(
         purpose: Purpose,
         version: TextVersion,
         granted: Boolean,
-    ): Outcome<OutdatedText, Unit> =
+    ): Outcome<Refusal, Unit> =
         if (version.value > purpose.currentVersion.value || (granted && version != purpose.currentVersion)) {
-            Outcome.failure(OutdatedText)
+            Outcome.failure(Refusal.OUTDATED_TEXT)
         } else {
-            work.asPerson(person) {
+            unlessErased(person) {
                 register(person)
                 if (!consents(person).single { it.purpose == purpose }.isAlready(granted, version)) {
                     val now = time.now().truncatedTo(ChronoUnit.MILLIS)
@@ -79,6 +89,14 @@ class ManagePeople(
                 }
                 Outcome.success(Unit)
             }
+        }
+
+    private fun <T> unlessErased(
+        person: ActorId,
+        command: () -> Outcome<Refusal, T>,
+    ): Outcome<Refusal, T> =
+        work.asPerson(person) {
+            if (erasures.of(person) != null) Outcome.failure(Refusal.ERASED) else command()
         }
 
     private fun register(person: ActorId) {

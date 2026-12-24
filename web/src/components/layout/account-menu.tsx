@@ -1,8 +1,9 @@
-import { IconBell, IconLogout, IconShieldCheck } from '@tabler/icons-react'
+import { IconBell, IconFileDownload, IconLogout, IconShieldCheck } from '@tabler/icons-react'
 import { useTranslation } from 'react-i18next'
 import { useAuth } from 'react-oidc-context'
-import { Link } from 'react-router'
+import { Link, useNavigate } from 'react-router'
 import { useStopPush } from '@/api/notification'
+import { forgetHere, somethingWaits, useSend } from '@/offline/use-offline'
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -16,10 +17,19 @@ export function AccountMenu({ consents = true }: { consents?: boolean }) {
   const { t } = useTranslation()
   const auth = useAuth()
   const stopPush = useStopPush()
+  const sendWaiting = useSend()
+  const navigate = useNavigate()
   const user = auth.user
   const name = user?.profile.name ?? user?.profile.preferred_username ?? user?.profile.sub ?? ''
   /** Whoever uses this browser next must not read the messages of the last person. */
   const signOut = async () => {
+    await sendWaiting().catch(() => undefined)
+    if (somethingWaits()) {
+      // Signing out would lose it. The diary says so and offers a way out.
+      await navigate('/diary')
+      return
+    }
+    await forgetHere()
     await stopPush()
     await auth.signoutRedirect()
   }
@@ -52,6 +62,12 @@ export function AccountMenu({ consents = true }: { consents?: boolean }) {
               <Link to="/consents">
                 <IconShieldCheck aria-hidden />
                 {t('account.consents')}
+              </Link>
+            </DropdownMenuItem>
+            <DropdownMenuItem asChild>
+              <Link to="/your-data">
+                <IconFileDownload aria-hidden />
+                {t('account.yourData')}
               </Link>
             </DropdownMenuItem>
           </>

@@ -1,11 +1,15 @@
 package io.github.adrianrevilla009.vivara.identity.adapters.outbound
 
 import io.github.adrianrevilla009.vivara.identity.application.Decisions
+import io.github.adrianrevilla009.vivara.identity.application.ErasureRequests
+import io.github.adrianrevilla009.vivara.identity.application.Erasures
 import io.github.adrianrevilla009.vivara.identity.application.People
 import io.github.adrianrevilla009.vivara.identity.application.PeopleEvents
 import io.github.adrianrevilla009.vivara.identity.application.Work
 import io.github.adrianrevilla009.vivara.identity.domain.Decision
 import io.github.adrianrevilla009.vivara.identity.domain.DecisionId
+import io.github.adrianrevilla009.vivara.identity.domain.Erasure
+import io.github.adrianrevilla009.vivara.identity.domain.ErasureId
 import io.github.adrianrevilla009.vivara.identity.domain.Purpose
 import io.github.adrianrevilla009.vivara.platform.kernel.id.ActorId
 import io.github.adrianrevilla009.vivara.platform.kernel.id.TenantId
@@ -13,6 +17,7 @@ import io.github.adrianrevilla009.vivara.platform.kernel.id.UuidV7
 import io.github.adrianrevilla009.vivara.platform.testing.containers.TestPostgres
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.matchers.collections.shouldBeEmpty
+import io.kotest.matchers.collections.shouldContainExactly
 import io.kotest.matchers.collections.shouldContainExactlyInAnyOrder
 import io.kotest.matchers.shouldBe
 import org.junit.jupiter.api.Test
@@ -28,6 +33,7 @@ import org.springframework.test.context.DynamicPropertySource
 import java.time.Instant
 import java.util.concurrent.CompletableFuture.supplyAsync
 
+@Suppress("LongParameterList") // one per port under test
 @SpringBootTest(
     classes = [PeopleTest.App::class],
     properties = ["spring.flyway.locations=classpath:db/platform,classpath:db/migration"],
@@ -39,6 +45,8 @@ class PeopleTest
         private val people: People,
         private val decisions: Decisions,
         private val events: PeopleEvents,
+        private val erasures: Erasures,
+        private val requests: ErasureRequests,
         private val jdbc: JdbcTemplate,
     ) {
         @EnableAutoConfiguration(
@@ -123,6 +131,25 @@ class PeopleTest
                 events.decided(decision(ana, Purpose.TERMS, granted = false))
             }
             TenantId.PLATFORM.toString() shouldBe "00000000-0000-0000-0000-000000000000"
+        }
+
+        @Test
+        fun `an erasure is kept, found by the scheduler while it is open, and seen by nobody else`() {
+            val at = Instant.parse("2026-12-24T10:00:00.123Z")
+            val new = Erasure.begin(ErasureId(UuidV7.generate()), ana, at)
+            work.asPerson(ana) {
+                erasures.add(new)
+                requests.ask(new)
+            }
+            val answered = new.copy(round = 2, askedAt = at.plusSeconds(1), answered = setOf("booking", "tenant"))
+
+            work.asPerson(ana) { erasures.save(answered) }
+
+            work.openErasures().filter { it.person == ana } shouldContainExactly listOf(answered)
+            work.asPerson(ben) { listOfNotNull(erasures.of(ana)) }.shouldBeEmpty()
+            work.asPerson(ana) { erasures.save(answered.copy(finishedAt = at)) }
+            work.openErasures().filter { it.person == ana }.shouldBeEmpty()
+            work.asPerson(ana) { checkNotNull(erasures.of(ana)) }.finishedAt shouldBe at
         }
 
         companion object {

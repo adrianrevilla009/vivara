@@ -12,6 +12,7 @@ security:
 tags:
   - name: foods
     description: Foods for everybody, plus those of the person and tenant in the access token.
+  - { name: privacy, description: What the service holds about the signed-in person. }
 paths:
   /v1/foods:
     get:
@@ -118,6 +119,19 @@ paths:
               schema: { $ref: "#/components/schemas/Food" }
         "404": { $ref: "#/components/responses/Problem" }
         default: { $ref: "#/components/responses/Problem" }
+  /v1/me/data:
+    get:
+      operationId: exportMyData
+      summary: Everything this service holds about me
+      description: For the signed-in person, in every tenant and also without an active one. The app joins the answers of all services to one file.
+      tags: [privacy]
+      responses:
+        "200":
+          description: Rows as they are stored, by section. A section without rows is left out.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/PersonalData" }
+        default: { $ref: "#/components/responses/Problem" }
 components:
   securitySchemes:
     bearer: { type: http, scheme: bearer, bearerFormat: JWT }
@@ -128,6 +142,14 @@ components:
         application/problem+json:
           schema: { $ref: "#/components/schemas/Problem" }
   schemas:
+    PersonalData:
+      type: object
+      required: [service, sections]
+      properties:
+        service: { type: string }
+        sections:
+          type: object
+          additionalProperties: { type: array, items: { type: object } }
     Basis:
       type: string
       enum: [G, ML]

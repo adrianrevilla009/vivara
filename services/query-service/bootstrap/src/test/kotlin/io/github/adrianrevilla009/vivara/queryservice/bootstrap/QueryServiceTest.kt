@@ -114,9 +114,7 @@ class QueryServiceTest
             val offered =
                 mappings.handlerMethods
                     .filterValues {
-                        it.beanType.packageName.startsWith(
-                            "io.github.adrianrevilla009.vivara.queryservice",
-                        )
+                        it.beanType.packageName.startsWith("io.github.adrianrevilla009.vivara")
                     }.keys
                     .flatMap { info ->
                         info.methodsCondition.methods.flatMap { m -> info.patternValues.map { "$m $it" } }

@@ -39,6 +39,10 @@
       <artifactId>platform-messaging</artifactId>
     </dependency>
     <dependency>
+      <groupId>io.github.adrianrevilla009.vivara</groupId>
+      <artifactId>platform-privacy</artifactId>
+    </dependency>
+    <dependency>
       <groupId>io.opentelemetry</groupId>
       <artifactId>opentelemetry-api</artifactId>
     </dependency>

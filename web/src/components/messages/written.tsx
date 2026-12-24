@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { nameOf, useOlder, useUnsent, useWrite, type Loaded, type Unsent } from '@/api/chat'
+import { NOBODY, nameOf, useOlder, useUnsent, useWrite, type Loaded, type Unsent } from '@/api/chat'
 import type { Conversation, Message } from '@/api/client'
 import { Problem } from '@/components/load-error'
 import { ReportForm } from '@/components/messages/report-form'
@@ -25,7 +25,9 @@ export function Written({ loaded: { conversation, messages } }: { loaded: Loaded
       ref={box}
       role="log"
       tabIndex={0}
-      aria-label={t('conversation.messages', { name: nameOf(conversation, person) })}
+      aria-label={t('conversation.messages', {
+        name: nameOf(conversation, person, t('conversation.former')),
+      })}
       className="bg-card focus-visible:ring-ring/60 flex h-[55svh] min-h-64 flex-col gap-3 overflow-y-auto rounded-xl border p-4 outline-none focus-visible:ring-[3px]"
     >
       {first > 1 && (
@@ -94,9 +96,8 @@ function Bubble({
   const [reporting, setReporting] = useState(false)
   const { authorId, text, writtenAt, number } = message
   const mine = authorId === person
-  const name =
-    conversation.members.find(({ personId }) => personId === authorId)?.name ??
-    t('conversation.former')
+  const author = conversation.members.find(({ personId }) => personId === authorId)
+  const name = author?.name ?? t('conversation.former')
   const here = Intl.DateTimeFormat().resolvedOptions().timeZone
   return (
     <article className={bubble(mine)}>
@@ -105,7 +106,9 @@ function Bubble({
         <time dateTime={writtenAt}>{formatInstant(writtenAt, here, region)}</time>
       </p>
       {text === null ? (
-        <p className="text-muted-foreground italic">{t('conversation.hidden')}</p>
+        <p className="text-muted-foreground italic">
+          {t(authorId === NOBODY ? 'conversation.erased' : 'conversation.hidden')}
+        </p>
       ) : (
         <p className="wrap-anywhere whitespace-pre-wrap">{text}</p>
       )}

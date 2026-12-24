@@ -30,7 +30,8 @@
     "unread_other": "{{count}} unread messages",
     "calendar": "Calendar",
     "training": "Training",
-    "figures": "Body"
+    "figures": "Body",
+    "integrations": "Other tools"
   },
   "signIn": {
     "title": "Welcome to Vivara",
@@ -42,7 +43,8 @@
     "open": "Account of {{name}}",
     "signOut": "Sign out",
     "consents": "Privacy and consents",
-    "notifications": "Notifications"
+    "notifications": "Notifications",
+    "yourData": "Your data"
   },
   "language": {
     "label": "Language",
@@ -139,7 +141,11 @@
     "chatNobodyThere": "Nobody is left in this conversation who could read this.",
     "trainingTooMany": "There are too many already. Remove some first.",
     "unreadableFile": "This is not a file we can read. We read exports of Apple Health, FIT and GPX files.",
-    "tooLarge": "This file is too large: at most 200 MB."
+    "tooLarge": "This file is too large: at most 200 MB.",
+    "loginTooOld": "Sign in again first, so that we know it is you.",
+    "integrationOff": "This webhook is switched off. Switch it on first.",
+    "integrationTooMany": "There are as many of these as there can be. Remove one first.",
+    "onItsWay": "This entry is on its way. You can change it once there is a connection."
   },
   "notFound": {
     "title": "Page not found",
@@ -197,7 +203,8 @@
     "MARKETING": {
       "title": "News and offers",
       "text": "Vivara and my centre may send me news and offers."
-    }
+    },
+    "leave": "You do not want to agree? You can still download or delete"
   },
   "members": {
     "title": "People",
@@ -335,7 +342,8 @@
     "noRecipes": "No recipes yet.",
     "newRecipe": "New recipe",
     "choose": "Add {{name}}",
-    "quickText": "Only calories, or macros too."
+    "quickText": "Only calories, or macros too.",
+    "lately": "Eaten lately"
   },
   "scan": {
     "text": "Take a photo of your meal or say what you ate. You check every food before it goes into your diary.",
@@ -935,7 +943,8 @@
     "removeOf": "Remove {{name}}",
     "removeQuestion": "Remove {{name}} from the group?",
     "leave": "Leave the group",
-    "leaveQuestion": "Leave the group {{name}}? You will not see its messages any more."
+    "leaveQuestion": "Leave the group {{name}}? You will not see its messages any more.",
+    "erased": "The author has deleted their account."
   },
   "reports": {
     "title": "Reported messages",
@@ -1319,5 +1328,147 @@
     "figures_one": "{{count}} figure of a day",
     "figures_other": "{{count}} figures of days",
     "nothingNew": "We knew all of it already."
+  },
+  "yourData": {
+    "title": "Your data",
+    "text": "Take everything we hold about you with you, or delete your account.",
+    "download": {
+      "title": "Download your data",
+      "text": "One JSON file with what every part of Vivara holds about you, in all your centres. Keep it safe: it can hold health data.",
+      "action": "Download",
+      "busy": "Collecting…",
+      "done": "The file is ready in your downloads.",
+      "missing": "The file is incomplete. We could not get: {{parts}}. Please try again later."
+    },
+    "delete": {
+      "title": "Delete your account",
+      "text": "This deletes your account and your diary, workouts, bookings, messages and everything else, in all your centres. It cannot be undone.",
+      "kept": "Invoices stay as long as the law asks for, without your name. So does the record of who changed what, for the security of the centres.",
+      "admin": "Are you the only administrator of a centre? Then make somebody else administrator first: the centre stays.",
+      "word": "DELETE",
+      "field": "Type {{word}} to confirm",
+      "wrong": "Type {{word}} exactly like this.",
+      "action": "Delete my account",
+      "busy": "Deleting…",
+      "again": "Sign in again",
+      "gone": "Your account is deleted",
+      "goneText": "The last traces disappear within the next hours. Backups forget them within their normal time.",
+      "close": "Close"
+    },
+    "parts": {
+      "identity": "account and consents",
+      "tenant": "centres",
+      "audit": "log of changes",
+      "food-catalog": "your foods",
+      "nutrition": "diary and recipes",
+      "photo-analysis": "photos of meals",
+      "query-service": "trends and calendar",
+      "billing": "purchases",
+      "booking": "classes",
+      "notification": "notifications",
+      "video-sessions": "appointments",
+      "chat": "messages",
+      "training": "training",
+      "integration": "messages to tools of your centres"
+    }
+  },
+  "integrations": {
+    "title": "Other tools",
+    "text": "Let your website, your door or your accounting work with your centre.",
+    "once": "Copy this now. It is shown only this once.",
+    "copy": "Copy",
+    "copyWhat": "Copy {{what}}",
+    "copied": "{{what}} is copied.",
+    "oneNeeded": "Choose at least one.",
+    "permissions": {
+      "members": "Read who is in the centre",
+      "classes": "Plan classes, places and closed days",
+      "bookings": "See and change who comes to classes",
+      "credits": "See and give credits"
+    },
+    "events": {
+      "member": "People who join, leave or change role",
+      "booking": "Bookings of classes",
+      "appointment": "Appointments"
+    },
+    "keys": {
+      "title": "Keys",
+      "text": "A program signs in with a key and acts for the whole centre. It never opens diaries, workouts, notes or messages.",
+      "none": "There are no keys.",
+      "since": "Made on {{date}}",
+      "end": "Remove the key {{name}}",
+      "endQuestion": "Remove the key “{{name}}”? The program that uses it stops working.",
+      "new": "New key",
+      "create": "Create the key",
+      "name": "What is it for?",
+      "nameNeeded": "Give it a name, so that you know it later.",
+      "may": "What it may do",
+      "made": "Your new key"
+    },
+    "webhooks": {
+      "title": "Webhooks",
+      "text": "We tell an address of yours when something happens in the centre. The messages name people: use only addresses you trust.",
+      "none": "There are no webhooks.",
+      "state": {
+        "on": "It works.",
+        "failing": "The last message did not arrive. We try again.",
+        "off": "Switched off, because nothing arrived for three days."
+      },
+      "switchOn": "Switch on",
+      "switchOnWhat": "Switch on {{url}}",
+      "sent": "Sent messages",
+      "sentTo": "Sent messages to {{url}}",
+      "nothingSent": "Nothing was sent in the last seven days.",
+      "remove": "Remove {{url}}",
+      "removeQuestion": "Remove this webhook? Messages on their way are lost.",
+      "attempts_one": "{{count}} attempt",
+      "attempts_other": "{{count}} attempts",
+      "delivery": {
+        "PENDING": "On its way",
+        "ARRIVED": "Arrived",
+        "FAILED": "Given up"
+      },
+      "again": "Send again",
+      "againWhat": "Send again what was sent on {{when}}",
+      "new": "New webhook",
+      "add": "Add the webhook",
+      "url": "Address",
+      "urlNeeded": "Write an address that begins with https://.",
+      "hears": "What it hears of",
+      "made": "The secret of your new webhook"
+    },
+    "docs": {
+      "title": "For developers",
+      "text": "The description of the API in the OpenAPI format, for tools and for people. A centre can make 120 requests a minute to each service.",
+      "link": "Description of the API"
+    }
+  },
+  "offline": {
+    "title": "Diary without a connection",
+    "off": "This device can keep the last seven days of your diary, so that you can read and write it in a place without a connection. Do this only on a device of your own: whoever opens the browser can read them.",
+    "on": "This device keeps the last seven days of your diary. They go when you sign out, change the centre or take back your consent.",
+    "keep": "Keep the diary on this device",
+    "stop": "Stop keeping it",
+    "stopQuestion": "Remove the diary from this device? What you wrote is safe on the server.",
+    "stopWaiting_one": "{{count}} change has not arrived yet and would be lost. Remove the diary from this device?",
+    "stopWaiting_other": "{{count}} changes have not arrived yet and would be lost. Remove the diary from this device?",
+    "lost": "There is no connection. You see what this device keeps.",
+    "waiting_one": "{{count}} change waits to be sent.",
+    "waiting_other": "{{count}} changes wait to be sent.",
+    "entry": "waits",
+    "connect": "Connect",
+    "noFoods": "There is no food of the last days on this device. A quick entry works.",
+    "refused": "Changes that did not go through",
+    "refusedText": "The diary did not accept these. Decide what happens with them.",
+    "kind": {
+      "log": "Log {{name}}",
+      "copy": "Repeat {{name}}",
+      "change": "Change {{name}}",
+      "remove": "Remove {{name}}"
+    },
+    "again": "Try again",
+    "againWhat": "Try again: {{name}}",
+    "discard": "Discard",
+    "discardWhat": "Discard: {{name}}"
   }
 }

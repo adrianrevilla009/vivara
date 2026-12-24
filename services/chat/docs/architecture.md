@@ -23,7 +23,7 @@ flowchart LR
   nothing any more, also with a token from before: what the tenant service said counts more than what a token says.
 - **One message by mail** for all that waits: a minute after it was written, and again only after the person has read.
 - **A hidden message** keeps its number and loses its text for everybody. The text stays in the database for
-  complaints, until the erasure of phase 9.
+  complaints, until its author is erased.
 
 ## Threats
 

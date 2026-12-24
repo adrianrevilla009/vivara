@@ -87,7 +87,7 @@ This catalog lists every capability the platform can offer, grouped by domain. T
 - Support impersonation with the client’s consent, time limit and full audit.
 - Versioned consents: terms, privacy policy, health-data processing, marketing.
 - Data-subject rights: export, rectification, erasure with retention rules; age gate for minors.
-- Enterprise single sign-on with SAML or OIDC (*later*); API keys and service accounts for tenant integrations (*later*).
+- Enterprise single sign-on with SAML or OIDC (*later*); API keys for tenant integrations.
 
 ### Tenant management (P2)
 
@@ -161,7 +161,7 @@ This catalog lists every capability the platform can offer, grouped by domain. T
 - Immutable audit log of who did what and when, with a separate access log for health data.
 - Media storage with signed URLs, image processing and malware scanning.
 - Internationalization (Spanish and English first), time zones (see Time zones and locale), units and currencies (euro first).
-- Public API and webhooks for tenants with per-tenant rate limits and an OpenAPI portal (*later*).
+- Public API and webhooks for tenants with per-tenant rate limits and an OpenAPI description.
 - Reporting and analytics: event stream into an analytics store, tenant dashboards, product analytics with consent.
 - Global search across foods, exercises, clients and sessions.
 - Backups, restore drills, retention policies and GDPR tooling.
@@ -234,7 +234,7 @@ OpenAPI-first REST with the specification stored in `contracts`; errors as `appl
 
 ## Service map and bounded contexts
 
-*Diagram: Requests enter through Envoy Gateway; services share state only through events (service map · 13 services, gateway, BFF, query service, event backbone)*
+*Diagram: Requests enter through Envoy Gateway; services share state only through events (service map · 14 services, gateway, BFF, query service, event backbone)*
 
 React web app (PWA)\
 sign in\
@@ -243,7 +243,7 @@ Envoy Gateway: routing, rate limits, canary weights, trace headers\
 bff-web · composes screens, holds no business rules\
 query-service · read models built from events\
 REST calls\
-Platform · identity · tenant · audit · notification\
+Platform · identity · tenant · audit · notification · integration\
 Nutrition · food-catalog · data-loader · nutrition · photo-analysis\
 Booking and billing · booking · billing\
 Care and training · video-sessions · chat · training\
@@ -267,6 +267,7 @@ Each service owns a PostgreSQL schema or a MongoDB collection and publishes even
 | `video-sessions` | Appointments, rooms, session notes | PostgreSQL | `SessionStarted`, `SessionEnded` |
 | `chat` | Conversations and messages | MongoDB | `MessagesWaiting` |
 | `training` | Exercises, programs, workouts, records, body metrics | PostgreSQL | `WorkoutLogged`, `RecordSet` |
+| `integration` | Keys of programs, webhooks and their deliveries | PostgreSQL | None |
 | `bff-web` | Nothing; composition only | None | None |
 | `query-service` | Read models for dashboards and reports | MongoDB | None |
 
@@ -379,6 +380,7 @@ Shared libraries hold everything that is not specific to wellness, so they can b
 | `platform-cqrs` | Command and query buses, handler registration, validation and idempotency middleware |
 | `platform-multitenancy` | Tenant resolution, tenant-scoped data access and caching, entitlement checks |
 | `platform-idempotency` | Idempotency-key store on Valkey or PostgreSQL |
+| `platform-privacy` | Export and erasure of what a service holds about a person |
 | `platform-audit` | Audit event model and writer |
 | `platform-i18n` | Message bundles and locale resolution |
 | `platform-testing` | Testcontainers bases, test token issuer, Kafka harness, object builders, frozen time, ArchUnit architecture rules (ADR 0004), contract-test helpers |

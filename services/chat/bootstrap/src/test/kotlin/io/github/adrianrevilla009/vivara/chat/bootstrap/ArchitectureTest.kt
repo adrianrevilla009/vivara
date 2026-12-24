@@ -23,8 +23,9 @@ class ArchitectureTest {
         val classes = ClassFileImporter().withImportOption(ImportOption.DoNotIncludeTests()).importPackages(CHAT)
         noClasses()
             .that()
-            .haveNameNotMatching(".*\\.(TenantDocuments|TenantCollection|Storage|MongoRounds|ChangeFeed)([$].*)?")
-            .should()
+            .haveNameNotMatching(
+                ".*\\.(TenantDocuments|TenantCollection|Storage|MongoRounds|MongoPlaces|ChangeFeed)([$].*)?",
+            ).should()
             .dependOnClassesThat()
             .belongToAnyOf(MongoClient::class.java, MongoDatabase::class.java, MongoCollection::class.java)
             .check(classes)

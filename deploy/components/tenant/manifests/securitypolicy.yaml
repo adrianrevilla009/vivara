@@ -15,6 +15,9 @@ spec:
         audiences: [vivara-api]
         remoteJWKS:
           uri: http://keycloak.vivara-keycloak.svc:8080/realms/vivara/protocol/openid-connect/certs
+        # Only the token of a tenant's key has this; errors.yaml counts by it.
+        claimToHeaders:
+          - {claim: key_of, header: x-vivara-key-of}
 ---
 apiVersion: gateway.envoyproxy.io/v1alpha1
 kind: SecurityPolicy

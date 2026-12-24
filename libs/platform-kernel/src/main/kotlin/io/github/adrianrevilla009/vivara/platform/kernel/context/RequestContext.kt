@@ -15,6 +15,11 @@ sealed interface Actor {
         val id: ActorId,
     ) : Actor
 
+    /** A program that a tenant lets act for it, with a key that the tenant made. No person sits behind it. */
+    data class Key(
+        val id: ActorId,
+    ) : Actor
+
     /** Another service, authenticated with client credentials. */
     data class Service(
         val name: ServiceName,

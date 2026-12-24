@@ -1,0 +1,13 @@
+# Headers that only the gateway writes: whoever sends one could count against another tenant.
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: ClientTrafficPolicy
+metadata:
+  name: vivara
+spec:
+  targetRefs:
+    - group: gateway.networking.k8s.io
+      kind: Gateway
+      name: vivara
+  headers:
+    earlyRequestHeaders:
+      remove: [x-vivara-key-of]

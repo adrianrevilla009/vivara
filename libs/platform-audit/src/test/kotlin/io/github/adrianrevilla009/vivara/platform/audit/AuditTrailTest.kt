@@ -60,6 +60,7 @@ class AuditTrailTest {
 
         actorAfter(Actor.Operator(operator)) shouldBe "OPERATOR $operator"
         actorAfter(Actor.Service(ServiceName("billing"))) shouldBe "SERVICE billing"
+        actorAfter(Actor.Key(operator)) shouldBe "SERVICE key $operator"
         actorAfter(Actor.System) shouldBe "SYSTEM system"
     }
 

@@ -10,6 +10,7 @@ import {
   IconMessages,
   IconNotebook,
   IconPackage,
+  IconPlugConnected,
   IconReceiptEuro,
   IconRulerMeasure,
   IconShoppingBag,
@@ -43,6 +44,12 @@ const links = [
   { to: '/members', label: 'nav.members', icon: IconUsers, needs: 'members:read' },
   { to: '/credits', label: 'nav.credits', icon: IconCoins, needs: 'credits:manage' },
   { to: '/billing', label: 'nav.billing', icon: IconReceiptEuro, needs: 'billing:manage' },
+  {
+    to: '/integrations',
+    label: 'nav.integrations',
+    icon: IconPlugConnected,
+    needs: 'integrations:manage',
+  },
 ] as const
 
 export function MainNav({ onNavigate }: { onNavigate?: () => void }) {

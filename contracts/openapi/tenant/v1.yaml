@@ -15,6 +15,7 @@ tags:
   - { name: members, description: People in the active tenant. }
   - { name: invitations, description: How people join. }
   - { name: operators, description: "For platform operators, who sign in to a realm of their own." }
+  - { name: privacy, description: What the service holds about the signed-in person. }
 paths:
   /v1/me/tenants:
     get:
@@ -63,6 +64,7 @@ paths:
   /v1/members:
     get:
       operationId: listMembers
+      x-api-key: true
       summary: List members, oldest first
       description: Needs the permission `members:read`.
       tags: [members]
@@ -324,6 +326,19 @@ paths:
         "422": { $ref: "#/components/responses/Problem" }
         "503": { $ref: "#/components/responses/Problem" }
         default: { $ref: "#/components/responses/Problem" }
+  /v1/me/data:
+    get:
+      operationId: exportMyData
+      summary: Everything this service holds about me
+      description: For the signed-in person, in every tenant and also without an active one. The app joins the answers of all services to one file.
+      tags: [privacy]
+      responses:
+        "200":
+          description: Rows as they are stored, by section. A section without rows is left out.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/PersonalData" }
+        default: { $ref: "#/components/responses/Problem" }
 components:
   securitySchemes:
     bearer: { type: http, scheme: bearer, bearerFormat: JWT }
@@ -334,6 +349,14 @@ components:
         application/problem+json:
           schema: { $ref: "#/components/schemas/Problem" }
   schemas:
+    PersonalData:
+      type: object
+      required: [service, sections]
+      properties:
+        service: { type: string }
+        sections:
+          type: object
+          additionalProperties: { type: array, items: { type: object } }
     MyTenants:
       type: object
       required: [items]

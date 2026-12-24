@@ -1,0 +1,400 @@
+openapi: 3.1.0
+info:
+  title: Vivara integration API
+  version: 1.0.0
+  description: >-
+    Keys and webhooks with which a tenant connects its own tools. Behind the gateway it is served under `/api/integration`.
+  license: { name: MIT, identifier: MIT }
+servers:
+  - url: https://app.vivara.localhost/api/integration
+security:
+  - bearer: []
+tags:
+  - name: keys
+    description: What a program signs in with. All of it needs the permission `integrations:manage`.
+  - name: webhooks
+    description: Addresses that hear of what happens in the tenant. All of it needs the permission `integrations:manage`.
+  - { name: privacy, description: What the service holds about the signed-in person. }
+paths:
+  /v1/api-keys:
+    get:
+      operationId: listApiKeys
+      summary: List the keys, oldest first
+      description: Without their secrets.
+      tags: [keys]
+      responses:
+        "200":
+          description: The keys of the tenant.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ApiKeys" }
+        default: { $ref: "#/components/responses/Problem" }
+    post:
+      operationId: createApiKey
+      summary: Create a key
+      description: >-
+        The secret is shown in this answer only. A program changes the id and the secret for a token that lives five minutes, with
+        the grant `client_credentials` at `https://auth.vivara.localhost/realms/vivara/protocol/openid-connect/token`. A tenant has at most ten keys.
+      tags: [keys]
+      parameters:
+        - { $ref: "#/components/parameters/Key" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/NewApiKey" }
+      responses:
+        "201":
+          description: Created.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CreatedApiKey" }
+        "409": { $ref: "#/components/responses/Problem" }
+        "422": { $ref: "#/components/responses/Problem" }
+        default: { $ref: "#/components/responses/Problem" }
+  /v1/api-keys/{id}:
+    delete:
+      operationId: endApiKey
+      summary: End a key
+      description: Tokens that a program already has work for five more minutes at most.
+      tags: [keys]
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+      responses:
+        "204": { description: It opens nothing any more. }
+        "404": { $ref: "#/components/responses/Problem" }
+        default: { $ref: "#/components/responses/Problem" }
+  /v1/webhooks:
+    get:
+      operationId: listWebhooks
+      summary: List the webhooks, oldest first
+      tags: [webhooks]
+      responses:
+        "200":
+          description: The webhooks of the tenant.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Webhooks" }
+        default: { $ref: "#/components/responses/Problem" }
+    post:
+      operationId: addWebhook
+      summary: Add a webhook
+      description: >-
+        Messages are signed as Standard Webhooks says: `webhook-signature` is `v1,` and the HMAC-SHA256, in Base64, of the id, the
+        timestamp and the body with dots between them. The key is the secret after `whsec_`, decoded from Base64. A tenant has at most five.
+      tags: [webhooks]
+      parameters:
+        - { $ref: "#/components/parameters/Key" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/NewWebhook" }
+      responses:
+        "201":
+          description: Added. The secret is shown in this answer only.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CreatedWebhook" }
+        "409": { $ref: "#/components/responses/Problem" }
+        "422": { $ref: "#/components/responses/Problem" }
+        default: { $ref: "#/components/responses/Problem" }
+  /v1/webhooks/{id}:
+    delete:
+      operationId: removeWebhook
+      summary: Remove a webhook and what is on its way to it
+      tags: [webhooks]
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+      responses:
+        "204": { description: It hears nothing any more. }
+        "404": { $ref: "#/components/responses/Problem" }
+        default: { $ref: "#/components/responses/Problem" }
+  /v1/webhooks/{id}/activation:
+    post:
+      operationId: switchOnWebhook
+      summary: Switch a webhook on again
+      description: After three days without one successful delivery it is switched off.
+      tags: [webhooks]
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+      responses:
+        "204": { description: What waits is sent now. }
+        "404": { $ref: "#/components/responses/Problem" }
+        default: { $ref: "#/components/responses/Problem" }
+  /v1/webhooks/{id}/deliveries:
+    get:
+      operationId: listDeliveries
+      summary: List the last fifty deliveries, newest first
+      description: They are kept for seven days.
+      tags: [webhooks]
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+      responses:
+        "200":
+          description: The deliveries.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Deliveries" }
+        "404": { $ref: "#/components/responses/Problem" }
+        default: { $ref: "#/components/responses/Problem" }
+  /v1/deliveries/{id}/redelivery:
+    post:
+      operationId: redeliver
+      summary: Send a delivery again
+      description: "`integration.webhook-off` when its webhook is switched off."
+      tags: [webhooks]
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+      responses:
+        "202": { description: It leaves within seconds, with the same event id. }
+        "404": { $ref: "#/components/responses/Problem" }
+        "409": { $ref: "#/components/responses/Problem" }
+        default: { $ref: "#/components/responses/Problem" }
+  /v1/me/data:
+    get:
+      operationId: exportMyData
+      summary: Everything this service holds about me
+      description: For the signed-in person, in every tenant and also without an active one. The app joins the answers of all services to one file.
+      tags: [privacy]
+      responses:
+        "200":
+          description: Rows as they are stored, by section. A section without rows is left out.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/PersonalData" }
+        default: { $ref: "#/components/responses/Problem" }
+webhooks:
+  member.changed:
+    post:
+      operationId: onMemberChanged
+      summary: A member joined, left or has another role
+      description: Any answer from 200 to 299 within ten seconds means that it arrived. Order is not promised.
+      tags: [webhooks]
+      security: []
+      parameters:
+        - { $ref: "#/components/parameters/MessageId" }
+        - { $ref: "#/components/parameters/MessageTime" }
+        - { $ref: "#/components/parameters/MessageSignature" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/MemberChanged" }
+      responses:
+        "200": { description: It arrived. }
+        default: { description: "It is sent again, seven times in a bit more than a day." }
+  booking.changed:
+    post:
+      operationId: onBookingChanged
+      summary: A booking of a class changed
+      description: Any answer from 200 to 299 within ten seconds means that it arrived. Order is not promised.
+      tags: [webhooks]
+      security: []
+      parameters:
+        - { $ref: "#/components/parameters/MessageId" }
+        - { $ref: "#/components/parameters/MessageTime" }
+        - { $ref: "#/components/parameters/MessageSignature" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/BookingChanged" }
+      responses:
+        "200": { description: It arrived. }
+        default: { description: "It is sent again, seven times in a bit more than a day." }
+  appointment.changed:
+    post:
+      operationId: onAppointmentChanged
+      summary: An appointment changed
+      description: Any answer from 200 to 299 within ten seconds means that it arrived. Order is not promised.
+      tags: [webhooks]
+      security: []
+      parameters:
+        - { $ref: "#/components/parameters/MessageId" }
+        - { $ref: "#/components/parameters/MessageTime" }
+        - { $ref: "#/components/parameters/MessageSignature" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/AppointmentChanged" }
+      responses:
+        "200": { description: It arrived. }
+        default: { description: "It is sent again, seven times in a bit more than a day." }
+components:
+  securitySchemes:
+    bearer: { type: http, scheme: bearer, bearerFormat: JWT }
+  parameters:
+    Id: { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+    Key:
+      name: Idempotency-Key
+      in: header
+      required: true
+      description: The client's name for this attempt; the same one returns the same answer for seven days.
+      schema: { type: string, pattern: "^[A-Za-z0-9._:-]{8,128}$" }
+    MessageId:
+      { name: webhook-id, in: header, required: true, description: The id of the event. It is the same when a message comes twice., schema: { type: string, format: uuid } }
+    MessageTime:
+      { name: webhook-timestamp, in: header, required: true, description: When it was sent in seconds since 1970. Refuse old ones., schema: { type: integer } }
+    MessageSignature:
+      { name: webhook-signature, in: header, required: true, description: "`v1,` and the HMAC-SHA256 in Base64 of `<id>.<timestamp>.<body>`.", schema: { type: string } }
+  responses:
+    Problem:
+      description: The request failed.
+      content:
+        application/problem+json:
+          schema: { $ref: "#/components/schemas/Problem" }
+  schemas:
+    PersonalData:
+      type: object
+      required: [service, sections]
+      properties:
+        service: { type: string }
+        sections:
+          type: object
+          additionalProperties: { type: array, items: { type: object } }
+    Permission: { type: string, enum: ["members:read", "classes:manage", "bookings:manage", "credits:manage"] }
+    EventType:
+      type: string
+      description: A member joined, left or has another role; a booking of a class changed; an appointment changed.
+      enum: [member.changed, booking.changed, appointment.changed]
+    ApiKeys: { type: object, required: [items], properties: { items: { type: array, items: { $ref: "#/components/schemas/ApiKey" } } } }
+    ApiKey:
+      type: object
+      required: [id, name, permissions, createdAt]
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string }
+        permissions: { type: array, items: { $ref: "#/components/schemas/Permission" } }
+        createdAt: { type: string, format: date-time }
+    NewApiKey:
+      type: object
+      required: [name, permissions]
+      properties:
+        name: { type: string, minLength: 1, maxLength: 80, examples: [Website] }
+        permissions: { type: array, minItems: 1, items: { $ref: "#/components/schemas/Permission" } }
+    CreatedApiKey:
+      type: object
+      required: [id, clientId, clientSecret]
+      properties:
+        id: { type: string, format: uuid }
+        clientId: { type: string }
+        clientSecret: { type: string }
+    Webhooks: { type: object, required: [items], properties: { items: { type: array, items: { $ref: "#/components/schemas/Webhook" } } } }
+    Webhook:
+      type: object
+      required: [id, url, events, createdAt, failingSince, "on"]
+      properties:
+        id: { type: string, format: uuid }
+        url: { type: string, format: uri }
+        events: { type: array, items: { $ref: "#/components/schemas/EventType" } }
+        createdAt: { type: string, format: date-time }
+        failingSince: { type: [string, "null"], format: date-time, description: Null while messages arrive. }
+        "on": { type: boolean, description: False after it failed for three days. }
+    NewWebhook:
+      type: object
+      required: [url, events]
+      properties:
+        url: { type: string, format: uri, maxLength: 500, description: With https and the usual port., examples: ["https://example.com/vivara"] }
+        events: { type: array, minItems: 1, items: { $ref: "#/components/schemas/EventType" } }
+    CreatedWebhook:
+      type: object
+      required: [id, secret]
+      properties:
+        id: { type: string, format: uuid }
+        secret: { type: string, description: Begins with `whsec_`. }
+    Deliveries: { type: object, required: [items], properties: { items: { type: array, items: { $ref: "#/components/schemas/Delivery" } } } }
+    Delivery:
+      type: object
+      required: [id, eventId, event, state, attempts, outcome, createdAt, nextAt]
+      properties:
+        id: { type: string, format: uuid }
+        eventId: { type: string, format: uuid, description: The header `webhook-id`. The same event can come twice. }
+        event: { $ref: "#/components/schemas/EventType" }
+        state: { type: string, enum: [PENDING, ARRIVED, FAILED] }
+        attempts: { type: integer, description: Seven at most, over a bit more than a day. }
+        outcome: { type: [string, "null"], description: Of the last attempt., examples: [HTTP 500, no answer in time] }
+        createdAt: { type: string, format: date-time }
+        nextAt: { type: [string, "null"], format: date-time, description: Of the next attempt. }
+    MemberChanged:
+      type: object
+      required: [id, type, timestamp, tenantId, data]
+      properties:
+        id: { type: string, format: uuid }
+        type: { $ref: "#/components/schemas/EventType" }
+        timestamp: { type: string, format: date-time, description: When it happened. }
+        tenantId: { type: string, format: uuid }
+        data:
+          type: object
+          required: [memberId, personId, change, role]
+          properties:
+            memberId: { type: string, format: uuid }
+            personId: { type: string, format: uuid }
+            change: { type: string, enum: [JOINED, ROLE_CHANGED, REMOVED] }
+            role: { type: string }
+    BookingChanged:
+      type: object
+      required: [id, type, timestamp, tenantId, data]
+      properties:
+        id: { type: string, format: uuid }
+        type: { $ref: "#/components/schemas/EventType" }
+        timestamp: { type: string, format: date-time, description: When it happened. }
+        tenantId: { type: string, format: uuid }
+        data:
+          type: object
+          required: [bookingId, change, status, personId, classId, className, place, timeZone, startsAt, endsAt, revision]
+          properties:
+            bookingId: { type: string, format: uuid }
+            change: { type: string }
+            status: { type: string }
+            personId: { type: string, format: uuid }
+            classId: { type: string, format: uuid }
+            className: { type: string }
+            place: { type: string }
+            timeZone: { type: string }
+            startsAt: { type: string, format: date-time }
+            endsAt: { type: string, format: date-time }
+            revision: { type: integer, description: Counts the changes of this one. Ignore a lower one that comes later. }
+    AppointmentChanged:
+      type: object
+      required: [id, type, timestamp, tenantId, data]
+      properties:
+        id: { type: string, format: uuid }
+        type: { $ref: "#/components/schemas/EventType" }
+        timestamp: { type: string, format: date-time, description: When it happened. }
+        tenantId: { type: string, format: uuid }
+        data:
+          type: object
+          required: [appointmentId, change, professionalId, clientId, timeZone, startsAt, endsAt, revision]
+          properties:
+            appointmentId: { type: string, format: uuid }
+            change: { type: string }
+            professionalId: { type: string, format: uuid }
+            clientId: { type: string, format: uuid }
+            timeZone: { type: string }
+            startsAt: { type: string, format: date-time }
+            endsAt: { type: string, format: date-time }
+            revision: { type: integer, description: Counts the changes of this one. Ignore a lower one that comes later. }
+    Problem:
+      type: object
+      description: RFC 9457 problem details.
+      required: [type, title, status, code]
+      properties:
+        type: { type: string, format: uri }
+        title: { type: string }
+        status: { type: integer }
+        detail: { type: string }
+        instance: { type: string }
+        code:
+          type: string
+          description: Stable identifier to branch on.
+          examples: [platform.validation-failed]
+        errors:
+          type: array
+          items:
+            type: object
+            required: [pointer, message]
+            properties:
+              pointer: { type: string, description: JSON Pointer to the field. }
+              message: { type: string }

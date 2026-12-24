@@ -41,6 +41,15 @@ class TenantTransaction(
         work: () -> T,
     ): T = run(Scope(TenantId.PLATFORM, person = person.toString()), work)
 
+    /**
+     * Sees the rows of [person] in every tenant, in tables that called `allow_whole_person`:
+     * for the export and the erasure of a person's data, and nothing else.
+     */
+    fun <T : Any> executeAsWholePerson(
+        person: ActorId,
+        work: () -> T,
+    ): T = run(Scope(TenantId.PLATFORM, person = person.toString(), wholePerson = "on"), work)
+
     /** Reads every tenant where the policy allows it. The caller audits it, for the platform tenant. */
     fun <T : Any> executeAcrossTenants(
         @Suppress("UNUSED_PARAMETER", "UnusedParameter") operator: Actor.Operator, // proves who asks
@@ -66,7 +75,7 @@ class TenantTransaction(
                 check(current == UNBOUND || current == scope.key) {
                     "A transaction cannot switch from one tenant or person to another"
                 }
-                jdbc.queryForMap(BIND, scope.tenant.toString(), scope.person, scope.allTenants)
+                jdbc.queryForMap(BIND, scope.tenant.toString(), scope.person, scope.allTenants, scope.wholePerson)
                 work()
             },
         )
@@ -75,18 +84,21 @@ class TenantTransaction(
         val tenant: TenantId,
         val person: String = "",
         val allTenants: String = "",
+        val wholePerson: String = "",
     ) {
-        val key = "$tenant/$person/$allTenants"
+        val key = "$tenant/$person/$allTenants/$wholePerson"
     }
 
     private companion object {
-        const val UNBOUND = "//"
+        const val UNBOUND = "///"
         const val CURRENT =
             "SELECT concat_ws('/', coalesce(current_setting('app.tenant_id', true), ''), " +
                 "coalesce(current_setting('app.person_id', true), ''), " +
-                "coalesce(current_setting('app.all_tenants', true), ''))"
+                "coalesce(current_setting('app.all_tenants', true), ''), " +
+                "coalesce(current_setting('app.whole_person', true), ''))"
         const val BIND =
             "SELECT set_config('app.tenant_id', ?, true) AS tenant, set_config('app.person_id', ?, true) AS person, " +
-                "set_config('app.all_tenants', ?, true) AS all_tenants"
+                "set_config('app.all_tenants', ?, true) AS all_tenants, " +
+                "set_config('app.whole_person', ?, true) AS whole_person"
     }
 }

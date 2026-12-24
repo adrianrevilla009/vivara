@@ -1,7 +1,7 @@
 import { writeFileSync } from 'node:fs'
 import { expect, test } from '@playwright/test'
 import { plan, setUp } from './classes'
-import { invite, join, mailAbout, openTenant } from './people'
+import { invite, join, leaveBehind, mailAbout, openTenant } from './people'
 
 const { PERSON_PASSWORD: password = '', BOOKING_FILE = '' } = process.env
 
@@ -57,6 +57,7 @@ test('the only seat goes to one person and then to the one who waited', async ({
   await client.getByRole('button', { name: 'Download for my calendar' }).click()
   expect((await file).suggestedFilename()).toBe('vivara.ics')
 
+  leaveBehind(leo)
   writeFileSync(
     BOOKING_FILE,
     JSON.stringify({ email: leo.email, subject: `Reminder: ${yoga}`, class: yoga }),

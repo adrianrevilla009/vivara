@@ -14,9 +14,10 @@ export function useHealthConsent() {
 
 /** A day of the diary, which takes entries only while the person agrees and the diary knows it. */
 export function useMyDay(date: string) {
-  const { agreed } = useHealthConsent()
+  const { consent, agreed } = useHealthConsent()
   const day = useDay(date, agreed)
-  return { day, canLog: agreed && day.data?.canLog === true }
+  // Without a connection only the kept day knows, and none is kept without the consent.
+  return { day, canLog: (agreed || !consent) && day.data?.canLog === true }
 }
 
 const WORDS = {

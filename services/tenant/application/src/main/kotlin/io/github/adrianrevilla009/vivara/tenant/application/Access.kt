@@ -59,6 +59,24 @@ class Access(
             check(stores.tenants.find(context.tenantId), context, permission, use)
         }
 
+    /**
+     * Like [read], but a program with a key may ask too. What it may do is in its token, because the tenant gave that
+     * to the key and not to a member.
+     */
+    fun <T : Any> readWithKey(
+        context: RequestContext,
+        permission: Permission,
+        use: () -> Outcome<Refusal, T>,
+    ): Outcome<Refusal, T> =
+        if (context.actor is Actor.Key) {
+            work.inTenant(context.tenantId) {
+                val isActive = stores.tenants.find(context.tenantId)?.isActive == true
+                if (isActive && permission in context.permissions) use() else refused(Refusal.NOT_ALLOWED)
+            }
+        } else {
+            read(context, permission) { _, _ -> use() }
+        }
+
     /** Like [read], for changes: they happen one after another within a tenant. */
     fun <T : Any> change(
         context: RequestContext,

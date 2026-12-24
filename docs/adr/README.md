@@ -22,3 +22,6 @@ change its decision: a new ADR supersedes it.
 | [0014](0014-food-from-photos-and-words.md) | Food from photos and words | Accepted |
 | [0015](0015-video-sessions-and-chat.md) | Video sessions and chat | Accepted |
 | [0016](0016-training-and-health-files.md) | Training and files of health data | Accepted |
+| [0017](0017-export-and-erasure.md) | Export and erasure | Accepted |
+| [0018](0018-public-api-and-webhooks.md) | Public API and webhooks | Accepted |
+| [0019](0019-offline-diary.md) | The diary without a connection | Accepted |

@@ -1,12 +1,37 @@
 import { fileURLToPath } from 'node:url'
 import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
+import type { Plugin } from 'vite'
 import { defineConfig } from 'vitest/config'
 
 const path = (relative: string) => fileURLToPath(new URL(relative, import.meta.url))
 
+/** Writes files.json: what the app needs to open without a connection. The video client and the console do not. */
+const listFiles = (): Plugin => ({
+  name: 'list-files',
+  generateBundle(_, bundle) {
+    const needed = new Set<string>()
+    const need = (name: string) => {
+      const chunk = bundle[name]
+      if (chunk?.type !== 'chunk' || needed.has(name)) return
+      needed.add(name)
+      chunk.imports.forEach(need)
+    }
+    for (const chunk of Object.values(bundle)) {
+      if (chunk.type === 'asset') {
+        if (/\.(css|woff2)$/.test(chunk.fileName)) needed.add(chunk.fileName)
+      } else if (chunk.facadeModuleId === path('./index.html') || chunk.name === 'app') {
+        need(chunk.fileName)
+      }
+    }
+    const shell = ['/', '/config.json', '/favicon.svg', '/manifest.json']
+    const source = JSON.stringify([...shell, ...[...needed].map((name) => `/${name}`)])
+    this.emitFile({ type: 'asset', fileName: 'files.json', source })
+  },
+})
+
 export default defineConfig({
-  plugins: [react(), tailwindcss()],
+  plugins: [react(), tailwindcss(), listFiles()],
   resolve: { alias: { '@': path('./src') } },
   build: {
     // Files stay files: the content security policy refuses fonts inside the stylesheet.

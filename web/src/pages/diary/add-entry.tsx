@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router'
-import type { Food, LogFood, RecipeSummary } from '@/api/client'
+import type { Entry, Food, LogFood, RecipeSummary } from '@/api/client'
 import { useLogFood, useRecipes } from '@/api/nutrition'
 import { messageOf } from '@/api/problem'
 import { PageHeading } from '@/components/layout/page-heading'
@@ -15,13 +15,17 @@ import { HealthConsent, useMyDay } from '@/components/nutrition/health-consent'
 import { Scan } from '@/components/nutrition/scan'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
-import { parseAmount, useAmounts } from '@/lib/amounts'
+import { parseAmount, typedAmount, useAmounts } from '@/lib/amounts'
 import { formatDay, isDay, today } from '@/lib/dates'
+import { changed, lately } from '@/offline/changes'
+import { useKept, useNoConnection } from '@/offline/device'
 import { isMeal, MEALS } from './meals'
 
 type What = Omit<LogFood, 'meal'>
 type Log = (what: What) => void
 const WAYS = ['food', 'scan', 'recipe', 'quick'] as const
+/** What works without a connection. */
+const OFFLINE = ['lately', 'quick'] as const
 
 export function AddEntryPage() {
   const params = useParams()
@@ -32,7 +36,9 @@ export function AddEntryPage() {
   const date = isDay(params.date) ? params.date : today()
   const asked = search.get('meal')
   const meal = isMeal(asked) ? asked : 'BREAKFAST'
-  const [way, setWay] = useState<(typeof WAYS)[number]>('food')
+  const ways = useNoConnection() ? OFFLINE : WAYS
+  const [chosen, setWay] = useState<(typeof WAYS | typeof OFFLINE)[number]>('food')
+  const way = ways.find((option) => option === chosen) ?? ways[0]
   const [isLogging, setIsLogging] = useState(false)
   const { day, canLog } = useMyDay(date)
   const log = useLogFood(date)
@@ -65,7 +71,7 @@ export function AddEntryPage() {
               ))}
             </Choice>
             <div role="group" aria-label={t('add.how')} className="flex flex-wrap gap-2">
-              {WAYS.map((option) => (
+              {ways.map((option) => (
                 <Button
                   key={option}
                   variant={way === option ? 'default' : 'outline'}
@@ -79,6 +85,7 @@ export function AddEntryPage() {
                 </Button>
               ))}
             </div>
+            {way === 'lately' && <AddKnown busy={log.isPending} onLog={add} />}
             {way === 'food' && <AddFood busy={log.isPending} onLog={add} />}
             {way === 'scan' && (
               <Scan
@@ -120,6 +127,102 @@ function AddFood({ busy, onLog }: { busy: boolean; onLog: Log }) {
         setFood(undefined)
       }}
     />
+  )
+}
+
+/** Foods and recipes of the days that this device keeps. */
+function AddKnown({ busy, onLog }: { busy: boolean; onLog: Log }) {
+  const { t } = useTranslation()
+  const days = useKept()?.days ?? {}
+  const [known, setKnown] = useState<Entry>()
+  const foods = lately(days)
+  if (known) {
+    return (
+      <KnownForm
+        known={known}
+        busy={busy}
+        onLog={onLog}
+        onBack={() => {
+          setKnown(undefined)
+        }}
+      />
+    )
+  }
+  if (foods.length === 0) {
+    return <p className="text-muted-foreground text-sm">{t('offline.noFoods')}</p>
+  }
+  return (
+    <ul className="w-full divide-y rounded-lg border">
+      {foods.map((food) => (
+        <li key={food.id} className="flex items-center gap-3 px-4 py-2">
+          <span className="min-w-0 flex-1 wrap-anywhere">
+            <span className="font-medium">{food.name}</span>
+            {food.brand && <span className="text-muted-foreground text-sm"> · {food.brand}</span>}
+          </span>
+          <Button
+            variant="outline"
+            aria-label={t('add.choose', { name: food.name })}
+            onClick={() => {
+              setKnown(food)
+            }}
+          >
+            {t('diary.add')}
+          </Button>
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+function KnownForm({
+  known,
+  busy,
+  onLog,
+  onBack,
+}: {
+  known: Entry
+  busy: boolean
+  onLog: Log
+  onBack: () => void
+}) {
+  const { t } = useTranslation()
+  const [text, setText] = useState(known.amount === null ? '' : typedAmount(known.amount))
+  const amount = parseAmount(text)
+  const valid = !!amount && amount <= MOST_AMOUNT
+  const { foodId, recipeId, measure } = known
+  const eaten = valid ? changed(known, { meal: known.meal, amount }).nutrients : { energyKcal: 0 }
+  return (
+    <form
+      noValidate
+      className="grid gap-4"
+      onSubmit={(event) => {
+        event.preventDefault()
+        focusWrong(event.currentTarget)
+        if (!valid) return
+        if (foodId) onLog({ food: { id: foodId, amount } })
+        else if (recipeId) onLog({ recipe: { id: recipeId, portions: amount } })
+      }}
+    >
+      <h2 className="font-semibold wrap-anywhere">{known.name}</h2>
+      <AmountField
+        label={measure ? `${t('diary.amount')} (${measure.toLowerCase()})` : t('diary.portions')}
+        className="sm:max-w-60"
+        value={text}
+        error={valid ? undefined : t('form.number')}
+        onChange={(event) => {
+          setText(event.target.value)
+        }}
+      />
+      <Facts label={t('foods.preview')} of={eaten} />
+      <div className="flex flex-wrap gap-3">
+        <Button type="submit" disabled={busy}>
+          {t(busy ? 'add.logging' : 'add.log')}
+        </Button>
+        <Button variant="outline" onClick={onBack}>
+          {t('foods.other')}
+        </Button>
+      </div>
+    </form>
   )
 }
 

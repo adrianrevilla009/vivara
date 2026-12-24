@@ -1,5 +1,6 @@
 package io.github.adrianrevilla009.vivara.platform.testing.containers
 
+import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldContain
 import org.apache.kafka.clients.consumer.KafkaConsumer
@@ -8,7 +9,9 @@ import org.apache.kafka.common.serialization.ByteArrayDeserializer
 import org.apache.kafka.common.serialization.StringDeserializer
 import org.junit.jupiter.api.Test
 import java.sql.DriverManager
+import java.sql.SQLException
 import java.time.Duration
+import java.util.UUID
 
 class TestContainersTest {
     private fun registered(register: (PropertySink) -> Unit) =
@@ -75,5 +78,34 @@ class TestContainersTest {
             record.headers().associate { it.key() to it.value().decodeToString() } shouldBe
                 mapOf("id" to id, "tenant_id" to id, "type" to "OrderPlaced")
         }
+    }
+
+    @Test
+    fun `a person is written into every table and found where they are left`() {
+        TestPostgres.migrate("db/sample")
+        val (person, tenant) = List(2) { UUID.randomUUID() }
+        val sql =
+            """
+            DROP TABLE sample;
+            CREATE TABLE product (id uuid PRIMARY KEY, tenant_id uuid NOT NULL);
+            CREATE TABLE purchase (id uuid PRIMARY KEY, buyer uuid, seller uuid, product_id uuid REFERENCES product,
+              shop uuid, state text CHECK (state IN ('PAID')), number bigint GENERATED ALWAYS AS IDENTITY);
+            """.trimIndent()
+        TestPostgres.connect().use { it.createStatement().execute(sql) }
+
+        PersonTraces.scatter(person, tenant, notPeople = setOf("shop"))
+
+        PersonTraces.of(person) shouldBe setOf("purchase")
+        PersonTraces.of(tenant) shouldBe setOf("product")
+        TestPostgres.connect().use {
+            it.createStatement().execute("UPDATE purchase SET buyer = NULL WHERE shop <> '$person'")
+            PersonTraces.of(person) shouldBe setOf("purchase")
+            it.createStatement().execute("UPDATE purchase SET seller = NULL")
+        }
+        PersonTraces.of(person) shouldBe emptySet()
+        val wrong = "INSERT INTO purchase (id, state) VALUES (gen_random_uuid(), 'LOST')"
+        TestPostgres.connect().use { it.createStatement().execute(wrong) }
+        PersonTraces.restoreChecks()
+        shouldThrow<SQLException> { TestPostgres.connect().use { it.createStatement().execute(wrong) } }
     }
 }

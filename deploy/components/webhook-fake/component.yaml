@@ -1,0 +1,10 @@
+name: webhook-fake
+description: Stand-in for a tool of a tenant that hears webhooks; keeps the last messages in memory
+group: services
+layer: optional
+namespace: vivara-webhook-fake
+needs: []
+memoryMi: 96
+manifests: manifests
+ready:
+  - rollout: deployment/webhook-fake

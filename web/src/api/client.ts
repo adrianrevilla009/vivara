@@ -1,11 +1,14 @@
 import createClient, { type Client } from 'openapi-fetch'
 import type { UserManager } from 'oidc-client-ts'
+import { ownerOf, throughDevice } from '@/offline/diary'
 import { tracingMiddleware } from '@/telemetry/telemetry'
+import type { paths as AuditPaths } from './audit.gen'
 import type { paths as BillingPaths, components as Billing } from './billing.gen'
 import type { paths as BookingPaths, components as Booking } from './booking.gen'
 import type { paths as ChatPaths, components as Chat } from './chat.gen'
 import type { paths as FoodPaths, components as Foods } from './food-catalog.gen'
 import type { paths as IdentityPaths, components as Identity } from './identity.gen'
+import type { paths as IntegrationPaths, components as Integration } from './integration.gen'
 import type { paths as NotificationPaths, components as Notification } from './notification.gen'
 import type { paths as NutritionPaths, components as Nutrition } from './nutrition.gen'
 import type { paths as PhotoPaths, components as Photos } from './photo-analysis.gen'
@@ -19,8 +22,12 @@ export interface Apis {
   reference: Client<ReferencePaths>
   tenant: Client<TenantPaths>
   identity: Client<IdentityPaths>
+  audit: Client<AuditPaths>
   foods: Client<FoodPaths>
+  /** What people do here without a connection waits on the device, if they want that. */
   nutrition: Client<NutritionPaths>
+  /** The same service, past what waits. */
+  nutritionNow: Client<NutritionPaths>
   photos: Client<PhotoPaths>
   query: Client<QueryPaths>
   billing: Client<BillingPaths>
@@ -29,6 +36,7 @@ export interface Apis {
   sessions: Client<SessionPaths>
   chat: Client<ChatPaths>
   training: Client<TrainingPaths>
+  integration: Client<IntegrationPaths>
 }
 export type Problem = components['schemas']['Problem']
 export type Item = components['schemas']['Item']
@@ -39,12 +47,15 @@ export type Tenant = Tenancy['schemas']['Tenant']
 export type CreateTenant = Tenancy['schemas']['CreateTenant']
 export type Purpose = Identity['schemas']['Purpose']
 export type Consent = Identity['schemas']['Consent']
+export type PersonalData = Identity['schemas']['PersonalData']
 export type Food = Foods['schemas']['Food']
 export type AddFood = Foods['schemas']['AddFood']
 export type Meal = Nutrition['schemas']['Meal']
 export type Day = Nutrition['schemas']['Day']
 export type Entry = Nutrition['schemas']['Entry']
 export type FoodAmount = Nutrition['schemas']['FoodAmount']
+export type CopyEntries = Nutrition['schemas']['CopyEntries']
+export type { NutritionPaths }
 export type LogFood = Nutrition['schemas']['LogFood']
 export type ChangeEntry = Nutrition['schemas']['ChangeEntry']
 export type Goal = Nutrition['schemas']['Goal']
@@ -94,6 +105,11 @@ export type NewResult = Training['schemas']['NewResult']
 export type NewBenchmarkResult = Training['schemas']['NewBenchmarkResult']
 export type Result = Training['schemas']['Result']
 export type FigureKind = Training['schemas']['FigureKind']
+export type ApiKey = Integration['schemas']['ApiKey']
+export type NewApiKey = Integration['schemas']['NewApiKey']
+export type Webhook = Integration['schemas']['Webhook']
+export type NewWebhook = Integration['schemas']['NewWebhook']
+export type WebhookDelivery = Integration['schemas']['Delivery']
 export type Overview = Query['schemas']['Overview']
 
 type Session = Pick<UserManager, 'getUser' | 'removeUser'>
@@ -103,8 +119,13 @@ export function createApis(session: Session): Apis {
     reference: createApi<ReferencePaths>(session, 'reference'),
     tenant: createApi<TenantPaths>(session, 'tenant'),
     identity: createApi<IdentityPaths>(session, 'identity'),
+    audit: createApi<AuditPaths>(session, 'audit'),
     foods: createApi<FoodPaths>(session, 'food-catalog'),
-    nutrition: createApi<NutritionPaths>(session, 'nutrition'),
+    nutrition: createApi<NutritionPaths>(session, 'nutrition', async (request) => {
+      const profile = (await session.getUser())?.profile
+      return throughDevice(request, profile && ownerOf(profile), send)
+    }),
+    nutritionNow: createApi<NutritionPaths>(session, 'nutrition'),
     photos: createApi<PhotoPaths>(session, 'photo-analysis'),
     query: createApi<QueryPaths>(session, 'query-service'),
     billing: createApi<BillingPaths>(session, 'billing'),
@@ -113,13 +134,20 @@ export function createApis(session: Session): Apis {
     sessions: createApi<SessionPaths>(session, 'video-sessions'),
     chat: createApi<ChatPaths>(session, 'chat'),
     training: createApi<TrainingPaths>(session, 'training'),
+    integration: createApi<IntegrationPaths>(session, 'integration'),
   }
 }
 
-function createApi<Paths extends object>(session: Session, service: string): Client<Paths> {
+const send = (request: Request) => globalThis.fetch(request)
+
+function createApi<Paths extends object>(
+  session: Session,
+  service: string,
+  fetch = send,
+): Client<Paths> {
   const client = createClient<Paths>({
     baseUrl: `${window.location.origin}/api/${service}`,
-    fetch: (request) => globalThis.fetch(request),
+    fetch,
   })
   client.use(tracingMiddleware(), {
     async onRequest({ request }) {

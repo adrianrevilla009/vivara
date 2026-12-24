@@ -1,8 +1,12 @@
 package io.github.adrianrevilla009.vivara.videosessions.bootstrap
 
 import com.sun.net.httpserver.HttpServer
+import io.github.adrianrevilla009.vivara.platform.kernel.id.ActorId
 import io.github.adrianrevilla009.vivara.platform.kernel.id.TenantId
 import io.github.adrianrevilla009.vivara.platform.messaging.AvroEventCodec
+import io.github.adrianrevilla009.vivara.platform.privacy.ErasableData
+import io.github.adrianrevilla009.vivara.platform.privacy.ErasureAnswer
+import io.github.adrianrevilla009.vivara.platform.privacy.PrivacyMessages
 import io.github.adrianrevilla009.vivara.platform.testing.containers.TestKafka
 import io.github.adrianrevilla009.vivara.platform.testing.containers.TestPostgres
 import io.github.adrianrevilla009.vivara.platform.testing.security.TestTokenIssuer
@@ -10,6 +14,7 @@ import io.kotest.matchers.collections.shouldContainExactly
 import io.kotest.matchers.collections.shouldContainExactlyInAnyOrder
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldContain
+import io.kotest.matchers.string.shouldNotContain
 import org.apache.avro.generic.GenericRecordBuilder
 import org.apache.kafka.clients.producer.KafkaProducer
 import org.apache.kafka.clients.producer.ProducerRecord
@@ -51,6 +56,7 @@ class VideoSessionsServiceTest
     @Autowired
     constructor(
         private val mvc: MockMvc,
+        private val erasure: ErasableData,
         @Qualifier("requestMappingHandlerMapping") private val mappings: RequestMappingHandlerMapping,
     ) {
         private val tenant = "${UUID.randomUUID()}"
@@ -150,6 +156,22 @@ class VideoSessionsServiceTest
         }
 
         @Test
+        fun `the client of a professional who is erased sees the appointment cancelled, without a name`() {
+            offer()
+            val slot = call("GET", "/v1/professionals/$eva/slots").json()["items"][0].asString()
+            val wanted = """{"professionalId":"$eva","startsAt":"$slot"}"""
+            val id = call("POST", APPOINTMENTS, wanted).json()["id"].asString()
+
+            val wish = ErasureAnswer(UUID.randomUUID(), ActorId.parse(eva), "video-sessions", 1)
+            erasure.erase(wish.person, PrivacyMessages.answer(UUID.randomUUID(), wish, Instant.now()))
+
+            val left = call("GET", "$APPOINTMENTS/$id")
+            left.json()["status"].asString() shouldBe "CANCELLED"
+            left.contentAsString shouldNotContain eva
+            call("GET", "/v1/professionals").json()["items"].isEmpty shouldBe true
+        }
+
+        @Test
         fun `the service offers exactly the operations of its contract`() {
             val document = File("../../../contracts/openapi/video-sessions/v1.yaml").readText()
             val paths = Yaml().load<Map<String, Map<String, Map<String, Any>>>>(document).getValue("paths")
@@ -160,7 +182,7 @@ class VideoSessionsServiceTest
             val offered =
                 mappings.handlerMethods
                     .filterValues {
-                        it.beanType.packageName.startsWith("io.github.adrianrevilla009.vivara.videosessions")
+                        it.beanType.packageName.startsWith("io.github.adrianrevilla009.vivara")
                     }.keys
                     .flatMap { info ->
                         info.methodsCondition.methods.flatMap { m -> info.patternValues.map { "$m $it" } }

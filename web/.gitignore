@@ -1,3 +1,4 @@
+public/openapi.json
 *.gen.ts
 playwright-report/
 test-results/

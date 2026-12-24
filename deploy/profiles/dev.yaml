@@ -37,3 +37,5 @@ components:
   - mongodb
   - chat
   - training
+  - webhook-fake
+  - integration

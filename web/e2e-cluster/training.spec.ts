@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { invite, join, openTenant } from './people'
+import { invite, join, leaveBehind, openTenant } from './people'
 
 const { PERSON_PASSWORD: password = '' } = process.env
 
@@ -146,4 +146,5 @@ test('people train, get better and compare themselves', async ({ browser }) => {
       })
     }).toPass(soon)
   })
+  leaveBehind(leo)
 })

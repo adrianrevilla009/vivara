@@ -46,6 +46,14 @@ class SecurityAutoConfigurationTest
             @GetMapping("/invoices")
             fun invoices(context: RequestContext) = context.require(Permission("invoices:read")).let { "invoices" }
 
+            @OpenToKeys
+            @GetMapping("/classes")
+            fun classes(context: RequestContext) = "${context.actor}"
+
+            @OpenToKeys
+            @GetMapping("/profile")
+            fun profile(person: SignedInPerson) = "${person.id}"
+
             @GetMapping("/me")
             fun me(person: SignedInPerson) = "${person.id} ${person.email} ${person.emailVerified} ${person.name}"
 
@@ -136,6 +144,24 @@ class SecurityAutoConfigurationTest
         }
 
         @Test
+        fun `a key of a tenant opens only what is open to keys, and only in its tenant`() {
+            fun with(
+                path: String,
+                keyOf: Any = TENANT,
+                id: String = KEY,
+            ) = call(issuer.token(TENANT, USER, extra = mapOf("key_of" to keyOf, "key_id" to id)), path)
+
+            with("/classes").contentAsString shouldBe "Key(id=$KEY)"
+            with("/classes", id = "").status shouldBe 403
+            with("/whoami").status shouldBe 403
+            with("/me").status shouldBe 403
+            with("/profile").status shouldBe 403
+            with("/classes", keyOf = "0193e0a0-0000-7000-8000-000000000002").status shouldBe 403
+            with("/whoami", keyOf = "").status shouldBe 403
+            call(issuer.token(TENANT, USER), "/classes").contentAsString shouldBe "User(id=$USER)"
+        }
+
+        @Test
         fun `a person without a tenant is known by their token`() {
             val claims = mapOf("email" to "ana@example.com", "email_verified" to true, "name" to "Ana")
 
@@ -164,6 +190,7 @@ class SecurityAutoConfigurationTest
         companion object {
             private const val TENANT = "0193e0a0-0000-7000-8000-000000000001"
             private const val USER = "0193e0a0-0000-7000-8000-0000000000aa"
+            private const val KEY = "0193e0a0-0000-7000-8000-0000000000ff"
             private val issuer = TestTokenIssuer()
             private val root = TestTokenIssuer("https://auth.test/realms/root")
 

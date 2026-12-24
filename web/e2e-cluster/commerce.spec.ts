@@ -1,7 +1,7 @@
 import { execFileSync } from 'node:child_process'
 import { expect, test, type Page } from '@playwright/test'
 import { plan, setUp } from './classes'
-import { invite, join, openTenant } from './people'
+import { invite, join, leaveBehind, openTenant } from './people'
 
 const { PERSON_PASSWORD: password = '' } = process.env
 
@@ -144,4 +144,5 @@ test('a centre is paid, and credits pay for a class', async ({ browser }) => {
     await admin.getByRole('button', { name: 'Compare' }).click()
     await expect(admin.getByText('Everything agrees.')).toBeVisible()
   })
+  leaveBehind(leo)
 })

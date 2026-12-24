@@ -1,13 +1,18 @@
 package io.github.adrianrevilla009.vivara.tenant.bootstrap
 
 import io.github.adrianrevilla009.vivara.platform.kernel.time.TimeSource
+import io.github.adrianrevilla009.vivara.platform.outbox.Outbox
+import io.github.adrianrevilla009.vivara.platform.persistence.TenantTransaction
+import io.github.adrianrevilla009.vivara.platform.privacy.ErasableData
 import io.github.adrianrevilla009.vivara.tenant.adapters.inbound.SubscriptionListener
 import io.github.adrianrevilla009.vivara.tenant.adapters.inbound.TokenClaimsListener
+import io.github.adrianrevilla009.vivara.tenant.adapters.outbound.PersonalStore
 import io.github.adrianrevilla009.vivara.tenant.application.Access
 import io.github.adrianrevilla009.vivara.tenant.application.Accounts
 import io.github.adrianrevilla009.vivara.tenant.application.ActiveTenant
 import io.github.adrianrevilla009.vivara.tenant.application.Announcer
 import io.github.adrianrevilla009.vivara.tenant.application.CommandLog
+import io.github.adrianrevilla009.vivara.tenant.application.EraseMembers
 import io.github.adrianrevilla009.vivara.tenant.application.FollowBilling
 import io.github.adrianrevilla009.vivara.tenant.application.InvitationMail
 import io.github.adrianrevilla009.vivara.tenant.application.Invitations
@@ -28,6 +33,7 @@ import org.springframework.boot.autoconfigure.SpringBootApplication
 import org.springframework.boot.runApplication
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
+import org.springframework.jdbc.core.JdbcOperations
 import org.springframework.kafka.config.TopicBuilder
 import org.springframework.kafka.core.KafkaAdmin
 
@@ -116,6 +122,27 @@ class UseCases {
         stores: Stores,
         accounts: Accounts,
     ) = ActiveTenant(work, stores, accounts)
+}
+
+/** The export and the erasure of what is held about a person. */
+@Configuration(proxyBeanMethods = false)
+class Privacy {
+    @Bean
+    fun eraseMembers(
+        work: Work,
+        stores: Stores,
+        inviter: Inviter,
+        announcer: Announcer,
+        accounts: Accounts,
+    ) = EraseMembers(work, stores, inviter, announcer, accounts)
+
+    @Bean
+    fun personalData(
+        jdbc: JdbcOperations,
+        transaction: TenantTransaction,
+        outbox: Outbox,
+        members: EraseMembers,
+    ): ErasableData = PersonalStore(jdbc, transaction, outbox, members)
 }
 
 /** Topics this service owns, created at start-up when the broker does not have them. */

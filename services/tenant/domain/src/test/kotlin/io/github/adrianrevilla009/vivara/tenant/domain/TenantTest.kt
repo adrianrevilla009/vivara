@@ -111,6 +111,7 @@ class RoleTest {
     fun `only admins hand out rights, and clients see no other people`() {
         Role.entries.filter { Permissions.MEMBERS_MANAGE in it.permissions } shouldBe listOf(Role.ADMIN)
         Role.entries.filter { Permissions.AUDIT_READ in it.permissions } shouldBe listOf(Role.ADMIN)
+        Role.entries.filter { Permissions.INTEGRATIONS_MANAGE in it.permissions } shouldBe listOf(Role.ADMIN)
         Role.entries.filter { Permissions.CLASSES_MANAGE in it.permissions } shouldBe
             listOf(Role.ADMIN, Role.FRONT_DESK)
         Role.entries.filter { Permissions.BOOKINGS_MANAGE in it.permissions } shouldBe

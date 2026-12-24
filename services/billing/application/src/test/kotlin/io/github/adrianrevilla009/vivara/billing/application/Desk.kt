@@ -159,6 +159,7 @@ class Desk {
     val news = TakeNews(work, messages, accounts, books, provider, provider, planNews, time)
     val payouts =
         RunAccount(work, accounts, plans, books.invoices, provider, provider, provider, events, record, time)
+    val end = EndMemberships(work, accounts, books.memberships, provider)
     val office = CheckBooks(work, accounts, books, provider, provider, news, record)
 
     fun key() = IdempotencyKey("key-%04d".format(keys++))

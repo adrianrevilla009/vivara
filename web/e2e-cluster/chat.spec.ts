@@ -1,6 +1,6 @@
 import { execFileSync } from 'node:child_process'
 import { expect, test, type Page } from '@playwright/test'
-import { dayTimeZone, invite, join, mailAbout, mailsAbout, openTenant } from './people'
+import { dayTimeZone, invite, join, leaveBehind, mailAbout, mailsAbout, openTenant } from './people'
 
 const { PERSON_PASSWORD: password = '' } = process.env
 
@@ -128,4 +128,5 @@ test('two people write to each other', async ({ browser }) => {
     await coach.waitForTimeout(90_000)
     expect(await mailsAbout(coach.request, leo.email, subject)).toBe(before + 1)
   })
+  leaveBehind(leo)
 })

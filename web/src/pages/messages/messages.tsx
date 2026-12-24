@@ -78,7 +78,7 @@ function Row({ conversation }: { conversation: Conversation }) {
       >
         <span className="grid min-w-0 flex-1 gap-0.5">
           <span className="text-base font-medium wrap-anywhere">
-            {nameOf(conversation, person)}
+            {nameOf(conversation, person, t('conversation.former'))}
           </span>
           <span className="text-muted-foreground">
             {last === 0

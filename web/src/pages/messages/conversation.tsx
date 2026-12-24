@@ -46,7 +46,7 @@ function Open({ loaded }: { loaded: Loaded }) {
   return (
     <>
       <PageHeading
-        title={nameOf(conversation, person)}
+        title={nameOf(conversation, person, t('conversation.former'))}
         {...(title && { text: others.map(({ name }) => name).join(', ') })}
       />
       <div className="grid max-w-3xl gap-4">

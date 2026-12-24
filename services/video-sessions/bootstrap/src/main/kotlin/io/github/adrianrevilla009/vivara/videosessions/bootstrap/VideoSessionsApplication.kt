@@ -1,8 +1,12 @@
 package io.github.adrianrevilla009.vivara.videosessions.bootstrap
 
 import io.github.adrianrevilla009.vivara.platform.kernel.time.TimeSource
+import io.github.adrianrevilla009.vivara.platform.outbox.Outbox
+import io.github.adrianrevilla009.vivara.platform.persistence.TenantTransaction
+import io.github.adrianrevilla009.vivara.platform.privacy.ErasableData
 import io.github.adrianrevilla009.vivara.videosessions.adapters.inbound.ConsentListener
 import io.github.adrianrevilla009.vivara.videosessions.adapters.inbound.MembershipListener
+import io.github.adrianrevilla009.vivara.videosessions.adapters.outbound.PersonalStore
 import io.github.adrianrevilla009.vivara.videosessions.application.AccessLog
 import io.github.adrianrevilla009.vivara.videosessions.application.AppointmentEvents
 import io.github.adrianrevilla009.vivara.videosessions.application.Appointments
@@ -24,6 +28,7 @@ import org.springframework.boot.autoconfigure.SpringBootApplication
 import org.springframework.boot.runApplication
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
+import org.springframework.jdbc.core.JdbcOperations
 import org.springframework.kafka.config.TopicBuilder
 
 @SpringBootApplication(scanBasePackages = ["io.github.adrianrevilla009.vivara.videosessions"])
@@ -115,4 +120,22 @@ class Topics {
     private companion object {
         const val PARTITIONS = 3
     }
+}
+
+/** The export and the erasure of a person's data. */
+@Configuration(proxyBeanMethods = false)
+class Privacy {
+    @Bean
+    fun personalData(
+        jdbc: JdbcOperations,
+        transaction: TenantTransaction,
+        outbox: Outbox,
+        book: BookAppointments,
+        time: TimeSource,
+    ): ErasableData =
+        PersonalStore(
+            jdbc,
+            transaction,
+            outbox,
+        ) { tenant, person -> book.follow(tenant, person, here = false, offering = false, time.now()) }
 }

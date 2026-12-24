@@ -81,6 +81,20 @@ tests:
               summary: Messages by push fail at the moment
               description: The mail server or a push service is in trouble. They are tried again for about three hours.
       - {alertname: MessagesRetried, eval_time: 100m, exp_alerts: []}
+  - name: one tool of a centre fails, then all of them
+    interval: 1m
+    input_series:
+      - {series: 'vivara_integration_deliveries_total{outcome="failed"}', values: "0+1x120"}
+      - {series: 'vivara_integration_deliveries_total{outcome="arrived"}', values: "0+1x30 30x90"}
+    alert_rule_test:
+      - {alertname: WebhooksNotDelivered, eval_time: 30m, exp_alerts: []}
+      - alertname: WebhooksNotDelivered
+        eval_time: 80m
+        exp_alerts:
+          - exp_labels: {severity: warning}
+            exp_annotations:
+              summary: No webhook arrives anywhere
+              description: The way out to the internet is in trouble. See the runbook of the integration service.
   - name: nobody measures PostgreSQL
     interval: 1m
     input_series:
@@ -94,3 +108,17 @@ tests:
             exp_annotations:
               summary: Prometheus reads nothing from Kafka or from PostgreSQL
               description: Look at the targets of their PodMonitors. Silence it where a profile runs without them.
+  - name: somebody who wants to be forgotten waits for days
+    interval: 1m
+    input_series:
+      - {series: 'vivara_identity_erasures_late{pod="a"}', values: "0x5 2x30"}
+      - {series: 'vivara_identity_erasures_late{pod="b"}', values: "0x5 2x30"}
+    alert_rule_test:
+      - {alertname: ErasuresLate, eval_time: 5m, exp_alerts: []}
+      - alertname: ErasuresLate
+        eval_time: 20m
+        exp_alerts:
+          - exp_labels: {severity: critical}
+            exp_annotations:
+              summary: 2 person(s) wait for more than three days to be forgotten
+              description: A service does not answer. The runbook of the identity service says how to find out which.

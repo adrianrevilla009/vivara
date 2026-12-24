@@ -287,6 +287,8 @@ class World {
     /** What the next token of a person says. */
     val claims = mutableMapOf<ActorId, Pair<TenantId, Role>>()
 
+    val closed = mutableListOf<ActorId>()
+
     /** What others do while the identity provider writes. */
     var whileWriting: () -> Unit = {}
     private val accounts =
@@ -306,8 +308,14 @@ class World {
                 claims -= person
             }
 
+            override fun remove(person: ActorId) {
+                claims -= person
+                closed += person
+            }
+
             override fun activeIn(tenant: TenantId) = claims.filterValues { it.first == tenant }.keys.take(1)
         }
+    val erase = EraseMembers(work, stores, inviter, announce, accounts)
     val active = ActiveTenant(work, stores, accounts)
 
     val operator = Actor.Operator(ActorId.new())

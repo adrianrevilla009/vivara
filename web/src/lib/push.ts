@@ -1,6 +1,5 @@
 import { readPreference, savePreference } from './preferences'
-
-const WORKER = '/push-worker.js'
+import { WORKER } from './worker'
 
 export const pushSupported = () =>
   'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window

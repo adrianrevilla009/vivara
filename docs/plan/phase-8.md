@@ -12,7 +12,7 @@ Briefs: [`briefs/phase-8.md`](briefs/phase-8.md). Design:
 - [x] Step 8.3: training: programs, workouts of the day, benchmarks with HYROX, leaderboards
 - [x] Step 8.4: training: body figures and files of Apple Health, FIT and GPX
 - [x] Step 8.5: web app: training, timer, body and calendar
-- [ ] Step 8.6: end-to-end journey and exit gate
+- [x] Step 8.6: end-to-end journey and exit gate
 
 ## Left out on purpose
 

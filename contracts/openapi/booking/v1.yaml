@@ -17,10 +17,12 @@ tags:
     description: Who comes to a class; needs `bookings:manage`.
   - name: planning
     description: Places, types of class and the weekly plan; changes need `classes:manage`.
+  - { name: privacy, description: What the service holds about the signed-in person. }
 paths:
   /v1/classes:
     get:
       operationId: listClasses
+      x-api-key: true
       summary: Classes that begin in a period, in that order
       tags: [classes]
       parameters:
@@ -35,6 +37,7 @@ paths:
         default: { $ref: "#/components/responses/Problem" }
     post:
       operationId: planClass
+      x-api-key: true
       summary: Plan one class
       tags: [planning]
       parameters: [{ $ref: "#/components/parameters/IdempotencyKey" }]
@@ -51,6 +54,7 @@ paths:
   /v1/classes/{id}:
     get:
       operationId: getClass
+      x-api-key: true
       summary: Read one class
       tags: [classes]
       parameters: [{ $ref: "#/components/parameters/Id" }]
@@ -118,6 +122,7 @@ paths:
   /v1/classes/{id}/list:
     get:
       operationId: getClassList
+      x-api-key: true
       summary: Everybody who booked, in that order
       tags: [list]
       parameters: [{ $ref: "#/components/parameters/Id" }]
@@ -132,6 +137,7 @@ paths:
         default: { $ref: "#/components/responses/Problem" }
     post:
       operationId: addPerson
+      x-api-key: true
       summary: Add somebody, until the class ends
       description: The booking window does not count, the number of seats does.
       tags: [list]
@@ -157,6 +163,7 @@ paths:
   /v1/list-entries/{id}:
     delete:
       operationId: removePerson
+      x-api-key: true
       summary: Take somebody off the list, with the consequences of a cancellation
       tags: [list]
       parameters: [{ $ref: "#/components/parameters/Id" }]
@@ -169,6 +176,7 @@ paths:
   /v1/list-entries/{id}/attendance:
     post:
       operationId: markAttended
+      x-api-key: true
       summary: The person is there
       description: From two hours before the class on. Also corrects a class that was marked as missed.
       tags: [list]
@@ -182,6 +190,7 @@ paths:
   /v1/check-ins:
     post:
       operationId: checkIn
+      x-api-key: true
       summary: Check a person in by their code
       description: From two hours before the class until its end. A repeated code gets `booking.already-checked-in`.
       tags: [list]
@@ -214,6 +223,7 @@ paths:
   /v1/classes/{id}/completion:
     post:
       operationId: completeClass
+      x-api-key: true
       summary: Close the list; whoever was not there missed the class
       tags: [list]
       parameters: [{ $ref: "#/components/parameters/Id" }]
@@ -226,6 +236,7 @@ paths:
   /v1/classes/{id}/cancellation:
     post:
       operationId: cancelClass
+      x-api-key: true
       summary: The class does not take place
       description: Everybody who booked is told.
       tags: [planning]
@@ -239,6 +250,7 @@ paths:
   /v1/locations:
     get:
       operationId: listLocations
+      x-api-key: true
       summary: Places with their rooms and closed days
       tags: [planning]
       responses:
@@ -254,6 +266,7 @@ paths:
         default: { $ref: "#/components/responses/Problem" }
     post:
       operationId: addLocation
+      x-api-key: true
       summary: Add a place
       tags: [planning]
       parameters: [{ $ref: "#/components/parameters/IdempotencyKey" }]
@@ -276,6 +289,7 @@ paths:
   /v1/locations/{id}/rooms:
     post:
       operationId: addRoom
+      x-api-key: true
       summary: Add a room, a court or an area
       tags: [planning]
       parameters:
@@ -301,6 +315,7 @@ paths:
   /v1/locations/{id}/closed-days/{date}:
     put:
       operationId: closeLocation
+      x-api-key: true
       summary: Close a place for a day; its classes are called off
       tags: [planning]
       parameters:
@@ -313,6 +328,7 @@ paths:
         default: { $ref: "#/components/responses/Problem" }
     delete:
       operationId: reopenLocation
+      x-api-key: true
       summary: Open it again for classes that are still to be planned
       tags: [planning]
       parameters:
@@ -325,6 +341,7 @@ paths:
   /v1/class-types:
     get:
       operationId: listClassTypes
+      x-api-key: true
       summary: Types of class
       tags: [planning]
       responses:
@@ -340,6 +357,7 @@ paths:
         default: { $ref: "#/components/responses/Problem" }
     post:
       operationId: addClassType
+      x-api-key: true
       summary: Add a type of class
       tags: [planning]
       parameters: [{ $ref: "#/components/parameters/IdempotencyKey" }]
@@ -357,6 +375,7 @@ paths:
   /v1/weekly-classes:
     get:
       operationId: listWeeklyClasses
+      x-api-key: true
       summary: The weekly plan
       tags: [planning]
       responses:
@@ -373,6 +392,7 @@ paths:
         default: { $ref: "#/components/responses/Problem" }
     post:
       operationId: planWeeklyClass
+      x-api-key: true
       summary: Plan a class for every week
       description: Its classes of the next four weeks exist at once, later ones as time goes by.
       tags: [planning]
@@ -391,6 +411,7 @@ paths:
   /v1/weekly-classes/{id}:
     delete:
       operationId: endWeeklyClass
+      x-api-key: true
       summary: End a weekly class; those already planned are called off
       tags: [planning]
       parameters: [{ $ref: "#/components/parameters/Id" }]
@@ -425,6 +446,19 @@ paths:
         "403": { $ref: "#/components/responses/Problem" }
         "422": { $ref: "#/components/responses/Problem" }
         default: { $ref: "#/components/responses/Problem" }
+  /v1/me/data:
+    get:
+      operationId: exportMyData
+      summary: Everything this service holds about me
+      description: For the signed-in person, in every tenant and also without an active one. The app joins the answers of all services to one file.
+      tags: [privacy]
+      responses:
+        "200":
+          description: Rows as they are stored, by section. A section without rows is left out.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/PersonalData" }
+        default: { $ref: "#/components/responses/Problem" }
 components:
   securitySchemes:
     bearer: { type: http, scheme: bearer, bearerFormat: JWT }
@@ -453,6 +487,14 @@ components:
         application/problem+json:
           schema: { $ref: "#/components/schemas/Problem" }
   schemas:
+    PersonalData:
+      type: object
+      required: [service, sections]
+      properties:
+        service: { type: string }
+        sections:
+          type: object
+          additionalProperties: { type: array, items: { type: object } }
     Name: { type: string, minLength: 1, maxLength: 80 }
     Capacity: { type: integer, minimum: 1, maximum: 500 }
     Classes:

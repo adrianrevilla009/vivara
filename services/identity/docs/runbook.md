@@ -7,6 +7,8 @@
 | Others learn of a consent late | Status of the connector `identity-outbox` on Connect | Restart the failed connector task; events wait in the replication slot |
 | Everybody is asked for consent again | Whether a version in `Purpose` was raised | Expected after a new text; otherwise roll back |
 | Nobody can agree, 409 `identity.outdated-text` | The version in `Purpose` against the one in `web/src/api/identity.ts` | Deploy the web app that shows the current text |
+| Alert `ErasuresLate` | In the database `identity`: `SELECT round, asked_at, answered FROM erasure WHERE finished_at IS NULL` against `vivara.erasure.services` | The service that is missing in `answered` is down or its group `<service>-erasure` failed: see its dead letters `vivara.privacy.erasure.v1-dlt`. Once it runs, it is asked again within an hour. On a laptop that does not run all services this never ends, which is harmless |
+| A database came back from a backup | Which people were erased since it was made | `UPDATE erasure SET round = 1, asked_at = now() - interval '2 hours', answered = '{}', finished_at = NULL WHERE requested_at > '<time of the backup>'` as the superuser: all of them are forgotten again. When it is the database `identity` that came back, take the newest `erasure` table with it first |
 | Canary aborted or paused | `kubectl --context k3d-vivara -n vivara-identity describe analysisrun` | The stable version keeps serving; see the runbook of the reference service |
 
 Configuration comes from the environment: `DB_URL`, `DB_USERNAME`, `DB_PASSWORD`,

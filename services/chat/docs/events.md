@@ -20,3 +20,6 @@ Repeats are harmless: only the newest event about a person counts.
 Headers: `id` (event id), `tenant_id`, `type`, `traceparent`. The payload is Avro in single-object encoding. Debezium reads
 the collection `outbox` from the log of the replica set. Delivery is at least once and ordered per key; failed messages go to
 the topic with `-dlt` at its end.
+
+To forget a person, it reads `ErasureRequested` on `vivara.privacy.erasure.v1` (group `chat-erasure`) and answers with `PersonErased` on
+`vivara.privacy.answer.v1` ([ADR 0017](../../../docs/adr/0017-export-and-erasure.md)).

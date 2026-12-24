@@ -2,6 +2,10 @@ package io.github.adrianrevilla009.vivara.tenant.bootstrap
 
 import io.github.adrianrevilla009.vivara.platform.kernel.id.ActorId
 import io.github.adrianrevilla009.vivara.platform.kernel.id.TenantId
+import io.github.adrianrevilla009.vivara.platform.privacy.ErasableData
+import io.github.adrianrevilla009.vivara.platform.privacy.ErasureAnswer
+import io.github.adrianrevilla009.vivara.platform.privacy.PrivacyMessages
+import io.github.adrianrevilla009.vivara.platform.security.OpenToKeys
 import io.github.adrianrevilla009.vivara.platform.testing.containers.OutboxRelay
 import io.github.adrianrevilla009.vivara.platform.testing.containers.TestKafka
 import io.github.adrianrevilla009.vivara.platform.testing.containers.TestPostgres
@@ -36,6 +40,7 @@ import org.yaml.snakeyaml.Yaml
 import tools.jackson.databind.JsonNode
 import tools.jackson.databind.json.JsonMapper
 import java.io.File
+import java.time.Instant
 import java.util.UUID
 import java.util.concurrent.ConcurrentHashMap
 
@@ -48,6 +53,7 @@ class TenantServiceTest
         private val mvc: MockMvc,
         private val mailbox: Mailbox,
         private val accounts: InMemoryAccounts,
+        private val erasure: ErasableData,
         @Qualifier("requestMappingHandlerMapping") private val mappings: RequestMappingHandlerMapping,
     ) {
         class Mailbox {
@@ -84,6 +90,8 @@ class TenantServiceTest
             override fun deactivate(person: ActorId) {
                 active.remove(person)
             }
+
+            override fun remove(person: ActorId) = deactivate(person)
 
             override fun activeIn(tenant: TenantId) = active.filterValues { it.first == tenant }.keys.toList()
         }
@@ -155,6 +163,27 @@ class TenantServiceTest
         }
 
         @Test
+        fun `whoever is erased leaves their tenants`() {
+            val admin = newTenant("admin@example.com")
+            invite(admin, "ana@example.com", "COACH")
+            val ana = accept(Person("ana@example.com"))
+            call(ana.token, "GET", "/v1/me/data").json()["sections"]["memberships"][0]["tenant"].asString() shouldBe
+                "Gym"
+
+            erasure.erase(
+                ActorId.parse(ana.id),
+                PrivacyMessages.answer(
+                    UUID.randomUUID(),
+                    ErasureAnswer(UUID.randomUUID(), ActorId.parse(ana.id), "tenant", 1),
+                    Instant.now(),
+                ),
+            )
+
+            roles(admin) shouldContainExactly listOf("ADMIN")
+            call(ana.token, "GET", "/v1/me/data").contentAsString shouldBe """{"service":"tenant","sections":{}}"""
+        }
+
+        @Test
         fun `one tenant cannot see or touch another through the API`() {
             val north = newTenant("north@example.com")
             val south = newTenant("south@example.com")
@@ -214,13 +243,18 @@ class TenantServiceTest
                 Yaml()
                     .load<Map<String, Map<String, Map<String, Any>>>>(document)
                     .getValue("paths")
-                    .flatMap { (path, operations) -> operations.keys.map { "${it.uppercase()} $path" } }
+                    .flatMap { (path, operations) ->
+                        operations.map { (method, operation) ->
+                            "${method.uppercase()} $path" +
+                                if ((operation as Map<*, *>)["x-api-key"] == true) " for keys" else ""
+                        }
+                    }
             val offered =
                 mappings.handlerMethods
-                    .filterValues { it.beanType.packageName.startsWith("io.github.adrianrevilla009.vivara.tenant") }
-                    .keys
-                    .flatMap { info ->
-                        info.methodsCondition.methods.flatMap { m -> info.patternValues.map { "$m $it" } }
+                    .filterValues { it.beanType.packageName.startsWith("io.github.adrianrevilla009.vivara") }
+                    .flatMap { (info, handler) ->
+                        val keys = if (handler.hasMethodAnnotation(OpenToKeys::class.java)) " for keys" else ""
+                        info.methodsCondition.methods.flatMap { m -> info.patternValues.map { "$m $it$keys" } }
                     }
 
             offered shouldContainExactlyInAnyOrder documented

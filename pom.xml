@@ -29,6 +29,7 @@
     <module>libs/platform-outbox</module>
     <module>libs/platform-audit</module>
     <module>libs/platform-messaging</module>
+    <module>libs/platform-privacy</module>
     <module>services/reference/domain</module>
     <module>services/reference/application</module>
     <module>services/reference/adapters-in</module>
@@ -104,6 +105,11 @@
     <module>services/training/adapters-in</module>
     <module>services/training/adapters-out</module>
     <module>services/training/bootstrap</module>
+    <module>services/integration/domain</module>
+    <module>services/integration/application</module>
+    <module>services/integration/adapters-in</module>
+    <module>services/integration/adapters-out</module>
+    <module>services/integration/bootstrap</module>
     <module>tools/image-probe</module>
   </modules>
 

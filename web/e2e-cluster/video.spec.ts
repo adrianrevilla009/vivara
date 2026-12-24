@@ -54,7 +54,7 @@ test('two people meet on video', async ({ browser }) => {
     await professional.goto('/appointments/offer')
     await professional.getByLabel('Name').fill('Nutrition')
     await professional.getByRole('button', { name: 'Add a question' }).click()
-    await professional.getByLabel('Question 1').fill('Allergies?')
+    await professional.getByRole('textbox', { name: 'Question 1' }).fill('Allergies?')
     await professional.getByRole('button', { name: 'Save' }).click()
     await expect(professional.getByText('Saved.')).toBeVisible()
 

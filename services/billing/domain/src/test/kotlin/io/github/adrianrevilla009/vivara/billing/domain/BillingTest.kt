@@ -38,6 +38,21 @@ class BillingTest {
     }
 
     @Test
+    fun `the limits themselves are allowed`() {
+        listOf(1 to 1, 500 to 730).forEach { (credits, days) ->
+            Offer.Pack(credits, days).run { this.credits to validDays } shouldBe (credits to days)
+            Offer.Membership(credits).monthlyCredits shouldBe credits
+        }
+        listOf("x", "x".repeat(80)).forEach { "${ProductName(it)}" shouldBe it }
+        listOf(50L, 1_000_000L).forEach { cents ->
+            val product =
+                Product(ProductId(UUID.randomUUID()), ProductName("Pack"), Money(cents), pack, archived = true)
+            product.run { price.cents to archived } shouldBe (cents to true)
+        }
+        Money.FREE.cents shouldBe 0
+    }
+
+    @Test
     fun `news about a purchase may come in any order`() {
         purchase.paid(null).paid(payment) shouldBe purchase.paid(payment).paid(null)
         purchase.paid(payment).expired().state shouldBe PurchaseState.PAID

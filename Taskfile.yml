@@ -67,7 +67,7 @@ tasks:
       PITEST:
         sh: sed -n 's#.*<pitest-maven.version>\(.*\)</pitest.*#\1#p' parent/platform-parent/pom.xml
     # Full coordinates: the goal also visits modules that do not inherit platform-parent.
-    cmds: ['./mvnw -B -ntp test-compile org.pitest:pitest-maven:{{.PITEST}}:mutationCoverage']
+    cmds: ['./mvnw -B -ntp -fae test-compile org.pitest:pitest-maven:{{.PITEST}}:mutationCoverage']
 
   test:
     desc: Run the tooling tests (bats)

@@ -28,7 +28,8 @@ class NutritionOverviewTest {
                 work: () -> T,
             ): T {
                 current = tenant to person
-                return work()
+                // Like the transaction of the service, which takes a missing answer for a failure.
+                return requireNotNull<T>(work())
             }
         }
     private val view =

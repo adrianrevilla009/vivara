@@ -21,7 +21,7 @@ test('somebody takes their data along and leaves', async ({ page }) => {
   test.setTimeout(300_000)
   await page.goto('/your-data')
   await signIn(page)
-  await expect(page.getByRole('heading', { name: 'Your data' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Your data', exact: true })).toBeVisible()
   const { sub } = claimsOf(await tokenOf(page))
 
   await test.step('the file has something from every service', async () => {

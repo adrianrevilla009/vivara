@@ -8,15 +8,11 @@ import { LoadError, Loading, Problem } from '@/components/load-error'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { useAmounts } from '@/lib/amounts'
-import { formatDay, isDay, plusDays, today } from '@/lib/dates'
+import { formatDay, isDay, mondayOf, plusDays, today } from '@/lib/dates'
 import { startOf } from '@/lib/times'
 import { cn } from '@/lib/utils'
 
 const WEEK = [0, 1, 2, 3, 4, 5, 6]
-
-/** The Monday of the week a day is in. */
-const mondayOf = (date: string) =>
-  plusDays(date, -((new Date(`${date}T00:00:00Z`).getUTCDay() + 6) % 7))
 
 export function TimetablePage() {
   const { t } = useTranslation()

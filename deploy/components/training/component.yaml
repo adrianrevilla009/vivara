@@ -1,0 +1,14 @@
+name: training
+description: Exercises, programs, workouts, records and files of health data (API, outbox and consumer), released by canary
+group: services
+layer: optional
+namespace: vivara-training
+needs: [envoy-gateway, keycloak, postgres, kafka, debezium-connect, argo-rollouts]
+memoryMi: 640
+prepare: prepare.sh
+manifests: manifests
+ready:
+  - resource: rollout.argoproj.io/training
+    condition: Healthy
+after: after.sh
+cleanup: cleanup.sh

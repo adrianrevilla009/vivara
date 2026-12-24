@@ -21,3 +21,4 @@ change its decision: a new ADR supersedes it.
 | [0013](0013-commerce.md) | Commerce | Accepted |
 | [0014](0014-food-from-photos-and-words.md) | Food from photos and words | Accepted |
 | [0015](0015-video-sessions-and-chat.md) | Video sessions and chat | Accepted |
+| [0016](0016-training-and-health-files.md) | Training and files of health data | Accepted |

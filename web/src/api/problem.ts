@@ -51,6 +51,10 @@ const known = {
   'chat.too-fast': 'problem.chatTooFast',
   'chat.full': 'problem.chatFull',
   'chat.nobody-there': 'problem.chatNobodyThere',
+  'training.consent-needed': 'problem.consentNeeded',
+  'training.too-many': 'problem.trainingTooMany',
+  'training.unreadable-file': 'problem.unreadableFile',
+  'platform.too-large': 'problem.tooLarge',
   'identity.outdated-text': 'problem.outdatedText',
 } as const
 

@@ -32,7 +32,11 @@ export function Answers({
   if (answers.isPending) return <Loading />
   if (!answers.data) return <LoadError error={answers.error} retry={() => void answers.refetch()} />
   if (!readOnly) {
-    return agreed ? <GiveAnswers id={id} questions={answers.data} /> : <HealthConsent session />
+    return agreed ? (
+      <GiveAnswers id={id} questions={answers.data} />
+    ) : (
+      <HealthConsent before="session" />
+    )
   }
   return (
     <Card>

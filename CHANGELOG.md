@@ -6,6 +6,12 @@ release separately.
 
 ## Unreleased
 
+### Phase 8: Training and progress
+
+- test(e2e): people train, compare themselves and take in files twice
+- feat(web): training, timer, body figures and a calendar of everything
+- feat(training): workouts, records, programs, workouts of the day, leaderboards and files of health data
+
 ### Phase 7: Teleconsultation and chat
 
 - test(e2e): the chat goes on after lost connections and pods

@@ -14,6 +14,7 @@ import { ClassPage } from '@/pages/booking/class'
 import { PlanningPage } from '@/pages/booking/planning'
 import { SetupPage } from '@/pages/booking/setup'
 import { TimetablePage } from '@/pages/booking/timetable'
+import { CalendarPage } from '@/pages/calendar'
 import { ConsentsPage } from '@/pages/consents'
 import { CrashPage } from '@/pages/crash'
 import { AddEntryPage } from '@/pages/diary/add-entry'
@@ -33,6 +34,15 @@ import { RecipePage } from '@/pages/recipes/recipe'
 import { RecipesPage } from '@/pages/recipes/recipes'
 import { SignInPage } from '@/pages/sign-in'
 import { TargetsPage } from '@/pages/targets'
+import { BenchmarkPage, BenchmarksPage } from '@/pages/training/benchmarks'
+import { ExercisesPage } from '@/pages/training/exercises'
+import { FiguresPage } from '@/pages/training/figures'
+import { LogWorkoutPage, WorkoutPage } from '@/pages/training/log'
+import { ProgramPage, ProgramsPage } from '@/pages/training/programs'
+import { ProgressPage, RecordsPage } from '@/pages/training/records'
+import { TimerPage } from '@/pages/training/timer'
+import { TrainingOverviewPage } from '@/pages/training/training'
+import { WodsPage } from '@/pages/training/wods'
 import { TrendsPage } from '@/pages/trends/trends'
 import { SignedInApp } from '@/signed-in-app'
 import { ConsentGate } from '@/tenancy/consent-gate'
@@ -78,6 +88,23 @@ const createRouter = () =>
             { path: 'recipes/:id', element: <RecipePage /> },
             { path: 'targets', element: <TargetsPage /> },
             { path: 'trends', element: <TrendsPage /> },
+            { path: 'calendar', element: <CalendarPage /> },
+            { path: 'calendar/:date', element: <CalendarPage /> },
+            { path: 'training', element: <TrainingOverviewPage /> },
+            { path: 'training/log', element: <LogWorkoutPage /> },
+            { path: 'training/workouts/:id', element: <WorkoutPage /> },
+            { path: 'training/wods', element: <WodsPage /> },
+            { path: 'training/wods/:date', element: <WodsPage /> },
+            { path: 'training/benchmarks', element: <BenchmarksPage /> },
+            { path: 'training/benchmarks/:code', element: <BenchmarkPage /> },
+            { path: 'training/records', element: <RecordsPage /> },
+            { path: 'training/records/:id', element: <ProgressPage /> },
+            { path: 'training/exercises', element: <ExercisesPage /> },
+            { path: 'training/timer', element: <TimerPage /> },
+            { path: 'training/programs', element: <ProgramsPage /> },
+            { path: 'training/programs/new', element: <ProgramPage key="new" /> },
+            { path: 'training/programs/:id', element: <ProgramPage /> },
+            { path: 'figures', element: <FiguresPage /> },
             { path: 'items', element: <ItemsPage /> },
             { path: 'members', element: <MembersPage /> },
           ],

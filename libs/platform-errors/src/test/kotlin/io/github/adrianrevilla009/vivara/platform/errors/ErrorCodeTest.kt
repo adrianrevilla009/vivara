@@ -17,6 +17,7 @@ class ErrorCodeTest {
                 ErrorCategory.FORBIDDEN to 403,
                 ErrorCategory.NOT_FOUND to 404,
                 ErrorCategory.CONFLICT to 409,
+                ErrorCategory.TOO_LARGE to 413,
                 ErrorCategory.RATE_LIMITED to 429,
                 ErrorCategory.UNAVAILABLE to 503,
                 ErrorCategory.INTERNAL to 500,
@@ -41,7 +42,7 @@ class ErrorCodeTest {
         val catalog = PlatformErrors.catalog
         catalog.find("platform.not-found") shouldBe PlatformErrors.NOT_FOUND
         catalog.find("platform.unknown").shouldBeNull()
-        catalog.codes.size shouldBe 10
+        catalog.codes.size shouldBe 11
 
         val twice = ErrorCode("billing", "x", ErrorCategory.CONFLICT)
         shouldThrow<IllegalArgumentException> { ErrorCatalog(listOf(twice, twice)) }
@@ -54,7 +55,7 @@ class ErrorCodeTest {
     @Test
     fun `catalogs from different namespaces combine`() {
         val service = ErrorCatalog(listOf(ErrorCode("billing", "card-declined", ErrorCategory.CONFLICT)))
-        (PlatformErrors.catalog + service).codes.size shouldBe 11
+        (PlatformErrors.catalog + service).codes.size shouldBe 12
     }
 
     @Test

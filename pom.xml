@@ -99,6 +99,11 @@
     <module>services/chat/adapters-in</module>
     <module>services/chat/adapters-out</module>
     <module>services/chat/bootstrap</module>
+    <module>services/training/domain</module>
+    <module>services/training/application</module>
+    <module>services/training/adapters-in</module>
+    <module>services/training/adapters-out</module>
+    <module>services/training/bootstrap</module>
     <module>tools/image-probe</module>
   </modules>
 

@@ -33,6 +33,9 @@ apis:
   chat:
     root: ../contracts/openapi/chat/v1.yaml
     x-openapi-ts: { output: src/api/chat.gen.ts }
+  training:
+    root: ../contracts/openapi/training/v1.yaml
+    x-openapi-ts: { output: src/api/training.gen.ts }
   query-service:
     root: ../contracts/openapi/query-service/v1.yaml
     x-openapi-ts: { output: src/api/query-service.gen.ts }

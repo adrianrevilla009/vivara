@@ -14,7 +14,15 @@ Briefs: [`briefs/phase-7.md`](briefs/phase-7.md). Design:
 - [x] Step 7.4: web app: appointments, waiting room, video, notes
 - [x] Step 7.5: chat: conversations, messages, read marks, moderation; MongoDB component
 - [x] Step 7.6: web app: chat
-- [ ] Step 7.7: end-to-end journeys and exit gate
+- [x] Step 7.7: end-to-end journeys and exit gate
+
+## Exit gate
+
+| Criterion | Evidence |
+| --- | --- |
+| Two browsers join a session in the local cluster | [`e2e` run](https://github.com/adrianrevilla009/vivara/actions/runs/51623053562/job/159563395799), job "video sessions end to end": `web/e2e-cluster/video.spec.ts`, where each browser hears and sees the other |
+| Note permissions are tested | Same job, and `SessionsAndNotesTest` in `services/video-sessions/application` |
+| Chat survives reconnects | [`e2e` run](https://github.com/adrianrevilla009/vivara/actions/runs/51623053562/job/159563395914), job "chat end to end": `web/e2e-cluster/chat.spec.ts` loses its connection and the pods of the service, and every message is there once |
 
 ## Left out on purpose
 

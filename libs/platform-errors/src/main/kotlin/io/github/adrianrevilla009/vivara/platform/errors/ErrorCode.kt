@@ -53,6 +53,7 @@ object PlatformErrors {
     val NOT_FOUND = ErrorCode(NS, "not-found", ErrorCategory.NOT_FOUND)
     val CONFLICT = ErrorCode(NS, "conflict", ErrorCategory.CONFLICT)
     val IDEMPOTENCY_KEY_REUSED = ErrorCode(NS, "idempotency-key-reused", ErrorCategory.CONFLICT)
+    val TOO_LARGE = ErrorCode(NS, "too-large", ErrorCategory.TOO_LARGE)
     val RATE_LIMITED = ErrorCode(NS, "rate-limited", ErrorCategory.RATE_LIMITED)
     val UNAVAILABLE = ErrorCode(NS, "unavailable", ErrorCategory.UNAVAILABLE)
     val INTERNAL = ErrorCode(NS, "internal", ErrorCategory.INTERNAL)
@@ -67,6 +68,7 @@ object PlatformErrors {
                 NOT_FOUND,
                 CONFLICT,
                 IDEMPOTENCY_KEY_REUSED,
+                TOO_LARGE,
                 RATE_LIMITED,
                 UNAVAILABLE,
                 INTERNAL,

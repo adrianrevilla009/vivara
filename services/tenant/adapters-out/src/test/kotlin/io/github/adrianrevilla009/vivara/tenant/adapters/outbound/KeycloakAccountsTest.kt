@@ -73,8 +73,7 @@ class KeycloakAccountsTest {
         token["tid"] shouldBe "${second.id}"
         token["role"] shouldBe "COACH"
         token["perms"] shouldBe
-            listOf("tenant:read", "members:read", "members:invite") +
-            listOf("foods:manage", "bookings:manage", "appointments:manage")
+            Role.COACH.permissions.map { it.value }
         token["tz"] shouldBe "Europe/Madrid"
         token["locale"] shouldBe "es"
         token["aud"].toString().contains("vivara-api") shouldBe true

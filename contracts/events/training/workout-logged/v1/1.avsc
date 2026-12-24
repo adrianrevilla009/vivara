@@ -1,0 +1,13 @@
+{
+  "type": "record",
+  "name": "WorkoutLogged",
+  "namespace": "io.github.adrianrevilla009.vivara.training.v1",
+  "doc": "A person logged a workout, by hand or from a file. Topic vivara.training.workout.v1, key personId; tenant and event id are headers. What was done is not in it.",
+  "fields": [
+    { "name": "workoutId", "type": { "type": "string", "logicalType": "uuid" } },
+    { "name": "personId", "type": { "type": "string", "logicalType": "uuid" } },
+    { "name": "on", "type": { "type": "int", "logicalType": "date" }, "doc": "The day on the person's own calendar." },
+    { "name": "imported", "type": "boolean" },
+    { "name": "occurredAt", "type": { "type": "long", "logicalType": "timestamp-millis" } }
+  ]
+}

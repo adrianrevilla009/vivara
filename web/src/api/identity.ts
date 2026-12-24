@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { accepted, answer, retryLost, type Consent, type Purpose } from './client'
 import { useApis } from './context'
 import { DIARY, OVERVIEW } from './nutrition'
+import { TRAINING } from './training'
 
 export const ME = ['me']
 
@@ -47,9 +48,9 @@ export function useDecide() {
     },
     retry: retryLost,
     onSettled: (_, __, choices) => {
-      // Without the consent nothing of the diary stays on the device.
+      // Without the consent nothing of the diary and the workouts stays on the device.
       if (choices.some(({ consent, granted }) => consent.purpose === 'HEALTH_DATA' && !granted)) {
-        for (const kept of [DIARY, OVERVIEW]) queries.removeQueries({ queryKey: [kept] })
+        for (const kept of [DIARY, OVERVIEW, TRAINING]) queries.removeQueries({ queryKey: [kept] })
       }
       return queries.invalidateQueries({ queryKey: ME })
     },

@@ -1,0 +1,47 @@
+# Addresses and credentials come from the environment (see deploy/components/training).
+spring:
+  application:
+    name: training
+  threads:
+    virtual:
+      enabled: true
+  datasource:
+    url: ${DB_URL}
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+    hikari:
+      maximum-pool-size: 10
+  flyway:
+    locations: classpath:db/platform,classpath:db/migration
+    # Platform tables (0.x) may gain a migration after the service has its own (1 and up).
+    out-of-order: true
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS}
+    admin:
+      modify-topic-configs: true # also for a topic that exists already
+    consumer:
+      auto-offset-reset: earliest
+      value-deserializer: org.apache.kafka.common.serialization.ByteArrayDeserializer
+    producer:
+      acks: all
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          # The issuer is the public address; the keys are fetched inside the cluster.
+          issuer-uri: ${OIDC_ISSUER}
+          jwk-set-uri: ${OIDC_JWKS_URI}
+          audiences: vivara-api
+
+server:
+  forward-headers-strategy: framework
+
+management:
+  endpoint:
+    health:
+      probes:
+        enabled: true
+  endpoints:
+    web:
+      exposure:
+        include: health

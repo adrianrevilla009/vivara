@@ -1,0 +1,947 @@
+openapi: 3.1.0
+info:
+  title: Vivara training API
+  version: 1.0.0
+  description: >-
+    Exercises, programs, workouts, records, workouts of the day with leaderboards, body figures and files of health data.
+    What somebody did is seen by that person only, except results they show on leaderboards. Writing it needs their consent
+    for health data. Weights are in grams, distances in metres, times in seconds. Behind the gateway it is served under
+    `/api/training`.
+  license: { name: MIT, identifier: MIT }
+servers:
+  - url: https://app.vivara.localhost/api/training
+security:
+  - bearer: []
+tags:
+  - { name: exercises, description: What can be trained. Changing it needs `training:manage`. }
+  - { name: workouts, description: What the caller did, and what they are best at. }
+  - { name: programs, description: Plans over several weeks that staff write and give to people. }
+  - { name: challenges, description: Workouts of the day and benchmarks, their results and leaderboards. }
+  - { name: figures, description: Body measures and daily figures of the caller. }
+paths:
+  /v1/exercises:
+    get:
+      operationId: listExercises
+      summary: Exercises for everybody and those of the tenant
+      tags: [exercises]
+      responses:
+        "200":
+          description: All of them.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Exercises" }
+        default: { $ref: "#/components/responses/Problem" }
+    post:
+      operationId: addExercise
+      summary: Add an exercise of the tenant
+      tags: [exercises]
+      parameters:
+        - { $ref: "#/components/parameters/Key" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/NewExercise" }
+      responses:
+        "201":
+          description: Added.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Reference" }
+        "403": { $ref: "#/components/responses/Problem" }
+        "409": { $ref: "#/components/responses/Problem" }
+        "422": { $ref: "#/components/responses/Problem" }
+        default: { $ref: "#/components/responses/Problem" }
+  /v1/exercises/{id}:
+    delete:
+      operationId: retireExercise
+      summary: Take an exercise of the tenant out of the list
+      tags: [exercises]
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+      responses:
+        "204": { description: Gone from the list; workouts keep it. }
+        "403": { $ref: "#/components/responses/Problem" }
+        "404": { $ref: "#/components/responses/Problem" }
+        default: { $ref: "#/components/responses/Problem" }
+  /v1/workouts:
+    get:
+      operationId: listWorkouts
+      summary: My workouts, the latest first
+      tags: [workouts]
+      parameters:
+        - { name: from, in: query, required: true, schema: { type: string, format: date } }
+        - { name: to, in: query, required: true, description: "At most 400 days after `from`.", schema: { type: string, format: date } }
+      responses:
+        "200":
+          description: At most 500.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Workouts" }
+        default: { $ref: "#/components/responses/Problem" }
+    post:
+      operationId: logWorkout
+      summary: Log a workout
+      description: >-
+        With `assignmentId` and `session` it ticks off a session of a program.
+      tags: [workouts]
+      parameters:
+        - { $ref: "#/components/parameters/Key" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/NewWorkout" }
+      responses:
+        "201":
+          description: Logged.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Logged" }
+        "403": { $ref: "#/components/responses/Problem" }
+        "409": { $ref: "#/components/responses/Problem" }
+        "422": { $ref: "#/components/responses/Problem" }
+        default: { $ref: "#/components/responses/Problem" }
+  /v1/workouts/{id}:
+    get:
+      operationId: readWorkout
+      summary: One of my workouts
+      tags: [workouts]
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+      responses:
+        "200":
+          description: The workout.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Workout" }
+        "404": { $ref: "#/components/responses/Problem" }
+        default: { $ref: "#/components/responses/Problem" }
+    put:
+      operationId: changeWorkout
+      summary: Change a workout
+      tags: [workouts]
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/NewWorkout" }
+      responses:
+        "204": { description: Changed. }
+        "403": { $ref: "#/components/responses/Problem" }
+        "404": { $ref: "#/components/responses/Problem" }
+        "422": { $ref: "#/components/responses/Problem" }
+        default: { $ref: "#/components/responses/Problem" }
+    delete:
+      operationId: deleteWorkout
+      summary: Delete a workout
+      tags: [workouts]
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+      responses:
+        "204": { description: Deleted. Records are what the others say. }
+        "404": { $ref: "#/components/responses/Problem" }
+        default: { $ref: "#/components/responses/Problem" }
+  /v1/records:
+    get:
+      operationId: listRecords
+      summary: My records
+      tags: [workouts]
+      responses:
+        "200":
+          description: The best of each exercise.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Records" }
+        default: { $ref: "#/components/responses/Problem" }
+  /v1/exercises/{id}/progress:
+    get:
+      operationId: readProgress
+      summary: How I got better at an exercise
+      tags: [workouts]
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+      responses:
+        "200":
+          description: "The best set of each day, the oldest first."
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Progress" }
+        "404": { $ref: "#/components/responses/Problem" }
+        default: { $ref: "#/components/responses/Problem" }
+  /v1/streak:
+    get:
+      operationId: readStreak
+      summary: Weeks in a row with a workout
+      tags: [workouts]
+      parameters:
+        - { name: today, in: query, required: true, schema: { type: string, format: date } }
+      responses:
+        "200":
+          description: The streak.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Streak" }
+        default: { $ref: "#/components/responses/Problem" }
+  /v1/programs:
+    get:
+      operationId: listPrograms
+      summary: Programs of the tenant
+      description: >-
+        Needs `training:manage`.
+      tags: [programs]
+      responses:
+        "200":
+          description: Without their sessions.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Programs" }
+        "403": { $ref: "#/components/responses/Problem" }
+        default: { $ref: "#/components/responses/Problem" }
+    post:
+      operationId: addProgram
+      summary: Write a program
+      description: >-
+        Needs `training:manage`.
+      tags: [programs]
+      parameters:
+        - { $ref: "#/components/parameters/Key" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/NewProgram" }
+      responses:
+        "201":
+          description: Added.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Reference" }
+        "403": { $ref: "#/components/responses/Problem" }
+        "409": { $ref: "#/components/responses/Problem" }
+        "422": { $ref: "#/components/responses/Problem" }
+        default: { $ref: "#/components/responses/Problem" }
+  /v1/programs/{id}:
+    get:
+      operationId: readProgram
+      summary: A program with its sessions
+      description: >-
+        Needs `training:manage`.
+      tags: [programs]
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+      responses:
+        "200":
+          description: The program.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Program" }
+        "403": { $ref: "#/components/responses/Problem" }
+        "404": { $ref: "#/components/responses/Problem" }
+        default: { $ref: "#/components/responses/Problem" }
+    put:
+      operationId: changeProgram
+      summary: Change a program
+      description: >-
+        Needs `training:manage`.
+      tags: [programs]
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/NewProgram" }
+      responses:
+        "204": { description: Changed. Whoever has it already keeps what they were given. }
+        "403": { $ref: "#/components/responses/Problem" }
+        "404": { $ref: "#/components/responses/Problem" }
+        "422": { $ref: "#/components/responses/Problem" }
+        default: { $ref: "#/components/responses/Problem" }
+    delete:
+      operationId: removeProgram
+      summary: Remove a program
+      description: >-
+        Needs `training:manage`.
+      tags: [programs]
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+      responses:
+        "204": { description: Removed. Whoever has it already keeps it. }
+        "403": { $ref: "#/components/responses/Problem" }
+        "404": { $ref: "#/components/responses/Problem" }
+        default: { $ref: "#/components/responses/Problem" }
+  /v1/programs/{id}/assignments:
+    post:
+      operationId: assignProgram
+      summary: Give a program to a person
+      description: >-
+        Needs `training:manage`.
+      tags: [programs]
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/Key" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/NewAssignment" }
+      responses:
+        "201":
+          description: Given.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Reference" }
+        "403": { $ref: "#/components/responses/Problem" }
+        "404": { $ref: "#/components/responses/Problem" }
+        "409": { $ref: "#/components/responses/Problem" }
+        "422": { $ref: "#/components/responses/Problem" }
+        default: { $ref: "#/components/responses/Problem" }
+  /v1/assignments:
+    get:
+      operationId: listAssignments
+      summary: Who has which program
+      description: >-
+        Needs `training:manage`. Says how many sessions were done and nothing of what was done.
+      tags: [programs]
+      responses:
+        "200":
+          description: Those that did not end.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Assignments" }
+        "403": { $ref: "#/components/responses/Problem" }
+        default: { $ref: "#/components/responses/Problem" }
+  /v1/assignments/{id}:
+    delete:
+      operationId: endAssignment
+      summary: End a program of a person
+      description: >-
+        For the person and for whoever has `training:manage`.
+      tags: [programs]
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+      responses:
+        "204": { description: Ended. }
+        "404": { $ref: "#/components/responses/Problem" }
+        default: { $ref: "#/components/responses/Problem" }
+  /v1/me/programs:
+    get:
+      operationId: listMyPrograms
+      summary: My programs with the day of each session
+      tags: [programs]
+      responses:
+        "200":
+          description: Those that did not end.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/MyPrograms" }
+        default: { $ref: "#/components/responses/Problem" }
+  /v1/wods:
+    get:
+      operationId: listWods
+      summary: Workouts of the day
+      tags: [challenges]
+      parameters:
+        - { name: from, in: query, required: true, schema: { type: string, format: date } }
+        - { name: to, in: query, required: true, description: "At most 400 days after `from`.", schema: { type: string, format: date } }
+      responses:
+        "200":
+          description: "By day, with my own results."
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Wods" }
+        default: { $ref: "#/components/responses/Problem" }
+    post:
+      operationId: publishWod
+      summary: Publish a workout of the day
+      description: >-
+        Needs `training:manage`.
+      tags: [challenges]
+      parameters:
+        - { $ref: "#/components/parameters/Key" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/NewWod" }
+      responses:
+        "201":
+          description: Published.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Reference" }
+        "403": { $ref: "#/components/responses/Problem" }
+        "409": { $ref: "#/components/responses/Problem" }
+        "422": { $ref: "#/components/responses/Problem" }
+        default: { $ref: "#/components/responses/Problem" }
+  /v1/wods/{id}:
+    delete:
+      operationId: withdrawWod
+      summary: Withdraw a workout of the day
+      description: >-
+        Needs `training:manage`.
+      tags: [challenges]
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+      responses:
+        "204": { description: Withdrawn with its results. }
+        "403": { $ref: "#/components/responses/Problem" }
+        "404": { $ref: "#/components/responses/Problem" }
+        default: { $ref: "#/components/responses/Problem" }
+  /v1/wods/{id}/result:
+    put:
+      operationId: recordWodResult
+      summary: Note my result
+      tags: [challenges]
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/NewResult" }
+      responses:
+        "204": { description: Noted; it replaces the one before. }
+        "403": { $ref: "#/components/responses/Problem" }
+        "404": { $ref: "#/components/responses/Problem" }
+        "422": { $ref: "#/components/responses/Problem" }
+        default: { $ref: "#/components/responses/Problem" }
+    delete:
+      operationId: deleteWodResult
+      summary: Delete my result
+      tags: [challenges]
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+      responses:
+        "204": { description: Deleted. }
+        "404": { $ref: "#/components/responses/Problem" }
+        default: { $ref: "#/components/responses/Problem" }
+  /v1/wods/{id}/leaderboard:
+    get:
+      operationId: readWodLeaderboard
+      summary: Who did it best
+      tags: [challenges]
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+      responses:
+        "200":
+          description: Only people who chose to be seen.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Leaderboard" }
+        "404": { $ref: "#/components/responses/Problem" }
+        default: { $ref: "#/components/responses/Problem" }
+  /v1/benchmarks:
+    get:
+      operationId: listBenchmarks
+      summary: Workouts to compare oneself with
+      tags: [challenges]
+      responses:
+        "200":
+          description: The same for every tenant.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Benchmarks" }
+        default: { $ref: "#/components/responses/Problem" }
+  /v1/benchmarks/{code}/results:
+    get:
+      operationId: listBenchmarkResults
+      summary: My results
+      tags: [challenges]
+      parameters:
+        - { $ref: "#/components/parameters/Code" }
+      responses:
+        "200":
+          description: "The latest first, at most 100."
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Results" }
+        "404": { $ref: "#/components/responses/Problem" }
+        default: { $ref: "#/components/responses/Problem" }
+    post:
+      operationId: recordBenchmarkResult
+      summary: Note my result
+      tags: [challenges]
+      parameters:
+        - { $ref: "#/components/parameters/Code" }
+        - { $ref: "#/components/parameters/Key" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/NewBenchmarkResult" }
+      responses:
+        "201":
+          description: Noted.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Reference" }
+        "403": { $ref: "#/components/responses/Problem" }
+        "404": { $ref: "#/components/responses/Problem" }
+        "409": { $ref: "#/components/responses/Problem" }
+        "422": { $ref: "#/components/responses/Problem" }
+        default: { $ref: "#/components/responses/Problem" }
+  /v1/benchmarks/{code}/results/{id}:
+    delete:
+      operationId: deleteBenchmarkResult
+      summary: Delete my result
+      tags: [challenges]
+      parameters:
+        - { $ref: "#/components/parameters/Code" }
+        - { $ref: "#/components/parameters/Id" }
+      responses:
+        "204": { description: Deleted. }
+        "404": { $ref: "#/components/responses/Problem" }
+        default: { $ref: "#/components/responses/Problem" }
+  /v1/benchmarks/{code}/leaderboard:
+    get:
+      operationId: readBenchmarkLeaderboard
+      summary: Who did it best in the tenant
+      tags: [challenges]
+      parameters:
+        - { $ref: "#/components/parameters/Code" }
+      responses:
+        "200":
+          description: The best result of each person who chose to be seen.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Leaderboard" }
+        "404": { $ref: "#/components/responses/Problem" }
+        default: { $ref: "#/components/responses/Problem" }
+  /v1/me/leaderboards:
+    get:
+      operationId: readVisibility
+      summary: Whether others see my results
+      tags: [challenges]
+      responses:
+        "200":
+          description: Not seen until I say so.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Visibility" }
+        default: { $ref: "#/components/responses/Problem" }
+    put:
+      operationId: changeVisibility
+      summary: Say whether others see my results
+      tags: [challenges]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/NewVisibility" }
+      responses:
+        "204": { description: It holds at once and for results that are there already. }
+        "403": { $ref: "#/components/responses/Problem" }
+        "422": { $ref: "#/components/responses/Problem" }
+        default: { $ref: "#/components/responses/Problem" }
+  /v1/figures:
+    get:
+      operationId: listFigures
+      summary: My figures of a kind
+      tags: [figures]
+      parameters:
+        - { $ref: "#/components/parameters/KindQuery" }
+        - { name: from, in: query, required: true, schema: { type: string, format: date } }
+        - { name: to, in: query, required: true, description: "At most 400 days after `from`.", schema: { type: string, format: date } }
+      responses:
+        "200":
+          description: By day.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Figures" }
+        default: { $ref: "#/components/responses/Problem" }
+  /v1/figures/{kind}/{on}:
+    put:
+      operationId: noteFigure
+      summary: Note a figure of a day
+      tags: [figures]
+      parameters:
+        - { $ref: "#/components/parameters/Kind" }
+        - { $ref: "#/components/parameters/On" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/NewFigure" }
+      responses:
+        "204": { description: Noted; it replaces the one before. }
+        "403": { $ref: "#/components/responses/Problem" }
+        "422": { $ref: "#/components/responses/Problem" }
+        default: { $ref: "#/components/responses/Problem" }
+    delete:
+      operationId: deleteFigure
+      summary: Delete a figure
+      tags: [figures]
+      parameters:
+        - { $ref: "#/components/parameters/Kind" }
+        - { $ref: "#/components/parameters/On" }
+      responses:
+        "204": { description: Deleted. }
+        "404": { $ref: "#/components/responses/Problem" }
+        default: { $ref: "#/components/responses/Problem" }
+  /v1/imports:
+    post:
+      operationId: importFile
+      summary: Take in a file of health data
+      description: >-
+        An export of Apple Health (the zip or its XML), a FIT or a GPX file, up to 200 MB. It is read while it arrives and not kept. The same file, or a newer export with the same days, changes nothing twice. What was noted by hand stays. One file of a person is read at a time.
+      tags: [figures]
+      parameters:
+        - { name: timeZone, in: query, required: true, description: "Where the person is; for files that know no zone.", schema: { type: string, examples: [Europe/Madrid] } }
+      requestBody:
+        required: true
+        content:
+          application/octet-stream:
+            schema: { type: string, format: binary }
+      responses:
+        "200":
+          description: What was new.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Import" }
+        "403": { $ref: "#/components/responses/Problem" }
+        "413": { $ref: "#/components/responses/Problem" }
+        "422": { $ref: "#/components/responses/Problem" }
+        default: { $ref: "#/components/responses/Problem" }
+components:
+  securitySchemes:
+    bearer: { type: http, scheme: bearer, bearerFormat: JWT }
+  parameters:
+    Id: { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+    Code: { name: code, in: path, required: true, schema: { type: string, examples: [FRAN] } }
+    Kind: { name: kind, in: path, required: true, schema: { $ref: "#/components/schemas/FigureKind" } }
+    KindQuery: { name: kind, in: query, required: true, schema: { $ref: "#/components/schemas/FigureKind" } }
+    On: { name: on, in: path, required: true, schema: { type: string, format: date } }
+    Key:
+      name: Idempotency-Key
+      in: header
+      required: true
+      description: Unique per command; repeating the request with the same key repeats the answer.
+      schema: { type: string, pattern: "^[A-Za-z0-9._:-]{8,128}$" }
+  responses:
+    Problem:
+      description: The request failed.
+      content:
+        application/problem+json:
+          schema: { $ref: "#/components/schemas/Problem" }
+  schemas:
+    Name: { type: string, minLength: 1, maxLength: 80 }
+    Note: { type: string, maxLength: 2000 }
+    Measure:
+      type: string
+      description: What counts. WEIGHT is the heaviest for a number of repetitions, DISTANCE the fastest over a distance.
+      enum: [WEIGHT, REPS, TIME, DISTANCE]
+    Muscle: { type: string, enum: [CHEST, BACK, SHOULDERS, ARMS, CORE, GLUTES, LEGS, FULL_BODY, HEART] }
+    Equipment: { type: string, enum: [NONE, BARBELL, DUMBBELL, KETTLEBELL, MACHINE, CABLE, BAND, ROPE, BOX, BALL, SLED, ROWER, SKI_ERG, BIKE, TREADMILL, BAR] }
+    Reference:
+      type: object
+      required: [id]
+      properties:
+        id: { type: string, format: uuid }
+    Exercise:
+      type: object
+      required: [id, name, names, measure, muscles, equipment, own]
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: [string, "null"], description: "Of an exercise of the tenant; null for everybody's." }
+        names: { type: [object, "null"], description: "By language, of an exercise for everybody.", required: [en, es], properties: { en: { type: string }, es: { type: string } } }
+        measure: { $ref: "#/components/schemas/Measure" }
+        muscles: { type: array, items: { $ref: "#/components/schemas/Muscle" } }
+        equipment: { $ref: "#/components/schemas/Equipment" }
+        own: { type: boolean, description: Added by the tenant. }
+        retired: { type: boolean, description: No longer offered; named by old workouts. }
+    Exercises:
+      type: object
+      required: [items]
+      properties:
+        items: { type: array, items: { $ref: "#/components/schemas/Exercise" } }
+    NewExercise:
+      type: object
+      required: [name, measure, muscles, equipment]
+      properties:
+        name: { $ref: "#/components/schemas/Name" }
+        measure: { $ref: "#/components/schemas/Measure" }
+        muscles: { type: array, minItems: 1, maxItems: 5, items: { $ref: "#/components/schemas/Muscle" } }
+        equipment: { $ref: "#/components/schemas/Equipment" }
+    Set:
+      type: object
+      required: [exerciseId]
+      properties:
+        exerciseId: { type: string, format: uuid }
+        reps: { type: [integer, "null"], minimum: 1, maximum: 10000 }
+        grams: { type: [integer, "null"], minimum: 0, maximum: 1000000 }
+        seconds: { type: [integer, "null"], minimum: 1, maximum: 172800 }
+        metres: { type: [integer, "null"], minimum: 1, maximum: 1000000 }
+        rpe: { type: [integer, "null"], minimum: 1, maximum: 10, description: How hard it felt. }
+    NewWorkout:
+      type: object
+      required: [on, title, sets]
+      properties:
+        on: { type: string, format: date }
+        title: { $ref: "#/components/schemas/Name" }
+        seconds: { type: [integer, "null"], minimum: 1, maximum: 172800 }
+        note: { $ref: "#/components/schemas/Note" }
+        sets: { type: array, maxItems: 200, items: { $ref: "#/components/schemas/Set" } }
+        assignmentId: { type: [string, "null"], format: uuid }
+        session: { type: [integer, "null"], minimum: 0, description: The place of the session in the program. }
+    Workout:
+      type: object
+      required: [id, on, title, source, sets, note, seconds, metres, kcal, averageHeartRate]
+      properties:
+        id: { type: string, format: uuid }
+        on: { type: string, format: date }
+        title: { $ref: "#/components/schemas/Name" }
+        seconds: { type: [integer, "null"], minimum: 1, maximum: 172800 }
+        note: { $ref: "#/components/schemas/Note" }
+        sets: { type: array, maxItems: 200, items: { $ref: "#/components/schemas/Set" } }
+        source: { $ref: "#/components/schemas/Source" }
+        metres: { type: [integer, "null"] }
+        kcal: { type: [integer, "null"] }
+        averageHeartRate: { type: [integer, "null"] }
+    Source: { type: string, enum: [MANUAL, APPLE_HEALTH, FIT, GPX] }
+    Workouts:
+      type: object
+      required: [items]
+      properties:
+        items: { type: array, items: { $ref: "#/components/schemas/Workout" } }
+    Logged:
+      type: object
+      required: [id, records]
+      properties:
+        id: { type: string, format: uuid }
+        records: { type: array, description: What was better than ever before., items: { $ref: "#/components/schemas/Record" } }
+    Record:
+      type: object
+      required: [exerciseId, kind, size, value, on, workoutId]
+      properties:
+        exerciseId: { type: string, format: uuid }
+        kind: { $ref: "#/components/schemas/Measure" }
+        size: { type: integer, description: "Repetitions for WEIGHT, metres for DISTANCE, else 0." }
+        value: { type: integer, format: int64, description: "Grams for WEIGHT, repetitions for REPS, seconds else." }
+        on: { type: string, format: date }
+        workoutId: { type: string, format: uuid }
+    Records:
+      type: object
+      required: [items]
+      properties:
+        items: { type: array, items: { $ref: "#/components/schemas/Record" } }
+    Progress:
+      type: object
+      required: [measure, items]
+      properties:
+        measure: { $ref: "#/components/schemas/Measure" }
+        items: { type: array, items: { type: object, required: [on, value], properties: { on: { type: string, format: date }, value: { type: integer, format: int64, description: "For WEIGHT the weight one could lift once, estimated from the set, in grams; for DISTANCE seconds for a kilometre." } } } }
+    Streak:
+      type: object
+      required: [weeks, thisWeek]
+      properties:
+        weeks: { type: integer, description: Weeks in a row up to this or the last one. }
+        thisWeek: { type: integer, description: Days with a workout since Monday. }
+    Work:
+      type: object
+      required: [exerciseId, sets]
+      properties:
+        exerciseId: { type: string, format: uuid }
+        sets: { type: integer, minimum: 1, maximum: 50 }
+        reps: { type: [integer, "null"], minimum: 1, maximum: 10000 }
+        grams: { type: [integer, "null"], minimum: 0, maximum: 1000000 }
+        seconds: { type: [integer, "null"], minimum: 1, maximum: 172800 }
+        metres: { type: [integer, "null"], minimum: 1, maximum: 1000000 }
+        rpe: { type: [integer, "null"], minimum: 1, maximum: 10 }
+    Session:
+      type: object
+      required: [week, day, title, note, work]
+      properties:
+        week: { type: integer, minimum: 1, maximum: 52 }
+        day: { type: integer, minimum: 1, maximum: 7, description: Counted from the first day of the program. }
+        title: { $ref: "#/components/schemas/Name" }
+        note: { $ref: "#/components/schemas/Note" }
+        work: { type: array, maxItems: 30, items: { $ref: "#/components/schemas/Work" } }
+    NewProgram:
+      type: object
+      required: [title, sessions]
+      properties:
+        title: { $ref: "#/components/schemas/Name" }
+        sessions: { type: array, minItems: 1, maxItems: 200, items: { $ref: "#/components/schemas/Session" } }
+    Program:
+      type: object
+      required: [id, title, sessions]
+      properties:
+        id: { type: string, format: uuid }
+        title: { type: string }
+        sessions: { type: array, items: { $ref: "#/components/schemas/Session" } }
+    Programs:
+      type: object
+      required: [items]
+      properties:
+        items: { type: array, items: { type: object, required: [id, title, sessions], properties: { id: { type: string, format: uuid }, title: { type: string }, sessions: { type: integer } } } }
+    NewAssignment:
+      type: object
+      required: [personId, name, startsOn]
+      properties:
+        personId: { type: string, format: uuid }
+        name: { $ref: "#/components/schemas/Name" }
+        startsOn: { type: string, format: date }
+    Assignment:
+      type: object
+      required: [id, title, person, startsOn, sessions, done]
+      properties:
+        id: { type: string, format: uuid }
+        title: { type: string }
+        person: { type: object, required: [personId, name], properties: { personId: { type: string, format: uuid }, name: { type: string } } }
+        startsOn: { type: string, format: date }
+        sessions: { type: integer }
+        done: { type: integer }
+    Assignments:
+      type: object
+      required: [items]
+      properties:
+        items: { type: array, items: { $ref: "#/components/schemas/Assignment" } }
+    MyPrograms:
+      type: object
+      required: [items]
+      properties:
+        items: { type: array, items: { type: object, required: [id, title, startsOn, sessions], properties: { id: { type: string, format: uuid }, title: { type: string }, startsOn: { type: string, format: date }, sessions: { type: array, items: { $ref: "#/components/schemas/PlannedSession" } } } } }
+    PlannedSession:
+      allOf:
+        - { $ref: "#/components/schemas/Session" }
+        - type: object
+          required: [on, done]
+          properties:
+            on: { type: string, format: date }
+            done: { type: boolean }
+    Scoring:
+      type: string
+      description: "TIME: seconds, less is better. ROUNDS: thousand times the rounds plus repetitions. REPS: repetitions. LOAD: grams."
+      enum: [TIME, ROUNDS, REPS, LOAD]
+    NewWod:
+      type: object
+      required: [on, title, text, scoring]
+      properties:
+        on: { type: string, format: date }
+        title: { $ref: "#/components/schemas/Name" }
+        text: { type: string, minLength: 1, maxLength: 2000 }
+        scoring: { $ref: "#/components/schemas/Scoring" }
+    NewResult:
+      type: object
+      required: [value]
+      properties:
+        value: { type: integer, format: int64, minimum: 0, maximum: 100000000 }
+        finished: { type: boolean, default: true, description: "False when the time ran out: then the value counts repetitions." }
+        scaled: { type: boolean, default: false, description: Done in an easier way. }
+    NewBenchmarkResult:
+      type: object
+      required: [on]
+      properties:
+        on: { type: string, format: date }
+        value: { type: [integer, "null"], format: int64, minimum: 0, maximum: 100000000, description: Left out when `splits` say it. }
+        finished: { type: boolean, default: true, description: "False when the time ran out: then the value counts repetitions." }
+        scaled: { type: boolean, default: false, description: Done in an easier way. }
+        splits: { type: [array, "null"], description: "Seconds of each segment, in their order.", maxItems: 30, items: { type: integer, minimum: 0, maximum: 86400 } }
+    Result:
+      type: object
+      required: [id, on, value, finished, scaled, splits]
+      properties:
+        id: { type: string, format: uuid }
+        on: { type: string, format: date }
+        value: { type: integer, format: int64 }
+        finished: { type: boolean }
+        scaled: { type: boolean }
+        splits: { type: array, items: { type: integer } }
+    Results:
+      type: object
+      required: [items]
+      properties:
+        items: { type: array, items: { $ref: "#/components/schemas/Result" } }
+    Wod:
+      type: object
+      required: [id, on, title, text, scoring, mine]
+      properties:
+        id: { type: string, format: uuid }
+        on: { type: string, format: date }
+        title: { type: string }
+        text: { type: string }
+        scoring: { $ref: "#/components/schemas/Scoring" }
+        mine: { oneOf: [{ $ref: "#/components/schemas/Result" }, { type: "null" }] }
+    Wods:
+      type: object
+      required: [items]
+      properties:
+        items: { type: array, items: { $ref: "#/components/schemas/Wod" } }
+    Benchmark:
+      type: object
+      required: [code, scoring, segments]
+      properties:
+        code: { type: string }
+        scoring: { $ref: "#/components/schemas/Scoring" }
+        segments: { type: array, description: "Names of parts whose times are kept, as in a race.", items: { type: string } }
+    Benchmarks:
+      type: object
+      required: [items]
+      properties:
+        items: { type: array, items: { $ref: "#/components/schemas/Benchmark" } }
+    Leaderboard:
+      type: object
+      required: [scoring, items]
+      properties:
+        scoring: { $ref: "#/components/schemas/Scoring" }
+        items: { type: array, description: "At most 100, the best first.", items: { type: object, required: [rank, name, value, finished, scaled, me], properties: { rank: { type: integer }, name: { type: string }, value: { type: integer, format: int64 }, finished: { type: boolean }, scaled: { type: boolean }, me: { type: boolean } } } }
+    Visibility:
+      type: object
+      required: [shown, name]
+      properties:
+        shown: { type: boolean }
+        name: { type: [string, "null"], description: What others read. }
+    NewVisibility:
+      type: object
+      required: [shown]
+      properties:
+        shown: { type: boolean }
+        name: { type: [string, "null"], minLength: 1, maxLength: 80, description: Needed to be shown. }
+    FigureKind:
+      type: string
+      description: "WEIGHT in kilograms, BODY_FAT in percent, girths in centimetres, SLEEP in minutes, RESTING_HEART_RATE in beats a minute."
+      enum: [WEIGHT, BODY_FAT, WAIST, HIPS, CHEST, ARM, THIGH, STEPS, SLEEP, RESTING_HEART_RATE]
+    NewFigure:
+      type: object
+      required: [value]
+      properties:
+        value: { type: number, minimum: 0, maximum: 1000000 }
+    Figures:
+      type: object
+      required: [items]
+      properties:
+        items: { type: array, items: { type: object, required: [on, value, source], properties: { on: { type: string, format: date }, value: { type: number }, source: { $ref: "#/components/schemas/Source" } } } }
+    Import:
+      type: object
+      required: [format, workouts, figures, known]
+      properties:
+        format: { $ref: "#/components/schemas/Source" }
+        workouts: { type: integer, description: New workouts. }
+        figures: { type: integer, description: New or changed figures of days. }
+        known: { type: integer, description: What was there already. }
+    Problem:
+      type: object
+      description: RFC 9457 problem details.
+      required: [type, title, status, code]
+      properties:
+        type: { type: string, format: uri }
+        title: { type: string }
+        status: { type: integer }
+        detail: { type: string }
+        instance: { type: string }
+        code:
+          type: string
+          description: Stable identifier to branch on.
+          examples: [platform.validation-failed]
+        errors:
+          type: array
+          items:
+            type: object
+            required: [pointer, message]
+            properties:
+              pointer: { type: string, description: JSON Pointer to the field. }
+              message: { type: string }

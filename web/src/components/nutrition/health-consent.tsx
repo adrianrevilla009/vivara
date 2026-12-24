@@ -19,12 +19,14 @@ export function useMyDay(date: string) {
   return { day, canLog: agreed && day.data?.canLog === true }
 }
 
+const WORDS = {
+  diary: { title: 'healthData.title', text: 'healthData.private', agree: 'healthData.agree' },
+  session: { title: 'session.consent', text: 'session.consentText', agree: 'session.agree' },
+  training: { title: 'training.consent', text: 'training.consentText', agree: 'session.agree' },
+} as const
+
 /** Stands where something would be written that needs the consent for health data. */
-export function HealthConsent({
-  session = false,
-}: {
-  /** Before a session, not in the diary. */ session?: boolean
-}) {
+export function HealthConsent({ before = 'diary' }: { before?: keyof typeof WORDS }) {
   const { t } = useTranslation()
   const { consent, agreed } = useHealthConsent()
   const decide = useDecide()
@@ -38,18 +40,16 @@ export function HealthConsent({
   return (
     <Card>
       <CardContent className="grid justify-items-start gap-3">
-        <h2 className="font-semibold">{t(session ? 'session.consent' : 'healthData.title')}</h2>
+        <h2 className="font-semibold">{t(WORDS[before].title)}</h2>
         <p className="text-sm">{t('consents.HEALTH_DATA.text')}</p>
-        <p className="text-muted-foreground text-sm">
-          {t(session ? 'session.consentText' : 'healthData.private')}
-        </p>
+        <p className="text-muted-foreground text-sm">{t(WORDS[before].text)}</p>
         <Button
           disabled={!consent || decide.isPending}
           onClick={() => {
             if (consent) decide.mutate([{ consent, granted: true }])
           }}
         >
-          {t(session ? 'session.agree' : 'healthData.agree')}
+          {t(WORDS[before].agree)}
         </Button>
         {decide.error && (
           <p role="alert" className="text-destructive text-sm">

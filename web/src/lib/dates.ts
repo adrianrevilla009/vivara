@@ -10,6 +10,10 @@ export function plusDays(date: string, days: number): string {
   return moved.toISOString().slice(0, 10)
 }
 
+/** The Monday of the week a day is in. */
+export const mondayOf = (date: string) =>
+  plusDays(date, -((new Date(`${date}T00:00:00Z`).getUTCDay() + 6) % 7))
+
 /** Whether it is a day a diary can have. */
 export function isDay(text: string | undefined): text is string {
   if (!text || !/^2[01]\d\d-\d\d-\d\d$/.test(text)) return false

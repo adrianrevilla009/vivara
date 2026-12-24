@@ -12,6 +12,7 @@ import type { paths as PhotoPaths, components as Photos } from './photo-analysis
 import type { paths as QueryPaths, components as Query } from './query-service.gen'
 import type { paths as ReferencePaths, components } from './reference.gen'
 import type { paths as TenantPaths, components as Tenancy } from './tenant.gen'
+import type { paths as TrainingPaths, components as Training } from './training.gen'
 import type { paths as SessionPaths, components as Sessions } from './video-sessions.gen'
 
 export interface Apis {
@@ -27,6 +28,7 @@ export interface Apis {
   notification: Client<NotificationPaths>
   sessions: Client<SessionPaths>
   chat: Client<ChatPaths>
+  training: Client<TrainingPaths>
 }
 export type Problem = components['schemas']['Problem']
 export type Item = components['schemas']['Item']
@@ -74,6 +76,24 @@ export type Conversation = Chat['schemas']['Conversation']
 export type Message = Chat['schemas']['Message']
 export type ChatPerson = Chat['schemas']['Person']
 export type Report = Chat['schemas']['Reports']['items'][number]
+export type Exercise = Training['schemas']['Exercise']
+export type NewExercise = Training['schemas']['NewExercise']
+export type WorkSet = Training['schemas']['Set']
+export type Workout = Training['schemas']['Workout']
+export type NewWorkout = Training['schemas']['NewWorkout']
+export type BestSet = Training['schemas']['Record']
+export type Program = Training['schemas']['Program']
+export type NewProgram = Training['schemas']['NewProgram']
+export type TrainingSession = Training['schemas']['Session']
+export type PlannedWork = Training['schemas']['Work']
+export type MyProgram = Training['schemas']['MyPrograms']['items'][number]
+export type Scoring = Training['schemas']['Scoring']
+export type NewWod = Training['schemas']['NewWod']
+export type Wod = Training['schemas']['Wod']
+export type NewResult = Training['schemas']['NewResult']
+export type NewBenchmarkResult = Training['schemas']['NewBenchmarkResult']
+export type Result = Training['schemas']['Result']
+export type FigureKind = Training['schemas']['FigureKind']
 export type Overview = Query['schemas']['Overview']
 
 type Session = Pick<UserManager, 'getUser' | 'removeUser'>
@@ -92,6 +112,7 @@ export function createApis(session: Session): Apis {
     notification: createApi<NotificationPaths>(session, 'notification'),
     sessions: createApi<SessionPaths>(session, 'video-sessions'),
     chat: createApi<ChatPaths>(session, 'chat'),
+    training: createApi<TrainingPaths>(session, 'training'),
   }
 }
 

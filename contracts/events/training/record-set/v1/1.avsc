@@ -1,0 +1,13 @@
+{
+  "type": "record",
+  "name": "RecordSet",
+  "namespace": "io.github.adrianrevilla009.vivara.training.v1",
+  "doc": "A person did better than ever before in an exercise. Topic vivara.training.workout.v1, key personId; tenant and event id are headers. How well is not in it.",
+  "fields": [
+    { "name": "workoutId", "type": { "type": "string", "logicalType": "uuid" } },
+    { "name": "personId", "type": { "type": "string", "logicalType": "uuid" } },
+    { "name": "exerciseId", "type": { "type": "string", "logicalType": "uuid" } },
+    { "name": "on", "type": { "type": "int", "logicalType": "date" }, "doc": "The day on the person's own calendar." },
+    { "name": "occurredAt", "type": { "type": "long", "logicalType": "timestamp-millis" } }
+  ]
+}

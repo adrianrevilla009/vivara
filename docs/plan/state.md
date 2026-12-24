@@ -4,16 +4,19 @@ Updated: 2026-12-24
 
 ## Current phase
 
-**Phase 7: Teleconsultation and chat** ([plan](phase-7.md),
-[ADR 0015](../adr/0015-video-sessions-and-chat.md)). Phases 1 to 6 are complete. The owner
+**Phase 8: Training and progress** ([plan](phase-8.md),
+[ADR 0016](../adr/0016-training-and-health-files.md)). Phases 1 to 7 are complete. The owner
 asked on 2026-12-24 for all phases that are left (7, 8 and 9), without stops between them.
 
 ## Step in progress
 
-Step 7.7: exit gate of phase 7 ([brief](briefs/phase-7.md)): the `video` and `chat` jobs of `e2e`. Then the plan of phase 8.
+Step 8.6: exit gate of phase 8 ([brief](briefs/phase-8.md)): the `training` job of `e2e`. Then the plan of phase 9.
 
 ## Done
 
+- Steps 8.1 to 8.5: `training` with workouts, records, programs, workouts of the day, benchmarks, leaderboards for those who
+  want to be seen, body figures and files of health data, and the screens with a timer and a calendar of everything.
+- Step 7.7: exit gate: the `video` and `chat` jobs of `e2e` ([evidence](phase-7.md#exit-gate)).
 - Steps 7.5 and 7.6: `chat` with MongoDB, a stream that says where something changed, moderation, mails
   about unread messages, and the screens.
 - Steps 7.1 to 7.4: `video-sessions` with LiveKit, messages about appointments, and the screens.
@@ -98,7 +101,7 @@ Step 7.7: exit gate of phase 7 ([brief](briefs/phase-7.md)): the `video` and `ch
 
 ## Decisions pending
 
-None. ADRs 0001 to 0015 are accepted.
+None. ADRs 0001 to 0016 are accepted.
 
 ## Waiting for the owner (nothing blocks on it)
 
@@ -118,7 +121,7 @@ None. ADRs 0001 to 0015 are accepted.
   ([report](../evaluation/README.md)). Before real users: a larger model on a graphics card, Claude, or no guess of the weight.
 - While a release of `booking` is a canary, the old version does not know that a class can cost
   credits and books it for free. Before real users: release first a version that knows prices, then set them.
-- New permissions of a role (phase 4: `classes:manage`, `bookings:manage`; phase 7: `appointments:manage`, `chat:moderate`) reach people who are
+- New permissions of a role (phase 4: `classes:manage`, `bookings:manage`; phase 7: `appointments:manage`, `chat:moderate`; phase 8: `training:manage`) reach people who are
   members already when they next choose their tenant. Before real users: write them to
   Keycloak for everybody when a release changes a role.
 - `food-load` depends on the machine CI gives it: p95 between 61 and 377 ms for the same
@@ -176,11 +179,10 @@ None. ADRs 0001 to 0015 are accepted.
 - The barcode camera needs a browser with `BarcodeDetector` (Chrome on
   Android and macOS); elsewhere the button is absent and the digits are typed.
 
-## Next three steps
+## Next steps
 
-1. Step 7.7: the exit gate of phase 7 (`video` and `chat` jobs of `e2e`).
-2. Phase 8 (training and progress), from the P8 row in `plan.md`.
-3. Phase 9 (hardening), from the P9 row in `plan.md`.
+1. Step 8.6: the exit gate of phase 8 (`training` job of `e2e`).
+2. Phase 9 (hardening), from the P9 row in `plan.md`.
 
 Beside that the owner decides on the text of the consent for health data (see Known problems), and looks at the
 new screens on a local cluster ([Try it locally](../learning/phase-3.md#try-it-locally)).

@@ -36,3 +36,4 @@ components:
   - photo-analysis
   - mongodb
   - chat
+  - training

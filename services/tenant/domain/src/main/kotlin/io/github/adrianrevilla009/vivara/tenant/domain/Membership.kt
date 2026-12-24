@@ -38,6 +38,9 @@ object Permissions {
 
     /** Decide about messages that members reported. */
     val CHAT_MODERATE = Permission("chat:moderate")
+
+    /** Write programs, give them to people, and publish the workout of the day. */
+    val TRAINING_MANAGE = Permission("training:manage")
 }
 
 /** What a person is in one tenant. Everything but [CLIENT] is staff. */
@@ -58,11 +61,15 @@ enum class Role(
             Permissions.CREDITS_MANAGE,
             Permissions.APPOINTMENTS_MANAGE,
             Permissions.CHAT_MODERATE,
+            Permissions.TRAINING_MANAGE,
         ),
     ),
-    COACH(STAFF + Permissions.FOODS_MANAGE + Permissions.BOOKINGS_MANAGE + Permissions.APPOINTMENTS_MANAGE),
+    COACH(
+        STAFF + Permissions.FOODS_MANAGE + Permissions.BOOKINGS_MANAGE + Permissions.APPOINTMENTS_MANAGE +
+            Permissions.TRAINING_MANAGE,
+    ),
     NUTRITIONIST(STAFF + Permissions.FOODS_MANAGE + Permissions.APPOINTMENTS_MANAGE),
-    INSTRUCTOR(STAFF + Permissions.BOOKINGS_MANAGE),
+    INSTRUCTOR(STAFF + Permissions.BOOKINGS_MANAGE + Permissions.TRAINING_MANAGE),
     FRONT_DESK(STAFF + Permissions.CLASSES_MANAGE + Permissions.BOOKINGS_MANAGE + Permissions.CREDITS_MANAGE),
     CLIENT(setOf(Permissions.TENANT_READ)),
     ;

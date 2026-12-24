@@ -1,6 +1,8 @@
 import {
+  IconBarbell,
   IconCalendarCog,
   IconCalendarEvent,
+  IconCalendarWeek,
   IconChartBar,
   IconChefHat,
   IconCoins,
@@ -9,6 +11,7 @@ import {
   IconNotebook,
   IconPackage,
   IconReceiptEuro,
+  IconRulerMeasure,
   IconShoppingBag,
   IconTarget,
   IconTicket,
@@ -23,6 +26,7 @@ import { useActive } from '@/tenancy/active'
 
 const links = [
   { to: '/', label: 'nav.home', icon: IconHome, needs: undefined },
+  { to: '/calendar', label: 'nav.calendar', icon: IconCalendarWeek, needs: undefined },
   { to: '/timetable', label: 'nav.timetable', icon: IconCalendarEvent, needs: undefined },
   { to: '/bookings', label: 'nav.bookings', icon: IconTicket, needs: undefined },
   { to: '/appointments', label: 'nav.appointments', icon: IconVideo, needs: undefined },
@@ -32,6 +36,8 @@ const links = [
   { to: '/recipes', label: 'nav.recipes', icon: IconChefHat, needs: undefined },
   { to: '/targets', label: 'nav.targets', icon: IconTarget, needs: undefined },
   { to: '/trends', label: 'nav.trends', icon: IconChartBar, needs: undefined },
+  { to: '/training', label: 'nav.training', icon: IconBarbell, needs: undefined },
+  { to: '/figures', label: 'nav.figures', icon: IconRulerMeasure, needs: undefined },
   { to: '/items', label: 'nav.items', icon: IconPackage, needs: undefined },
   { to: '/planning', label: 'nav.planning', icon: IconCalendarCog, needs: 'classes:manage' },
   { to: '/members', label: 'nav.members', icon: IconUsers, needs: 'members:read' },

@@ -44,6 +44,9 @@ spec:
         responseHeaders: *text
       response:
         contentType: application/problem+json
+        # The gateway's own headers are lost with its text. The count starts anew within a minute.
+        header:
+          set: [{name: Retry-After, value: "60"}]
         body:
           type: Inline
           inline: '{"type":"https://github.com/adrianrevilla009/vivara/problems/platform.too-many-requests","title":"Too many requests","status":429,"detail":"The keys of a centre may make 120 requests a minute, and a person 600. Try again later.","code":"platform.too-many-requests"}'

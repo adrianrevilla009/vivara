@@ -137,8 +137,11 @@ test('people train, get better and compare themselves', async ({ browser }) => {
 
   await test.step('whoever takes the consent back is gone from the leaderboard', async () => {
     await client.goto('/consents')
-    await client.getByRole('checkbox', { name: /Health data/ }).uncheck()
+    // The box shows what is stored, so it changes only when the answer is there.
+    const consent = client.getByRole('checkbox', { name: /Health data/ })
+    await consent.click()
     await expect(client.getByText('Saved.')).toBeVisible()
+    await expect(consent).not.toBeChecked()
     await expect(async () => {
       await leaderboard(coach)
       await expect(coach.getByText('Nobody shows a result here yet.')).toBeVisible({

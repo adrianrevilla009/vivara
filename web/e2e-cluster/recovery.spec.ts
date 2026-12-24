@@ -35,8 +35,11 @@ test('before: a centre fills with life', async ({ browser }) => {
   const coach = await join(await browser.newContext(), ana)
   await invite(coach, leo.email)
   const client = await join(await browser.newContext(), leo)
-  await client.goto('/messages/new')
-  await client.getByRole('button', { name: 'Write to Ana Prueba' }).click()
+  // The chat hears of the new people a moment later.
+  await expect(async () => {
+    await client.goto('/messages/new')
+    await client.getByRole('button', { name: 'Write to Ana Prueba' }).click({ timeout: 5_000 })
+  }).toPass({ timeout: 120_000 })
   await write(client, 'Written in time')
   await expect(client).toHaveURL(/\/messages\/[0-9a-f-]{36}$/)
   writeFileSync(file, JSON.stringify({ ana: ana.email, address: new URL(client.url()).pathname }))

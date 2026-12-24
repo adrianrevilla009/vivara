@@ -6,6 +6,7 @@ import io.github.adrianrevilla009.vivara.platform.testing.containers.TestPostgre
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.matchers.collections.shouldContainExactly
 import io.kotest.matchers.shouldBe
+import io.kotest.matchers.types.shouldBeInstanceOf
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
@@ -13,6 +14,7 @@ import org.springframework.boot.autoconfigure.EnableAutoConfiguration
 import org.springframework.boot.test.context.SpringBootTest
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc
 import org.springframework.context.annotation.Bean
+import org.springframework.jdbc.BadSqlGrammarException
 import org.springframework.jdbc.core.JdbcTemplate
 import org.springframework.kafka.core.KafkaTemplate
 import org.springframework.test.context.DynamicPropertyRegistry
@@ -122,7 +124,8 @@ class PrivacyTest
             val before = files()
             jdbc.execute("DROP TABLE review")
 
-            shouldThrow<Exception> { http.get("/v1/me/data") { principal = Principal { "$ana" } } }
+            val failure = shouldThrow<Exception> { http.get("/v1/me/data") { principal = Principal { "$ana" } } }
+            failure.cause.shouldBeInstanceOf<BadSqlGrammarException>()
             files() shouldBe before
         }
 
@@ -164,6 +167,21 @@ class PrivacyTest
             left shouldContainExactly listOf("$ana 1", "$ana 1")
             published.size shouldBe 2
             published.clear()
+        }
+
+        @Test
+        fun `a message says where it goes and what it is about`() {
+            val now = Instant.now()
+            val request = ErasureRequest(UUID.randomUUID(), ana, 2)
+            val asked = PrivacyMessages.request(UUID.randomUUID(), request, now)
+            asked.stream shouldBe "privacy.erasure.v1"
+            asked.type shouldBe "ErasureRequested"
+            PrivacyMessages.readRequest(asked.payload) shouldBe request
+
+            val answered =
+                PrivacyMessages.answer(UUID.randomUUID(), ErasureAnswer(request.erasure, ana, "shop", 2), now)
+            answered.stream shouldBe "privacy.answer.v1"
+            PrivacyMessages.readAnswer(answered.payload).run { service to round } shouldBe ("shop" to 2)
         }
 
         @Test

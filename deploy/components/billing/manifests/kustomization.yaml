@@ -18,4 +18,4 @@ resources:
 images:
   - name: billing
     newName: ghcr.io/adrianrevilla009/vivara/billing
-    digest: sha256:bba3d4b6e407cb013a76789bfd717f55d51bf566184a74174f010c2afb44102d
+    digest: sha256:c2441d06f8e201cbc622de7c299cdba94a53c16395cd3ff751c24d875b25d28a

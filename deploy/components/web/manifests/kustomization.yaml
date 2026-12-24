@@ -19,4 +19,4 @@ configMapGenerator:
 images:
   - name: web
     newName: ghcr.io/adrianrevilla009/vivara/web
-    digest: sha256:8ea15339c14104b845e5a53b7e6dd8c560f67cabe5ab2267343a3b0c54c5a827
+    digest: sha256:30675bf5ba9ee5acb2dc07373cbb683ef20e48178f1532415043d9ffb73ca161

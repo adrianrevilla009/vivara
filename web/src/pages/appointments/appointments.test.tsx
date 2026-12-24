@@ -167,9 +167,14 @@ test('a first offer is written and taken back', async () => {
   await fill('Question 1', 'Allergies?')
   await click('Remove question 2')
   await click('Save')
+  // It stays when the page reads the offer again and finds it known.
+  expect(await screen.findByRole('button', { name: 'Offer no more appointments' })).toBeVisible()
+  expect(screen.getByText('Saved.')).toBeVisible()
 
   await click('Offer no more appointments')
   await click('Offer no more appointments')
+  expect(await screen.findByDisplayValue('45')).toBeVisible()
+  expect(screen.queryByText('Saved.')).toBeNull()
   await vi.waitFor(() => {
     expect(sent().map(({ to }) => to)).toEqual([`PUT ${API}/me/offer`, `DELETE ${API}/me/offer`])
   })

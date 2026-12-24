@@ -40,13 +40,15 @@ function MyOffer() {
   const { t } = useTranslation()
   const offer = useOffer()
   const withdraw = useWithdrawOffer()
+  // Here and not in the form: the first time, the form is a new one as soon as the offer is known.
+  const change = useChangeOffer()
   if (offer.isPending) return <Loading />
   if (offer.data === undefined) {
     return <LoadError error={offer.error} retry={() => void offer.refetch()} />
   }
   return (
     <>
-      <OfferForm key={offer.data ? 'known' : 'new'} offer={offer.data ?? empty()} />
+      <OfferForm key={offer.data ? 'known' : 'new'} offer={offer.data ?? empty()} change={change} />
       {offer.data && (
         <div className="grid justify-items-start gap-2">
           <ConfirmButton
@@ -54,6 +56,7 @@ function MyOffer() {
             question={t('myOffer.withdrawQuestion')}
             disabled={withdraw.isPending}
             onConfirm={() => {
+              change.reset()
               withdraw.mutate()
             }}
           >
@@ -75,9 +78,8 @@ const empty = (): Offer => ({
   questions: [],
 })
 
-function OfferForm({ offer }: { offer: Offer }) {
+function OfferForm({ offer, change }: { offer: Offer; change: ReturnType<typeof useChangeOffer> }) {
   const { t } = useTranslation()
-  const change = useChangeOffer()
   const [title, setTitle] = useState(offer.title)
   const [length, setLength] = useState(String(offer.minutes))
   const [rest, setRest] = useState(String(offer.pause))

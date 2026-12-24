@@ -14,6 +14,8 @@ import io.kotest.matchers.string.shouldNotContain
 import org.junit.jupiter.api.Test
 import org.testcontainers.containers.GenericContainer
 import org.testcontainers.containers.wait.strategy.Wait
+import org.testcontainers.images.builder.Transferable
+import org.testcontainers.utility.MountableFile.forHostPath
 import java.net.ServerSocket
 import java.net.URI
 import java.net.http.HttpClient
@@ -23,6 +25,7 @@ import java.time.Duration
 import java.time.Instant
 import java.util.Base64
 import kotlin.io.path.Path
+import kotlin.io.path.div
 import kotlin.io.path.readText
 
 /** Against the real video server, so that names of fields and grants are the ones it knows. */
@@ -110,17 +113,21 @@ class LiveKitRoomsTest {
 
     private companion object {
         const val PORT = 7880
+        const val ONLY_ITS_OWNER = 384 // 0600
         const val SECRET = "a-secret-for-tests-of-32-letters-or-more"
 
-        /** The one that is deployed. */
+        /** What is deployed: the same version with the same settings. */
+        val manifests = Path("../../../deploy/components/livekit/manifests")
         val image: String by lazy {
-            val manifest = Path("../../../deploy/components/livekit/manifests/deployment.yaml").readText()
+            val manifest = (manifests / "deployment.yaml").readText()
             checkNotNull(Regex("image: (\\S*livekit-server\\S*)").find(manifest)).groupValues[1]
         }
 
         val server: GenericContainer<*> by lazy {
             GenericContainer(image)
-                .withEnv("LIVEKIT_CONFIG", "port: $PORT\nroom:\n  auto_create: false\nkeys:\n  vivara: $SECRET\n")
+                .withCopyToContainer(forHostPath(manifests / "livekit.yaml"), "/etc/livekit/livekit.yaml")
+                .withCopyToContainer(Transferable.of("vivara: $SECRET", ONLY_ITS_OWNER), "/etc/livekit-keys/keys")
+                .withCommand("--config", "/etc/livekit/livekit.yaml")
                 .withExposedPorts(PORT)
                 .waitingFor(Wait.forHttp("/"))
                 .apply { start() }

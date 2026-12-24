@@ -1,5 +1,7 @@
 # https://docs.livekit.io/home/self-hosting/deployment/
 port: 7880
+# From the secret livekit-key. This version does not read the variable LIVEKIT_KEYS.
+key_file: /etc/livekit-keys/keys
 rtc:
   # Media over TCP: one port that every kind of local cluster can forward. On localhost no packet
   # is lost, so UDP would not be better. In a real network it is, and needs a TURN server too.

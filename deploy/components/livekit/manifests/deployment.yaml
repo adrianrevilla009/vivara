@@ -19,10 +19,14 @@ spec:
         app.kubernetes.io/name: livekit
     spec:
       automountServiceAccountToken: false
+      # Otherwise the service "livekit" sets LIVEKIT_PORT to an address, and the server does not start.
+      enableServiceLinks: false
       securityContext:
         runAsNonRoot: true
         runAsUser: 1000
         runAsGroup: 1000
+        # The server refuses a key that others can read, and this group may read it.
+        fsGroup: 1000
         seccompProfile:
           type: RuntimeDefault
       containers:
@@ -30,10 +34,6 @@ spec:
           # The same version is in the tests of the video-sessions service.
           image: docker.io/livekit/livekit-server:v1.14.1
           args: [--config, /etc/livekit/livekit.yaml]
-          env:
-            - name: LIVEKIT_KEYS
-              valueFrom:
-                secretKeyRef: {name: livekit-key, key: keys}
           ports:
             - name: http
               containerPort: 7880
@@ -57,6 +57,12 @@ spec:
               drop: [ALL]
           volumeMounts:
             - {name: config, mountPath: /etc/livekit}
+            - {name: keys, mountPath: /etc/livekit-keys}
       volumes:
         - name: config
           configMap: {name: livekit}
+        - name: keys
+          secret:
+            secretName: livekit-key
+            defaultMode: 0440
+            items: [{key: keys, path: keys}]

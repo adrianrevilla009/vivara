@@ -188,6 +188,8 @@ export function useSummary(id: string) {
       const result = await sessions.GET('/v1/appointments/{id}/summary', { ...path(id), signal })
       return result.response.status === 404 ? null : answer(result)
     },
+    // It is shared during the session or after it, while the client looks at the page.
+    refetchInterval: ({ state }) => (state.data === null ? 15_000 : false),
   })
 }
 

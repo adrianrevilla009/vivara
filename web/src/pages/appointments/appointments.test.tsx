@@ -241,6 +241,25 @@ test('a client consents, answers, reads the summary and cancels', async () => {
   expect(sent().find(({ to }) => to === `PUT ${ONE}/answers`)?.body).toEqual({ answers: ['Nuts'] })
 })
 
+test('a summary that is shared later shows up by itself', async () => {
+  vi.useFakeTimers({ shouldAdvanceTime: true })
+  try {
+    let shared = false
+    start(`/appointments/${uuid(1)}`, {
+      [`GET ${ONE}`]: () => json(appointment({ status: 'ENDED', endsAt: inHours(-1) })),
+      [`GET ${ONE}/summary`]: () =>
+        shared ? json({ text: 'Sleep more', shared: true }) : problem(404, 'platform.not-found'),
+    })
+    expect(await screen.findByText(/has ended/)).toBeVisible()
+    expect(screen.queryByText('Sleep more')).toBeNull()
+    shared = true
+    await vi.advanceTimersByTimeAsync(15_000)
+    expect(await screen.findByText('Sleep more')).toBeVisible()
+  } finally {
+    vi.useRealTimers()
+  }
+})
+
 test('a professional reads the answers, keeps a note and shares a summary', async () => {
   let summary = { text: '', shared: false }
   const { sent } = start(

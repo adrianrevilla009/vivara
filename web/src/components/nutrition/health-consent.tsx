@@ -22,7 +22,7 @@ export function useMyDay(date: string) {
 const WORDS = {
   diary: { title: 'healthData.title', text: 'healthData.private', agree: 'healthData.agree' },
   session: { title: 'session.consent', text: 'session.consentText', agree: 'session.agree' },
-  training: { title: 'training.consent', text: 'training.consentText', agree: 'session.agree' },
+  training: { title: 'training.consent', text: 'training.consentText', agree: 'healthData.agree' },
 } as const
 
 /** Stands where something would be written that needs the consent for health data. */

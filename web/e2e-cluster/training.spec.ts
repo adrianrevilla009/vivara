@@ -81,7 +81,7 @@ test('people train, get better and compare themselves', async ({ browser }) => {
     await coach.getByLabel('Weight (kg)').fill('80')
     await button(coach, 'Save the program').click()
     await expect(coach.getByText('1 session')).toBeVisible()
-    await coach.getByLabel('Person').fill('Leo')
+    await coach.getByLabel('Person', { exact: true }).fill('Leo')
     await coach.getByRole('button', { name: /^Leo Prueba/ }).click()
     await expect(async () => {
       await button(coach, 'Give').click()

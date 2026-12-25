@@ -101,6 +101,11 @@ function conversationOf(data: string): string | null {
 /** Ends early when the network is back or nobody listens any more. */
 function pause(milliseconds: number, stop: AbortSignal) {
   return new Promise<void>((resolve) => {
+    // Whoever stopped before does not say so again.
+    if (stop.aborted) {
+      resolve()
+      return
+    }
     const done = () => {
       clearTimeout(timer)
       window.removeEventListener('online', done)

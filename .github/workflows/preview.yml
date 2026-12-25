@@ -2,19 +2,22 @@ name: preview
 
 # Starts the preview the way GitHub Codespaces does, from .devcontainer, and uses it with a browser of the
 # size of a phone (ADR 0021). A standard runner is as large as the codespace. With the published images.
+# It never creates a codespace.
 on:
   pull_request:
     paths:
       - .devcontainer/**
+      - deploy/local/**
       - deploy/preview/**
       - deploy/profiles/preview.yaml
+      - tools/scripts/install-tools.sh
       - tools/scripts/preview.sh
       - tools/scripts/stack.sh
+      - tools/versions.env
+      - web/Dockerfile
       - web/e2e-preview/**
       - web/playwright.preview.config.ts
       - .github/workflows/preview.yml
-  schedule:
-    - cron: "47 5 * * 1"
   workflow_dispatch:
 
 permissions:

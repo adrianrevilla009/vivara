@@ -1,9 +1,9 @@
 // A free place to try Vivara from any browser, also a phone (docs/runbooks/preview.md, ADR 0021).
 {
   "name": "Vivara preview",
-  "image": "mcr.microsoft.com/devcontainers/base:3.0.9-ubuntu24.04",
+  "image": "mcr.microsoft.com/devcontainers/base:3.0.9-ubuntu24.04@sha256:92164bd01e0a8578ac68ccd4466a472fee8dde530d25741a377487f545884bd5",
   "features": {
-    "ghcr.io/devcontainers/features/docker-in-docker:4.1.4": {"moby": false}
+    "ghcr.io/devcontainers/features/docker-in-docker:4.1.4": {"moby": false, "version": "29"}
   },
   "hostRequirements": {"cpus": 4, "memory": "16gb", "storage": "32gb"},
   // Private by default: only the person who made the codespace can open them. Never make them public.

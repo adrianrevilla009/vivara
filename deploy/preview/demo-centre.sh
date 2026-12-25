@@ -6,6 +6,7 @@ set -euo pipefail
 
 public=${VIVARA_PUBLIC_URL:?}
 email=demo@vivara.localhost
+mails=https://mail.vivara.localhost/api/v1
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 
@@ -43,21 +44,29 @@ api() {
   http --fail-with-body -H "@$work/$user" -H 'Content-Type: application/json' "https://app.vivara.localhost/api$path" "$@"
 }
 
-sign_in vivara-root vivara-root-web /root/ operator
-if [[ $(api operator /tenant/v1/root/tenants | jq '.items | length') == 0 ]]; then
-  api operator /tenant/v1/root/tenants -H "Idempotency-Key: $(cat /proc/sys/kernel/random/uuid)" -d "{
-    \"name\": \"Vivara Demo\", \"type\": \"GYM\", \"plan\": \"UNLIMITED\",
-    \"timeZone\": \"Europe/Madrid\", \"locale\": \"es\", \"adminEmail\": \"$email\"}" >/dev/null
-fi
+new_key() { echo "Idempotency-Key: $(cat /proc/sys/kernel/random/uuid)"; }
+
+# newest_mail: id of the last mail to the demo account, if there is one.
+newest_mail() { http --get "$mails/search" --data-urlencode "query=to:\"$email\"" | jq -r '.messages[0].ID // empty'; }
 
 # By address: Keycloak makes it the user name as soon as a service changes the account.
 sign_in vivara vivara-web / demo "$email"
 [[ $(api demo /tenant/v1/me/tenants | jq '.items // . | length') == 0 ]] || exit 0
 
-mails=https://mail.vivara.localhost/api/v1
+sign_in vivara-root vivara-root-web /root/ operator
+centre=$(api operator /tenant/v1/root/tenants | jq -r '.items[-1].id // empty')
+if [[ -z $centre ]]; then
+  api operator /tenant/v1/root/tenants -H "$(new_key)" -d "{
+    \"name\": \"Vivara Demo\", \"type\": \"GYM\", \"plan\": \"UNLIMITED\",
+    \"timeZone\": \"Europe/Madrid\", \"locale\": \"es\", \"adminEmail\": \"$email\"}" >/dev/null
+elif [[ -z $(newest_mail) ]]; then
+  # Mails do not survive a pause: one between the invitation and its answer loses it.
+  api operator "/tenant/v1/root/tenants/$centre/admin-invitations" -H "$(new_key)" -d "{\"email\": \"$email\"}" >/dev/null
+fi
+
 invitation=""
 for _ in {1..30}; do
-  id=$(http --get "$mails/search" --data-urlencode "query=to:\"$email\"" | jq -r '.messages[0].ID // empty')
+  id=$(newest_mail)
   [[ -z $id ]] || invitation=$(http "$mails/message/$id" | jq -r .Text | sed -n 's/.*\/join#\([A-Za-z0-9._-]*\).*/\1/p' | head -n 1)
   [[ -z $invitation ]] || break
   sleep 2

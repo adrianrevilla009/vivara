@@ -17,8 +17,8 @@ free server at Oracle asks for a card. Small free hosts are too small for Kafka,
 - **One public address.** Each forwarded port has an address of its own that asks for a GitHub session. A page cannot sign in at a second one in the
   background, so the app, Keycloak and the payment pages share the address of port 8080. A small nginx in front sends each path to the
   route of the gateway. `stack.sh` writes the address into the manifests when `VIVARA_PUBLIC_URL` is set, and changes nothing without it.
-- **Ports stay private**, and everything listens on the loopback interface only. So the start page may show the passwords of the demo and
-  operator accounts, which are random for each codespace.
+- **Ports stay private**, and everything listens on the loopback interface only. So the start page may show the password of the demo account,
+  which is random for each codespace. Scripts of the app cannot read that page. The operator's password is only in the terminal.
 - **A centre from the start**, made through the public API the way people do it. Consents are left to the person.
 - **Off**: observability, GitOps and signature checks, backups and the loader of food databases. Appointments work, but no sound or picture:
   their media needs a port that the tunnel does not carry.

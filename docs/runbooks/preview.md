@@ -19,16 +19,21 @@ Free each month: 120 core hours, which is 30 hours on the 4 cores that this need
    `https://<name>-8080.app.github.dev/start`. The terminal of the editor also shows this link.
 3. The start page tells how far it is. The first start takes about 15 minutes. When Vivara is ready it has a button to open it, and the password.
 4. Sign in as `demo@vivara.localhost`. This account is the administrator of the centre "Vivara Demo".
+   To create more centres: `tools/scripts/preview.sh passwords` in the terminal prints the password of `operator`.
 
 Until the first minutes are over the address may not answer: reload it. Keep the tab of the editor open. Only what happens there counts
 as use, and after 30 minutes without it the codespace pauses. You can choose up to 240 minutes at <https://github.com/settings/codespaces>.
 
-## Pause, go on, throw away
+## Finish: delete or stop
 
-At <https://github.com/codespaces>, in the menu of the codespace: **Stop codespace** when you are done, because running time counts even if you do
-nothing. Open it again to go on, which takes about five minutes: accounts
-and data are still there, only the mails are gone. **Delete** it when you no longer need it, because its storage counts as
-well. GitHub deletes it itself after 30 days without use.
+Nothing starts by itself: there is no prebuild and no schedule. Do not set up a prebuild for this repository, because it uses storage.
+At <https://github.com/codespaces>, in the menu of the codespace:
+
+- **Delete**, the normal end of a quick try. It uses nothing any more. The next one starts from the beginning, in about 15 minutes.
+- **Stop codespace**, to go on another day. Only its storage still counts, about 12 of the 15 free GB. Open it again to go on, which takes about
+  five minutes: accounts and data are still there, only the mails are gone.
+
+Forgotten? It stops after 30 minutes without use, and GitHub deletes it 30 days later.
 
 ## What is off
 
@@ -40,4 +45,4 @@ sound or picture. Payments, food photos and mails go to stand-ins inside the cod
 - The page says that it did not start: stop the codespace and open it again. Or type `tools/scripts/preview.sh up` in its terminal.
 - The app says that it is offline: the session of GitHub at this address ended. Open the start page again.
 - A new version: delete the codespace and create one. A running one keeps what it has.
-- **Never make a port public.** The start page shows passwords.
+- **Never make a port public.** The start page shows a password.

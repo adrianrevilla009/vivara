@@ -75,7 +75,9 @@ test('a mail arrives and leads back to the one address', async ({ page, baseURL 
 
   await page.goto('https://demo-8025.app.github.test/')
   await page.getByText('Reset password').first().click()
-  await expect(page.getByText('demo@vivara.localhost').first()).toBeVisible()
+  // On a phone the open mail hides the list, which names the address as well.
+  const receiver = page.getByText('demo@vivara.localhost').filter({ visible: true })
+  await expect(receiver.first()).toBeVisible()
   const newest = await page.goto('https://demo-8025.app.github.test/api/v1/message/latest')
   expect(((await newest?.json()) as { Text: string }).Text).toContain(
     `${baseURL}/realms/vivara/login-actions/`,

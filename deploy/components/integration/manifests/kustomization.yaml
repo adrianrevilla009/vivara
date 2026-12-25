@@ -18,4 +18,4 @@ resources:
 images:
   - name: integration
     newName: ghcr.io/adrianrevilla009/vivara/integration
-    digest: sha256:4fcf0a3219cfbfcc0030d58f43906d4defe459d2097abcbf366579f99cd81fe6
+    digest: sha256:510546df5567e7a04a101a4dca79960067e94eba8c63f3edfda5a00d316c7971

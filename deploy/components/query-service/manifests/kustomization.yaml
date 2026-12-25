@@ -18,4 +18,4 @@ resources:
 images:
   - name: query-service
     newName: ghcr.io/adrianrevilla009/vivara/query-service
-    digest: sha256:e798802af0ecb6c242fdf4431c082f100d0dbeed0bd41e4478546d28cf7385aa
+    digest: sha256:36db0958debd1657d2d724d2db18efdc272a34b875d03a205521d6f5eff8852a

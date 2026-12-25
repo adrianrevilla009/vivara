@@ -1,0 +1,34 @@
+name: preview
+description: The app to try out in a free GitHub Codespace (16 GB), without observability, GitOps and backups
+components:
+  - envoy-gateway
+  - cnpg-operator
+  - postgres
+  - valkey
+  - mailpit
+  - keycloak
+  - strimzi-operator
+  - kafka
+  - debezium-connect
+  - argo-rollouts
+  - audit
+  - identity
+  - tenant
+  - web
+  - food-catalog
+  - nutrition
+  - query-service
+  - booking
+  - notification
+  - stripe-fake
+  - billing
+  - model-fake
+  - photo-analysis
+  - training
+  - mongodb
+  - chat
+  - livekit
+  - video-sessions
+  - webhook-fake
+  - integration
+  - reference

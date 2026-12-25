@@ -6,6 +6,10 @@ release separately.
 
 ## Unreleased
 
+### After the plan
+
+- feat(preview): try the app in a free codespace, also from a phone
+
 ### Phase 9: Hardening
 
 - docs(plan): the exit gate of phase 9 and its evidence

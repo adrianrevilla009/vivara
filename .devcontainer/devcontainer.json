@@ -1,0 +1,18 @@
+// A free place to try Vivara from any browser, also a phone (docs/runbooks/preview.md, ADR 0021).
+{
+  "name": "Vivara preview",
+  "image": "mcr.microsoft.com/devcontainers/base:3.0.9-ubuntu24.04",
+  "features": {
+    "ghcr.io/devcontainers/features/docker-in-docker:4.1.4": {"moby": false}
+  },
+  "hostRequirements": {"cpus": 4, "memory": "16gb", "storage": "32gb"},
+  // Private by default: only the person who made the codespace can open them. Never make them public.
+  "forwardPorts": [8080, 8025],
+  "portsAttributes": {
+    "8080": {"label": "Vivara", "protocol": "http", "onAutoForward": "notify"},
+    "8025": {"label": "Mail", "protocol": "http", "onAutoForward": "silent"}
+  },
+  "otherPortsAttributes": {"onAutoForward": "ignore"},
+  // Also after a pause: it starts what is missing and leaves the rest alone.
+  "postStartCommand": "tools/scripts/preview.sh up"
+}

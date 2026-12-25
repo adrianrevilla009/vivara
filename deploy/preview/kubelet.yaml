@@ -1,0 +1,4 @@
+# Only for hosts that still have cgroup v1, where the kubelet refuses to start otherwise (preview.sh).
+apiVersion: kubelet.config.k8s.io/v1beta1
+kind: KubeletConfiguration
+failCgroupV1: false

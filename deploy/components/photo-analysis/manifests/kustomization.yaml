@@ -18,4 +18,4 @@ resources:
 images:
   - name: photo-analysis
     newName: ghcr.io/adrianrevilla009/vivara/photo-analysis
-    digest: sha256:22376fe412252407e32db0f677478ec93de60f314b8d0d2e1bfc3dd8ae716fd6
+    digest: sha256:a650864b39e66dc93e9dc355867f58615c03c419d31a911d4a1c568baba08f2e

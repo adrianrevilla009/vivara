@@ -15,11 +15,16 @@ sign_in
 accepted() { [[ $(status "$app/api/$service/v1/items") == 200 ]]; }
 eventually 60 accepted || fail "the API refuses the token"
 without_person_limit "$service"
+say "an address that is too long gets a problem, not a page of the server"
+long=$(printf 'x%.0s' {1..20000})
+answer=$(api -o /dev/null -w '%{http_code} %{content_type}' "$app/api/$service/v1/items?cursor=$long")
+[[ $answer == "414 application/problem+json" ]] || fail "a very long address answers $answer"
 say "fuzz $service"
 # Tokens live five minutes, so the run stops well before that. The gateway
 # certificate is self-signed in CI. It writes only to the demo tenant.
 SCHEMATHESIS_HOOKS="$(dirname "${BASH_SOURCE[0]}")/fuzz_hooks.py" \
-  schemathesis run "$(dirname "${BASH_SOURCE[0]}")/../../contracts/openapi/$service/v1.yaml" \
+  schemathesis --config-file "$(dirname "${BASH_SOURCE[0]}")/schemathesis.toml" \
+  run "$(dirname "${BASH_SOURCE[0]}")/../../contracts/openapi/$service/v1.yaml" \
   --url "$app/api/$service" --tls-verify false --header "$(cat "$work/auth")" \
   --exclude-checks unsupported_method --max-examples 100 --max-time 180 --continue-on-failure --no-color --generation-database none
 accepted || fail "the token stopped working during the run"

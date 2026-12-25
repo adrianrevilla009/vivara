@@ -63,3 +63,14 @@ spec:
         body:
           type: Inline
           inline: '{"type":"https://github.com/adrianrevilla009/vivara/problems/platform.unavailable","title":"Service unavailable","status":504,"detail":"The answer took too long. Try again in a moment.","code":"platform.unavailable"}'
+    # The server refuses a very long address before the service sees it, with a page of its own.
+    - match:
+        statusCodes: [{type: Value, value: 414}]
+        responseHeaders:
+          - name: content-type
+            value: {type: Prefix, value: text/html}
+      response:
+        contentType: application/problem+json
+        body:
+          type: Inline
+          inline: '{"type":"https://github.com/adrianrevilla009/vivara/problems/platform.request-too-long","title":"Request too long","status":414,"detail":"The address of the request is too long.","code":"platform.request-too-long"}'

@@ -15,10 +15,15 @@ sign_in
 accepted() { [[ $(status "$app/api/$service/v1/items") == 200 ]]; }
 eventually 60 accepted || fail "the API refuses the token"
 without_person_limit "$service"
-say "an address that is too long gets a problem, not a page of the server"
-long=$(printf 'x%.0s' {1..20000})
-answer=$(api -o /dev/null -w '%{http_code} %{content_type}' "$app/api/$service/v1/items?cursor=$long")
-[[ $answer == "414 application/problem+json" ]] || fail "a very long address answers $answer"
+say "a request that is too long gets a problem, not a page of the server"
+refused() { # status, length of the query
+  local answer
+  answer=$(api -o /dev/null -w '%{http_code} %{content_type}' "$app/api/$service/v1/items?cursor=$(printf '%*s' "$2" '' | tr ' ' x)")
+  [[ $answer == "$1 application/problem+json" ]] || fail "a query of $2 characters answers $answer"
+}
+# The server reads 8 KB: here the headers no longer fit, there the address alone.
+refused 400 8000
+refused 414 20000
 say "fuzz $service"
 # Tokens live five minutes, so the run stops well before that. The gateway
 # certificate is self-signed in CI. It writes only to the demo tenant.

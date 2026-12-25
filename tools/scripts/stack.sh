@@ -225,7 +225,12 @@ cmd_render() {
 # Core kinds must match the pinned Kubernetes version's schemas; custom
 # resources use the community CRD catalog at a pinned commit and are skipped
 # (and listed) when it has no schema for them.
-crd_catalog="https://raw.githubusercontent.com/datreeio/CRDs-catalog/$CRD_CATALOG_REF"
+# Each kind is asked for in the one place that can have it: the cache does not keep that a schema is missing.
+builtin=("" v1 apps autoscaling batch policy {admissionregistration,apiregistration,certificates,coordination,discovery}.k8s.io
+  {events,networking,node,rbac.authorization,scheduling,storage}.k8s.io)
+schemas="https://raw.githubusercontent.com/{{if or$(printf ' (eq .Group "%s")' "${builtin[@]}")}}"
+schemas+='yannh/kubernetes-json-schema/master/{{.NormalizedKubernetesVersion}}-standalone{{.StrictSuffix}}/{{.ResourceKind}}{{.KindSuffix}}'
+schemas+="{{else}}datreeio/CRDs-catalog/$CRD_CATALOG_REF/{{.Group}}/{{.ResourceKind}}_{{.ResourceAPIVersion}}{{end}}.json"
 validate() {
   local report wait cache=$repo_root/.cache/schemas
   mkdir -p "$cache"
@@ -235,8 +240,7 @@ validate() {
     report=$(kubeconform -strict -verbose -output json -ignore-missing-schemas -skip CustomResourceDefinition \
       -cache "$cache" \
       -kubernetes-version "$(sed -E 's/^v//; s/-.*//' <<<"$K3S_VERSION")" \
-      -schema-location default \
-      -schema-location "$crd_catalog/{{.Group}}/{{.ResourceKind}}_{{.ResourceAPIVersion}}.json" \
+      -schema-location "$schemas" \
       "$1") && break
     if [[ $wait == 0 || $report != *"failed downloading schema"* ]]; then
       echo "$report" >&2

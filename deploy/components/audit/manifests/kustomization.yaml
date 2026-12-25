@@ -18,4 +18,4 @@ resources:
 images:
   - name: audit
     newName: ghcr.io/adrianrevilla009/vivara/audit
-    digest: sha256:d10d185cf64a737b9e840d4b567e4659ee19834fbd61dae49c2eb660d0596800
+    digest: sha256:9febf7a306f92b80945d43f19d2cc96e8a16a89dd69ab228bccb79fff73cc6bc

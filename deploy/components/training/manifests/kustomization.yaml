@@ -18,4 +18,4 @@ resources:
 images:
   - name: training
     newName: ghcr.io/adrianrevilla009/vivara/training
-    digest: sha256:55ca4351e5836cf69f93a09098205db93be765d7dc3787d5fd5fbc884cee1cc9
+    digest: sha256:13e72c4b58a44d32f66363d1875817402ca3114210abb2790c6f633c3cc50282

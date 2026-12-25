@@ -18,4 +18,4 @@ resources:
 images:
   - name: video-sessions
     newName: ghcr.io/adrianrevilla009/vivara/video-sessions
-    digest: sha256:2d7be3bf87cca54eaeff184f3b80f4c75673f59638956e26eff488afd2aafb1c
+    digest: sha256:e816d72dcbe7b31e78ba7d5019c1399f4b20eac45a34a14fc7712a59c0e7613c

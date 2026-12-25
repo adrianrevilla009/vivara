@@ -7,13 +7,14 @@ work=${work:-/work}
 bucket=$STORE_URL/backups
 umask 077
 printf 'user = "%s:%s"\naws-sigv4 = "aws:amz:us-east-1:s3"\n' "$STORE_ID" "$STORE_KEY" >/tmp/access
-s3() { curl -sS --fail-with-body --retry 3 --max-time 600 -K /tmp/access "$@"; }
+# The network lets a new pod out only after some seconds, and refuses it until then.
+s3() { curl -sS --fail-with-body --retry 8 --retry-connrefused --retry-max-time 120 --max-time 600 -K /tmp/access "$@"; }
 stamp() { date -u -d "@$1" +%Y%m%dT%H%M%SZ; }
 before() { awk 'BEGIN { exit !(ARGV[1] "" < ARGV[2] "") }' "$1" "$2"; }
 # list <prefix> [after]: up to a thousand names, oldest first
 list() {
-  s3 "$bucket?list-type=2&prefix=mongodb/$1${2:+&start-after=mongodb/$2}" |
-    tr '<' '\n' | sed -n 's/^Key>mongodb\///p'
+  answer=$(s3 "$bucket?list-type=2&prefix=mongodb/$1${2:+&start-after=mongodb/$2}") || return 1
+  printf '%s\n' "$answer" | tr '<' '\n' | sed -n 's/^Key>mongodb\///p'
 }
 
 put() {
@@ -49,7 +50,8 @@ JSON
 get() {
   until=${1:-$(date +%s)}
   end=$(stamp "$until")
-  full=$(list full- | while read -r it; do before "full-$end.gz" "$it" || echo "$it"; done | tail -n 1)
+  all=$(list full-)
+  full=$(for it in $all; do before "full-$end.gz" "$it" || echo "$it"; done | tail -n 1)
   [ -n "$full" ] || { echo "there is no copy from before $end" >&2; exit 1; }
   echo "$full"
   s3 -o "$work/$full" "$bucket/mongodb/$full"

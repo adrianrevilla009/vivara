@@ -79,8 +79,15 @@ again() {
 }
 # finished <namespace> <job>
 finished() {
-  k -n "$1" wait "job/$2" --for=condition=Complete --timeout 900s ||
-    { k -n "$1" logs "job/$2" --all-containers --tail 50 >&2; return 1; }
+  local ended='{.status.conditions[?(@.status=="True")].type}' end=$((SECONDS + 900))
+  until [[ $(k -n "$1" get "job/$2" -o jsonpath="$ended") == *Complete* ]]; do
+    if [[ $(k -n "$1" get "job/$2" -o jsonpath="$ended") == *Failed* ]] || ((SECONDS > end)); then
+      echo "job $2 did not finish" >&2
+      k -n "$1" logs "job/$2" --all-containers --tail 50 >&2 || true
+      return 1
+    fi
+    sleep 3
+  done
 }
 # Copies of a half restored MongoDB would be taken for good ones.
 copies() {

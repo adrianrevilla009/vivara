@@ -221,7 +221,7 @@ paths:
     put:
       operationId: reportMessage
       summary: Report a message to who moderates
-      description: They see this message and the reason, not who reported it and not the rest of the conversation.
+      description: They see this message and the reason, not who reported it and not the rest of the conversation. `chat.too-many-reports` when twenty of the caller wait for a decision.
       tags: [moderation]
       parameters:
         - { $ref: "#/components/parameters/Id" }

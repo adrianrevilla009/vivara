@@ -153,6 +153,9 @@ interface Reports {
     /** One reason for each reporter; the newest counts. A message about which was decided stays decided. */
     fun add(report: NewReport)
 
+    /** How many wait for a decision that this person made. */
+    fun countOpenOf(reporter: ActorId): Int
+
     /** Without a decision, the oldest first. */
     fun open(limit: Int): List<ReportedMessage>
 

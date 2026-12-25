@@ -65,10 +65,14 @@ jobs:
       - name: Keycloak and Mailpit answer through the gateway
         run: |
           curl -fsS --retry 10 --retry-delay 3 --retry-connrefused -H 'Host: mail.vivara.localhost' http://127.0.0.1/api/v1/info >/dev/null
-          curl -fsS --retry 10 --retry-delay 3 --retry-connrefused -H 'Host: auth.vivara.localhost' \
-            http://127.0.0.1/realms/vivara/.well-known/openid-configuration | grep '"issuer"' >/dev/null
-          curl -fsSk --retry 5 --resolve auth.vivara.localhost:443:127.0.0.1 \
-            https://auth.vivara.localhost/realms/vivara/.well-known/openid-configuration | grep '"issuer"' >/dev/null
+          curl -fsSk --retry 10 --retry-delay 3 --retry-connrefused --resolve auth.vivara.localhost:443:127.0.0.1 \
+            https://auth.vivara.localhost/realms/vivara/.well-known/openid-configuration |
+            grep '"issuer":"https://auth.vivara.localhost/realms/vivara"' >/dev/null
+          # Passwords never travel in the clear, and nobody outside reaches the console.
+          status() { curl -sk -o /dev/null -w '%{http_code}' --resolve auth.vivara.localhost:443:127.0.0.1 "$@"; }
+          status -H 'Host: auth.vivara.localhost' http://127.0.0.1/realms/vivara/account | grep -x 404
+          status https://auth.vivara.localhost/admin/ | grep -x 404
+          status https://auth.vivara.localhost/realms/master/.well-known/openid-configuration | grep -x 404
       - name: Switch the group on
         if: matrix.components != ''
         env:

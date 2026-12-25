@@ -71,5 +71,14 @@ class IntegrationTest {
         shouldThrow<IllegalArgumentException> { webhook.copy(topics = emptySet()) }
         shouldThrow<IllegalArgumentException> { Address.parse("https://example.com/" + "a".repeat(500)) }
         "${webhook.address}" shouldBe "https://example.com/a?b=c"
+        "${KeyName("a".repeat(80))}" shouldBe "a".repeat(80)
+        val longest = "https://example.com/".padEnd(500, 'a')
+        "${Address.parse(longest)}" shouldBe longest
+    }
+
+    @Test
+    fun `a key can be allowed nothing that belongs to one person`() {
+        Grant.entries.map { it.permission.value } shouldBe
+            listOf("members:read", "classes:manage", "bookings:manage", "credits:manage")
     }
 }

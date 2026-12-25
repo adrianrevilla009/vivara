@@ -37,6 +37,16 @@ class AnalysisTest {
     }
 
     @Test
+    fun `the limits themselves are allowed, and costs add up`() {
+        listOf(0, 100).map { Confidence(it).percent } shouldBe listOf(0, 100)
+        shouldThrow<IllegalArgumentException> { Confidence(-1) }
+        (Micros.NOTHING + Micros(3) + Micros(4)).value shouldBe 7
+        Reading("model", "food-photo/v1", List(12) { candidate("Egg", 60) }, Effort(5, 1, 2, Micros(3)))
+            .candidates.size shouldBe 12
+        Verdict(List(24) { eaten(null, "Rice", 1) }, now).eaten.size shouldBe 24
+    }
+
+    @Test
     fun `a sentence has a few words and may have lines`() {
         Sentence.of(" two eggs\nand bread ")?.value shouldBe "two eggs\nand bread"
         Sentence.of("x".repeat(500))?.value?.length shouldBe 500

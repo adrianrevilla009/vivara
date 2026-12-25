@@ -304,6 +304,7 @@ class MongoTest {
         }
 
         val open = run { reports.open(9) }.single()
+        run { listOf(leo.id, eva.id, ActorId.new()).map(reports::countOpenOf) } shouldBe listOf(1, 1, 0)
         open.id shouldBe first.id
         open.number shouldBe 7
         open.hidden.shouldBeNull()
@@ -311,6 +312,7 @@ class MongoTest {
         run {
             reports.decide(first.id, hidden = true, eva.id, NOW)
             reports.find(first.id)?.hidden shouldBe true
+            reports.countOpenOf(leo.id) shouldBe 0
         }
         run { reports.open(9) }.shouldBeEmpty()
     }

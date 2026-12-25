@@ -121,6 +121,8 @@ class MongoReports(
         all.change(message, combine(first, reason), orAdd = true)
     }
 
+    override fun countOpenOf(reporter: ActorId) = all.count(and(OPEN, exists("reasons.$reporter"))).toInt()
+
     override fun open(limit: Int) =
         all
             .find(OPEN)

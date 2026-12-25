@@ -222,6 +222,8 @@ class ReportsInMemory : Reports {
         all[message] = row.copy(reasons = row.reasons + (report.reporter to report.reason))
     }
 
+    override fun countOpenOf(reporter: ActorId) = all.values.count { it.hidden == null && reporter in it.reasons }
+
     override fun open(limit: Int) = every().filter { it.hidden == null }
 
     private fun every() =

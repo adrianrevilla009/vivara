@@ -36,6 +36,17 @@ class JdbcAppointments(
         now: Instant,
     ): List<Appointment> = list("starts_at > :since AND status = 'BOOKED'", person, now)
 
+    override fun countMade(
+        client: ActorId,
+        since: Instant,
+    ): Int =
+        jdbc
+            .sql("SELECT count(*) FROM appointment WHERE client = :client AND booked_at > :since")
+            .param("client", client.value)
+            .param("since", since.sql())
+            .query(Int::class.java)
+            .single()
+
     override fun unfinished(person: ActorId): List<Appointment> =
         list("ends_at > :since AND status IN ('BOOKED', 'OPEN')", person, Instant.EPOCH)
 
@@ -70,14 +81,17 @@ class JdbcAppointments(
             .query { row, _ -> Busy(row.instant("begins"), row.instant("ends")) }
             .list()
 
-    override fun add(appointment: Appointment): Boolean {
+    override fun add(
+        appointment: Appointment,
+        now: Instant,
+    ): Boolean {
         jdbc
             .sql(
                 """
                 INSERT INTO appointment (id, tenant_id, professional, professional_name, client, client_name, title,
-                  time_zone, starts_at, ends_at, questions, status, revision)
+                  time_zone, starts_at, ends_at, questions, status, revision, booked_at)
                 VALUES (:id, $TENANT, :professional, :professionalName, :client, :clientName, :title,
-                  :zone, :starts, :ends, :questions::jsonb, :status, :revision)
+                  :zone, :starts, :ends, :questions::jsonb, :status, :revision, :now)
                 """.trimIndent(),
             ).param("id", appointment.id.value)
             .param("professional", appointment.professional.id.value)
@@ -91,30 +105,15 @@ class JdbcAppointments(
             .param("questions", appointment.questions.toJson())
             .param("status", appointment.status.name)
             .param("revision", appointment.revision)
+            .param("now", now.sql())
             .update()
-        val free = listOf(appointment.professional.id, appointment.client.id).count { attend(appointment, it) }
+        val free = listOf(appointment.professional.id, appointment.client.id).count { jdbc.attend(appointment, it) }
         if (free < 2) {
             // Its attendances go with it. The refusal keeps the transaction and its other work alive.
             jdbc.sql("DELETE FROM appointment WHERE id = :id").param("id", appointment.id.value).update()
         }
         return free == 2
     }
-
-    private fun attend(
-        appointment: Appointment,
-        person: ActorId,
-    ): Boolean =
-        jdbc
-            .sql(
-                """
-                INSERT INTO attendance (appointment_id, tenant_id, person_id, period)
-                VALUES (:id, $TENANT, :person, tstzrange(:starts, :ends)) ON CONFLICT DO NOTHING
-                """.trimIndent(),
-            ).param("id", appointment.id.value)
-            .param("person", person.value)
-            .param("starts", appointment.startsAt.sql())
-            .param("ends", appointment.endsAt.sql())
-            .update() == 1
 
     /** Only the state of an appointment changes. Once it is over, its time is free again. */
     override fun save(appointment: Appointment) {
@@ -173,6 +172,21 @@ class JdbcRoomBook(
         const val LEFT = "status <> 'OPEN' AND room_since < now() - interval '2 minutes'"
     }
 }
+
+private fun JdbcClient.attend(
+    appointment: Appointment,
+    person: ActorId,
+): Boolean =
+    sql(
+        """
+        INSERT INTO attendance (appointment_id, tenant_id, person_id, period)
+        VALUES (:id, $TENANT, :person, tstzrange(:starts, :ends)) ON CONFLICT DO NOTHING
+        """.trimIndent(),
+    ).param("id", appointment.id.value)
+        .param("person", person.value)
+        .param("starts", appointment.startsAt.sql())
+        .param("ends", appointment.endsAt.sql())
+        .update() == 1
 
 private fun JdbcClient.one(
     sql: String,

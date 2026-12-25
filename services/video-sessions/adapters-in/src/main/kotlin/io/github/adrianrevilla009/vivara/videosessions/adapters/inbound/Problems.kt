@@ -40,7 +40,7 @@ internal fun problem(refusal: Refusal): PlatformException =
         }
 
         Refusal.TOO_MANY -> {
-            conflict("too-many") saying "You have as many coming appointments as you can have."
+            conflict("too-many") saying "You have as many appointments as you can have, or made too many today."
         }
 
         Refusal.NOT_A_MEMBER -> {

@@ -57,6 +57,12 @@ jobs:
             maven-pr-check-${{ hashFiles('**/pom.xml', '.mvn/wrapper/maven-wrapper.properties') }}
             maven-${{ github.workflow }}-
             maven-
+      # GitHub turns runners away that ask for the schemas of the manifests too often.
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .cache/schemas
+          key: schemas-${{ hashFiles('tools/versions.env', 'tools/scripts/stack.sh', 'deploy/**') }}
+          restore-keys: schemas-
       - name: Install tooling
         run: |
           tools/scripts/install-tools.sh

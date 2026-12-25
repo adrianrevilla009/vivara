@@ -15,6 +15,7 @@ spec:
         audiences: [vivara-api]
         remoteJWKS:
           uri: http://keycloak.vivara-keycloak.svc:8080/realms/vivara/protocol/openid-connect/certs
-        # Only the token of a tenant's key has this; errors.yaml counts by it.
+        # errors.yaml counts by them. Only the token of a tenant's key has the first.
         claimToHeaders:
           - {claim: key_of, header: x-vivara-key-of}
+          - {claim: sub, header: x-vivara-person}

@@ -29,10 +29,11 @@ fail() { echo "FAILED: $*" >&2; exit 1; }
 
 # eventually <seconds> <command...>
 eventually() {
-  local end=$((SECONDS + $1))
+  # The command sees the variables of its caller, and must not take this one for its own.
+  local _give_up=$((SECONDS + $1))
   shift
   until "$@"; do
-    ((SECONDS < end)) || return 1
+    ((SECONDS < _give_up)) || return 1
     sleep 3
   done
 }
@@ -70,6 +71,12 @@ sign_in() {
 
 api() { http -H "@$work/auth" "$@"; }
 status() { api -o /dev/null -w '%{http_code}' "$@"; }
+
+# One token stands in for many people here; the gateway would stop a single person.
+without_person_limit() {
+  k -n "vivara-$1" patch backendtrafficpolicy "$1" --type json -p '[{"op": "remove", "path": "/spec/rateLimit"}]'
+  sleep 5
+}
 
 grafana_login() {
   local password

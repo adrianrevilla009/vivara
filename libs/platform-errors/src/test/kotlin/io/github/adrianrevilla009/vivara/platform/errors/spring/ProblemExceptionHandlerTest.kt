@@ -15,6 +15,8 @@ import org.springframework.boot.test.context.SpringBootTest
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc
 import org.springframework.http.HttpStatus
 import org.springframework.http.MediaType
+import org.springframework.mock.web.MockHttpServletRequest
+import org.springframework.mock.web.MockHttpServletResponse
 import org.springframework.security.access.AccessDeniedException
 import org.springframework.security.authentication.AuthenticationServiceException
 import org.springframework.security.authentication.BadCredentialsException
@@ -22,6 +24,7 @@ import org.springframework.test.web.servlet.MockMvc
 import org.springframework.test.web.servlet.MvcResult
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post
+import org.springframework.test.web.servlet.request.RequestPostProcessor
 import org.springframework.validation.BeanPropertyBindingResult
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.PathVariable
@@ -104,6 +107,35 @@ class ProblemExceptionHandlerTest
                     "id" to "7",
                 )
         }
+
+        @Test
+        fun `a body of JSON has at most a megabyte, also when nobody says how long it is`() {
+            fun echo(
+                length: Int,
+                known: Boolean,
+            ): MvcResult {
+                val body = """{"a":"${"x".repeat(length - 8)}"}""".toByteArray()
+                val request = post("/echo").contentType(MediaType.APPLICATION_JSON).content(body)
+                val unknown =
+                    RequestPostProcessor { mocked ->
+                        object : MockHttpServletRequest(mocked.servletContext, "POST", "/echo") {
+                            override fun getContentLengthLong() = -1L
+                        }.apply {
+                            contentType = MediaType.APPLICATION_JSON_VALUE
+                            setContent(body)
+                        }
+                    }
+                return mvc.perform(if (known) request else request.with(unknown)).andReturn()
+            }
+            listOf(true, false).forEach { known ->
+                echo(JsonSize.LARGEST, known).response.let { it.status to it.contentLength() } shouldBe (200 to true)
+                val refused = echo(JsonSize.LARGEST + 1, known)
+                refused.response.status shouldBe 413
+                refused.json()["code"] shouldBe "platform.too-large"
+            }
+        }
+
+        private fun MockHttpServletResponse.contentLength() = contentAsByteArray.size == JsonSize.LARGEST
 
         @ParameterizedTest
         @CsvSource(

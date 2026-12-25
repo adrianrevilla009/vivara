@@ -60,7 +60,7 @@ class AskAboutFood(
         // Reading a photo takes memory, so it is not done for somebody who may not ask.
         val mayAsk = work.run(context.tenantId, context.person) { desk.consents.allowKeeping() }
         if (!mayAsk) return Outcome.failure(Refusal.NO_CONSENT)
-        val photo = photos.prepare(file) ?: return Outcome.failure(Refusal.NO_PHOTO)
+        val photo = photos.prepare(context.person, file) ?: return Outcome.failure(Refusal.NO_PHOTO)
         val content = "${language.code} ${digest(photo.jpeg)}"
         return ask(context, key, Kind.PHOTO, content) { id, fingerprint ->
             Outcome.success(

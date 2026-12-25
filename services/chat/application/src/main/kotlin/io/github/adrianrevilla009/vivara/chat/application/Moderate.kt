@@ -34,11 +34,20 @@ class Moderate(
             conversations.asMember(people, context, id).flatMap { conversation ->
                 val message = messages.find(id, number)?.takeIf { it.text != null && it.author != context.person }
                 val from = checkNotNull(conversation.member(context.person)).from
-                if (message == null || number < from) {
-                    refused(Refusal.NOT_FOUND)
-                } else {
-                    reports.add(NewReport(ReportId(ids.next()), id, number, context.person, reason, time.now()))
-                    Outcome.success(Unit)
+                when {
+                    message == null || number < from -> {
+                        refused(Refusal.NOT_FOUND)
+                    }
+
+                    // Who decides sees the oldest first; nobody may hide a new one behind many others.
+                    reports.countOpenOf(context.person) >= MOST_OF_ONE -> {
+                        refused(Refusal.TOO_MANY_REPORTS)
+                    }
+
+                    else -> {
+                        reports.add(NewReport(ReportId(ids.next()), id, number, context.person, reason, time.now()))
+                        Outcome.success(Unit)
+                    }
                 }
             }
         }
@@ -93,7 +102,8 @@ class Moderate(
         conversations.find(report.conversation)?.let { conversations.save(it.copy(moderated = it.moderated + 1)) }
     }
 
-    private companion object {
-        const val MOST = 100
+    companion object {
+        private const val MOST = 100
+        const val MOST_OF_ONE = 20
     }
 }

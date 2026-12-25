@@ -49,6 +49,7 @@ const known = {
   'video-sessions.consent-needed': 'problem.clientConsent',
   'video-sessions.rooms-away': 'problem.roomsAway',
   'chat.too-fast': 'problem.chatTooFast',
+  'chat.too-many-reports': 'problem.chatTooManyReports',
   'chat.full': 'problem.chatFull',
   'chat.nobody-there': 'problem.chatNobodyThere',
   'training.consent-needed': 'problem.consentNeeded',

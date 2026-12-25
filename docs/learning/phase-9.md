@@ -36,14 +36,45 @@
   key.
 - **A service worker is a program that outlives the page.** It decides about every request, so it should say early which ones it leaves alone.
 
+## Backups and restore
+
+- **A backup nobody restored is a hope.** The drill deletes everything and compares every table, on every change that could break it.
+- **Two numbers matter:** how much may be lost (recovery point) and how long it may take (recovery time). The log decides the first, the
+  size of the copy the second.
+- **A copy plus a log is a time machine.** The copy says where to begin, the log leads to any second after it.
+- **Restore a system, not a database.** The outbox connector remembers a place in a log that does not exist any more, consumers are
+  ahead of their own tables, and erased people are back. Each needs its own answer.
+- **Idempotent consumers pay off here.** Going back a few minutes in every topic is safe, so nobody has to find the exact place.
+- **An overlap is cheaper than precision.** Each part of the oplog holds fifteen minutes and is taken every five.
+
+## Load and crashes
+
+- **Measure from outside, compare inside.** Load tests say how fast answers come. Whether each confirmed entry exists once is
+  another question, and only the databases answer it.
+- **A budget belongs to a machine.** The same code is three times as slow on a busy neighbour, so the run writes down the machine too.
+- **Kill things while people work.** A restart without traffic proves nothing about what was half done.
+
+## Security and accessibility reviews
+
+- **Trusting a header is trusting the caller.** `X-Forwarded-Host` decides which address a mail links to. Fix the address, or remove the
+  header where the outside begins.
+- **Count what is skipped too.** To find the next entry of a zip, the one before it is unpacked, whoever wants it or not.
+- **Limits have an owner.** Each thing that costs time or reaches a person needs a number for one person, not only one for all,
+  or one person uses up everybody's.
+- **A checker finds rules, not people.** axe cannot see that a sticky header covers the focus. Pressing Tab through the page does.
+
 ## Try it locally
 
-1. `task stack:up -- integration web`, then "Other tools" in the menu of an administrator; the
+A cluster from before this phase does not know the client of `integration`: begin with `task cluster:reset`.
+
+1. `task stack:up -- booking integration web`, then "Other tools" in the menu of an administrator; the
    [how-to](../../services/integration/docs/how-to.md) has commands. The address
    `http://webhook-fake.vivara-webhook-fake.svc:8080/me` keeps what it gets.
 2. `task stack:up -- web` and some services, then sign in and use them.
 3. Open the menu with your initials, "Your data", and download the file.
 4. Do not delete the account `demo`: the cluster makes it only once. Invite yourself with another address, read the
-   mail at https://mail.vivara.localhost, and delete that one.
+   mail at https://mail.vivara.localhost, and delete that one. The answers of services that do not run on your laptop stay open; that is harmless.
 5. In the diary, "Keep the diary on this device", then switch the network off in the browser's developer tools and
    reload.
+6. `task stack:up -- backup`, write something, note the time in UTC, write something else, wait five minutes, then
+   `task restore -- <the time>`.

@@ -11,6 +11,15 @@ spec:
     - group: gateway.networking.k8s.io
       kind: HTTPRoute
       name: chat
+  rateLimit:
+    type: Local
+    local:
+      rules:
+        # Far more than somebody can click. Each service counts for itself.
+        - clientSelectors:
+            - headers:
+                - {name: x-vivara-person, type: Distinct}
+          limit: {requests: 600, unit: Minute}
   responseOverride:
     - match:
         statusCodes: [{type: Value, value: 401}]
@@ -22,6 +31,14 @@ spec:
         body:
           type: Inline
           inline: '{"type":"https://github.com/adrianrevilla009/vivara/problems/platform.unauthenticated","title":"Authentication required","status":401,"detail":"A valid access token is required.","code":"platform.unauthenticated"}'
+    - match:
+        statusCodes: [{type: Value, value: 429}]
+        responseHeaders: *text
+      response:
+        contentType: application/problem+json
+        body:
+          type: Inline
+          inline: '{"type":"https://github.com/adrianrevilla009/vivara/problems/platform.too-many-requests","title":"Too many requests","status":429,"detail":"A person may make 600 requests a minute. Try again later.","code":"platform.too-many-requests"}'
     - match:
         statusCodes: [{type: Value, value: 503}]
         responseHeaders: *text
@@ -46,3 +63,22 @@ spec:
         body:
           type: Inline
           inline: '{"type":"https://github.com/adrianrevilla009/vivara/problems/platform.unavailable","title":"Service unavailable","status":504,"detail":"The answer took too long. Try again in a moment.","code":"platform.unavailable"}'
+    # The server refuses a request that is too long before the service sees it, with a page of its own.
+    - match:
+        statusCodes: [{type: Value, value: 400}]
+        responseHeaders: &page
+          - name: content-type
+            value: {type: Prefix, value: text/html}
+      response:
+        contentType: application/problem+json
+        body:
+          type: Inline
+          inline: '{"type":"https://github.com/adrianrevilla009/vivara/problems/platform.invalid-request","title":"Invalid request","status":400,"detail":"The request could not be read. It may be too long.","code":"platform.invalid-request"}'
+    - match:
+        statusCodes: [{type: Value, value: 414}]
+        responseHeaders: *page
+      response:
+        contentType: application/problem+json
+        body:
+          type: Inline
+          inline: '{"type":"https://github.com/adrianrevilla009/vivara/problems/platform.request-too-long","title":"Request too long","status":414,"detail":"The address of the request is too long.","code":"platform.request-too-long"}'

@@ -264,7 +264,7 @@ class Kitchen {
 
     /** Any file but an empty one is a photo. */
     private val photos =
-        Photos { file ->
+        Photos { _, file ->
             opened++
             file.takeIf { it.isNotEmpty() }?.let(::Photo)
         }

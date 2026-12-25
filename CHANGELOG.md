@@ -8,6 +8,11 @@ release separately.
 
 ### Phase 9: Hardening
 
+- fix(security): fixed addresses for Keycloak, and limits for people, JSON, files, photos, mails and reports
+- test(web): every page with the keyboard alone and at 400% zoom
+- test(load): bookings and diaries under load, and crashes that lose nothing
+- test(e2e): all databases are lost and come back as of a moment in time
+- feat(backup): copies of PostgreSQL and MongoDB, and a restore that forgets erased people again
 - feat(web): the diary works without a connection
 - test(e2e): a program of a centre plans, hears what happens and has its limits
 - feat(web): keys, webhooks and a description of the public API

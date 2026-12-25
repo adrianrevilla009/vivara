@@ -178,6 +178,21 @@ interface Invitations {
     fun removeExpired(now: Instant)
 }
 
+/** Remembers for a day which mails left, by a fingerprint of their address. */
+fun interface SentMails {
+    /** Notes one more to [email], unless this tenant has sent [limit] or more in the day before [now]. */
+    fun mayLeave(
+        email: EmailAddress,
+        now: Instant,
+        limit: MailLimit,
+    ): Boolean
+}
+
+data class MailLimit(
+    val toOneAddress: Int,
+    val toAll: Int,
+)
+
 /** Delivers the link. Throws when the mail server does not take it. */
 fun interface InvitationMail {
     fun send(

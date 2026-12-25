@@ -5,15 +5,19 @@ Updated: 2026-12-24
 ## Current phase
 
 **Phase 9: Hardening and extras** ([plan](phase-9.md), ADRs [0017](../adr/0017-export-and-erasure.md),
-[0018](../adr/0018-public-api-and-webhooks.md) and [0019](../adr/0019-offline-diary.md)). Phases 1 to 8 are complete. The owner
+[0018](../adr/0018-public-api-and-webhooks.md), [0019](../adr/0019-offline-diary.md) and [0020](../adr/0020-backups-and-restore.md)). Phases 1 to 8 are complete. The owner
 asked on 2026-12-24 for all phases that are left (7, 8 and 9), without stops between them.
 
 ## Step in progress
 
-Step 9.5: backups and the restore drill ([brief](briefs/phase-9.md)), then load and resilience runs, the reviews and the exit gate.
+Step 9.7: the exit gate of phase 9 ([brief](briefs/phase-9.md)): `recovery`, `day` and `crashes` of `e2e`.
 
 ## Done
 
+- Step 9.7: [security review](../security/README.md) with nine findings fixed, and an accessibility audit of every page with
+  axe, the keyboard alone and 400% zoom.
+- Step 9.6: `load` (weekly, or by hand) runs food search, a day of bookings and diaries, and crashes under load.
+- Step 9.5: `backup` copies PostgreSQL and MongoDB; the `recovery` suite deletes everything and gets it back.
 - Step 9.4: the diary keeps days, foods and recipes on the device and sends entries once when the connection is back.
 - Steps 9.2 and 9.3: `integration` with keys for programs, limits at the gateway, signed webhooks and a page that documents
   the open operations.
@@ -50,7 +54,7 @@ Step 9.5: backups and the restore drill ([brief](briefs/phase-9.md)), then load 
 - Step 4.2: `booking` with places, weekly and single classes, bookings, waitlist, strikes,
   check-in and calendar file. Two hundred requests at once for one class fill exactly its seats.
 - Step 4.1: phase plan and ADR 0012.
-- Step 3.9: exit gate: the `nutrition` job of `e2e` and the weekly `food-load` workflow
+- Step 3.9: exit gate: the `nutrition` job of `e2e` and the weekly `load` workflow
   with 690,612 real foods; search p95 110 ms at 40 requests per second.
 - Step 3.8: diary, food search, recipes, targets and trends in the web app.
 - Step 3.7: `query-service` with the days of a period, goals and averages.
@@ -106,7 +110,7 @@ Step 9.5: backups and the restore drill ([brief](briefs/phase-9.md)), then load 
 
 ## Decisions pending
 
-None. ADRs 0001 to 0019 are accepted.
+None. ADRs 0001 to 0020 are accepted.
 
 ## Waiting for the owner (nothing blocks on it)
 
@@ -122,14 +126,15 @@ None. ADRs 0001 to 0019 are accepted.
 
 ## Known problems
 
+- What the security review left open, and what of it the owner decides: [list](../security/README.md#known-and-open).
 - The open model for photos guesses weights worse than a constant would
   ([report](../evaluation/README.md)). Before real users: a larger model on a graphics card, Claude, or no guess of the weight.
 - While a release of `booking` is a canary, the old version does not know that a class can cost
   credits and books it for free. Before real users: release first a version that knows prices, then set them.
-- New permissions of a role (phase 4: `classes:manage`, `bookings:manage`; phase 7: `appointments:manage`, `chat:moderate`; phase 8: `training:manage`) reach people who are
+- New permissions of a role (phase 4: `classes:manage`, `bookings:manage`; phase 7: `appointments:manage`, `chat:moderate`; phase 8: `training:manage`; phase 9: `integrations:manage`) reach people who are
   members already when they next choose their tenant. Before real users: write them to
   Keycloak for everybody when a release changes a role.
-- `food-load` depends on the machine CI gives it: p95 between 61 and 377 ms for the same
+- `load` depends on the machine CI gives it: p95 between 61 and 377 ms for the same
   code. When it fails, read the lines that begin with `machine:` and `database:` in its
   log before changing the search. Keep the budget at 200 ms.
 - `query-service` cannot rebuild days older than seven days from the topics, which do
@@ -147,7 +152,7 @@ None. ADRs 0001 to 0019 are accepted.
   a privacy policy are needed before real users. When a text changes, raise its
   version in the identity service and in `web/src/api/identity.ts` together.
 - A cluster created before phase 2 needs `task cluster:reset`: Keycloak moved to
-  PostgreSQL, and its realm files are imported only once.
+  PostgreSQL, and its realm files are imported only once. One from before phase 9 needs it too: the client of `integration` came then.
 - A role change reaches a token at most five minutes after Keycloak was updated,
   and that update waits while Kafka or Keycloak is down (ADR 0010).
 - Before real users: reconcile Keycloak accounts with memberships, and narrow
@@ -186,8 +191,9 @@ None. ADRs 0001 to 0019 are accepted.
 
 ## Next steps
 
-1. Steps 9.5 and 9.6: the `recovery`, `day` and `crashes` suites.
-2. Step 9.7: security review, accessibility audit and the exit gate of phase 9.
+1. Step 9.7: the exit gate of phase 9.
+2. Everything the plan asks for is then built. What real users need first is under "Known problems" and in the
+   [security review](../security/README.md).
 
 Beside that the owner decides on the text of the consent for health data (see Known problems), and looks at the
 new screens on a local cluster ([Try it locally](../learning/phase-3.md#try-it-locally)).

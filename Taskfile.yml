@@ -67,7 +67,7 @@ tasks:
       PITEST:
         sh: sed -n 's#.*<pitest-maven.version>\(.*\)</pitest.*#\1#p' parent/platform-parent/pom.xml
     # Full coordinates: the goal also visits modules that do not inherit platform-parent.
-    cmds: ['./mvnw -B -ntp test-compile org.pitest:pitest-maven:{{.PITEST}}:mutationCoverage']
+    cmds: ['./mvnw -B -ntp -fae test-compile org.pitest:pitest-maven:{{.PITEST}}:mutationCoverage']
 
   test:
     desc: Run the tooling tests (bats)
@@ -130,6 +130,15 @@ tasks:
   stack:profile:
     desc: 'Switch to a profile (min, dev, full), e.g. task stack:profile -- min'
     cmds: ['tools/scripts/stack.sh profile {{.CLI_ARGS}}']
+
+  backup:now:
+    desc: Make a whole copy of PostgreSQL and MongoDB now, besides the one of every night
+    cmds: [tools/scripts/backup-now.sh]
+
+  restore:
+    desc: 'Bring all databases back to a time or, without one, to the end of the log, e.g. task restore -- 2026-12-24T10:30:00Z'
+    prompt: What is in the databases now is lost. Go on?
+    cmds: ['tools/scripts/restore.sh {{.CLI_ARGS}}']
 
   stack:check:
     desc: Check component manifests and profiles, render every profile and validate it (no cluster)

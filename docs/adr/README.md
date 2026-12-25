@@ -25,3 +25,4 @@ change its decision: a new ADR supersedes it.
 | [0017](0017-export-and-erasure.md) | Export and erasure | Accepted |
 | [0018](0018-public-api-and-webhooks.md) | Public API and webhooks | Accepted |
 | [0019](0019-offline-diary.md) | The diary without a connection | Accepted |
+| [0020](0020-backups-and-restore.md) | Backups and restore | Accepted |

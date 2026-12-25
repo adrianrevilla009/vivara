@@ -1,0 +1,12 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: vivara-seaweedfs
+labels:
+  - pairs:
+      app.kubernetes.io/part-of: vivara
+      vivara.io/component: seaweedfs
+    includeSelectors: false
+resources:
+  - statefulset.yaml
+  - service.yaml
+  - networkpolicy.yaml

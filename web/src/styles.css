@@ -80,6 +80,10 @@
   * {
     @apply border-border outline-ring/50;
   }
+  html {
+    /* What gets the focus comes to rest below the bar at the top, not under it. */
+    scroll-padding-top: 5rem;
+  }
   body {
     @apply bg-background text-foreground antialiased;
     /* The typeface sets its spaces very narrow. */

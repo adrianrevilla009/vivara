@@ -137,7 +137,8 @@ class StoresTest
             work: () -> T?,
         ): T? = this.work.run(tenant) { Optional.ofNullable(work()) }.orElse(null)
 
-        private fun added(appointment: Appointment) = appointment.also { run { appointments.add(it) } shouldBe true }
+        private fun added(appointment: Appointment) =
+            appointment.also { run { appointments.add(it, now) } shouldBe true }
 
         @Test
         fun `an offer comes back as it was, for its tenant only`() {
@@ -191,7 +192,7 @@ class StoresTest
                     appointment(overlapping, client = eva, professional = ana),
                 )
             others.forEach {
-                run { appointments.add(it) } shouldBe false
+                run { appointments.add(it, now) } shouldBe false
                 maybe { appointments.find(it.id) } shouldBe null
             }
             // Ana is as free as before, and back to back is fine.
@@ -206,7 +207,7 @@ class StoresTest
 
             val got =
                 Executors.newFixedThreadPool(8).use { pool ->
-                    pool.invokeAll(wanted.map { Callable { run { appointments.add(it) } } }).map { it.get() }
+                    pool.invokeAll(wanted.map { Callable { run { appointments.add(it, now) } } }).map { it.get() }
                 }
 
             got.count { it } shouldBe 1
@@ -218,7 +219,7 @@ class StoresTest
 
             val got =
                 Executors.newFixedThreadPool(8).use { pool ->
-                    pool.invokeAll(wanted.map { Callable { run { appointments.add(it) } } }).map { it.get() }
+                    pool.invokeAll(wanted.map { Callable { run { appointments.add(it, now) } } }).map { it.get() }
                 }
 
             got.count { it } shouldBe 1

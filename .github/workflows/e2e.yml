@@ -3,8 +3,8 @@ name: e2e
 # The running system on k3d: login token, gateway, service, outbox, Debezium,
 # Kafka, read model, the web app in a browser, the trace in Grafana, and canary releases. Runs when
 # something a deployed service depends on changes. `nightly` calls it with
-# `full`, which adds API fuzzing and a passive security scan, and `food-load`
-# with `load`, which loads the real foods and searches them under load.
+# `full`, which adds API fuzzing and a passive security scan, and `load`
+# with `load`, which puts the system under load and lets parts of it crash.
 on:
   pull_request:
     paths:
@@ -25,7 +25,7 @@ on:
         type: boolean
         default: false
       load:
-        description: Only load the foods of the open databases and search them under load
+        description: Only the suites under load and with crashes
         type: boolean
         default: false
   workflow_dispatch:
@@ -42,13 +42,15 @@ jobs:
   e2e:
     name: ${{ matrix.name }}
     runs-on: ubuntu-24.04
-    timeout-minutes: ${{ inputs.load && 180 || 50 }}
+    timeout-minutes: ${{ inputs.load && 180 || matrix.minutes || 50 }}
     strategy:
       fail-fast: false
       matrix:
         include: >-
           ${{ fromJSON(inputs.load && '[
-            {"suite": "load", "name": "foods under load", "images": "food-catalog data-loader"}
+            {"suite": "load", "name": "foods under load", "images": "food-catalog data-loader"},
+            {"suite": "day", "name": "booking and diary under load", "images": "food-catalog nutrition query-service booking"},
+            {"suite": "crashes", "name": "crashes lose nothing", "images": "food-catalog nutrition query-service booking notification"}
           ]' || '[
             {"suite": "reference", "name": "reference service end to end", "images": "reference"},
             {"suite": "people", "name": "people and tenants end to end", "images": "reference web identity tenant audit", "leaves": "identity tenant audit"},
@@ -58,7 +60,8 @@ jobs:
             {"suite": "video", "name": "video sessions end to end", "images": "web identity tenant notification video-sessions", "leaves": "identity tenant notification video-sessions"},
             {"suite": "chat", "name": "chat end to end", "images": "web identity tenant notification chat", "leaves": "identity tenant notification chat"},
             {"suite": "training", "name": "training end to end", "images": "web identity tenant training", "leaves": "identity tenant training"},
-            {"suite": "public-api", "name": "public API end to end", "images": "web identity tenant booking integration", "leaves": "identity tenant integration"}
+            {"suite": "public-api", "name": "public API end to end", "images": "web identity tenant booking integration", "leaves": "identity tenant integration"},
+            {"suite": "recovery", "name": "backup and restore end to end", "images": "web identity tenant notification chat", "minutes": 75}
           ]') }}
     env:
       KUBECONFIG: ${{ github.workspace }}/.cache/kubeconfig
@@ -158,11 +161,24 @@ jobs:
           tools/scripts/stack.sh up booking
           tools/scripts/stack.sh up integration
           tools/scripts/stack.sh up web
+      - name: Switch on services with both databases, the web app and backups
+        if: matrix.suite == 'recovery'
+        run: |
+          tools/scripts/stack.sh up notification
+          tools/scripts/stack.sh up chat
+          tools/scripts/stack.sh up web
+          tools/scripts/stack.sh up backup
       - name: Switch on the food catalog and its loader
         if: matrix.suite == 'load'
         run: tools/scripts/stack.sh up food-catalog data-loader
+      - name: Switch on booking and the diary
+        if: matrix.suite == 'day' || matrix.suite == 'crashes'
+        run: tools/scripts/stack.sh up booking query-service
+      - name: Switch on messages
+        if: matrix.suite == 'crashes'
+        run: tools/scripts/stack.sh up notification
       - name: Install the browser
-        if: contains(fromJSON('["people", "nutrition", "booking", "commerce", "video", "chat", "training", "public-api"]'), matrix.suite)
+        if: contains(fromJSON('["people", "nutrition", "booking", "commerce", "video", "chat", "training", "public-api", "recovery"]'), matrix.suite)
         run: cd web && npx playwright install --with-deps chromium-headless-shell
       - name: An item reaches the read model as one trace
         if: matrix.suite == 'reference'
@@ -206,6 +222,11 @@ jobs:
         # As a step that fails, so that the diagnostics still run.
         timeout-minutes: 25
         run: tests/e2e/public-api.sh
+      - name: All databases are lost and come back as of a moment in time
+        if: matrix.suite == 'recovery'
+        # As a step that fails, so that the diagnostics still run.
+        timeout-minutes: 35
+        run: tests/e2e/recovery.sh
       - name: Somebody takes their data along and is forgotten
         if: matrix.leaves
         timeout-minutes: 10
@@ -219,6 +240,17 @@ jobs:
         run: |
           tools/scripts/install-tools.sh k6
           PATH="$HOME/.local/share/vivara-tools/bin:$PATH" tests/load/food-search.sh
+      - name: People book and keep their diary under load (k6)
+        if: matrix.suite == 'day'
+        run: |
+          tools/scripts/install-tools.sh k6
+          PATH="$HOME/.local/share/vivara-tools/bin:$PATH" tests/load/day.sh
+      - name: Parts of the system crash while people use it (k6)
+        if: matrix.suite == 'crashes'
+        timeout-minutes: 50
+        run: |
+          tools/scripts/install-tools.sh k6
+          PATH="$HOME/.local/share/vivara-tools/bin:$PATH" tests/load/crashes.sh
       - name: Canary releases are promoted and aborted by their analysis
         if: matrix.suite == 'reference'
         run: tests/e2e/canary.sh reference
@@ -250,6 +282,10 @@ jobs:
           k -n vivara-model logs deploy/model-fake --tail=30 || true
           k -n vivara-stripe logs deploy/stripe-fake --tail=60 || true
           k -n vivara-webhook-fake logs deploy/webhook-fake --tail=30 || true
+          k -n vivara-postgres describe cluster.postgresql.cnpg.io,backups.postgresql.cnpg.io,pods | tail -n 150 || true
+          k -n vivara-postgres logs -l cnpg.io/cluster=vivara --all-containers --tail=60 --prefix || true
+          k -n vivara-backup get jobs,pods || true
+          k -n vivara-backup logs -l app.kubernetes.io/name=mongodb-backup --all-containers --tail=30 --prefix || true
           k -n vivara-mongodb describe pods | tail -n 60 || true
           k -n vivara-mongodb logs mongodb-0 --tail=60 || true
           k -n vivara-livekit describe pods,svc | tail -n 80 || true

@@ -109,7 +109,7 @@ paths:
       operationId: bookAppointment
       summary: Book a free slot of a professional
       description: >-
-        `video-sessions.slot-taken` when somebody was faster or the caller has another appointment then, `video-sessions.too-many` above ten coming appointments.
+        `video-sessions.slot-taken` when somebody was faster or the caller has another appointment then, `video-sessions.too-many` above ten coming appointments or twenty made in a day.
       tags: [appointments]
       parameters:
         - { $ref: "#/components/parameters/Key" }

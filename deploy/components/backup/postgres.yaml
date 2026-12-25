@@ -1,0 +1,16 @@
+# Merged into the Cluster `vivara` by after.sh. The operator hands this to Barman until its version 1.32;
+# then the Barman Cloud plugin takes over (ADR 0020).
+spec:
+  backup:
+    # A person who was erased stays in the backups for this long.
+    retentionPolicy: 14d
+    barmanObjectStore:
+      destinationPath: s3://backups/postgres
+      endpointURL: http://seaweedfs.vivara-seaweedfs.svc:8333
+      serverName: @archive@
+      s3Credentials:
+        accessKeyId: {name: backups, key: id}
+        secretAccessKey: {name: backups, key: key}
+      # The log goes out when 16 MB are full, and every five minutes at the latest.
+      wal: {compression: gzip}
+      data: {compression: gzip, immediateCheckpoint: true}

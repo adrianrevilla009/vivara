@@ -9,6 +9,7 @@ import io.github.adrianrevilla009.vivara.photoanalysis.domain.Grams
 import io.github.adrianrevilla009.vivara.photoanalysis.domain.Language
 import io.github.adrianrevilla009.vivara.photoanalysis.domain.Reading
 import io.github.adrianrevilla009.vivara.photoanalysis.domain.Sentence
+import io.github.adrianrevilla009.vivara.platform.kernel.id.ActorId
 import tools.jackson.module.kotlin.readValue
 import java.io.File
 import java.net.URI
@@ -113,7 +114,7 @@ private fun photosOf(
                 .map { Truth(listOf(it[1]), it[2].toDouble()) }
                 .filter { NO_NAME !in it.names }
         val file = URI("$DATASET/imagery/realsense_overhead/$dish/rgb.png").toURL().readBytes()
-        val photo = checkNotNull(PhotoFiles().prepare(file)) { "$dish has no photo" }
+        val photo = checkNotNull(PhotoFiles().prepare(ActorId.new(), file)) { "$dish has no photo" }
         Answered(dish, plate, row[2].toDouble(), ask(Question.OfPhoto(photo, Language.ENGLISH)))
     }
 }

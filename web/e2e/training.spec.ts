@@ -251,6 +251,7 @@ for (const [scheme, locale, text] of [
         ['hyrox', '/training/benchmarks/HYROX', 'HYROX'],
         ['programs', '/training/programs', text.programs.title],
         ['program', `/training/programs/${uuid(30)}`, 'Fuerza para principiantes'],
+        ['program-new', '/training/programs/new', text.programs.new],
         ['figures', '/figures', text.figures.title],
       ] as const
       for (const [name, path, heading] of screens) {

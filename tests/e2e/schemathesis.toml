@@ -1,0 +1,4 @@
+# The refusals that Schemathesis accepts for broken requests by default, and 414: a generated
+# query can be longer than what the server reads.
+[checks.negative_data_rejection]
+expected-statuses = ["400", "401", "403", "404", "405", "406", "409", "414", "415", "422", "428", "429", "5xx"]

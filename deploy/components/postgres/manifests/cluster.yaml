@@ -24,9 +24,11 @@ spec:
       max_replication_slots: "20"
   storage:
     size: 2Gi
+  # A dozen services keep connections open, each of some megabytes: with 384Mi the
+  # food search under load had the kernel end the whole server.
   resources:
     requests:
       cpu: 100m
-      memory: 256Mi
+      memory: 512Mi
     limits:
-      memory: 384Mi
+      memory: 1Gi

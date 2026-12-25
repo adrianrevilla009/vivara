@@ -80,3 +80,30 @@ spec:
           annotations:
             summary: '{{ $value }} person(s) wait for more than three days to be forgotten'
             description: A service does not answer. The runbook of the identity service says how to find out which.
+    # A store that was never switched on has no numbers, and nobody is told about it.
+    - name: backups
+      rules:
+        - alert: BackupTooOld
+          expr: >-
+            label_replace(time() - max(cnpg_collector_last_available_backup_timestamp > 0), "database", "PostgreSQL", "", "") > 26 * 3600
+            or
+            label_replace(time() - max(last_over_time(vivara_backup_finished_seconds{kind="full"}[6h])), "database", "MongoDB", "", "")
+            > 26 * 3600
+          for: 10m
+          labels: {severity: critical}
+          annotations:
+            summary: 'The newest whole copy of {{ $labels.database }} is {{ $value | humanizeDuration }} old'
+            description: There should be one every night. See the runbook about backups.
+        - alert: BackupLogStopped
+          # Prometheus remembers six hours here, so for MongoDB this ends by itself.
+          expr: >-
+            label_replace(max(cnpg_pg_stat_archiver_last_failed_time - cnpg_pg_stat_archiver_last_archived_time) > 0,
+            "database", "PostgreSQL", "", "")
+            or
+            label_replace(time() - max(last_over_time(vivara_backup_finished_seconds{kind="log"}[6h])) > 1200,
+            "database", "MongoDB", "", "")
+          for: 10m
+          labels: {severity: critical}
+          annotations:
+            summary: 'The changes of {{ $labels.database }} are not stored any more'
+            description: A disaster now costs more than the last minutes. See the runbook about backups.

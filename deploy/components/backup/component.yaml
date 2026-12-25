@@ -1,0 +1,11 @@
+name: backup
+description: Backups of PostgreSQL and MongoDB to the object store, by schedule and with the log in between
+group: data
+layer: optional
+namespace: vivara-backup
+needs: [postgres, mongodb, seaweedfs, kafka]
+memoryMi: 128
+prepare: prepare.sh
+manifests: manifests
+after: after.sh
+cleanup: cleanup.sh

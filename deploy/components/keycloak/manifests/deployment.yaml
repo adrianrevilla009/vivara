@@ -65,8 +65,15 @@ spec:
                 secretKeyRef: {name: keycloak-demo, key: password}
             - name: KC_HTTP_ENABLED
               value: "true"
-            - name: KC_HOSTNAME_STRICT
-              value: "false"
+            # Fixed, because Keycloak writes it into the links of its mails: otherwise whoever asks for a new
+            # password for somebody could choose where the link leads. Services still ask inside the cluster.
+            - name: KC_HOSTNAME
+              value: https://auth.vivara.localhost
+            - name: KC_HOSTNAME_BACKCHANNEL_DYNAMIC
+              value: "true"
+            # Not on the public route: kubectl -n vivara-keycloak port-forward deploy/keycloak 8080, then /admin
+            - name: KC_HOSTNAME_ADMIN
+              value: http://localhost:8080
             - name: KC_PROXY_HEADERS
               value: xforwarded
             - name: KC_HEALTH_ENABLED

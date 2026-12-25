@@ -122,3 +122,47 @@ tests:
             exp_annotations:
               summary: 2 person(s) wait for more than three days to be forgotten
               description: A service does not answer. The runbook of the identity service says how to find out which.
+  - name: nobody made a copy last night
+    interval: 1m
+    input_series:
+      - {series: 'cnpg_collector_last_available_backup_timestamp{pod="vivara-1"}', values: "60x1700"}
+      - {series: 'vivara_backup_finished_seconds{kind="full"}', values: "60x1200 72000x500"}
+      - {series: 'vivara_backup_finished_seconds{kind="log"}', values: "0+60x1700"}
+    alert_rule_test:
+      - {alertname: BackupTooOld, eval_time: 26h, exp_alerts: []}
+      - alertname: BackupTooOld
+        eval_time: 28h
+        exp_alerts:
+          - exp_labels: {severity: critical, database: PostgreSQL}
+            exp_annotations:
+              summary: The newest whole copy of PostgreSQL is 1d 3h 59m 0s old
+              description: There should be one every night. See the runbook about backups.
+      - {alertname: BackupLogStopped, eval_time: 28h, exp_alerts: []}
+  - name: the store does not take the log
+    interval: 1m
+    input_series:
+      - {series: 'cnpg_pg_stat_archiver_last_archived_time', values: "0+60x10 600x50"}
+      - {series: 'cnpg_pg_stat_archiver_last_failed_time', values: "-1x20 1200+60x40"}
+      - {series: 'vivara_backup_finished_seconds{kind="log"}', values: "0+60x10 _x50"}
+    alert_rule_test:
+      - {alertname: BackupLogStopped, eval_time: 25m, exp_alerts: []}
+      - alertname: BackupLogStopped
+        eval_time: 45m
+        exp_alerts:
+          - exp_labels: {severity: critical, database: PostgreSQL}
+            exp_annotations:
+              summary: The changes of PostgreSQL are not stored any more
+              description: A disaster now costs more than the last minutes. See the runbook about backups.
+          - exp_labels: {severity: critical, database: MongoDB}
+            exp_annotations:
+              summary: The changes of MongoDB are not stored any more
+              description: A disaster now costs more than the last minutes. See the runbook about backups.
+  - name: a cluster without backups
+    interval: 1m
+    input_series:
+      - {series: 'cnpg_collector_last_available_backup_timestamp{pod="vivara-1"}', values: "0x2200"}
+      - {series: 'cnpg_pg_stat_archiver_last_failed_time', values: "-1x2200"}
+      - {series: 'cnpg_pg_stat_archiver_last_archived_time', values: "-1x2200"}
+    alert_rule_test:
+      - {alertname: BackupTooOld, eval_time: 35h, exp_alerts: []}
+      - {alertname: BackupLogStopped, eval_time: 35h, exp_alerts: []}

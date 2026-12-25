@@ -309,6 +309,12 @@
           <argLine>@{argLine} -XX:+EnableDynamicAgentLoading</argLine>
           <!-- A jar module without tests would skip the JaCoCo check silently. -->
           <failIfNoTests>true</failIfNoTests>
+          <!-- A test that hangs ends with a picture of all threads, not with the time limit of the pipeline. -->
+          <systemPropertyVariables>
+            <junit.jupiter.execution.timeout.testable.method.default>5 m</junit.jupiter.execution.timeout.testable.method.default>
+            <junit.jupiter.execution.timeout.threaddump.enabled>true</junit.jupiter.execution.timeout.threaddump.enabled>
+          </systemPropertyVariables>
+          <forkedProcessTimeoutInSeconds>900</forkedProcessTimeoutInSeconds>
         </configuration>
       </plugin>
 

@@ -9,6 +9,9 @@ Switch them on with `task stack:up -- backup` ([design](../adr/0020-backups-and-
 | Kept | 14 days | 14 days |
 | Look | `kubectl -n vivara-postgres get backups` | `kubectl -n vivara-backup get jobs` |
 
+Measured by the [drill of 2026-12-25](https://github.com/adrianrevilla009/vivara/actions/runs/51717237616/job/159875125466) with little data: the last change was stored after 216 seconds, and the
+restore of both databases took 235 seconds.
+
 `task backup:now` makes a whole copy of both, for example before a risky migration.
 
 ## Bring the databases back

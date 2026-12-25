@@ -144,6 +144,14 @@ internal class TenantCollection(
         return result.matchedCount > 0 || result.upsertedId != null
     }
 
+    /** [change] sees each document as it is, so new values can be made of old ones. */
+    fun changeAll(
+        filter: Bson,
+        change: List<Bson>,
+    ) {
+        all.updateMany(session, mine(filter), change)
+    }
+
     fun remove(filter: Bson) {
         all.deleteOne(session, mine(filter))
     }

@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { accepted, answer, retryLost, type Consent, type Purpose } from './client'
+import { forgetHere } from '@/offline/use-offline'
 import { useApis } from './context'
 import { DIARY, OVERVIEW } from './nutrition'
 import { TRAINING } from './training'
@@ -50,6 +51,7 @@ export function useDecide() {
     onSettled: (_, __, choices) => {
       // Without the consent nothing of the diary and the workouts stays on the device.
       if (choices.some(({ consent, granted }) => consent.purpose === 'HEALTH_DATA' && !granted)) {
+        void forgetHere()
         for (const kept of [DIARY, OVERVIEW, TRAINING]) queries.removeQueries({ queryKey: [kept] })
       }
       return queries.invalidateQueries({ queryKey: ME })

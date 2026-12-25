@@ -21,6 +21,14 @@ const val TENANT_CLAIM = "tid"
 /** The claim that carries what the person may do in the active tenant. */
 const val PERMISSIONS_CLAIM = "perms"
 
+/** The claim that only the token of a tenant's key has: the tenant it acts for. */
+const val KEY_CLAIM = "key_of"
+
+/** The claim that says which key it is. The subject is only an account that Keycloak made for it. */
+const val KEY_ID_CLAIM = "key_id"
+
+internal val Jwt.isOfKey: Boolean get() = hasClaim(KEY_CLAIM)
+
 /** Who signed in, as the token says. For calls that work without an active tenant. */
 data class SignedInPerson(
     val id: ActorId,
@@ -32,9 +40,13 @@ data class SignedInPerson(
 /** The tenant, actor and permissions of a validated token, or null when tenant or user is missing or malformed. */
 fun Jwt.toRequestContext(): RequestContext? =
     try {
+        val tenant = TenantId.parse(getClaimAsString(TENANT_CLAIM).orEmpty())
+        require(tenant != TenantId.PLATFORM)
+        require(!isOfKey || getClaimAsString(KEY_CLAIM) == "$tenant")
+        val id = ActorId.parse((if (isOfKey) getClaimAsString(KEY_ID_CLAIM) else subject).orEmpty())
         RequestContext(
-            TenantId.parse(getClaimAsString(TENANT_CLAIM).orEmpty()).also { require(it != TenantId.PLATFORM) },
-            Actor.User(ActorId.parse(subject.orEmpty())),
+            tenant,
+            if (isOfKey) Actor.Key(id) else Actor.User(id),
             getClaimAsStringList(PERMISSIONS_CLAIM).orEmpty().map(::Permission).toSet(),
         )
     } catch (_: IllegalArgumentException) {
@@ -83,7 +95,7 @@ class RequestContextResolver : HandlerMethodArgumentResolver {
         val value =
             when (parameter.parameterType) {
                 RequestContext::class.java -> token?.toRequestContext()
-                SignedInPerson::class.java -> token?.toPerson()
+                SignedInPerson::class.java -> token?.takeIf { !it.isOfKey }?.toPerson()
                 else -> token?.subjectId()?.let(Actor::Operator)
             }
         return value ?: throw AccessDeniedException("The token names no ${SUPPORTED[parameter.parameterType]}")

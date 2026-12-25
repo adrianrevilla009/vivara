@@ -13,3 +13,6 @@ It listens to `ConsentGranted` and `ConsentWithdrawn` on `vivara.identity.user.v
 Headers: `id` (event id), `tenant_id`, `type`, `traceparent`. The payload is Avro in
 single-object encoding. Delivery is at least once and ordered per key; for one day,
 or one starting date of a target, the highest `revision` counts.
+
+To forget a person, it reads `ErasureRequested` on `vivara.privacy.erasure.v1` (group `nutrition-erasure`) and answers with `PersonErased` on
+`vivara.privacy.answer.v1` ([ADR 0017](../../../docs/adr/0017-export-and-erasure.md)).

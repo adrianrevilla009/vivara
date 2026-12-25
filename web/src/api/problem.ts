@@ -54,7 +54,11 @@ const known = {
   'training.consent-needed': 'problem.consentNeeded',
   'training.too-many': 'problem.trainingTooMany',
   'training.unreadable-file': 'problem.unreadableFile',
+  'integration.webhook-off': 'problem.integrationOff',
+  'integration.too-many': 'problem.integrationTooMany',
+  'offline.on-its-way': 'problem.onItsWay',
   'platform.too-large': 'problem.tooLarge',
+  'identity.login-too-old': 'problem.loginTooOld',
   'identity.outdated-text': 'problem.outdatedText',
 } as const
 

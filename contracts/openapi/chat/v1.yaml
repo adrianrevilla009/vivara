@@ -19,6 +19,7 @@ tags:
     description: What was written. The messages of a conversation are numbered from 1 without gaps.
   - name: moderation
     description: Reported messages; needs `chat:moderate`.
+  - { name: privacy, description: What the service holds about the signed-in person. }
 paths:
   /v1/me/profile:
     put:
@@ -288,6 +289,19 @@ paths:
             text/event-stream:
               schema: { type: string }
         default: { $ref: "#/components/responses/Problem" }
+  /v1/me/data:
+    get:
+      operationId: exportMyData
+      summary: Everything this service holds about me
+      description: For the signed-in person, in every tenant and also without an active one. The app joins the answers of all services to one file.
+      tags: [privacy]
+      responses:
+        "200":
+          description: Rows as they are stored, by section. A section without rows is left out.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/PersonalData" }
+        default: { $ref: "#/components/responses/Problem" }
 components:
   securitySchemes:
     bearer: { type: http, scheme: bearer, bearerFormat: JWT }
@@ -314,6 +328,14 @@ components:
         application/problem+json:
           schema: { $ref: "#/components/schemas/Problem" }
   schemas:
+    PersonalData:
+      type: object
+      required: [service, sections]
+      properties:
+        service: { type: string }
+        sections:
+          type: object
+          additionalProperties: { type: array, items: { type: object } }
     Reference:
       type: object
       required: [id]

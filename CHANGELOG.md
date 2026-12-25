@@ -6,6 +6,14 @@ release separately.
 
 ## Unreleased
 
+### Phase 9: Hardening
+
+- feat(web): the diary works without a connection
+- test(e2e): a program of a centre plans, hears what happens and has its limits
+- feat(web): keys, webhooks and a description of the public API
+- feat(integration): keys for programs and signed webhooks
+- feat(privacy): people take their data along and delete their account, in every service
+
 ### Phase 8: Training and progress
 
 - test(e2e): people train, compare themselves and take in files twice

@@ -1,11 +1,10 @@
 import { expect, type Page } from '@playwright/test'
 import en from '../src/i18n/en.json' with { type: 'json' }
 import es from '../src/i18n/es.json' with { type: 'json' }
-import { overflow, signIn, test, violations } from './test'
+import { dayAgo, overflow, signIn, test, violations } from './test'
 
 const uuid = (n: number) => `0195d3a0-0000-7000-8000-${String(n).padStart(12, '0')}`
-const today = new Date().toLocaleDateString('sv')
-const day = (ago: number) => new Date(Date.now() - ago * 86_400_000).toLocaleDateString('sv')
+const today = dayAgo(0)
 
 const exercise = (n: number, en: string, es: string, measure: string, muscle: string) => ({
   id: uuid(n),
@@ -48,7 +47,14 @@ const benchmarks = [
   { code: 'FRAN', scoring: 'TIME', segments: [] },
   { code: 'HYROX', scoring: 'TIME', segments: stations.flatMap((s, i) => [`RUN_${i + 1}`, s]) },
 ]
-const result = { id: uuid(20), on: day(3), value: 510, finished: true, scaled: false, splits: [] }
+const result = {
+  id: uuid(20),
+  on: dayAgo(3),
+  value: 510,
+  finished: true,
+  scaled: false,
+  splits: [],
+}
 
 /** Plays the training service; what is written comes back in `written`. */
 async function fakeTraining(page: Page) {
@@ -59,12 +65,17 @@ async function fakeTraining(page: Page) {
     workouts: { items: [workout] },
     [`workouts/${uuid(10)}`]: workout,
     records: {
-      items: [1, 3, 5].map((size) => ({ ...best, size, value: 130_000 - size * 5000, on: day(9) })),
+      items: [1, 3, 5].map((size) => ({
+        ...best,
+        size,
+        value: 130_000 - size * 5000,
+        on: dayAgo(9),
+      })),
     },
     [`exercises/${uuid(1)}/progress`]: {
       measure: 'WEIGHT',
       items: [90, 104.5, 101, 112.5, 120].map((kg, i) => ({
-        on: day(100 - i * 20),
+        on: dayAgo(100 - i * 20),
         value: kg * 1000,
       })),
     },
@@ -123,7 +134,7 @@ async function fakeTraining(page: Page) {
     },
     figures: {
       items: Array.from({ length: 30 }, (_, i) => ({
-        on: day(60 - i * 2),
+        on: dayAgo(60 - i * 2),
         value: Math.round((82 - i * 0.12 + Math.sin(i) * 0.6) * 100) / 100,
         source: i % 3 ? 'APPLE_HEALTH' : 'MANUAL',
       })),

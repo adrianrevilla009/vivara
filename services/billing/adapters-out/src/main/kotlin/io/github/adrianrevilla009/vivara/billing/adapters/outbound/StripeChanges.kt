@@ -45,9 +45,16 @@ class StripeChanges(
         return stripe.ask(account) { subscriptions().update(ref.value, params, it) }.toDomain()
     }
 
-    override fun stop(ref: SubscriptionRef) {
-        LOG.warn("The subscription {} is stopped, because its tenant has another one", ref.value)
-        stripe.ask { subscriptions().cancel(ref.value, it) }
+    override fun stop(
+        account: AccountRef?,
+        ref: SubscriptionRef,
+    ) {
+        LOG.info("The subscription {} is stopped before its time", ref.value)
+        try {
+            stripe.ask(account) { subscriptions().cancel(ref.value, it) }
+        } catch (refusal: StripeRefusal) {
+            if (refusal.code != "resource_missing") throw refusal // over already
+        }
     }
 
     override fun switch(

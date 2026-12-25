@@ -62,9 +62,14 @@ internal fun <T> Outcome<RosterRefusal, T>.asRefusal(): Outcome<Refusal, T> =
         }
     }
 
-/** Classes are for people; a token of a service never gets here. */
+/** Who asks. A key has an id like a person has, but no booking or purchase is ever its own. */
 internal val RequestContext.person: ActorId
-    get() = checkNotNull((actor as? Actor.User)?.id) { "Only people book" }
+    get() =
+        when (val who = actor) {
+            is Actor.User -> who.id
+            is Actor.Key -> who.id
+            else -> error("Only people book")
+        }
 
 internal fun <T> RequestContext.ifMay(
     permission: Permission,

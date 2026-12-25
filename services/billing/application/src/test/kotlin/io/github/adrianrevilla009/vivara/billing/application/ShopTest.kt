@@ -269,6 +269,21 @@ class ShopTest {
     }
 
     @Test
+    fun `whoever deletes their account pays for nothing any more, from this moment on`() {
+        val purchase = buy(sell(Offer.Membership(8)))
+        val other = buy(sell(Offer.Membership(8)), desk.owner)
+        tell(Subject.INVOICE, desk.provider.month(purchase, "in_1").value)
+        tell(Subject.INVOICE, desk.provider.month(other, "in_2").value)
+
+        repeat(2) { desk.end.of(desk.tenant, ana.person) }
+
+        fun subscription(of: Purchase) = desk.memberships.getValue(of.id).subscription
+        desk.provider.stopped shouldContainExactly listOf(subscription(purchase).ref)
+        subscription(purchase).status shouldBe SubscriptionStatus.ENDED
+        subscription(other).status shouldBe SubscriptionStatus.ACTIVE
+    }
+
+    @Test
     fun `a membership ends with its period, for its owner and for those who leave`() {
         val product = sell(Offer.Membership(8))
         val purchase = buy(product)

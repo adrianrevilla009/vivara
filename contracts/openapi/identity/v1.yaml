@@ -11,6 +11,7 @@ security:
   - bearer: []
 tags:
   - { name: me, description: "The signed-in person, with or without an active tenant." }
+  - { name: privacy, description: What the service holds about the signed-in person. }
 paths:
   /v1/me:
     put:
@@ -44,6 +45,32 @@ paths:
         "409": { $ref: "#/components/responses/Problem" }
         "422": { $ref: "#/components/responses/Problem" }
         default: { $ref: "#/components/responses/Problem" }
+  /v1/me/data:
+    get:
+      operationId: exportMyData
+      summary: Everything this service holds about me
+      description: For the signed-in person, in every tenant and also without an active one. The app joins the answers of all services to one file.
+      tags: [privacy]
+      responses:
+        "200":
+          description: Rows as they are stored, by section. A section without rows is left out.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/PersonalData" }
+        default: { $ref: "#/components/responses/Problem" }
+  /v1/me/erasure:
+    post:
+      operationId: deleteMyAccount
+      summary: Delete my account and everything that belongs to it
+      description: >-
+        Cannot be undone. Every service removes what it holds; only what the law wants, such as invoices, stays, without a
+        name. Needs a sign-in within the last ten minutes, or the answer is 403 with the code `identity.login-too-old`.
+        Repeating it changes nothing.
+      tags: [privacy]
+      responses:
+        "202": { description: It has begun. The account cannot be used any more. }
+        "403": { $ref: "#/components/responses/Problem" }
+        default: { $ref: "#/components/responses/Problem" }
 components:
   securitySchemes:
     bearer: { type: http, scheme: bearer, bearerFormat: JWT }
@@ -54,6 +81,14 @@ components:
         application/problem+json:
           schema: { $ref: "#/components/schemas/Problem" }
   schemas:
+    PersonalData:
+      type: object
+      required: [service, sections]
+      properties:
+        service: { type: string }
+        sections:
+          type: object
+          additionalProperties: { type: array, items: { type: object } }
     Me:
       type: object
       required: [id, consents]

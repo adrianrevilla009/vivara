@@ -20,3 +20,6 @@ Repeats are harmless: the newest answer and the newest plan count.
 Headers: `id` (event id), `tenant_id`, `type`, `traceparent`. The payload is Avro in
 single-object encoding. Delivery is at least once and ordered per key; failed
 messages go to the topic with `-dlt` at its end.
+
+To forget a person, it reads `ErasureRequested` on `vivara.privacy.erasure.v1` (group `photo-analysis-erasure`) and answers with `PersonErased` on
+`vivara.privacy.answer.v1` ([ADR 0017](../../../docs/adr/0017-export-and-erasure.md)).

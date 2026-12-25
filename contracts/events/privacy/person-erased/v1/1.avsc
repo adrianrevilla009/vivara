@@ -1,0 +1,13 @@
+{
+  "type": "record",
+  "name": "PersonErased",
+  "namespace": "io.github.adrianrevilla009.vivara.privacy.v1",
+  "doc": "A service removed what it held about a person. Topic vivara.privacy.answer.v1, key personId; the event id and the platform's tenant id (all zeros) are headers.",
+  "fields": [
+    { "name": "erasureId", "type": { "type": "string", "logicalType": "uuid" } },
+    { "name": "personId", "type": { "type": "string", "logicalType": "uuid" } },
+    { "name": "service", "type": "string" },
+    { "name": "round", "type": "int" },
+    { "name": "occurredAt", "type": { "type": "long", "logicalType": "timestamp-millis" } }
+  ]
+}

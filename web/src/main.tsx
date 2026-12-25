@@ -4,6 +4,7 @@ import { createUserManager, ROOT } from '@/auth/session'
 import { loadConfig } from '@/config/config'
 import { startI18n } from '@/i18n/i18n'
 import { startTheme } from '@/lib/theme'
+import { look } from '@/offline/device'
 import { CrashPage } from '@/pages/crash'
 import { otlpExporter, startTelemetry } from '@/telemetry/telemetry'
 import './styles.css'
@@ -27,6 +28,7 @@ try {
     )
   } else {
     const { App } = await import('@/app')
+    await look()
     const userManager = createUserManager(config)
     startTelemetry(otlpExporter(async () => (await userManager.getUser())?.access_token))
     root.render(

@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
+import { Link, useMatch } from 'react-router'
 import type { Consent, Purpose } from '@/api/client'
 import { useDecide, useMe } from '@/api/identity'
 import { messageOf } from '@/api/problem'
@@ -15,6 +16,8 @@ import { ConsentText } from './consent-text'
 /** Nobody uses the app without having agreed to its current terms. Optional consents start as a no. */
 export function ConsentGate({ children }: { children: ReactNode }) {
   const me = useMe()
+  // Whoever does not agree must still be able to take their data and leave.
+  const leaving = useMatch('/your-data')
   if (me.isPending) return <FullPageSpinner />
   if (!me.data) {
     return (
@@ -24,7 +27,7 @@ export function ConsentGate({ children }: { children: ReactNode }) {
     )
   }
   const missing = me.data.consents.some(({ required, inForce }) => required && !inForce)
-  return missing ? <AskForConsent consents={me.data.consents} /> : children
+  return missing && !leaving ? <AskForConsent consents={me.data.consents} /> : children
 }
 
 function AskForConsent({ consents }: { consents: Consent[] }) {
@@ -84,6 +87,12 @@ function AskForConsent({ consents }: { consents: Consent[] }) {
             </form>
           </CardContent>
         </Card>
+        <p className="text-muted-foreground mt-4 text-sm">
+          {t('consents.leave')}{' '}
+          <Link to="/your-data" className="text-foreground underline underline-offset-4">
+            {t('account.yourData')}
+          </Link>
+        </p>
       </main>
     </>
   )

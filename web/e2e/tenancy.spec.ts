@@ -1,3 +1,4 @@
+import { readFile } from 'node:fs/promises'
 import { expect } from '@playwright/test'
 import { SOUTH } from './fakes'
 import { overflow, signIn, test, violations } from './test'
@@ -71,6 +72,13 @@ for (const colorScheme of ['light', 'dark'] as const) {
     await page.getByRole('checkbox', { name: /News and offers/ }).waitFor()
     expect(await violations(page)).toEqual([])
 
+    await page.getByRole('button', { name: /^Account of/ }).click()
+    await page.getByRole('menuitem', { name: 'Your data' }).click()
+    await page.getByRole('button', { name: 'Delete my account' }).click()
+    await page.getByText('Type DELETE exactly like this.').waitFor()
+    expect(await violations(page)).toEqual([])
+    expect(await overflow(page)).toBe(0)
+
     // Another realm: the session of the app does not open the console.
     await page.goto('/root/')
     await page.getByRole('heading', { name: 'Sign in as an operator' }).waitFor()
@@ -82,3 +90,19 @@ for (const colorScheme of ['light', 'dark'] as const) {
     await expect(page).toHaveURL(/\/root\/$/)
   })
 }
+
+test('what the services hold is downloaded as one file', async ({ page }) => {
+  await page.route('**/api/*/v1/me/data', async (route) => {
+    const service = new URL(route.request().url()).pathname.split('/')[2]
+    await route.fulfill({ json: { service, sections: { rows: [{ service }] } } })
+  })
+  await page.goto('/your-data')
+  await signIn(page)
+  const download = page.waitForEvent('download')
+  await page.getByRole('button', { name: 'Download' }).click()
+  const file = await download
+  expect(file.suggestedFilename()).toMatch(/^vivara-.*\.json$/)
+  const text = await readFile(await file.path(), 'utf8')
+  const { parts } = JSON.parse(text) as { parts: Record<string, unknown> }
+  expect(Object.keys(parts)).toHaveLength(14)
+})

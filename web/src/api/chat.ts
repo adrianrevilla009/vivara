@@ -60,8 +60,19 @@ export function useUnread(): number {
   return data?.pages.flatMap(({ items }) => items).reduce((sum, one) => sum + one.unread, 0) ?? 0
 }
 
-export const nameOf = ({ title, members }: Conversation, person: string | undefined) =>
-  title ?? members.find(({ personId }) => personId !== person)?.name ?? ''
+/** Stands for the author of a message whose account was deleted. */
+export const NOBODY = '00000000-0000-0000-0000-000000000000'
+const ERASED = '-'
+
+/** The title of a group, or who the other person is; `former` stands for a deleted account. */
+export const nameOf = (
+  { title, members }: Conversation,
+  person: string | undefined,
+  former: string,
+) => {
+  const name = title ?? members.find(({ personId }) => personId !== person)?.name ?? ERASED
+  return name === ERASED ? former : name
+}
 
 /** Both without gaps; where they overlap, the later one counts. */
 export function merged(before: Message[], after: Message[]): Message[] {

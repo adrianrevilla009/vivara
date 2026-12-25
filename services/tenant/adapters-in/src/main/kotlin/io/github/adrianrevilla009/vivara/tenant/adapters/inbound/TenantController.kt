@@ -2,6 +2,7 @@ package io.github.adrianrevilla009.vivara.tenant.adapters.inbound
 
 import io.github.adrianrevilla009.vivara.platform.kernel.context.RequestContext
 import io.github.adrianrevilla009.vivara.platform.kernel.id.ActorId
+import io.github.adrianrevilla009.vivara.platform.security.OpenToKeys
 import io.github.adrianrevilla009.vivara.tenant.application.ManageMembers
 import io.github.adrianrevilla009.vivara.tenant.application.MemberFilter
 import io.github.adrianrevilla009.vivara.tenant.application.Overview
@@ -84,6 +85,7 @@ class TenantController(
     @GetMapping("/v1/tenant")
     fun overview(context: RequestContext): OverviewResponse = manage.overview(context).orRefuse().toResponse()
 
+    @OpenToKeys
     @GetMapping("/v1/members")
     fun members(
         context: RequestContext,

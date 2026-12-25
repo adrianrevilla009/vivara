@@ -8,14 +8,17 @@ import io.github.adrianrevilla009.vivara.audit.domain.Category
 import io.github.adrianrevilla009.vivara.audit.domain.EntryId
 import io.github.adrianrevilla009.vivara.audit.domain.RecordedActor
 import io.github.adrianrevilla009.vivara.audit.domain.Target
+import io.github.adrianrevilla009.vivara.platform.kernel.id.ActorId
 import io.github.adrianrevilla009.vivara.platform.kernel.id.TenantId
 import io.github.adrianrevilla009.vivara.platform.kernel.id.UuidV7
 import io.github.adrianrevilla009.vivara.platform.kernel.paging.PageSize
+import io.github.adrianrevilla009.vivara.platform.privacy.PersonalData
 import io.github.adrianrevilla009.vivara.platform.testing.containers.TestPostgres
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.collections.shouldContainExactly
 import io.kotest.matchers.string.shouldContain
+import io.kotest.matchers.string.shouldNotContain
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.ValueSource
@@ -36,6 +39,7 @@ class JdbcEntriesTest
         private val work: TenantWork,
         private val entries: Entries,
         private val jdbc: JdbcTemplate,
+        private val personal: PersonalData,
     ) {
         @EnableAutoConfiguration
         @ComponentScan
@@ -79,6 +83,27 @@ class JdbcEntriesTest
 
             newest(tenant, size = 2) shouldContainExactly listOf(saved[2], saved[1])
             newest(tenant, after = saved[1].id) shouldContainExactly listOf(saved[0])
+        }
+
+        @Test
+        fun `a person gets what they did and what was done to them, in every tenant`() {
+            val (ana, ben) = ActorId.new() to ActorId.new()
+            val done =
+                listOf(
+                    entry().copy(actor = RecordedActor(ActorType.USER, "$ana")),
+                    entry(other).copy(actor = RecordedActor(ActorType.USER, "$ben"), target = Target("person", "$ana")),
+                    entry().copy(details = mapOf("personId" to "$ana")),
+                    // As the tenant service writes about members.
+                    entry().copy(details = mapOf("person" to "$ana", "role" to "TRAINER")),
+                    entry().copy(actor = RecordedActor(ActorType.USER, "$ben")),
+                )
+            done.forEach { work.run(it.tenantId) { entries.append(it) } }
+
+            val rows = mutableListOf<Pair<String, String>>()
+            personal.export(ana) { section, json -> rows += section to json }
+
+            rows.map { it.first } shouldContainExactly listOf("actions", "done", "done", "done")
+            rows.forEach { (_, json) -> json shouldNotContain "$ben" }
         }
 
         @ParameterizedTest

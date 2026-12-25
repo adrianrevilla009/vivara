@@ -8,6 +8,7 @@ import io.github.adrianrevilla009.vivara.billing.domain.Offer
 import io.github.adrianrevilla009.vivara.billing.domain.PurchaseId
 import io.github.adrianrevilla009.vivara.platform.kernel.context.RequestContext
 import io.github.adrianrevilla009.vivara.platform.kernel.id.ActorId
+import io.github.adrianrevilla009.vivara.platform.security.OpenToKeys
 import org.springframework.http.HttpStatus
 import org.springframework.web.bind.annotation.DeleteMapping
 import org.springframework.web.bind.annotation.GetMapping
@@ -109,12 +110,14 @@ class CreditsController(
     @GetMapping("/me/invoices")
     fun invoices(context: RequestContext) = ListBody(keep.invoices(context).map { it.toBody() })
 
+    @OpenToKeys
     @GetMapping("/people/{id}/credits")
     fun of(
         context: RequestContext,
         @PathVariable id: UUID,
     ): CreditsBody = keep.of(context, ActorId(id)).orRefuse().toBody()
 
+    @OpenToKeys
     @PostMapping("/people/{id}/credits")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     fun give(

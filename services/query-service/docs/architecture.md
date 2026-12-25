@@ -26,5 +26,5 @@ flowchart LR
 | Staff or other members see somebody's days | Row-level security on tenant and person, for reading and writing |
 | Nobody knows who read health data | Each read is in the access log, without dates or amounts |
 | Health data in logs | No payloads logged; an event that cannot be used is reported without its content |
-| Data that outlives an erasure | These tables have to be part of it (phase 9) |
+| Data that outlives an erasure | These tables are part of it ([ADR 0017](../../../docs/adr/0017-export-and-erasure.md)) |
 | Expensive reads | At most 366 days at once |

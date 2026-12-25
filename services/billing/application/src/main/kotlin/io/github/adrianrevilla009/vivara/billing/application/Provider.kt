@@ -141,8 +141,11 @@ interface Changes {
         ref: SubscriptionRef,
     ): Subscription
 
-    /** Ends at once. */
-    fun stop(ref: SubscriptionRef)
+    /** Ends at once; one that is over already is fine. [account] null is the platform itself. */
+    fun stop(
+        account: AccountRef?,
+        ref: SubscriptionRef,
+    )
 
     /** From now on; what was paid already counts. */
     fun switch(

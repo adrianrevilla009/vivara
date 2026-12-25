@@ -1,8 +1,13 @@
 package io.github.adrianrevilla009.vivara.billing.bootstrap
 
+import io.github.adrianrevilla009.vivara.platform.kernel.id.ActorId
 import io.github.adrianrevilla009.vivara.platform.kernel.id.TenantId
 import io.github.adrianrevilla009.vivara.platform.messaging.AvroEventCodec
 import io.github.adrianrevilla009.vivara.platform.persistence.TenantTransaction
+import io.github.adrianrevilla009.vivara.platform.privacy.ErasableData
+import io.github.adrianrevilla009.vivara.platform.privacy.ErasureAnswer
+import io.github.adrianrevilla009.vivara.platform.privacy.PrivacyMessages
+import io.github.adrianrevilla009.vivara.platform.security.OpenToKeys
 import io.github.adrianrevilla009.vivara.platform.testing.containers.OutboxRelay
 import io.github.adrianrevilla009.vivara.platform.testing.containers.TestKafka
 import io.github.adrianrevilla009.vivara.platform.testing.containers.TestPostgres
@@ -54,6 +59,7 @@ class BillingServiceTest
         private val mvc: MockMvc,
         private val transaction: TenantTransaction,
         private val jdbc: JdbcOperations,
+        private val erasure: ErasableData,
         @Qualifier("requestMappingHandlerMapping") private val mappings: RequestMappingHandlerMapping,
     ) {
         private val tenant = UUID.randomUUID().toString()
@@ -427,6 +433,18 @@ class BillingServiceTest
         }
 
         @Test
+        fun `who is erased stops paying`() {
+            openAccount()
+            stripe.press(begin(sell("""{"kind":"MEMBERSHIP","credits":null,"validDays":null}""")))
+            hearNews()
+
+            val wish = ErasureAnswer(UUID.randomUUID(), ActorId.parse(ana), "billing", 1)
+            erasure.erase(wish.person, PrivacyMessages.answer(UUID.randomUUID(), wish, Instant.now()))
+
+            hearNews().single()["type"].asString() shouldBe "customer.subscription.deleted"
+        }
+
+        @Test
         fun `only what Stripe signed just now is read`() {
             openAccount()
             val page = begin(sell(PACK))
@@ -491,13 +509,18 @@ class BillingServiceTest
                     .use { Yaml().load<Map<String, Map<String, Map<String, Any>>>>(it) }["paths"]
                     .orEmpty()
             val documented =
-                paths.flatMap { (path, operations) -> operations.keys.map { "${it.uppercase()} $path" } }
+                paths.flatMap { (path, operations) ->
+                    operations.map { (method, operation) ->
+                        "${method.uppercase()} $path" +
+                            if ((operation as Map<*, *>)["x-api-key"] == true) " for keys" else ""
+                    }
+                }
             val offered =
                 mappings.handlerMethods
-                    .filterValues { it.beanType.packageName.startsWith("io.github.adrianrevilla009.vivara.billing") }
-                    .keys
-                    .flatMap { info ->
-                        info.methodsCondition.methods.flatMap { method -> info.patternValues.map { "$method $it" } }
+                    .filterValues { it.beanType.packageName.startsWith("io.github.adrianrevilla009.vivara") }
+                    .flatMap { (info, handler) ->
+                        val keys = if (handler.hasMethodAnnotation(OpenToKeys::class.java)) " for keys" else ""
+                        info.methodsCondition.methods.flatMap { m -> info.patternValues.map { "$m $it$keys" } }
                     }
             offered shouldContainExactlyInAnyOrder documented
         }

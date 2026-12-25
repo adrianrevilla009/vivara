@@ -11,3 +11,6 @@ failed message again, and `message.failed-listed` (access), when one looks at th
 | `MembershipChanged` on `vivara.tenant.membership.v1` | `notification-members` | Forgets the contact of who leaves |
 
 A change of a booking or an appointment that this service does not know yet calls for no message.
+
+To forget a person, it reads `ErasureRequested` on `vivara.privacy.erasure.v1` (group `notification-erasure`) and answers with `PersonErased` on
+`vivara.privacy.answer.v1` ([ADR 0017](../../../docs/adr/0017-export-and-erasure.md)).

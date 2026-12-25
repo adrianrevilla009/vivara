@@ -9,6 +9,7 @@ import { AmountField, Choice, Field, focusWrong } from '@/components/nutrition/f
 import { GoalFields, readGoal } from '@/components/nutrition/goal-fields'
 import { Button } from '@/components/ui/button'
 import { parseAmount, typedAmount, useAmounts, type GoalKey } from '@/lib/amounts'
+import { isWaiting } from '@/offline/changes'
 import { isMeal, MEALS } from './meals'
 
 export function EntryRow({ entry, canChange }: { entry: Entry; canChange: boolean }) {
@@ -23,7 +24,8 @@ export function EntryRow({ entry, canChange }: { entry: Entry; canChange: boolea
       : entry.kind === 'RECIPE'
         ? t('diary.portionsOf', { count: entry.amount })
         : `${plain(entry.amount)} ${(entry.measure ?? '').toLowerCase()}`
-  const details = [entry.brand, amount].filter(Boolean).join(' · ')
+  const waits = isWaiting(entry) && t('offline.entry')
+  const details = [entry.brand, amount, waits].filter(Boolean).join(' · ')
   return (
     <li className="grid gap-3 py-2">
       <div className="flex items-center gap-1">

@@ -9,6 +9,7 @@ import io.github.adrianrevilla009.vivara.booking.domain.CheckInCode
 import io.github.adrianrevilla009.vivara.booking.domain.SessionId
 import io.github.adrianrevilla009.vivara.platform.kernel.context.RequestContext
 import io.github.adrianrevilla009.vivara.platform.kernel.id.ActorId
+import io.github.adrianrevilla009.vivara.platform.security.OpenToKeys
 import org.springframework.http.HttpStatus
 import org.springframework.web.bind.annotation.DeleteMapping
 import org.springframework.web.bind.annotation.GetMapping
@@ -76,6 +77,7 @@ class ClassController(
     private val book: BookClasses,
     private val run: RunClasses,
 ) {
+    @OpenToKeys
     @GetMapping("/v1/classes")
     fun timetable(
         context: RequestContext,
@@ -92,6 +94,7 @@ class ClassController(
         return Items(book.timetable(context, start, end).map { it.toMessage() })
     }
 
+    @OpenToKeys
     @GetMapping("/v1/classes/{id}")
     fun find(
         context: RequestContext,
@@ -119,6 +122,7 @@ class ClassController(
     @GetMapping("/v1/bookings/calendar", produces = ["text/calendar"])
     fun calendar(context: RequestContext) = calendarOf(book.mine(context), Instant.now())
 
+    @OpenToKeys
     @GetMapping("/v1/classes/{id}/list")
     fun list(
         context: RequestContext,
@@ -131,6 +135,7 @@ class ClassController(
             .map { it.toListed() },
     )
 
+    @OpenToKeys
     @PostMapping("/v1/classes/{id}/list")
     @ResponseStatus(HttpStatus.CREATED)
     fun add(
@@ -143,6 +148,7 @@ class ClassController(
         return Created("${run.add(context, key(key), sessionId(id), person).orRefuse()}")
     }
 
+    @OpenToKeys
     @DeleteMapping("/v1/list-entries/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     fun remove(
@@ -150,6 +156,7 @@ class ClassController(
         @PathVariable id: String,
     ) = run.remove(context, bookingId(id)).orRefuse()
 
+    @OpenToKeys
     @PostMapping("/v1/list-entries/{id}/attendance")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     fun attend(
@@ -157,6 +164,7 @@ class ClassController(
         @PathVariable id: String,
     ) = run.attend(context, bookingId(id)).orRefuse()
 
+    @OpenToKeys
     @PostMapping("/v1/check-ins")
     fun checkIn(
         context: RequestContext,
@@ -166,6 +174,7 @@ class ClassController(
         return CheckedIn("${booking.id}", "${booking.person}", "${booking.session}")
     }
 
+    @OpenToKeys
     @PostMapping("/v1/classes/{id}/completion")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     fun complete(
@@ -173,6 +182,7 @@ class ClassController(
         @PathVariable id: String,
     ) = run.complete(context, sessionId(id)).orRefuse()
 
+    @OpenToKeys
     @PostMapping("/v1/classes/{id}/cancellation")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     fun callOff(

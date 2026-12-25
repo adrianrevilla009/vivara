@@ -11,6 +11,7 @@ import io.github.adrianrevilla009.vivara.booking.domain.LocationId
 import io.github.adrianrevilla009.vivara.booking.domain.Policy
 import io.github.adrianrevilla009.vivara.booking.domain.timeZoneOf
 import io.github.adrianrevilla009.vivara.platform.kernel.context.RequestContext
+import io.github.adrianrevilla009.vivara.platform.security.OpenToKeys
 import org.springframework.http.HttpStatus
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.PathVariable
@@ -81,9 +82,11 @@ data class PolicyMessage(
 class PlaceController(
     private val places: KeepPlaces,
 ) {
+    @OpenToKeys
     @GetMapping("/v1/locations")
     fun locations(context: RequestContext) = Items(places.sites(context).map { it.siteMessage() })
 
+    @OpenToKeys
     @PostMapping("/v1/locations")
     @ResponseStatus(HttpStatus.CREATED)
     fun addLocation(
@@ -96,6 +99,7 @@ class PlaceController(
         return Created("${places.addLocation(context, key(key), name, zone).orRefuse()}")
     }
 
+    @OpenToKeys
     @PostMapping("/v1/locations/{id}/rooms")
     @ResponseStatus(HttpStatus.CREATED)
     fun addRoom(
@@ -110,9 +114,11 @@ class PlaceController(
         return Created("${places.addRoom(context, key(key), location, name, capacity).orRefuse()}")
     }
 
+    @OpenToKeys
     @GetMapping("/v1/class-types")
     fun types(context: RequestContext) = Items(places.types(context).map { it.typeMessage() })
 
+    @OpenToKeys
     @PostMapping("/v1/class-types")
     @ResponseStatus(HttpStatus.CREATED)
     fun addType(

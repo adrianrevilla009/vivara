@@ -12,6 +12,7 @@ class RequestContextTest {
             is Actor.User -> "user"
             is Actor.Operator -> "operator"
             is Actor.Service -> "service ${actor.name}"
+            is Actor.Key -> "key"
             Actor.System -> "system"
         }
 
@@ -22,6 +23,7 @@ class RequestContextTest {
         RequestContext(tenant, user).tenantId shouldBe tenant
         describe(RequestContext(tenant, user).actor) shouldBe "user"
         describe(Actor.Service(ServiceName("billing"))) shouldBe "service billing"
+        describe(Actor.Key(ActorId.new())) shouldBe "key"
         describe(Actor.System) shouldBe "system"
     }
 

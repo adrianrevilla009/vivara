@@ -78,7 +78,7 @@ class TakePlanNews(
 
             // Two people chose at the same time. The tenant pays for one plan only.
             else -> {
-                changes.stop(changed.subscription.ref)
+                changes.stop(null, changed.subscription.ref)
             }
         }
     }

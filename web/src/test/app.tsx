@@ -1,4 +1,4 @@
-import { User, type UserManager } from 'oidc-client-ts'
+import { ErrorResponse, User, type UserManager } from 'oidc-client-ts'
 import { vi } from 'vitest'
 import { createUserManager } from '@/auth/session'
 
@@ -44,4 +44,6 @@ export const resumed = (
   })
 
 export const noSession = (manager: UserManager) =>
-  vi.spyOn(manager, 'signinSilent').mockRejectedValue(new Error('login_required'))
+  vi
+    .spyOn(manager, 'signinSilent')
+    .mockRejectedValue(new ErrorResponse({ error: 'login_required' }))

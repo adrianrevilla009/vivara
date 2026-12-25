@@ -146,7 +146,7 @@ class AuditServiceTest
                     .flatMap { (path, operations) -> operations.keys.map { "${it.uppercase()} $path" } }
             val offered =
                 mappings.handlerMethods
-                    .filterValues { it.beanType.packageName.startsWith("io.github.adrianrevilla009.vivara.audit") }
+                    .filterValues { it.beanType.packageName.startsWith("io.github.adrianrevilla009.vivara") }
                     .keys
                     .flatMap { info ->
                         info.methodsCondition.methods.flatMap { m -> info.patternValues.map { "$m $it" } }

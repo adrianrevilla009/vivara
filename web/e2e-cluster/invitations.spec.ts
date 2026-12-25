@@ -1,6 +1,6 @@
 import { writeFileSync } from 'node:fs'
 import { expect, test } from '@playwright/test'
-import { claimsOf, invite, join, linkFor, openTenant, tokenOf } from './people'
+import { claimsOf, invite, join, leaveBehind, linkFor, openTenant, tokenOf } from './people'
 
 const {
   PERSON_PASSWORD: password = '',
@@ -111,5 +111,6 @@ test('from an operator to a client, by invitations', async ({ browser }) => {
   })
   expect(again.ok()).toBe(false)
 
+  leaveBehind(leo)
   writeFileSync(PEOPLE_FILE, JSON.stringify({ email: ana.email, tenant }))
 })

@@ -318,6 +318,20 @@ test('older messages come when asked for, and a hidden one loses its text', asyn
   expect(asked(`GET ${MESSAGES}`).at(-1)?.get('after')).toBe('0')
 })
 
+test('an erased account leaves neither its name nor its words', async () => {
+  const nobody = '00000000-0000-0000-0000-000000000000'
+  const { routes } = service()
+  const known = conversation({ last: 1 })
+  const members = known.members.map((one) => (one.name === 'Eva' ? { ...one, name: '-' } : one))
+  start(`/messages/${uuid(1)}`, {
+    ...routes,
+    [`GET ${ONE}`]: () => json({ ...known, members }),
+    [`GET ${MESSAGES}`]: () => items(message(1, null, nobody)),
+  })
+  expect(await screen.findByText('The author has deleted their account.')).toBeVisible()
+  expect(screen.getByRole('heading', { name: 'Former member' })).toBeVisible()
+})
+
 test('people see who has read, and report what does not belong here', async () => {
   const { routes } = service()
   const { sent } = start(`/messages/${uuid(1)}`, {

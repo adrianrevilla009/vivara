@@ -1,5 +1,5 @@
 import type { UserManager } from 'oidc-client-ts'
-import { useState } from 'react'
+import { useCallback, useState } from 'react'
 import { createBrowserRouter } from 'react-router'
 import { AppLayout } from '@/components/layout/app-layout'
 import { AppointmentPage } from '@/pages/appointments/appointment'
@@ -14,12 +14,14 @@ import { ClassPage } from '@/pages/booking/class'
 import { PlanningPage } from '@/pages/booking/planning'
 import { SetupPage } from '@/pages/booking/setup'
 import { TimetablePage } from '@/pages/booking/timetable'
+import { OfflineApp } from '@/offline/offline-app'
 import { CalendarPage } from '@/pages/calendar'
 import { ConsentsPage } from '@/pages/consents'
 import { CrashPage } from '@/pages/crash'
 import { AddEntryPage } from '@/pages/diary/add-entry'
 import { DiaryPage } from '@/pages/diary/diary'
 import { HomePage } from '@/pages/home'
+import { IntegrationsPage } from '@/pages/integrations/integrations'
 import { ItemsPage } from '@/pages/items'
 import { JoinPage } from '@/pages/join'
 import { MembersPage } from '@/pages/members'
@@ -44,6 +46,7 @@ import { TimerPage } from '@/pages/training/timer'
 import { TrainingOverviewPage } from '@/pages/training/training'
 import { WodsPage } from '@/pages/training/wods'
 import { TrendsPage } from '@/pages/trends/trends'
+import { YourDataPage } from '@/pages/your-data'
 import { SignedInApp } from '@/signed-in-app'
 import { ConsentGate } from '@/tenancy/consent-gate'
 import { TenantGate } from '@/tenancy/tenant-gate'
@@ -79,6 +82,7 @@ const createRouter = () =>
             { path: 'shop', element: <ShopPage /> },
             { path: 'credits', element: <GiveCreditsPage /> },
             { path: 'billing', element: <BillingPage /> },
+            { path: 'integrations', element: <IntegrationsPage /> },
             { path: 'classes/:id', element: <ClassPage /> },
             { path: 'planning', element: <PlanningPage /> },
             { path: 'planning/setup', element: <SetupPage /> },
@@ -111,6 +115,7 @@ const createRouter = () =>
         },
         { path: 'join', element: <JoinPage /> },
         { path: 'consents', element: <ConsentsPage /> },
+        { path: 'your-data', element: <YourDataPage /> },
         { path: '*', element: <NotFoundPage /> },
       ],
     },
@@ -119,5 +124,17 @@ const createRouter = () =>
 /** For everybody but operators. */
 export function App({ userManager }: { userManager: UserManager }) {
   const [router] = useState(createRouter)
-  return <SignedInApp userManager={userManager} router={router} home="/" signIn={<SignInPage />} />
+  const goOn = useCallback(
+    (path: string) => void router.navigate(path, { replace: true }),
+    [router],
+  )
+  return (
+    <SignedInApp
+      userManager={userManager}
+      router={router}
+      home="/"
+      signIn={<SignInPage />}
+      offline={<OfflineApp onLeave={goOn} />}
+    />
+  )
 }

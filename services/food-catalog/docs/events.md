@@ -15,3 +15,6 @@ than the one it came from. Foods that break a rule of the catalog are left out a
 named in the log; messages that cannot be read go to `vivara.data-loader.foods.v1-dlt`.
 
 The service publishes no events of its own: nothing needs them (ADR 0011).
+
+To forget a person, it reads `ErasureRequested` on `vivara.privacy.erasure.v1` (group `food-catalog-erasure`) and answers with `PersonErased` on
+`vivara.privacy.answer.v1` ([ADR 0017](../../../docs/adr/0017-export-and-erasure.md)).

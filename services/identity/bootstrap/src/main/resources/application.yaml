@@ -45,3 +45,9 @@ management:
     web:
       exposure:
         include: health
+
+vivara:
+  erasure:
+    every: PT1M
+    # Every service that holds personal data. An account is gone when all of them have said so twice.
+    services: billing,booking,chat,food-catalog,identity,integration,notification,nutrition,photo-analysis,query-service,tenant,training,video-sessions

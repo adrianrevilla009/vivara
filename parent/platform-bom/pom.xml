@@ -88,6 +88,11 @@
         <artifactId>platform-messaging</artifactId>
         <version>${project.version}</version>
       </dependency>
+      <dependency>
+        <groupId>io.github.adrianrevilla009.vivara</groupId>
+        <artifactId>platform-privacy</artifactId>
+        <version>${project.version}</version>
+      </dependency>
 
       <!-- Fixed versions of kafka-clients' codecs (CVE-2026-93451, -108106, -106451); drop once Spring Boot has them. -->
       <dependency>

@@ -182,7 +182,10 @@ class MemoryProvider(
         return change(ref) { copy(ending = true) }
     }
 
-    override fun stop(ref: SubscriptionRef) {
+    override fun stop(
+        account: AccountRef?,
+        ref: SubscriptionRef,
+    ) {
         ask()
         stopped += ref
         change(ref) { copy(status = SubscriptionStatus.ENDED) }

@@ -186,9 +186,7 @@ class FoodCatalogServiceTest
             val offered =
                 mappings.handlerMethods
                     .filterValues {
-                        it.beanType.packageName.startsWith(
-                            "io.github.adrianrevilla009.vivara.foodcatalog",
-                        )
+                        it.beanType.packageName.startsWith("io.github.adrianrevilla009.vivara")
                     }.keys
                     .flatMap { info ->
                         info.methodsCondition.methods.flatMap { m -> info.patternValues.map { "$m $it" } }

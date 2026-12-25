@@ -62,6 +62,7 @@ class AuditTrail(
                 is Actor.User -> "USER" to actor.id.toString()
                 is Actor.Operator -> "OPERATOR" to actor.id.toString()
                 is Actor.Service -> "SERVICE" to actor.name.value
+                is Actor.Key -> "SERVICE" to "key ${actor.id}"
                 Actor.System -> "SYSTEM" to "system"
             }
         val payload =

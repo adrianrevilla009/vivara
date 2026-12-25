@@ -1,20 +1,27 @@
 import { expect, test } from '@playwright/test'
-import { agree } from './people'
+import { join, leaveBehind, openTenant } from './people'
+
+const run = crypto.randomUUID().slice(0, 8)
+const ana = {
+  email: `ana-${run}@example.com`,
+  name: 'Ana',
+  password: process.env.PERSON_PASSWORD ?? '',
+}
+
+// The second test goes on with the person of the first.
+test.describe.configure({ mode: 'serial' })
 
 // Phase 3 exit gate: from the consent to the trends, through all services.
-test('a person logs what they eat and sees it in the trends', async ({ page }) => {
-  test.setTimeout(240_000)
+test('a person logs what they eat and sees it in the trends', async ({ browser }) => {
+  test.setTimeout(300_000)
+  await openTenant(browser, `Centro ${run}`, ana.email)
+  const page = await join(await browser.newContext(), ana)
   const food = `Lentejas ${crypto.randomUUID().slice(0, 8)}`
   const link = (name: string) => page.getByRole('link', { name, exact: true })
   const button = (name: string) => page.getByRole('button', { name, exact: true })
   const search = page.getByLabel('Search by name or barcode')
 
   await page.goto('/diary')
-  await button('Sign in').click()
-  await page.getByRole('textbox', { name: 'Email' }).fill('demo')
-  await page.getByRole('textbox', { name: 'Password' }).fill(process.env.DEMO_PASSWORD ?? '')
-  await button('Sign In').click()
-  await agree(page)
 
   // Nothing is written before the person agrees; the diary hears of it through Kafka.
   await expect(button('Agree and start')).toBeVisible()
@@ -93,8 +100,8 @@ test('a person asks about a photo, corrects the answer and logs it', async ({ pa
 
   await page.goto('/diary')
   await button('Sign in').click()
-  await page.getByRole('textbox', { name: 'Email' }).fill('demo')
-  await page.getByRole('textbox', { name: 'Password' }).fill(process.env.DEMO_PASSWORD ?? '')
+  await page.getByRole('textbox', { name: 'Email' }).fill(ana.email)
+  await page.getByRole('textbox', { name: 'Password' }).fill(ana.password)
   await button('Sign In').click()
   await page.getByRole('link', { name: 'Add to Snack' }).click({ timeout: 60_000 })
   await button('Photo or words').click()
@@ -127,4 +134,5 @@ test('a person asks about a photo, corrects the answer and logs it', async ({ pa
   await page.getByRole('link', { name: 'Add to Snack' }).click()
   await button('Photo or words').click()
   await expect(page.getByText('28 questions left today.')).toBeVisible()
+  leaveBehind(ana)
 })

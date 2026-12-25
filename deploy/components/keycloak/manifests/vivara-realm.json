@@ -116,6 +116,17 @@
       "directAccessGrantsEnabled": false,
       "serviceAccountsEnabled": true,
       "protocol": "openid-connect"
+    },
+    {
+      "clientId": "integration-service",
+      "name": "Integration service, makes a client for each key of a tenant",
+      "enabled": true,
+      "publicClient": false,
+      "secret": "${INTEGRATION_SERVICE_SECRET}",
+      "standardFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": true,
+      "protocol": "openid-connect"
     }
   ],
   "components": {
@@ -160,6 +171,18 @@
           "manage-users",
           "query-users",
           "view-users"
+        ]
+      }
+    },
+    {
+      "username": "service-account-integration-service",
+      "enabled": true,
+      "serviceAccountClientId": "integration-service",
+      "clientRoles": {
+        "realm-management": [
+          "manage-clients",
+          "query-clients",
+          "view-clients"
         ]
       }
     }

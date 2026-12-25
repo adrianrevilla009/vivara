@@ -4,16 +4,21 @@ Updated: 2026-12-24
 
 ## Current phase
 
-**Phase 8: Training and progress** ([plan](phase-8.md),
-[ADR 0016](../adr/0016-training-and-health-files.md)). Phases 1 to 7 are complete. The owner
+**Phase 9: Hardening and extras** ([plan](phase-9.md), ADRs [0017](../adr/0017-export-and-erasure.md),
+[0018](../adr/0018-public-api-and-webhooks.md) and [0019](../adr/0019-offline-diary.md)). Phases 1 to 8 are complete. The owner
 asked on 2026-12-24 for all phases that are left (7, 8 and 9), without stops between them.
 
 ## Step in progress
 
-Step 8.6: exit gate of phase 8 ([brief](briefs/phase-8.md)): the `training` job of `e2e`. Then the plan of phase 9.
+Step 9.5: backups and the restore drill ([brief](briefs/phase-9.md)), then load and resilience runs, the reviews and the exit gate.
 
 ## Done
 
+- Step 9.4: the diary keeps days, foods and recipes on the device and sends entries once when the connection is back.
+- Steps 9.2 and 9.3: `integration` with keys for programs, limits at the gateway, signed webhooks and a page that documents
+  the open operations.
+- Step 9.1: every service exports and erases what it has about a person; `identity` asks them until all have answered.
+- Step 8.6: exit gate: the `training` job of `e2e` ([evidence](phase-8.md#exit-gate)).
 - Steps 8.1 to 8.5: `training` with workouts, records, programs, workouts of the day, benchmarks, leaderboards for those who
   want to be seen, body figures and files of health data, and the screens with a timer and a calendar of everything.
 - Step 7.7: exit gate: the `video` and `chat` jobs of `e2e` ([evidence](phase-7.md#exit-gate)).
@@ -101,7 +106,7 @@ Step 8.6: exit gate of phase 8 ([brief](briefs/phase-8.md)): the `training` job 
 
 ## Decisions pending
 
-None. ADRs 0001 to 0016 are accepted.
+None. ADRs 0001 to 0019 are accepted.
 
 ## Waiting for the owner (nothing blocks on it)
 
@@ -181,8 +186,8 @@ None. ADRs 0001 to 0016 are accepted.
 
 ## Next steps
 
-1. Step 8.6: the exit gate of phase 8 (`training` job of `e2e`).
-2. Phase 9 (hardening), from the P9 row in `plan.md`.
+1. Steps 9.5 and 9.6: the `recovery`, `day` and `crashes` suites.
+2. Step 9.7: security review, accessibility audit and the exit gate of phase 9.
 
 Beside that the owner decides on the text of the consent for health data (see Known problems), and looks at the
 new screens on a local cluster ([Try it locally](../learning/phase-3.md#try-it-locally)).

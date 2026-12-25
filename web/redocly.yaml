@@ -9,12 +9,18 @@ apis:
   identity:
     root: ../contracts/openapi/identity/v1.yaml
     x-openapi-ts: { output: src/api/identity.gen.ts }
+  audit:
+    root: ../contracts/openapi/audit/v1.yaml
+    x-openapi-ts: { output: src/api/audit.gen.ts }
   billing:
     root: ../contracts/openapi/billing/v1.yaml
     x-openapi-ts: { output: src/api/billing.gen.ts }
   booking:
     root: ../contracts/openapi/booking/v1.yaml
     x-openapi-ts: { output: src/api/booking.gen.ts }
+  integration:
+    root: ../contracts/openapi/integration/v1.yaml
+    x-openapi-ts: { output: src/api/integration.gen.ts }
   notification:
     root: ../contracts/openapi/notification/v1.yaml
     x-openapi-ts: { output: src/api/notification.gen.ts }

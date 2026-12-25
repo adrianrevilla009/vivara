@@ -7,8 +7,9 @@ set -euo pipefail
 source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 
 say "a day in the diary, in a browser"
+head -c 24 /dev/urandom | base64 | tr -d '/+=\n' >"$work/password"
 (cd "$(dirname "${BASH_SOURCE[0]}")/../../web" &&
-  DEMO_PASSWORD=$(demo_password) \
+  OPERATOR_PASSWORD=$(password_of operator) PERSON_PASSWORD=$(cat "$work/password") \
     npx playwright test nutrition --config playwright.cluster.config.ts --trace off)
 
 say "without a token nobody reads a diary or asks about a photo"

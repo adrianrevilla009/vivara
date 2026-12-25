@@ -4,6 +4,9 @@ import io.github.adrianrevilla009.vivara.billing.domain.BookingId
 import io.github.adrianrevilla009.vivara.billing.domain.BookingPaymentState.CLOSED
 import io.github.adrianrevilla009.vivara.billing.domain.BookingPaymentState.DECLINED
 import io.github.adrianrevilla009.vivara.billing.domain.BookingPaymentState.PAID
+import io.github.adrianrevilla009.vivara.platform.kernel.Outcome
+import io.github.adrianrevilla009.vivara.platform.kernel.context.Actor
+import io.github.adrianrevilla009.vivara.platform.kernel.id.ActorId
 import io.kotest.matchers.collections.shouldContainExactly
 import io.kotest.matchers.shouldBe
 import org.junit.jupiter.api.Test
@@ -33,6 +36,15 @@ class SettleBookingsTest {
         pay()
         balance() shouldBe 3
         desk.answers.map { it.state } shouldContainExactly listOf(PAID, PAID)
+    }
+
+    @Test
+    fun `a program with a key gives credits when it may`() {
+        val key = desk.owner.copy(actor = Actor.Key(ActorId.new()))
+        desk.credits.give(key, desk.key(), ana.person, 3, 30) shouldBe Outcome.success(Unit)
+        balance() shouldBe 3
+        desk.credits.give(key.copy(permissions = emptySet()), desk.key(), ana.person, 3, 30) shouldBe
+            Outcome.failure(Refusal.NOT_ALLOWED)
     }
 
     @Test

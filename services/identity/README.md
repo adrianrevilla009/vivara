@@ -5,8 +5,8 @@ Keycloak; this service knows ids only.
 
 | Module | Holds |
 | --- | --- |
-| `domain` | `Purpose`, `Decision` and `Consent`, pure Kotlin |
-| `application` | `ManagePeople` and ports |
+| `domain` | `Purpose`, `Decision`, `Consent` and `Erasure`, pure Kotlin |
+| `application` | `ManagePeople`, `EraseAccounts` and ports |
 | `adapters-in` | HTTP controller |
 | `adapters-out` | PostgreSQL, outbox and migrations |
 | `bootstrap` | Spring wiring, configuration and the runnable application |

@@ -3,6 +3,7 @@ package io.github.adrianrevilla009.vivara.billing.bootstrap
 import io.github.adrianrevilla009.vivara.billing.adapters.inbound.CreditRequestListener
 import io.github.adrianrevilla009.vivara.billing.adapters.inbound.MembershipListener
 import io.github.adrianrevilla009.vivara.billing.adapters.inbound.SigningSecrets
+import io.github.adrianrevilla009.vivara.billing.adapters.outbound.PersonalStore
 import io.github.adrianrevilla009.vivara.billing.adapters.outbound.StripeProperties
 import io.github.adrianrevilla009.vivara.billing.application.Accounts
 import io.github.adrianrevilla009.vivara.billing.application.BillingEvents
@@ -12,6 +13,7 @@ import io.github.adrianrevilla009.vivara.billing.application.Changes
 import io.github.adrianrevilla009.vivara.billing.application.CheckBooks
 import io.github.adrianrevilla009.vivara.billing.application.Checkout
 import io.github.adrianrevilla009.vivara.billing.application.CommandLog
+import io.github.adrianrevilla009.vivara.billing.application.EndMemberships
 import io.github.adrianrevilla009.vivara.billing.application.Facts
 import io.github.adrianrevilla009.vivara.billing.application.Invoices
 import io.github.adrianrevilla009.vivara.billing.application.KeepCredits
@@ -30,11 +32,15 @@ import io.github.adrianrevilla009.vivara.billing.application.TenantPlans
 import io.github.adrianrevilla009.vivara.billing.application.Trail
 import io.github.adrianrevilla009.vivara.billing.application.Work
 import io.github.adrianrevilla009.vivara.platform.kernel.time.TimeSource
+import io.github.adrianrevilla009.vivara.platform.outbox.Outbox
+import io.github.adrianrevilla009.vivara.platform.persistence.TenantTransaction
+import io.github.adrianrevilla009.vivara.platform.privacy.ErasableData
 import org.apache.kafka.clients.admin.NewTopic
 import org.springframework.boot.autoconfigure.SpringBootApplication
 import org.springframework.boot.runApplication
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
+import org.springframework.jdbc.core.JdbcOperations
 import org.springframework.kafka.config.TopicBuilder
 
 @SpringBootApplication(scanBasePackages = ["io.github.adrianrevilla009.vivara.billing"])
@@ -157,4 +163,24 @@ class Topics {
     private companion object {
         const val PARTITIONS = 3
     }
+}
+
+/** The export and the erasure of a person's data. */
+@Configuration(proxyBeanMethods = false)
+class Privacy {
+    @Bean
+    fun endMemberships(
+        work: Work,
+        accounts: Accounts,
+        memberships: Memberships,
+        changes: Changes,
+    ) = EndMemberships(work, accounts, memberships, changes)
+
+    @Bean
+    fun personalData(
+        jdbc: JdbcOperations,
+        transaction: TenantTransaction,
+        outbox: Outbox,
+        end: EndMemberships,
+    ): ErasableData = PersonalStore(jdbc, transaction, outbox, end::of)
 }

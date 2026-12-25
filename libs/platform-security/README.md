@@ -17,3 +17,8 @@ be fetched, 401 that the token is bad.
 tenant. Paths under `/v1/root/` are for platform operators: they accept only
 tokens of `vivara.security.root.{issuer-uri,jwk-set-uri}` (nobody when unset) and take
 an `Actor.Operator` parameter; every other path refuses operator tokens.
+
+A token with the claim `key_of` belongs to a program that has a key of a tenant (see
+[ADR 0018](../../docs/adr/0018-public-api-and-webhooks.md)). Every handler answers it with 403, unless the handler has
+`@OpenToKeys`; the actor of its `RequestContext` is an `Actor.Key`
+with the id of the claim `key_id`, which the page of the keys shows too.

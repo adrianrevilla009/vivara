@@ -1,3 +1,4 @@
+import { writeFileSync } from 'node:fs'
 import {
   expect,
   type APIRequestContext,
@@ -13,8 +14,8 @@ export async function agree(page: Page) {
   await page.getByRole('button', { name: 'Continue' }).click()
 }
 
-/** An operator creates a tenant and invites its administrator; returns the operator's token. */
-export async function openTenant(browser: Browser, name: string, admin: string) {
+/** An operator signs in to the console; also returns the token. */
+export async function operate(browser: Browser) {
   const office = await browser.newContext()
   const root = await office.newPage()
   const listed = root.waitForRequest((request) => request.url().endsWith('/v1/root/tenants'))
@@ -23,12 +24,23 @@ export async function openTenant(browser: Browser, name: string, admin: string) 
   await root.getByLabel('Username or email').fill('operator')
   await root.getByRole('textbox', { name: 'Password' }).fill(process.env.OPERATOR_PASSWORD ?? '')
   await root.getByRole('button', { name: 'Sign In' }).click()
-  const token = (await (await listed).headerValue('authorization')) ?? ''
+  return { root, token: (await (await listed).headerValue('authorization')) ?? '' }
+}
+
+/** An operator creates a tenant and invites its administrator; returns the operator's token. */
+export async function openTenant(browser: Browser, name: string, admin: string) {
+  const { root, token } = await operate(browser)
   await root.getByLabel('Name', { exact: true }).fill(name)
   await root.getByLabel('Email of the first administrator').first().fill(admin)
   await root.getByRole('button', { name: 'Create tenant' }).click()
   await expect(root.getByRole('button', { name: `Suspend ${name}` })).toBeVisible()
   return token
+}
+
+/** Names somebody who has done a lot here, so that the next test can let them leave. */
+export function leaveBehind({ email, password }: { email: string; password: string }) {
+  const { LEAVER } = process.env
+  if (LEAVER) writeFileSync(LEAVER, JSON.stringify({ email, password }))
 }
 
 /** An administrator invites a client. */

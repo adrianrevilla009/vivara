@@ -30,7 +30,8 @@
     "unread_other": "{{count}} mensajes sin leer",
     "calendar": "Calendario",
     "training": "Entrenamiento",
-    "figures": "Cuerpo"
+    "figures": "Cuerpo",
+    "integrations": "Otras herramientas"
   },
   "signIn": {
     "title": "Te damos la bienvenida a Vivara",
@@ -42,7 +43,8 @@
     "open": "Cuenta de {{name}}",
     "signOut": "Cerrar sesión",
     "consents": "Privacidad y consentimientos",
-    "notifications": "Avisos"
+    "notifications": "Avisos",
+    "yourData": "Tus datos"
   },
   "language": {
     "label": "Idioma",
@@ -139,7 +141,11 @@
     "chatNobodyThere": "No queda nadie en esta conversación que pueda leerlo.",
     "trainingTooMany": "Ya hay demasiados. Quita alguno primero.",
     "unreadableFile": "No podemos leer este archivo. Leemos exportaciones de Salud de Apple y archivos FIT y GPX.",
-    "tooLarge": "Este archivo es demasiado grande: como máximo 200 MB."
+    "tooLarge": "Este archivo es demasiado grande: como máximo 200 MB.",
+    "loginTooOld": "Vuelve a iniciar sesión primero, para saber que eres tú.",
+    "integrationOff": "Este webhook está apagado. Enciéndelo primero.",
+    "integrationTooMany": "Ya hay tantos como puede haber. Quita uno primero.",
+    "onItsWay": "Esta entrada está en camino. Podrás cambiarla cuando haya conexión."
   },
   "notFound": {
     "title": "Página no encontrada",
@@ -197,7 +203,8 @@
     "MARKETING": {
       "title": "Novedades y ofertas",
       "text": "Vivara y mi centro pueden enviarme novedades y ofertas."
-    }
+    },
+    "leave": "¿No quieres aceptar? Aun así puedes descargar o borrar"
   },
   "members": {
     "title": "Personas",
@@ -335,7 +342,8 @@
     "noRecipes": "Todavía no hay recetas.",
     "newRecipe": "Nueva receta",
     "choose": "Añadir {{name}}",
-    "quickText": "Solo las calorías, o también los macronutrientes."
+    "quickText": "Solo las calorías, o también los macronutrientes.",
+    "lately": "Comido hace poco"
   },
   "scan": {
     "text": "Haz una foto de tu comida o di qué has comido. Tú revisas cada alimento antes de que llegue al diario.",
@@ -935,7 +943,8 @@
     "removeOf": "Quitar a {{name}}",
     "removeQuestion": "¿Quitar a {{name}} del grupo?",
     "leave": "Salir del grupo",
-    "leaveQuestion": "¿Salir del grupo {{name}}? Ya no verás sus mensajes."
+    "leaveQuestion": "¿Salir del grupo {{name}}? Ya no verás sus mensajes.",
+    "erased": "La persona que lo escribió ha borrado su cuenta."
   },
   "reports": {
     "title": "Mensajes denunciados",
@@ -1319,5 +1328,147 @@
     "figures_one": "{{count}} dato de un día",
     "figures_other": "{{count}} datos de días",
     "nothingNew": "Ya lo teníamos todo."
+  },
+  "yourData": {
+    "title": "Tus datos",
+    "text": "Llévate todo lo que guardamos sobre ti o borra tu cuenta.",
+    "download": {
+      "title": "Descargar tus datos",
+      "text": "Un archivo JSON con lo que cada parte de Vivara guarda sobre ti, en todos tus centros. Guárdalo bien: puede contener datos de salud.",
+      "action": "Descargar",
+      "busy": "Reuniendo…",
+      "done": "El archivo está en tus descargas.",
+      "missing": "El archivo está incompleto. No hemos podido obtener: {{parts}}. Inténtalo más tarde."
+    },
+    "delete": {
+      "title": "Borrar tu cuenta",
+      "text": "Esto borra tu cuenta y tu diario, entrenamientos, reservas, mensajes y todo lo demás, en todos tus centros. No se puede deshacer.",
+      "kept": "Las facturas se conservan el tiempo que exige la ley, sin tu nombre. También el registro de quién cambió qué, por la seguridad de los centros.",
+      "admin": "¿Eres la única persona que administra un centro? Nombra antes a otra: el centro sigue existiendo.",
+      "word": "BORRAR",
+      "field": "Escribe {{word}} para confirmar",
+      "wrong": "Escribe {{word}} exactamente así.",
+      "action": "Borrar mi cuenta",
+      "busy": "Borrando…",
+      "again": "Volver a iniciar sesión",
+      "gone": "Tu cuenta está borrada",
+      "goneText": "Los últimos rastros desaparecen en las próximas horas. Las copias de seguridad los olvidan en su plazo normal.",
+      "close": "Cerrar"
+    },
+    "parts": {
+      "identity": "cuenta y consentimientos",
+      "tenant": "centros",
+      "audit": "registro de cambios",
+      "food-catalog": "tus alimentos",
+      "nutrition": "diario y recetas",
+      "photo-analysis": "fotos de comidas",
+      "query-service": "tendencias y calendario",
+      "billing": "compras",
+      "booking": "clases",
+      "notification": "notificaciones",
+      "video-sessions": "citas",
+      "chat": "mensajes",
+      "training": "entrenamiento",
+      "integration": "mensajes a herramientas de tus centros"
+    }
+  },
+  "integrations": {
+    "title": "Otras herramientas",
+    "text": "Conecta tu web, tu puerta o tu contabilidad con tu centro.",
+    "once": "Cópialo ahora. Solo se muestra esta vez.",
+    "copy": "Copiar",
+    "copyWhat": "Copiar {{what}}",
+    "copied": "{{what}} está copiado.",
+    "oneNeeded": "Elige al menos uno.",
+    "permissions": {
+      "members": "Leer quién está en el centro",
+      "classes": "Planificar clases, lugares y días de cierre",
+      "bookings": "Ver y cambiar quién viene a las clases",
+      "credits": "Ver y dar créditos"
+    },
+    "events": {
+      "member": "Personas que entran, salen o cambian de rol",
+      "booking": "Reservas de clases",
+      "appointment": "Citas"
+    },
+    "keys": {
+      "title": "Claves",
+      "text": "Un programa entra con una clave y actúa por todo el centro. Nunca abre diarios, entrenamientos, notas ni mensajes.",
+      "none": "No hay claves.",
+      "since": "Creada el {{date}}",
+      "end": "Quitar la clave {{name}}",
+      "endQuestion": "¿Quitar la clave «{{name}}»? El programa que la usa dejará de funcionar.",
+      "new": "Nueva clave",
+      "create": "Crear la clave",
+      "name": "¿Para qué es?",
+      "nameNeeded": "Ponle un nombre, para reconocerla más tarde.",
+      "may": "Lo que puede hacer",
+      "made": "Tu nueva clave"
+    },
+    "webhooks": {
+      "title": "Webhooks",
+      "text": "Avisamos a una dirección tuya cuando pasa algo en el centro. Los mensajes nombran a personas: usa solo direcciones de confianza.",
+      "none": "No hay webhooks.",
+      "state": {
+        "on": "Funciona.",
+        "failing": "El último mensaje no llegó. Lo intentamos de nuevo.",
+        "off": "Apagado, porque nada llegó durante tres días."
+      },
+      "switchOn": "Encender",
+      "switchOnWhat": "Encender {{url}}",
+      "sent": "Mensajes enviados",
+      "sentTo": "Mensajes enviados a {{url}}",
+      "nothingSent": "No se envió nada en los últimos siete días.",
+      "remove": "Quitar {{url}}",
+      "removeQuestion": "¿Quitar este webhook? Los mensajes en camino se pierden.",
+      "attempts_one": "{{count}} intento",
+      "attempts_other": "{{count}} intentos",
+      "delivery": {
+        "PENDING": "En camino",
+        "ARRIVED": "Llegó",
+        "FAILED": "Abandonado"
+      },
+      "again": "Enviar de nuevo",
+      "againWhat": "Enviar de nuevo lo del {{when}}",
+      "new": "Nuevo webhook",
+      "add": "Añadir el webhook",
+      "url": "Dirección",
+      "urlNeeded": "Escribe una dirección que empiece por https://.",
+      "hears": "De qué se entera",
+      "made": "El secreto de tu nuevo webhook"
+    },
+    "docs": {
+      "title": "Para desarrolladores",
+      "text": "La descripción de la API en formato OpenAPI, para herramientas y para personas. Un centro puede hacer 120 peticiones por minuto a cada servicio.",
+      "link": "Descripción de la API"
+    }
+  },
+  "offline": {
+    "title": "Diario sin conexión",
+    "off": "Este dispositivo puede guardar los últimos siete días de tu diario, para que lo leas y escribas donde no hay conexión. Hazlo solo en un dispositivo tuyo: quien abra el navegador puede leerlos.",
+    "on": "Este dispositivo guarda los últimos siete días de tu diario. Se borran cuando cierras sesión, cambias de centro o retiras tu consentimiento.",
+    "keep": "Guardar el diario en este dispositivo",
+    "stop": "Dejar de guardarlo",
+    "stopQuestion": "¿Quitar el diario de este dispositivo? Lo que escribiste está a salvo en el servidor.",
+    "stopWaiting_one": "{{count}} cambio aún no ha llegado y se perdería. ¿Quitar el diario de este dispositivo?",
+    "stopWaiting_other": "{{count}} cambios aún no han llegado y se perderían. ¿Quitar el diario de este dispositivo?",
+    "lost": "No hay conexión. Ves lo que guarda este dispositivo.",
+    "waiting_one": "{{count}} cambio espera para enviarse.",
+    "waiting_other": "{{count}} cambios esperan para enviarse.",
+    "entry": "en espera",
+    "connect": "Conectar",
+    "noFoods": "No hay alimentos de los últimos días en este dispositivo. Una entrada rápida sí funciona.",
+    "refused": "Cambios que no se aceptaron",
+    "refusedText": "El diario no los aceptó. Decide qué pasa con ellos.",
+    "kind": {
+      "log": "Registrar {{name}}",
+      "copy": "Repetir {{name}}",
+      "change": "Cambiar {{name}}",
+      "remove": "Quitar {{name}}"
+    },
+    "again": "Intentar de nuevo",
+    "againWhat": "Intentar de nuevo: {{name}}",
+    "discard": "Descartar",
+    "discardWhat": "Descartar: {{name}}"
   }
 }

@@ -2,6 +2,7 @@ package io.github.adrianrevilla009.vivara.booking.bootstrap
 
 import io.github.adrianrevilla009.vivara.booking.adapters.inbound.CreditAnswerListener
 import io.github.adrianrevilla009.vivara.booking.adapters.inbound.MembershipListener
+import io.github.adrianrevilla009.vivara.booking.adapters.outbound.PersonalStore
 import io.github.adrianrevilla009.vivara.booking.application.BookClasses
 import io.github.adrianrevilla009.vivara.booking.application.BookingEvents
 import io.github.adrianrevilla009.vivara.booking.application.Bookings
@@ -25,12 +26,16 @@ import io.github.adrianrevilla009.vivara.booking.application.Trail
 import io.github.adrianrevilla009.vivara.booking.application.WeeklyClasses
 import io.github.adrianrevilla009.vivara.booking.application.Work
 import io.github.adrianrevilla009.vivara.platform.kernel.time.TimeSource
+import io.github.adrianrevilla009.vivara.platform.outbox.Outbox
+import io.github.adrianrevilla009.vivara.platform.persistence.TenantTransaction
+import io.github.adrianrevilla009.vivara.platform.privacy.ErasableData
 import org.apache.kafka.clients.admin.NewTopic
 import org.slf4j.LoggerFactory
 import org.springframework.boot.autoconfigure.SpringBootApplication
 import org.springframework.boot.runApplication
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
+import org.springframework.jdbc.core.JdbcOperations
 import org.springframework.kafka.config.TopicBuilder
 
 @SpringBootApplication(scanBasePackages = ["io.github.adrianrevilla009.vivara.booking"])
@@ -143,4 +148,21 @@ class Topics {
     private companion object {
         const val PARTITIONS = 3
     }
+}
+
+/** The export and the erasure of a person's data. */
+@Configuration(proxyBeanMethods = false)
+class Privacy {
+    @Bean
+    fun personalData(
+        jdbc: JdbcOperations,
+        transaction: TenantTransaction,
+        outbox: Outbox,
+        book: BookClasses,
+    ): ErasableData =
+        PersonalStore(
+            jdbc,
+            transaction,
+            outbox,
+        ) { tenant, person -> book.follow(tenant, person, here = false, TimeSource.system().now()) }
 }

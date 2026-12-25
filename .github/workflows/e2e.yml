@@ -51,16 +51,18 @@ jobs:
             {"suite": "load", "name": "foods under load", "images": "food-catalog data-loader"}
           ]' || '[
             {"suite": "reference", "name": "reference service end to end", "images": "reference"},
-            {"suite": "people", "name": "people and tenants end to end", "images": "reference web identity tenant audit"},
-            {"suite": "nutrition", "name": "nutrition end to end", "images": "web identity tenant food-catalog nutrition query-service photo-analysis"},
-            {"suite": "booking", "name": "booking end to end", "images": "web identity tenant booking notification"},
-            {"suite": "commerce", "name": "commerce end to end", "images": "web identity tenant booking billing"},
-            {"suite": "video", "name": "video sessions end to end", "images": "web identity tenant notification video-sessions"},
-            {"suite": "chat", "name": "chat end to end", "images": "web identity tenant notification chat"},
-            {"suite": "training", "name": "training end to end", "images": "web identity tenant training"}
+            {"suite": "people", "name": "people and tenants end to end", "images": "reference web identity tenant audit", "leaves": "identity tenant audit"},
+            {"suite": "nutrition", "name": "nutrition end to end", "images": "web identity tenant food-catalog nutrition query-service photo-analysis", "leaves": "identity tenant food-catalog nutrition query-service photo-analysis"},
+            {"suite": "booking", "name": "booking end to end", "images": "web identity tenant booking notification", "leaves": "identity tenant booking notification"},
+            {"suite": "commerce", "name": "commerce end to end", "images": "web identity tenant booking billing", "leaves": "identity tenant booking billing"},
+            {"suite": "video", "name": "video sessions end to end", "images": "web identity tenant notification video-sessions", "leaves": "identity tenant notification video-sessions"},
+            {"suite": "chat", "name": "chat end to end", "images": "web identity tenant notification chat", "leaves": "identity tenant notification chat"},
+            {"suite": "training", "name": "training end to end", "images": "web identity tenant training", "leaves": "identity tenant training"},
+            {"suite": "public-api", "name": "public API end to end", "images": "web identity tenant booking integration", "leaves": "identity tenant integration"}
           ]') }}
     env:
       KUBECONFIG: ${{ github.workspace }}/.cache/kubeconfig
+      LEAVER: ${{ github.workspace }}/.cache/leaver.json
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Read pinned versions
@@ -150,11 +152,17 @@ jobs:
         run: |
           tools/scripts/stack.sh up training
           tools/scripts/stack.sh up web
+      - name: Switch on keys, webhooks, what they reach and the web app
+        if: matrix.suite == 'public-api'
+        run: |
+          tools/scripts/stack.sh up booking
+          tools/scripts/stack.sh up integration
+          tools/scripts/stack.sh up web
       - name: Switch on the food catalog and its loader
         if: matrix.suite == 'load'
         run: tools/scripts/stack.sh up food-catalog data-loader
       - name: Install the browser
-        if: contains(fromJSON('["people", "nutrition", "booking", "commerce", "video", "chat", "training"]'), matrix.suite)
+        if: contains(fromJSON('["people", "nutrition", "booking", "commerce", "video", "chat", "training", "public-api"]'), matrix.suite)
         run: cd web && npx playwright install --with-deps chromium-headless-shell
       - name: An item reaches the read model as one trace
         if: matrix.suite == 'reference'
@@ -193,6 +201,19 @@ jobs:
         # As a step that fails, so that the diagnostics still run.
         timeout-minutes: 25
         run: tests/e2e/training.sh
+      - name: A program of a centre plans, hears what happens and has its limits
+        if: matrix.suite == 'public-api'
+        # As a step that fails, so that the diagnostics still run.
+        timeout-minutes: 25
+        run: tests/e2e/public-api.sh
+      - name: Somebody takes their data along and is forgotten
+        if: matrix.leaves
+        timeout-minutes: 10
+        env:
+          LEAVES: ${{ matrix.leaves }}
+        run: |
+          # shellcheck disable=SC2086 # a list of names
+          tests/e2e/leaving.sh "$LEAVER" $LEAVES
       - name: Foods of the open databases are searched under load (k6)
         if: matrix.suite == 'load'
         run: |
@@ -222,12 +243,13 @@ jobs:
           k get events -A --sort-by=.lastTimestamp | tail -n 60 || true
           k -n vivara-reference describe rollout,analysisrun,httproute,securitypolicy | tail -n 150 || true
           k -n vivara-reference logs -l app.kubernetes.io/name=reference --tail=60 --prefix || true
-          for name in tenant identity audit food-catalog data-loader nutrition query-service booking notification billing photo-analysis video-sessions chat training; do
+          for name in tenant identity audit food-catalog data-loader nutrition query-service booking notification billing photo-analysis video-sessions chat training integration; do
             k -n "vivara-$name" describe rollout,pods | tail -n 60 || true
             k -n "vivara-$name" logs -l "app.kubernetes.io/name=$name" --tail=60 --prefix || true
           done
           k -n vivara-model logs deploy/model-fake --tail=30 || true
           k -n vivara-stripe logs deploy/stripe-fake --tail=60 || true
+          k -n vivara-webhook-fake logs deploy/webhook-fake --tail=30 || true
           k -n vivara-mongodb describe pods | tail -n 60 || true
           k -n vivara-mongodb logs mongodb-0 --tail=60 || true
           k -n vivara-livekit describe pods,svc | tail -n 80 || true

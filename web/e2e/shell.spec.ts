@@ -48,6 +48,26 @@ test('registers an item with the keyboard, and the browser span joins the trace'
   expect(exported?.authorization).toBe('Bearer access-token-of-demo')
 })
 
+test('every page can be reached from the menu on a low screen', async ({
+  page,
+  tenancy,
+  isMobile,
+}) => {
+  tenancy.perms = [
+    'classes:manage',
+    'members:read',
+    'credits:manage',
+    'billing:manage',
+    'integrations:manage',
+  ]
+  await page.setViewportSize({ width: isMobile ? 390 : 1280, height: 500 })
+  await page.goto('/')
+  await signIn(page)
+  if (isMobile) await page.getByRole('button', { name: 'Open menu' }).click()
+  await page.getByRole('link', { name: 'Other tools' }).click()
+  await expect(page.getByRole('heading', { name: 'Other tools' })).toBeVisible()
+})
+
 for (const scheme of ['light', 'dark'] as const) {
   test(`has no accessibility violations (${scheme})`, async ({ page, sent }) => {
     expect(sent.spans).toHaveLength(0)

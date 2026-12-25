@@ -13,7 +13,7 @@ function worker() {
     clients: { openWindow: vi.fn() },
   }
   // eslint-disable-next-line @typescript-eslint/no-implied-eval, @typescript-eslint/no-unsafe-call -- the worker is a script, not a module
-  new Function('self', readFileSync('public/push-worker.js', 'utf8'))(self)
+  new Function('self', readFileSync('public/worker.js', 'utf8'))(self)
   return { ...self, send: (name: string, event: object) => handlers[name]?.(event) }
 }
 

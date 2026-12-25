@@ -8,6 +8,7 @@ import { useMyTenants } from '@/api/tenant'
 import { LoadError, Loading } from '@/components/load-error'
 import { PageHeading } from '@/components/layout/page-heading'
 import { Button } from '@/components/ui/button'
+import { useSendWaiting } from '@/offline/use-offline'
 import { useActive, useSwitchTenant } from './active'
 
 /** Pages about a tenant need an active one: the only one is chosen, among several the person chooses. */
@@ -15,6 +16,7 @@ export function TenantGate() {
   const { tenantId } = useActive()
   useIntroduction(tenantId)
   useChatNews(tenantId)
+  useSendWaiting()
   // The key drops half-filled forms of the last tenant.
   return tenantId ? <Outlet key={tenantId} /> : <ChooseTenant />
 }

@@ -1,0 +1,21 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: vivara-integration
+labels:
+  - pairs:
+      app.kubernetes.io/part-of: vivara
+      vivara.io/component: integration
+    includeSelectors: false
+resources:
+  - rollout.yaml
+  - services.yaml
+  - httproute.yaml
+  - securitypolicy.yaml
+  - errors.yaml
+  - networkpolicy.yaml
+  - analysis.yaml
+# main-build replaces the tag with the digest it signed.
+images:
+  - name: integration
+    newName: ghcr.io/adrianrevilla009/vivara/integration
+    newTag: main

@@ -3,16 +3,17 @@
 React and TypeScript on Vite, shadcn/ui with Tailwind CSS, React Router,
 TanStack Query, i18next (English and Spanish). Decisions: [ADR 0009](../docs/adr/0009-web-app.md).
 
-| Folder                               | Holds                                                                               |
-| ------------------------------------ | ----------------------------------------------------------------------------------- |
-| `src/api`                            | Client of the APIs; its types are generated from `contracts/openapi` on every build |
-| `src/tenancy`                        | The active tenant, required consents; both stand before the pages                   |
-| `src/auth`                           | Login with Keycloak (PKCE), tokens in memory only                                   |
-| `src/telemetry`                      | One span per API call, sent through the gateway                                     |
-| `src/i18n`                           | Texts; the compiler checks the keys, a test that both languages have them           |
-| `src/styles.css`                     | The theme ("Soft Horizon"): colours, type and shapes for light and dark             |
-| `src/components/ui`                  | shadcn/ui components, copied and ours to change                                     |
-| `src/components/layout`, `src/pages` | The shell and its pages                                                             |
+| Folder                               | Holds                                                                                                 |
+| ------------------------------------ | ----------------------------------------------------------------------------------------------------- |
+| `src/api`                            | Client of the APIs; its types are generated from `contracts/openapi` on every build                   |
+| `src/tenancy`                        | The active tenant, required consents; both stand before the pages                                     |
+| `src/auth`                           | Login with Keycloak (PKCE), tokens in memory only                                                     |
+| `src/offline`                        | The diary on the device: kept days, changes that wait ([ADR 0019](../docs/adr/0019-offline-diary.md)) |
+| `src/telemetry`                      | One span per API call, sent through the gateway                                                       |
+| `src/i18n`                           | Texts; the compiler checks the keys, a test that both languages have them                             |
+| `src/styles.css`                     | The theme ("Soft Horizon"): colours, type and shapes for light and dark                               |
+| `src/components/ui`                  | shadcn/ui components, copied and ours to change                                                       |
+| `src/components/layout`, `src/pages` | The shell and its pages                                                                               |
 
 ## Work on it
 

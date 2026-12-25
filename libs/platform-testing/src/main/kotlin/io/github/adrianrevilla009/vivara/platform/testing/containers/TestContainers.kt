@@ -44,6 +44,10 @@ object TestPostgres {
     /** A connection as the service's role. */
     fun connect(): Connection = DriverManager.getConnection(url, APP, APP)
 
+    /** A connection that row-level security does not hold back. */
+    internal fun connectAsAdministrator(): Connection =
+        DriverManager.getConnection(url, container.username, container.password)
+
     /** Drops everything and runs the migrations under the given classpath locations. */
     fun migrate(vararg locations: String) {
         val flyway =

@@ -14,7 +14,7 @@ Switch them on with `task stack:up -- backup` ([design](../adr/0020-backups-and-
 ## Bring the databases back
 
 1. Decide on the moment. After a disaster: none, which means the end of the log; if PostgreSQL does not
-   run any more, say when it was lost: `LOST=2026-12-24T10:30:00Z task restore`. A time that is too early does no harm. After a wrong command: the last second before it, in UTC.
+   run any more, say when it was lost: `LOST=2026-12-24T10:30:00Z task restore`. A time that is too early does no harm. After a wrong command: the last second before it, in UTC. While the log of MongoDB does not reach that time yet, the script says so and changes nothing.
 2. `task restore -- 2026-12-24T10:30:00Z` (or `task restore`). It asks, because **what is in the databases now is lost**. All services
    stop until it is done.
 3. If even the object `cluster/vivara` is gone, the script cannot know which archive to read. The names are the folders in

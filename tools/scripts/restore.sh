@@ -99,6 +99,15 @@ copies() {
 has_mongodb() { k get namespace vivara-mongodb >/dev/null 2>&1; }
 connectors() { connect http://localhost:8083/connectors | jq -r '.[]'; }
 
+# The changes of MongoDB are stored every five minutes. What is asked for has to be among them.
+if [[ -n $target ]] && has_mongodb; then
+  reaches=$(k -n vivara-backup get cronjob mongodb-log -o jsonpath='{.status.lastSuccessfulTime}')
+  if [[ -n $reaches ]] && (($(date -u -d "$reaches" +%s) - 30 < asked)); then
+    echo "The log of MongoDB was last stored at $reaches. Wait for the next one, or ask for an earlier time." >&2
+    exit 1
+  fi
+fi
+
 say "everything that writes stops"
 every_app stop_app
 every_app stopped

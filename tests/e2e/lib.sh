@@ -29,10 +29,11 @@ fail() { echo "FAILED: $*" >&2; exit 1; }
 
 # eventually <seconds> <command...>
 eventually() {
-  local end=$((SECONDS + $1))
+  # The command sees the variables of its caller, and must not take this one for its own.
+  local _give_up=$((SECONDS + $1))
   shift
   until "$@"; do
-    ((SECONDS < end)) || return 1
+    ((SECONDS < _give_up)) || return 1
     sleep 3
   done
 }

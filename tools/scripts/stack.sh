@@ -227,13 +227,23 @@ cmd_render() {
 # (and listed) when it has no schema for them.
 crd_catalog="https://raw.githubusercontent.com/datreeio/CRDs-catalog/$CRD_CATALOG_REF"
 validate() {
-  local report
-  # CRDs come from upstream charts; the API server checks them in the smoke test.
-  report=$(kubeconform -strict -verbose -output json -ignore-missing-schemas -skip CustomResourceDefinition \
-    -kubernetes-version "$(sed -E 's/^v//; s/-.*//' <<<"$K3S_VERSION")" \
-    -schema-location default \
-    -schema-location "$crd_catalog/{{.Group}}/{{.ResourceKind}}_{{.ResourceAPIVersion}}.json" \
-    "$1") || { echo "$report" >&2; die "kubeconform found invalid resources"; }
+  local report wait cache=$repo_root/.cache/schemas
+  mkdir -p "$cache"
+  # Every profile asks for the same schemas, and GitHub turns away who asks too often.
+  for wait in 10 40 0; do
+    # CRDs come from upstream charts; the API server checks them in the smoke test.
+    report=$(kubeconform -strict -verbose -output json -ignore-missing-schemas -skip CustomResourceDefinition \
+      -cache "$cache" \
+      -kubernetes-version "$(sed -E 's/^v//; s/-.*//' <<<"$K3S_VERSION")" \
+      -schema-location default \
+      -schema-location "$crd_catalog/{{.Group}}/{{.ResourceKind}}_{{.ResourceAPIVersion}}.json" \
+      "$1") && break
+    if [[ $wait == 0 || $report != *"failed downloading schema"* ]]; then
+      echo "$report" >&2
+      die "kubeconform found invalid resources"
+    fi
+    sleep "$wait"
+  done
   local core_skipped
   core_skipped=$(yq -r '.resources[] | select(.status == "statusSkipped" and .kind != "CustomResourceDefinition")
     | select((.version | test("^([^./]+/)?v[0-9]")) or (.version | test("\\.k8s\\.io/")))

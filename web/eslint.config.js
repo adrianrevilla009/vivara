@@ -37,14 +37,14 @@ export default defineConfig(
     },
   },
   {
-    // Runs in Node before the build, on YAML files that have no types.
-    files: ['scripts/*.mjs'],
+    // Runs in Node outside the app, without types.
+    files: ['scripts/*.mjs', 'e2e-preview/*.mjs'],
     extends: [tseslint.configs.disableTypeChecked],
     languageOptions: { globals: globals.node, parserOptions: { projectService: false } },
   },
   {
     // Playwright: fixtures call `use`, and the tests read the storage to prove it is empty.
-    files: ['e2e/**', 'e2e-cluster/**'],
+    files: ['e2e/**', 'e2e-cluster/**', 'e2e-preview/**'],
     rules: { 'react-hooks/rules-of-hooks': 'off', 'no-restricted-globals': 'off' },
   },
 )

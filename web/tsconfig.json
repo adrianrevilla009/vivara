@@ -18,5 +18,5 @@
     "skipLibCheck": true,
     "noEmit": true
   },
-  "include": ["src", "e2e", "e2e-cluster", "*.ts"]
+  "include": ["src", "e2e", "e2e-cluster", "e2e-preview", "*.ts"]
 }

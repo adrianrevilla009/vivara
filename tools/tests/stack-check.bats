@@ -186,7 +186,7 @@ set_field() { yq -i "$2" "$deploy/components/$1/component.yaml"; }
   run task --taskfile "$root/Taskfile.yml" --dry gate
   [ "$status" -eq 0 ]
   [[ $output == *"tools/scripts/stack.sh check"* ]]
-  for p in min dev full; do
+  for p in min dev full preview; do
     [[ $output == *"tools/scripts/stack.sh render $p"* ]] || return 1
   done
 }

@@ -10,7 +10,9 @@ ADRs [0017](../adr/0017-export-and-erasure.md), [0018](../adr/0018-public-api-an
 
 ## Step in progress
 
-None.
+Preview in a free GitHub Codespace ([brief](briefs/preview.md), [ADR 0021](../adr/0021-preview-in-a-codespace.md),
+[runbook](../runbooks/preview.md)). The owner has no computer at hand and wants no host that asks for a credit card. Next: the owner opens
+one on the phone; what a real codespace does differently from the `preview` workflow is not known yet.
 
 ## Done
 
@@ -110,7 +112,7 @@ None.
 
 ## Decisions pending
 
-None. ADRs 0001 to 0020 are accepted.
+None. ADRs 0001 to 0021 are accepted.
 
 ## Waiting for the owner (nothing blocks on it)
 

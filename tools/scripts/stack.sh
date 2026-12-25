@@ -13,6 +13,8 @@
 #   profile <profile>         switch on the profile, switch off optional extras
 #
 # Cluster commands only ever target the k3d-vivara context.
+# VIVARA_PUBLIC_URL=https://<host>: browsers reach the app, sign-in and payment pages at this one address
+# (tools/scripts/preview.sh, ADR 0021). Routes keep their local names; the proxy in front translates.
 # Needs: yq (mikefarah v4); render also needs helm, kubectl and kubeconform.
 set -euo pipefail
 
@@ -31,11 +33,30 @@ allowed_helm_fields=" chart repo version release values takeOwnership "
 context=k3d-vivara
 state_ns=vivara-system
 timeout=${STACK_TIMEOUT:-600s}
+public_url=${VIVARA_PUBLIC_URL:-}
 
 die() { echo "stack: $*" >&2; exit 1; }
 usage() { sed -n '5,16p' "$0" >&2; exit 2; }
 k() { kubectl --context "$context" "$@"; }
 h() { helm --kube-context "$context" "$@"; }
+
+[[ -z $public_url || $public_url =~ ^https://[a-z0-9.-]+$ ]] || die "VIVARA_PUBLIC_URL must be https://<host>"
+
+# manifests <directory>: its objects, with the public address in place of the local ones.
+manifests() {
+  if [[ -z $public_url ]]; then
+    kubectl kustomize "$1"
+  else
+    kubectl kustomize "$1" | sed -E "s#https://(app|auth|pay)\.vivara\.localhost#$public_url#g; s#wss://app\.vivara\.localhost#wss://${public_url#https://}#g"
+  fi
+}
+apply_manifests() {
+  if [[ -z $public_url ]]; then
+    k apply -k "$1" --server-side --force-conflicts
+  else
+    manifests "$1" | k apply --server-side --force-conflicts -f -
+  fi
+}
 
 file_of() { echo "$components_dir/$1/component.yaml"; }
 # get <component> <yq path>: a scalar field, empty if absent.
@@ -201,7 +222,7 @@ render_component() {
   fi
   if [[ -n $(get "$c" .manifests) ]]; then
     printf '\n---\n' >>"$out"
-    kubectl kustomize "$dir/$(get "$c" .manifests)" >>"$out"
+    manifests "$dir/$(get "$c" .manifests)" >>"$out"
   fi
 }
 
@@ -329,7 +350,7 @@ install() {
     h "${args[@]}"
   fi
   if [[ -n $(get "$c" .manifests) ]]; then
-    retry 6 k apply -k "$dir/$(get "$c" .manifests)" --server-side --force-conflicts ||
+    retry 6 apply_manifests "$dir/$(get "$c" .manifests)" ||
       die "$c: could not apply $dir/$(get "$c" .manifests)"
   fi
   wait_ready "$c" "$ns"

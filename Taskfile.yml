@@ -144,7 +144,7 @@ tasks:
     desc: Check component manifests and profiles, render every profile and validate it (no cluster)
     cmds:
       - tools/scripts/stack.sh check
-      - for: [min, dev, full]
+      - for: [min, dev, full, preview]
         cmd: tools/scripts/stack.sh render {{.ITEM}} .cache/stack/{{.ITEM}}
 
   iac:check:

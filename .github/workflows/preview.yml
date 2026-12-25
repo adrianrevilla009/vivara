@@ -1,0 +1,70 @@
+name: preview
+
+# Starts the preview the way GitHub Codespaces does, from .devcontainer, and uses it with a browser of the
+# size of a phone (ADR 0021). A standard runner is as large as the codespace. With the published images.
+# It never creates a codespace.
+on:
+  pull_request:
+    paths:
+      - .devcontainer/**
+      - deploy/local/**
+      - deploy/preview/**
+      - deploy/profiles/preview.yaml
+      - tools/scripts/install-tools.sh
+      - tools/scripts/preview.sh
+      - tools/scripts/stack.sh
+      - tools/versions.env
+      - web/Dockerfile
+      - web/e2e-preview/**
+      - web/playwright.preview.config.ts
+      - .github/workflows/preview.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: preview-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  preview:
+    name: preview on a phone
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    env:
+      CODESPACE: demo
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Read pinned versions
+        run: grep -E '^[A-Z0-9_]+=' tools/versions.env >>"$GITHUB_ENV"
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+      - name: Start it as a codespace does
+        run: |
+          npx --yes "@devcontainers/cli@$DEVCONTAINERS_CLI_VERSION" up --workspace-folder . \
+            --remote-env "CODESPACE_NAME=$CODESPACE" \
+            --remote-env GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN=app.github.test | tee .cache-up.log
+          jq -er 'select(.outcome == "success") | .containerId' <(tail -n 1 .cache-up.log) >"$RUNNER_TEMP/container"
+      - name: Install the browser
+        run: cd web && npm ci --no-audit --no-fund --silent && npx playwright install --with-deps chromium-headless-shell
+      - name: Somebody with only a phone uses it
+        run: &test |
+          # In the network of the container: like the tunnel, the browser reaches what listens on its loopback.
+          pid=$(docker inspect --format '{{.State.Pid}}' "$(cat "$RUNNER_TEMP/container")")
+          sudo nsenter --target "$pid" --net sudo --user "$USER" --set-home env "PATH=$PATH" \
+            bash -c 'cd web && npx playwright test --config playwright.preview.config.ts --trace off'
+      - name: Pause it and start it again
+        run: |
+          docker stop --time 30 "$(cat "$RUNNER_TEMP/container")"
+          npx --yes "@devcontainers/cli@$DEVCONTAINERS_CLI_VERSION" up --workspace-folder . \
+            --remote-env "CODESPACE_NAME=$CODESPACE" \
+            --remote-env GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN=app.github.test
+      - name: It is the same as before the pause
+        run: *test
+      - name: Memory, disk and what does not run
+        if: always()
+        run: >-
+          npx --yes "@devcontainers/cli@$DEVCONTAINERS_CLI_VERSION" exec --workspace-folder .
+          --remote-env "CODESPACE_NAME=$CODESPACE" tools/scripts/preview.sh status

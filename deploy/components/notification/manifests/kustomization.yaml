@@ -18,4 +18,4 @@ resources:
 images:
   - name: notification
     newName: ghcr.io/adrianrevilla009/vivara/notification
-    digest: sha256:05c3ea4d331e108d069f2398c91dbaef4b7beba1aa2fc4b11ebb78ee7efc1174
+    digest: sha256:71b328334f53607295624db9110f9f64e6fcff91d593e26d9d692b16a5837cc0

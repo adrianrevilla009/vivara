@@ -8,6 +8,9 @@ release separately.
 
 ### Phase 9: Hardening
 
+- docs(plan): the exit gate of phase 9 and its evidence
+- fix(gateway): requests that are too long get a problem, not a page of the server
+- fix(web): the chat stops waiting when its page is gone
 - fix(security): fixed addresses for Keycloak, and limits for people, JSON, files, photos, mails and reports
 - test(web): every page with the keyboard alone and at 400% zoom
 - test(load): bookings and diaries under load, and crashes that lose nothing

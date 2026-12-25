@@ -1,20 +1,20 @@
 # State
 
-Updated: 2026-12-24
+Updated: 2026-12-25
 
 ## Current phase
 
-**Phase 9: Hardening and extras** ([plan](phase-9.md), ADRs [0017](../adr/0017-export-and-erasure.md),
-[0018](../adr/0018-public-api-and-webhooks.md), [0019](../adr/0019-offline-diary.md) and [0020](../adr/0020-backups-and-restore.md)). Phases 1 to 8 are complete. The owner
-asked on 2026-12-24 for all phases that are left (7, 8 and 9), without stops between them.
+**All phases of the plan (0 to 9) are complete.** The last one was phase 9: Hardening and extras ([plan and evidence](phase-9.md#exit-gate),
+ADRs [0017](../adr/0017-export-and-erasure.md), [0018](../adr/0018-public-api-and-webhooks.md), [0019](../adr/0019-offline-diary.md) and
+[0020](../adr/0020-backups-and-restore.md)).
 
 ## Step in progress
 
-Step 9.7: the exit gate of phase 9 ([brief](briefs/phase-9.md)): `recovery`, `day` and `crashes` of `e2e`.
+None.
 
 ## Done
 
-- Step 9.7: [security review](../security/README.md) with nine findings fixed, and an accessibility audit of every page with
+- Step 9.7: exit gate ([evidence](phase-9.md#exit-gate)), [security review](../security/README.md) with nine findings fixed, and an accessibility audit of every page with
   axe, the keyboard alone and 400% zoom.
 - Step 9.6: `load` (weekly, or by hand) runs food search, a day of bookings and diaries, and crashes under load.
 - Step 9.5: `backup` copies PostgreSQL and MongoDB; the `recovery` suite deletes everything and gets it back.
@@ -158,6 +158,10 @@ None. ADRs 0001 to 0020 are accepted.
 - Before real users: reconcile Keycloak accounts with memberships, and narrow
   what the tenant service's Keycloak client may do (ADR 0010).
 - `release` was proven with a dry run only; no version is tagged yet.
+- `IntegrationServiceTest` hung once in CI, before its first event, and passed more than fifty repeats. Since then a test ends after
+  five minutes and prints its threads: read that dump if it happens again.
+- GitHub limits how often runners fetch the schemas of manifests. The gate keeps them between runs; a first run without
+  that cache may need a second try.
 - Maven Central rate limits GitHub runners (HTTP 429). Keep the Maven cache
   steps with `restore-keys`, and scan after the build.
 - Terraform cannot download providers inside Claude's cloud sandbox (the
@@ -191,9 +195,8 @@ None. ADRs 0001 to 0020 are accepted.
 
 ## Next steps
 
-1. Step 9.7: the exit gate of phase 9.
-2. Everything the plan asks for is then built. What real users need first is under "Known problems" and in the
-   [security review](../security/README.md).
+Everything the plan asks for is built. What real users need first is under "Known problems" and in the
+[security review](../security/README.md). A new phase begins with the owner's choice.
 
 Beside that the owner decides on the text of the consent for health data (see Known problems), and looks at the
 new screens on a local cluster ([Try it locally](../learning/phase-3.md#try-it-locally)).
